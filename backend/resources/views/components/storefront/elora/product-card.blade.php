@@ -13,9 +13,10 @@
 @php
     $cardTheme = app(\App\Modules\Storefront\Services\StorefrontContext::class)->theme();
 @endphp
-{{-- The Essence card (Figma 1:20600) everywhere in every Elora variant, except the home of
-     variants 2–6, whose Figma frames draw their own card (1:26741 / 1:26858; decision #140). --}}
-@if ($variant !== 'wide' && $cardTheme->isElora() && ($cardTheme->variant === 1 || ! request()->routeIs('storefront.home', 'storefront.home.*')))
+{{-- The Essence card (Figma 1:20600) on every page of every Elora variant, home rails
+     included, so the image box (100% width, object-contain) is identical everywhere
+     (decision #141). Only the horizontal "wide" layout keeps its own markup. --}}
+@if ($variant !== 'wide' && $cardTheme->isElora())
     <x-sf::elora.v1.card :card="$card" size="grid" :eager="$eager" {{ $attributes }} />
 @else
 @php
