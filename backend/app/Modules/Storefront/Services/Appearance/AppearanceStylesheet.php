@@ -55,6 +55,15 @@ class AppearanceStylesheet
                 $tokens['--elo-tint-strong'] = $brand->lighten(0.84)->hex();
                 $tokens['--elo-accent-line'] = $brand->lighten(0.5)->hex();
                 $tokens['--elo-accent-soft'] = $brand->lighten(0.3)->hex();
+                $tokens['--elo-accent-deep'] = $brand->darken(0.2)->hex();
+                $tokens['--elo-bundle-bg'] = 'linear-gradient(89.5deg, '.$brand->darken(0.2)->hex().'3d 0%, '.$brand->hex().'3d 57.6%, '.$brand->darken(0.2)->hex().'3d 100%)';
+                $tokens['--elo-coupon-bg'] = $brand->lighten(0.15)->hex();
+                $tokens['--elo-coupon-soft'] = $brand->lighten(0.35)->hex();
+                $tokens['--elo-stepper-bg'] = $brand->lighten(0.75)->hex();
+                $tokens['--elo-stepper-off'] = $brand->lighten(0.7)->hex();
+                $tokens['--elo-glow'] = $brand->lighten(0.6)->hex();
+                $tokens['--elo-help-line'] = $brand->lighten(0.75)->hex();
+                $tokens['--elo-help-bg'] = 'linear-gradient(180deg, '.$brand->lighten(0.96)->hex().', '.$brand->lighten(0.91)->hex().')';
             }
 
             if ($family === 'souqify') {

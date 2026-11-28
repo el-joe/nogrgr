@@ -861,7 +861,7 @@
     .elo-coupon button {
         width: 64px;
         flex-shrink: 0;
-        background: #ff8a4c;
+        background: var(--elo-coupon-soft);
         color: #fff;
         font-size: 15px;
         font-weight: 500;
@@ -1065,7 +1065,7 @@
         font-weight: 600;
         line-height: 1;
         letter-spacing: -0.02em;
-        background: linear-gradient(135deg, var(--nog-primary), #ffb38f);
+        background: linear-gradient(135deg, var(--nog-primary), var(--elo-glow));
         background-clip: text;
         color: transparent;
     }

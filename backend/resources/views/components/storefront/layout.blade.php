@@ -35,7 +35,8 @@
         ]),
     ];
 @endphp
-<x-layouts.storefront :family="$family" :title="$title" :full-title="$fullTitle">
+{{-- The body carries the variant too, so sheets/drawers moved to <body> keep the palette. --}}
+<x-layouts.storefront :family="$family" :variant="$context->theme()->variant" :title="$title" :full-title="$fullTitle">
     <x-slot:head>
         <x-sf::seo :seo="$seo" />
         {{-- Store appearance (VEN-034b/c, decision #91): chosen font faces + the token stylesheet. --}}

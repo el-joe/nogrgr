@@ -98,6 +98,15 @@
     --elo-tint-strong: #fde4da; /* notice boxes, progress rings */
     --elo-accent-line: #ffac88; /* outlined accent pills */
     --elo-accent-soft: #ff824c; /* light accent text / focus ring */
+    --elo-accent-deep: #c94f1a; /* "buy together" bundle outline */
+    --elo-bundle-bg: linear-gradient(89.5deg, rgb(201 79 26 / 0.24) 0%, rgb(245 99 35 / 0.24) 57.6%, rgb(186 56 0 / 0.24) 100%);
+    --elo-coupon-bg: #eb7441; /* cart summary coupon button */
+    --elo-coupon-soft: #ff8a4c; /* mini-cart / page coupon button */
+    --elo-stepper-bg: #ffd3c0; /* compact quantity stepper value */
+    --elo-stepper-off: #ffc9b3; /* disabled stepper button */
+    --elo-glow: #ffb38f; /* error-code gradient end */
+    --elo-help-line: #ffe0b2; /* order tracking help box */
+    --elo-help-bg: linear-gradient(180deg, #fff9ee, #fff3e4);
 }
 
 /* Variants 2–6: the same tints, mixed from the variant's (or the store's brand) primary. */
@@ -106,6 +115,15 @@
     --elo-tint-strong: color-mix(in srgb, var(--nog-primary) 16%, #ffffff);
     --elo-accent-line: color-mix(in srgb, var(--nog-primary) 50%, #ffffff);
     --elo-accent-soft: color-mix(in srgb, var(--nog-primary) 70%, #ffffff);
+    --elo-accent-deep: color-mix(in srgb, var(--nog-primary) 80%, #000000);
+    --elo-bundle-bg: linear-gradient(89.5deg, color-mix(in srgb, var(--elo-accent-deep) 24%, transparent) 0%, color-mix(in srgb, var(--nog-primary) 24%, transparent) 57.6%, color-mix(in srgb, var(--elo-accent-deep) 24%, transparent) 100%);
+    --elo-coupon-bg: color-mix(in srgb, var(--nog-primary) 85%, #ffffff);
+    --elo-coupon-soft: color-mix(in srgb, var(--nog-primary) 65%, #ffffff);
+    --elo-stepper-bg: color-mix(in srgb, var(--nog-primary) 25%, #ffffff);
+    --elo-stepper-off: color-mix(in srgb, var(--nog-primary) 30%, #ffffff);
+    --elo-glow: color-mix(in srgb, var(--nog-primary) 40%, #ffffff);
+    --elo-help-line: color-mix(in srgb, var(--nog-primary) 25%, #ffffff);
+    --elo-help-bg: linear-gradient(180deg, color-mix(in srgb, var(--nog-primary) 4%, #ffffff), color-mix(in srgb, var(--nog-primary) 9%, #ffffff));
 }
 
 [data-theme-variant='2'] {
