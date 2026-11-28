@@ -7,9 +7,10 @@
                       text at the end with a sold-progress bar.
     Colours follow the variant tokens (--elo-price, --elo-weight, --elo-tag-bg). Same JS hooks
     as every card: [data-add-to-cart] (fly-to-cart), [data-favorite] (heart burst), the
-    hover image cross-fade (mo-card / data-hover-image).
+    hover image cross-fade (mo-card / data-hover-image). :badges="false" drops the corner label
+    (badge / rank tag) and keeps the heart, cart, prices and discount text.
 --}}
-@props(['card', 'variant' => 'card', 'eager' => false, 'rank' => null])
+@props(['card', 'variant' => 'card', 'eager' => false, 'rank' => null, 'badges' => true])
 @php
     $cardTheme = app(\App\Modules\Storefront\Services\StorefrontContext::class)->theme();
 @endphp
@@ -17,7 +18,7 @@
      included, so the image box (100% width, object-contain) is identical everywhere
      (decision #141). Only the horizontal "wide" layout keeps its own markup. --}}
 @if ($variant !== 'wide' && $cardTheme->isElora())
-    <x-sf::elora.v1.card :card="$card" size="grid" :eager="$eager" {{ $attributes }} />
+    <x-sf::elora.v1.card :card="$card" size="grid" :eager="$eager" :badges="$badges" {{ $attributes }} />
 @else
 @php
     /** @var \App\Modules\Storefront\DTOs\Catalog\ProductCardData $card */
@@ -25,7 +26,7 @@
     $favoriteUrl = Route::has('storefront.favorites.toggle') ? route('storefront.favorites.toggle') : null;
     $low = $card->lowStock();
     $sold = $card->flash !== null ? $card->flashProgress() : null;
-    $tag = $card->badge ?? ($rank ? __st('catalog.card.rank', ['rank' => $rank]) : null);
+    $tag = $badges ? ($card->badge ?? ($rank ? __st('catalog.card.rank', ['rank' => $rank]) : null)) : null;
 @endphp
 <article {{ $attributes->class(['elo-card mo-card', 'elo-card-wide' => $wide]) }} data-product="{{ $card->id }}">
     <div class="elo-card-media mo-card-media">

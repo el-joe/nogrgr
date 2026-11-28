@@ -5,7 +5,7 @@
     "Recommended for You" band). The favourite heart appears on hover / focus only, so the
     resting card stays as designed. JS hooks: [data-add-to-cart], [data-favorite].
 --}}
-@props(['card', 'size' => 'card', 'delivery' => null, 'eager' => false])
+@props(['card', 'size' => 'card', 'delivery' => null, 'eager' => false, 'badges' => true])
 @php
     /** @var \App\Modules\Storefront\DTOs\Catalog\ProductCardData $card */
     $favoriteUrl = $size !== 'mini' && Route::has('storefront.favorites.toggle') ? route('storefront.favorites.toggle') : null;
@@ -22,7 +22,7 @@
             <span class="grid size-full place-items-center text-sf-muted" data-fly-image><x-ui::icon name="image" :size="40" /></span>
         @endif
         {{-- Corner badge = the product's badge record (Figma "sale" component 1:16840 / 1:16842). --}}
-        @if ($card->badge)
+        @if ($badges && $card->badge)
             <span class="v1-card-badge" data-badge="{{ $card->badgeType }}" dir="auto" title="{{ $card->badge }}">{{ $card->badge }}</span>
         @endif
         @if ($favoriteUrl)

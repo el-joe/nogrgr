@@ -3,14 +3,14 @@
     snap, RTL) with round prev / next buttons on desktop (Figma vuesax arrows over the edge
     cards). Cards: x-sf::elora.product-card (variant card | wide).
 --}}
-@props(['cards' => [], 'variant' => 'card', 'slide' => null, 'label' => null])
+@props(['cards' => [], 'variant' => 'card', 'slide' => null, 'label' => null, 'badges' => true])
 @php($slide ??= $variant === 'wide' ? '!w-[300px] lg:!w-[461px]' : '!w-[160px] lg:!w-[210px]')
 <div {{ $attributes->class(['elo-rail group/rail relative']) }}>
     <div class="swiper !overflow-visible lg:!overflow-hidden" data-rail='{"spaceBetween":16}' @if ($label) aria-label="{{ $label }}" @endif>
         <div class="swiper-wrapper">
             @foreach ($cards as $index => $card)
                 <div class="swiper-slide !h-auto {{ $slide }}" data-reveal="fade-up">
-                    <x-sf::elora.product-card :card="$card" :variant="$variant" :eager="$index < 2" class="h-full" />
+                    <x-sf::elora.product-card :card="$card" :variant="$variant" :eager="$index < 2" :badges="$badges" class="h-full" />
                 </div>
             @endforeach
         </div>
