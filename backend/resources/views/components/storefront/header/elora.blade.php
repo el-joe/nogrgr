@@ -4,7 +4,7 @@
     start, sub-categories in a grey column, incl. store-own categories), logo, search pill
     with autocomplete, flag · "En/ SAR" (preferences panel), Favorite, Cart (count badge in
     the variant accent, opens the mini cart), "Welcome / Sign in / Register".
-    Phone home (m 1:21125): accent header — greeting + delivery place, notifications-free
+    Phone home (m 1:21125; Bloom m 1:24149 with the bell and a search pill over the hero): accent header — greeting + delivery place, notifications-free
     no bell (there is no customer notification page), white search pill. Other phone pages: compact logo bar, or the
     "‹ Title" app bar when $mobileTitle is set.
 --}}
@@ -83,6 +83,23 @@
                     @endif
                 </div>
                 <x-sf::header.search variant="elora-mobile" />
+            </div>
+        @elseif ($home && $context->theme()->variant === 2)
+            {{-- Bloom phone (m 1:24149): #121212 bar — menu (categories), store logo, order-updates bell in a white disc; the search pill straddles the hero. --}}
+            @php($updates = Route::has($customer ? 'storefront.orders.index' : 'storefront.account.login') ? route($customer ? 'storefront.orders.index' : 'storefront.account.login') : null)
+            <div class="bloom-mhead">
+                <div class="bloom-mhead-row">
+                    <div class="flex items-start gap-3">
+                        @if (Route::has('storefront.categories.index'))
+                            <a href="{{ route('storefront.categories.index') }}" class="bloom-mhead-menu" aria-label="{{ __st('shell.nav.categories') }}"><x-ui::icon name="menu" :size="38" /><span>{{ __st('elora.menu.label') }}</span></a>
+                        @endif
+                        <x-sf::logo tone="light" />
+                    </div>
+                    @if ($updates)
+                        <a href="{{ $updates }}" class="bloom-mhead-bell mo-press" aria-label="{{ __st('elora.home.order_updates') }}"><span aria-hidden="true"></span></a>
+                    @endif
+                </div>
+                <x-sf::header.search variant="elora-mobile" class="bloom-mhead-search" />
             </div>
         @elseif ($home && $context->theme()->variant > 1)
             {{-- v2–v6 phone (m 1:24137 …): dark bar — menu (categories), store logo, white search pill. --}}

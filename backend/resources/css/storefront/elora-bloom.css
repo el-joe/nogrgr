@@ -1,0 +1,351 @@
+/*
+ * Elora Bloom (theme elora-2) — pixel layer of Figma "Elora Variants" Theme #1: home 1:26559 /
+ * phone m 1:24137, the shared Elora navbar and the Footer component. Scoped to .bloom-* classes
+ * (home-v2 / elora/bloom/*) and [data-theme-variant='2'], so the other variants are untouched.
+ * Colours come from the variant tokens (tokens/storefront-elora.css, [data-theme-variant='2']).
+ */
+@layer components {
+    /* ---------- Hero (1:26561): 412-wide copy, 64px bold title, 68-tall yellow pill ---------- */
+    .bloom-home .elo-hero-full .elo-hero-slide::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(180deg, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.36) 100%);
+    }
+
+    .bloom-home .elo-hero-full .elo-hero-copy {
+        z-index: 1;
+        gap: 19px;
+        width: calc(412px + 112px);
+        max-width: 100%;
+        padding-inline: 56px;
+        background: none;
+        justify-items: stretch;
+    }
+
+    .bloom-home .elo-hero-full .elo-hero-title {
+        font-size: 64px;
+        font-weight: 700;
+        line-height: 0.9972;
+        letter-spacing: 0.69px;
+    }
+
+    .bloom-home .elo-hero-full .elo-hero-cta {
+        width: 100%;
+        min-width: 0;
+        height: 68px;
+        border-radius: 34px;
+        background: #ffd428;
+        color: #000;
+        font-size: 24px;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+        transition: transform var(--motion-base) var(--ease-out), box-shadow var(--motion-base) var(--ease-out);
+    }
+
+    .bloom-home .elo-hero-full .elo-hero-slide:hover .elo-hero-cta {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 24px rgb(0 0 0 / 0.18);
+    }
+
+    .bloom-home .elo-hero-dots {
+        padding-block: 24px 0;
+    }
+
+    /* ---------- Categories (1:26666): semibold accent names, tracking, no clipped words ---------- */
+    .bloom-home .elo-cat-tile-name {
+        max-width: 74%;
+        font-weight: 600;
+        line-height: 1.5;
+        letter-spacing: 0.99px;
+        overflow-wrap: anywhere;
+        hyphens: auto;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        overflow: hidden;
+    }
+
+    .bloom-home .elo-cat-tile {
+        border-radius: 17.77px;
+        padding: 24px 22px;
+    }
+
+    .bloom-home .elo-cat-tile-wide {
+        padding: 18px 16px 14px;
+    }
+
+    /* ---------- Flash sale (1:26697): title block, alarm pill, tilted card fan ---------- */
+    .bloom-flash {
+        margin-top: 48px;
+        overflow: hidden;
+    }
+
+    .bloom-flash-inner {
+        display: grid;
+        grid-template-columns: minmax(0, 609px) minmax(0, 1fr);
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        max-width: 1440px;
+        margin-inline: auto;
+        padding: 42px 56px;
+    }
+
+    .bloom-flash-copy {
+        display: grid;
+        justify-items: start;
+        align-content: center;
+        gap: 24px;
+    }
+
+    .bloom-flash-title {
+        display: grid;
+        line-height: 1.5;
+        letter-spacing: 1.56px;
+        white-space: nowrap;
+    }
+
+    .bloom-flash-title > span:first-child {
+        margin-bottom: -9px;
+        color: #fff;
+        font-size: clamp(56px, 6.9vw, 99.7px);
+        font-weight: 600;
+    }
+
+    .bloom-flash-upto {
+        color: #ffe500;
+        font-size: clamp(28px, 3.5vw, 49.86px);
+        font-weight: 500;
+    }
+
+    .bloom-flash-timer {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 24.66px;
+        min-width: 446px;
+        padding-inline: 36px;
+        border-radius: 78px;
+        background: #fff;
+        color: var(--nog-primary);
+    }
+
+    .bloom-flash-clock {
+        width: 65.77px;
+        height: 65.77px;
+        flex-shrink: 0;
+        background: url('../../images/elora/icons/alarm-clock.svg') center / contain no-repeat;
+    }
+
+    .bloom-flash-timer .elo-countdown {
+        font-size: 65.77px;
+        font-weight: 600;
+        line-height: 1.5;
+        letter-spacing: 1.03px;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .bloom-flash-more {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 248.69px;
+        height: 78.1px;
+        border: 2.06px solid #fff;
+        border-radius: 70px;
+        color: #fff;
+        font-size: 28.77px;
+        font-weight: 500;
+        letter-spacing: 1.03px;
+        transition: background-color var(--motion-base) var(--ease-out), color var(--motion-base) var(--ease-out);
+    }
+
+    .bloom-flash-more:hover,
+    .bloom-flash-more:focus-visible {
+        background: #fff;
+        color: var(--nog-primary);
+    }
+
+    .bloom-flash-more-phone {
+        display: none;
+    }
+
+    .bloom-flash-fan {
+        min-width: 0;
+        padding-block: 24px;
+    }
+
+    .bloom-flash-fan .elo-spotlight {
+        overflow: visible;
+    }
+
+    .bloom-flash-fan .elo-spotlight .swiper-slide {
+        width: clamp(200px, 22.8vw, 328px);
+    }
+
+    .bloom-flash-fan .swiper-slide[data-spotlight='active'] > * {
+        filter: drop-shadow(0 35px 58px rgb(0 0 0 / 0.16));
+    }
+
+    /* ---------- Phone (m 1:24137) ---------- */
+    @media (max-width: 1023px) {
+        .bloom-home .elo-hero-full .elo-hero-copy {
+            gap: 10px;
+            width: 60%;
+            padding-inline: 11px;
+        }
+
+        .bloom-home .elo-hero-full .elo-hero-title {
+            font-size: 22px;
+            line-height: 1.15;
+        }
+
+        .bloom-home .elo-hero-full .elo-hero-cta {
+            width: 91px;
+            height: 24px;
+            font-size: 10px;
+        }
+
+        .bloom-home .elo-hero-dots {
+            padding-block: 8px 0;
+        }
+
+        .bloom-home .elo-cat-tile-name {
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .bloom-flash {
+            margin-top: 12px;
+        }
+
+        .bloom-flash-inner {
+            grid-template-columns: minmax(0, 1fr);
+            justify-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+        }
+
+        .bloom-flash-copy {
+            justify-items: center;
+            gap: 12px;
+            text-align: center;
+        }
+
+        .bloom-flash-title {
+            letter-spacing: 0.5px;
+        }
+
+        .bloom-flash-title > span:first-child {
+            margin-bottom: -3px;
+            font-size: 32px;
+        }
+
+        .bloom-flash-upto {
+            font-size: 16px;
+        }
+
+        .bloom-flash-timer {
+            gap: 12px;
+            min-width: 217px;
+            height: 48px;
+            padding-inline: 19px;
+        }
+
+        .bloom-flash-clock {
+            width: 32px;
+            height: 32px;
+        }
+
+        .bloom-flash-timer .elo-countdown {
+            font-size: 32px;
+        }
+
+        .bloom-flash-more-desk {
+            display: none;
+        }
+
+        .bloom-flash-more-phone {
+            display: inline-flex;
+            width: 121px;
+            height: 38px;
+            border-width: 1px;
+            font-size: 16px;
+            letter-spacing: 0.5px;
+        }
+
+        .bloom-flash-fan {
+            width: 100%;
+            padding-block: 8px 4px;
+        }
+
+        .bloom-flash-fan .elo-spotlight .swiper-slide {
+            width: 158px;
+        }
+    }
+}
+
+/* ---------- Phone home header (m 1:24149): bell in a white disc, search pill over the hero ---------- */
+.bloom-mhead {
+    padding: 8px 21px 0;
+    background: #121212;
+}
+
+.bloom-mhead-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.bloom-mhead-menu {
+    display: grid;
+    justify-items: center;
+    color: #fdfdfd;
+    font-size: 10px;
+    letter-spacing: 0.5px;
+    line-height: 1;
+}
+
+.bloom-mhead-menu .ui-icon {
+    margin-bottom: -4px;
+}
+
+.bloom-mhead-bell {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    background: #fdfdfd;
+}
+
+.bloom-mhead-bell span {
+    width: 18px;
+    height: 20px;
+    background: var(--nog-primary);
+    mask: url('../../images/elora/icons/bell.svg') center / contain no-repeat;
+}
+
+.bloom-mhead-search {
+    position: relative;
+    z-index: 5;
+    margin-top: 24px;
+    margin-bottom: -32px;
+    margin-inline: -5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bloom-home .elo-hero-full .elo-hero-cta,
+    .bloom-flash-more {
+        transition: none;
+    }
+
+    .bloom-home .elo-hero-full .elo-hero-slide:hover .elo-hero-cta {
+        transform: none;
+    }
+}
