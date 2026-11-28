@@ -448,16 +448,6 @@
         background: #f2f2f2;
     }
 
-    .elo-card-media > img:first-child {
-        transition: transform var(--motion-slow) var(--ease-out);
-    }
-
-    @media (hover: hover) {
-        .elo-card:hover .elo-card-media > img:first-child {
-            transform: scale(1.05);
-        }
-    }
-
     .elo-card-tag {
         position: absolute;
         top: 0;
