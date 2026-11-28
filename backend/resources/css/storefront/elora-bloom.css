@@ -674,9 +674,38 @@
     }
 }
 
-/* Phone frame m 1:24137: Recommended For You starts 12px under the Best Seller band. */
+/*
+ * Bloom home: sections butt against each other — no page background shows between them.
+ * The Figma gaps (1:26559: 48px, m 1:24137: 11–16px) become padding inside the section on the
+ * page-coloured side; two coloured bands (flash → New In, shop → Best Seller) simply touch.
+ */
+.bloom-home > section,
+.bloom-home > .elo-features {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.bloom-home > .elo-hero {
+    padding-bottom: 24px;
+}
+
+.bloom-home > :is(.elo-cats, .bloom-rec),
+.bloom-home > section.elo-section:not(.elo-band-new, .elo-band-best) {
+    padding-block: 48px;
+    background: var(--elo-page);
+}
+
 @media (max-width: 1023px) {
-    .bloom-rec.elo-section {
-        margin-top: 12px;
+    .bloom-home > .elo-hero {
+        padding-bottom: 8px;
+    }
+
+    .bloom-home > .elo-cats {
+        padding-block: 16px 11px;
+    }
+
+    .bloom-home > :is(.bloom-rec),
+    .bloom-home > section.elo-section:not(.elo-band-new, .elo-band-best) {
+        padding-block: 11px;
     }
 }
