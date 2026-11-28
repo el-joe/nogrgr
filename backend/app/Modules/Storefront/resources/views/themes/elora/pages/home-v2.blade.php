@@ -70,9 +70,7 @@
                     <x-sf::elora.bloom.shop-categories :tiles="$tiles" />
                     @break
                 @case('badges')
-                    @foreach ($badges as $shelf)
-                        <x-sf::elora.section.rail :cards="$shelf['cards']" :section="['title_text' => $shelf['name'], 'heading' => 'start', 'icon' => 'tag', 'more' => null, 'badges' => false]" />
-                    @endforeach
+                    {{-- Bloom draws no badge shelves (not in Figma 1:26559): Best Seller is followed by Recommended For You. --}}
                     @break
                 @case('promo-rail')
                     <x-sf::elora.section.promo-rail :cards="$rails['offers'] !== [] ? $rails['offers'] : $rails['topRated']" />

@@ -71,7 +71,7 @@ it('renders the Elora Bloom home, phone header and footer from its Figma frames'
         ->assertDontSee('elo-footer', false);
 });
 
-it('drops the card corner labels on the Bloom badge shelves between Best Seller and Recommended', function (): void {
+it('draws no badge shelves on the Bloom home, only Best Seller then Recommended For You', function (): void {
     $badge = ProductBadge::factory()->create(['name' => ['en' => 'Hot Deal', 'ar' => 'عرض ساخن'], 'is_active' => true]);
     $this->shop->tenant->run(function () use ($badge): void {
         $this->shop->own->forceFill(['badge_ids' => [$badge->id]])->save();
@@ -79,15 +79,11 @@ it('drops the card corner labels on the Bloom badge shelves between Best Seller 
     });
     tenancy()->end();
 
-    $html = $this->withSession($this->sa)->get(($this->url)('/'))
+    $this->withSession($this->sa)->get(($this->url)('/'))
         ->assertOk()
-        ->assertSee('aria-label="Hot Deal"', false)
-        ->getContent();
-
-    preg_match('~<section[^>]*aria-label="Hot Deal"[^>]*>.*?</section>~s', $html, $shelf);
-
-    expect($shelf[0] ?? '')->toContain('Desk Lamp', 'data-favorite', 'data-add-to-cart')
-        ->not->toContain('v1-card-badge');
+        ->assertViewIs('storefront::themes.elora.pages.home-v2')
+        ->assertDontSee('aria-label="Hot Deal"', false)
+        ->assertSee('bloom-rec-grid', false);
 });
 
 it('keeps the Ecommet home for Ecommet stores', function (): void {

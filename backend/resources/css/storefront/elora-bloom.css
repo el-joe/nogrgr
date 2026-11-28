@@ -673,3 +673,10 @@
         gap: 12px 15px;
     }
 }
+
+/* Phone frame m 1:24137: Recommended For You starts 12px under the Best Seller band. */
+@media (max-width: 1023px) {
+    .bloom-rec.elo-section {
+        margin-top: 12px;
+    }
+}
