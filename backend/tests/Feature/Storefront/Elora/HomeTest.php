@@ -34,17 +34,40 @@ it('renders every Elora home variant from the variant config', function (int $va
 
     $this->withSession($this->sa)->get(($this->url)('/'))
         ->assertOk()
-        ->assertViewIs($variant === 1 ? 'storefront::themes.elora.pages.home-v1' : 'storefront::themes.elora.pages.home')
+        ->assertViewIs(match ($variant) {
+            1 => 'storefront::themes.elora.pages.home-v1',
+            2 => 'storefront::themes.elora.pages.home-v2',
+            default => 'storefront::themes.elora.pages.home',
+        })
         ->assertViewHas('variant', $variant)
         ->assertSee('data-theme-variant="'.$variant.'"', false)
-        ->assertSee($variant === 1 ? 'v1-card' : 'elo-card', false)
+        ->assertSee('v1-card', false)
         ->assertSee('Desk Lamp')
         ->assertSee('data-rail', false)
         ->assertSee($variant === 1 ? 'data-elo-tabs' : 'data-marquee', false)
         ->assertSee('data-elo-menu-toggle', false)
-        ->assertSee($variant === 1 ? 'v1-footer' : 'elo-footer', false)
+        ->assertSee($variant <= 2 ? 'v1-footer' : 'elo-footer', false)
+        ->assertSee('v1-header-actions', false)
         ->assertSee($variant === 1 ? 'elo-mobile-nav' : 'elo-mobile-bar', false);
 })->with(range(1, EloraVariants::COUNT));
+
+it('renders the Elora Bloom home, phone header and footer from its Figma frames', function (): void {
+    $this->shop->tenant->run(fn () => app(StoreThemeService::class)->activate('elora-2'));
+    tenancy()->end();
+
+    $this->withSession($this->sa)->get(($this->url)('/'))
+        ->assertOk()
+        ->assertViewIs('storefront::themes.elora.pages.home-v2')
+        ->assertSee('bloom-home', false)
+        ->assertSee('bloom-mhead', false)
+        ->assertSee('elo-cats-tiles', false)
+        ->assertSee('v1-footer', false)
+        ->assertSee('data-text-menu', false)
+        ->assertSee('data-sheet-open="elo-cat-drawer"', false)
+        ->assertSee('id="elo-cat-drawer"', false)
+        ->assertViewHas('tiles')
+        ->assertDontSee('elo-footer', false);
+});
 
 it('keeps the Ecommet home for Ecommet stores', function (): void {
     $this->withSession($this->sa)->get(($this->url)('/'))

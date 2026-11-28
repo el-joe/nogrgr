@@ -10,6 +10,9 @@
 
     $store = \App\Modules\Storefront\Support\StorefrontTheme::storeName();
     $variant = 2;
+    $tiles = $tiles ?? [];
+    /* Category tiles (1:26666) and the mosaic (1:26945) list sub-categories too, like Essence. */
+    $tileCategories = $tiles !== [] ? array_column($tiles, 'category') : ($categories ?? []);
     $rails = [
         'trending' => $trending ?? [],
         'best' => $best->cards,
@@ -19,7 +22,7 @@
         'deals' => $deals,
         'recommended' => $recommended[0] ?? [],
     ];
-    $empty = $hero === [] && $deals === [] && $best->isEmpty() && ($newRail ?? []) === [] && ($categories ?? []) === [];
+    $empty = $hero === [] && $deals === [] && $best->isEmpty() && ($newRail ?? []) === [] && ($categories ?? []) === [] && $tiles === [];
 @endphp
 <x-sf::layout :seo="$seo" nav="home" page="home" class="elo-home bloom-home bg-[var(--elo-page)]">
     <h1 class="sr-only">{{ $store }}</h1>
@@ -43,7 +46,7 @@
                     <x-sf::elora.section.tabs :rails="$rails" />
                     @break
                 @case('categories')
-                    <x-sf::elora.section.categories :categories="$categories" :style="$section['style']" />
+                    <x-sf::elora.section.categories :categories="$tileCategories" style="tiles" />
                     @break
                 @case('flash')
                     <x-sf::elora.bloom.flash :sale="$flash" :deals="$deals" />
@@ -61,7 +64,7 @@
                     <x-sf::elora.section.category-band :categories="$categories" />
                     @break
                 @case('shop-categories')
-                    <x-sf::elora.section.shop-categories :categories="$categories" :style="$section['style']" />
+                    <x-sf::elora.bloom.shop-categories :tiles="$tiles" />
                     @break
                 @case('badges')
                     @foreach ($badges as $shelf)

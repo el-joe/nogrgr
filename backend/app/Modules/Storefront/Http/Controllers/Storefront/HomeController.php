@@ -29,7 +29,8 @@ class HomeController extends Controller
     {
         $theme = app(StorefrontContext::class)->theme();
         $extra = in_array($theme->family, [ThemeFamily::Elora, ThemeFamily::Souqify], true) ? $this->home->elora() + ['variant' => $theme->variant] : [];
-        if ($theme->family === ThemeFamily::Elora && $theme->variant === 1) {
+        /* Essence (v1) and Bloom (v2) draw category tiles with a product photo fallback. */
+        if ($theme->family === ThemeFamily::Elora && $theme->variant <= 2) {
             $extra += $this->home->eloraBase();
         }
         /* Ecommet keeps the old Ecommet home's counts: 10 cards per grid page / "See More",

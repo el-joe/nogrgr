@@ -146,6 +146,8 @@
         letter-spacing: 1.03px;
         white-space: nowrap;
         font-variant-numeric: tabular-nums;
+        direction: ltr;
+        unicode-bidi: isolate;
     }
 
     .bloom-flash-more {
@@ -188,6 +190,131 @@
 
     .bloom-flash-fan .swiper-slide[data-spotlight='active'] > * {
         filter: drop-shadow(0 35px 58px rgb(0 0 0 / 0.16));
+    }
+
+    /* ---------- Shop by Category (1:26945): 1·2·2·1 photo mosaic, violet fade, outlined pill ---------- */
+    .bloom-shop {
+        margin-top: 48px;
+        background: #fff;
+    }
+
+    .bloom-shop-inner {
+        display: grid;
+        justify-items: center;
+        gap: 24px;
+        width: 100%;
+        max-width: 1440px;
+        margin-inline: auto;
+        padding: 32px 56px;
+    }
+
+    .bloom-shop-title {
+        color: #121212;
+        font-size: 32px;
+        font-weight: 600;
+        line-height: 1.5;
+        letter-spacing: 0.5px;
+        text-align: center;
+    }
+
+    .bloom-shop-rail {
+        width: 100%;
+    }
+
+    .bloom-shop-tile {
+        position: relative;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        overflow: hidden;
+        padding-block: 16px;
+        border-radius: 8px;
+        background: var(--sf-media-bg, #f4f4f4);
+        isolation: isolate;
+    }
+
+    .bloom-shop-tile::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        border-radius: inherit;
+        background: linear-gradient(0deg, rgb(0 0 0 / 0.79) 0%, rgb(138 56 245 / 0.09) 100%);
+        transition: opacity var(--motion-base) var(--ease-out);
+    }
+
+    .bloom-shop-img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        transition: transform var(--motion-slow) var(--ease-out);
+    }
+
+    .bloom-shop-tile:hover .bloom-shop-img {
+        transform: scale(1.06);
+    }
+
+    .bloom-shop-tile:hover::after {
+        opacity: 0.85;
+    }
+
+    .bloom-shop-name {
+        position: relative;
+        z-index: 2;
+        max-width: calc(100% - 24px);
+        overflow: hidden;
+        color: #fff;
+        font-size: 24px;
+        font-weight: 500;
+        line-height: 1.5;
+        letter-spacing: 0.5px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .bloom-shop-more {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 208px;
+        height: 64px;
+        border: 1px solid var(--nog-primary);
+        border-radius: 34px;
+        color: var(--nog-primary);
+        font-size: 20px;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+        transition: background-color var(--motion-base) var(--ease-out), color var(--motion-base) var(--ease-out);
+    }
+
+    .bloom-shop-more:hover,
+    .bloom-shop-more:focus-visible {
+        background: var(--nog-primary);
+        color: #fff;
+    }
+
+    /* ---------- Phone (m 1:24137) ---------- */
+    @media (max-width: 1023px) {
+        .bloom-shop {
+            margin-top: 12px;
+        }
+
+        .bloom-shop-inner {
+            gap: 16px;
+            padding: 16px;
+        }
+
+        .bloom-shop-name {
+            font-size: 16px;
+        }
+
+        .bloom-shop-more {
+            width: 121px;
+            height: 38px;
+            font-size: 16px;
+        }
     }
 
     /* ---------- Phone (m 1:24137) ---------- */
@@ -341,11 +468,157 @@
 
 @media (prefers-reduced-motion: reduce) {
     .bloom-home .elo-hero-full .elo-hero-cta,
-    .bloom-flash-more {
+    .bloom-flash-more,
+    .bloom-shop-more,
+    .bloom-shop-img {
         transition: none;
     }
 
     .bloom-home .elo-hero-full .elo-hero-slide:hover .elo-hero-cta {
         transform: none;
+    }
+}
+
+/* ---------- Elora phone category menu (elora/menu-drawer): the Essence menu in a start-side drawer ---------- */
+.mo-sheet[data-sheet-mode='side']:has(.elo-mdrawer) {
+    align-items: stretch;
+    justify-content: flex-start;
+    padding: 0;
+}
+
+.mo-sheet[data-sheet-mode='side'] .mo-sheet-panel.elo-mdrawer {
+    display: flex;
+    flex-direction: column;
+    width: min(100%, 390px);
+    height: 100%;
+    max-height: 100dvh;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 0;
+    background: #fff;
+    opacity: 1;
+    transform: translateX(-100%);
+    transition: transform var(--motion-slow) cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+[dir='rtl'] .mo-sheet[data-sheet-mode='side'] .mo-sheet-panel.elo-mdrawer {
+    transform: translateX(100%);
+}
+
+.mo-sheet[data-sheet-mode='side'][data-open] .mo-sheet-panel.elo-mdrawer,
+[dir='rtl'] .mo-sheet[data-sheet-mode='side'][data-open] .mo-sheet-panel.elo-mdrawer {
+    transform: none;
+}
+
+.elo-mdrawer-head {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    padding-inline: 16px;
+    border-bottom: 1px solid #ececec;
+    color: #121212;
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.elo-mdrawer-close {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+}
+
+.elo-mdrawer-close:hover {
+    background: #f4f4f4;
+}
+
+.elo-mdrawer-body {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+}
+
+.elo-mdrawer .elo-mdrawer-list {
+    display: grid;
+    height: auto;
+    margin: 0;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 4px;
+    width: 50%;
+    flex-shrink: 0;
+    padding: 12px;
+    overflow-y: auto;
+}
+
+.elo-mdrawer .elo-mega-tab {
+    width: 100%;
+    padding: 8px;
+    border-radius: 0;
+    line-height: 17px;
+}
+
+.elo-mdrawer .elo-mega-tab[aria-selected='true'] {
+    color: var(--nog-primary);
+}
+
+.elo-mdrawer .elo-mdrawer-panel {
+    display: grid;
+    width: auto;
+    max-height: none;
+    margin: 0;
+    background: #f4f4f4;
+    flex: 1;
+    min-width: 0;
+    align-content: start;
+    gap: 4px;
+    padding: 12px;
+    overflow-y: auto;
+}
+
+.elo-mdrawer .elo-mdrawer-panel[hidden] {
+    display: none;
+}
+
+.elo-mdrawer .elo-mdrawer-panel a {
+    padding: 8px;
+    line-height: 17px;
+}
+
+.elo-mdrawer-all {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 52px;
+    border-top: 1px solid #ececec;
+    color: var(--nog-primary);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mo-sheet[data-sheet-mode='side'] .mo-sheet-panel.elo-mdrawer {
+        transition: none;
+    }
+}
+
+/* Swiper's own slide sizing is unlayered, so the mosaic columns are too. */
+.bloom-shop-rail .swiper-slide.bloom-shop-col {
+    display: grid;
+    grid-auto-rows: minmax(0, 1fr);
+    gap: 12px;
+    width: calc((100% - 36px) / 4);
+    height: 326px;
+}
+
+@media (max-width: 1023px) {
+    .bloom-shop-rail .swiper-slide.bloom-shop-col {
+        width: calc((100% - 12px) / 2);
+        height: 237px;
     }
 }

@@ -14,21 +14,22 @@
     $customer = auth('customer')->user();
     $context = app(\App\Modules\Storefront\Services\StorefrontContext::class);
     $home = request()->routeIs('storefront.home');
-    /* v1 (base): navbar 1:20866 and phone header m 1:21411; variant 2–6 keep their own. */
+    /* Every variant draws the Essence navbar 1:20866 and category menu 1:20989 (palette from the
+       variant tokens); only the phone home header differs (v1 m 1:21411, Bloom m 1:24149). */
     $v1 = $context->theme()->variant === 1;
 @endphp
 <header data-sticky-header class="elo-header sticky top-0 z-40 bg-white max-lg:static">
     <div class="hidden lg:block">
         <div class="elo-header-bar mx-auto flex h-[90px] max-w-[1440px] items-center gap-4 px-6 xl:gap-6 xl:px-12" data-elo-menu>
             @if ($menu !== [])
-                <button type="button" class="elo-menu-btn mo-press" aria-expanded="false" aria-controls="elo-mega" data-elo-menu-toggle data-label-open="{{ __st('elora.menu.open') }}" data-label-close="{{ __st('elora.menu.close') }}" @if ($v1) data-text-menu="{{ __st('elora.menu.label') }}" data-text-close="{{ __st('elora.menu.close_label') }}" @endif aria-label="{{ __st('elora.menu.open') }}">
+                <button type="button" class="elo-menu-btn mo-press" aria-expanded="false" aria-controls="elo-mega" data-elo-menu-toggle data-label-open="{{ __st('elora.menu.open') }}" data-label-close="{{ __st('elora.menu.close') }}" data-text-menu="{{ __st('elora.menu.label') }}" data-text-close="{{ __st('elora.menu.close_label') }}" aria-label="{{ __st('elora.menu.open') }}">
                     <span class="elo-menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
                     <span class="text-[10px] leading-none" data-elo-menu-label>{{ __st('elora.menu.label') }}</span>
                 </button>
             @endif
             <x-sf::logo tone="dark" size="lg" data-header-shrink />
             <x-sf::header.search variant="elora" class="min-w-[180px] flex-1 xl:min-w-[220px]" />
-            <div @class(['flex shrink-0 items-center gap-5 xl:gap-10', 'v1-header-actions' => $v1])>
+            <div class="v1-header-actions flex shrink-0 items-center gap-5 xl:gap-10">
                 <x-sf::locale-button tone="dark" />
                 @if (Route::has('storefront.favorites'))
                     <a href="{{ route('storefront.favorites') }}" class="v1-header-fav inline-flex items-center gap-2 text-sm text-sf-ink hover:text-elo-primary"><x-ui::icon name="heart" :size="24" />{{ __st('shell.favorite') }}</a>
@@ -44,14 +45,14 @@
                             @foreach ($menu as $index => $node)
                                 <li role="presentation">
                                     <a href="{{ route('storefront.category', $node['category']->slug) }}" role="tab" id="elo-mega-tab-{{ $node['category']->id }}" aria-controls="elo-mega-panel-{{ $node['category']->id }}" aria-selected="{{ $index === 0 ? 'true' : 'false' }}" class="elo-mega-tab" data-elo-mega-tab>
-                                        <span class="truncate">{{ $node['category']->name }}</span><x-ui::icon name="chevron-right" :size="18" class="shrink-0 rtl:-scale-x-100" />
+                                        <span class="truncate" dir="auto">{{ $node['category']->name }}</span><x-ui::icon name="chevron-right" :size="18" class="shrink-0 rtl:-scale-x-100" />
                                     </a>
                                 </li>
                             @endforeach
                         </ul>
                         @foreach ($menu as $index => $node)
                             <div id="elo-mega-panel-{{ $node['category']->id }}" role="tabpanel" aria-labelledby="elo-mega-tab-{{ $node['category']->id }}" class="elo-mega-panel" @if ($index !== 0) hidden @endif>
-                                @if (! $v1 || count($node['children']) === 0)<a href="{{ route('storefront.category', $node['category']->slug) }}" class="font-medium text-elo-primary">{{ __st('shell.nav.shop_all', ['category' => $node['category']->name]) }}</a>@endif
+                                @if (count($node['children']) === 0)<a href="{{ route('storefront.category', $node['category']->slug) }}" class="font-medium text-elo-primary">{{ __st('shell.nav.shop_all', ['category' => $node['category']->name]) }}</a>@endif
                                 @foreach ($node['children'] as $child)
                                     <a href="{{ route('storefront.category', $child->slug) }}" class="hover:text-elo-primary">{{ $child->name }}</a>
                                 @endforeach
@@ -91,7 +92,7 @@
                 <div class="bloom-mhead-row">
                     <div class="flex items-start gap-3">
                         @if (Route::has('storefront.categories.index'))
-                            <a href="{{ route('storefront.categories.index') }}" class="bloom-mhead-menu" aria-label="{{ __st('shell.nav.categories') }}"><x-ui::icon name="menu" :size="38" /><span>{{ __st('elora.menu.label') }}</span></a>
+                            <a href="{{ route('storefront.categories.index') }}" data-sheet-open="elo-cat-drawer" aria-haspopup="dialog" class="bloom-mhead-menu" aria-label="{{ __st('shell.nav.categories') }}"><x-ui::icon name="menu" :size="38" /><span>{{ __st('elora.menu.label') }}</span></a>
                         @endif
                         <x-sf::logo tone="light" />
                     </div>
@@ -106,7 +107,7 @@
             <div class="bg-[#121212] px-4 pb-4 pt-4">
                 <div class="mb-4 flex items-center gap-3">
                     @if (Route::has('storefront.categories.index'))
-                        <a href="{{ route('storefront.categories.index') }}" class="grid justify-items-center text-white" aria-label="{{ __st('shell.nav.categories') }}"><x-ui::icon name="menu" :size="26" /><span class="text-[9px] leading-none">{{ __st('elora.menu.label') }}</span></a>
+                        <a href="{{ route('storefront.categories.index') }}" data-sheet-open="elo-cat-drawer" aria-haspopup="dialog" class="grid justify-items-center text-white" aria-label="{{ __st('shell.nav.categories') }}"><x-ui::icon name="menu" :size="26" /><span class="text-[9px] leading-none">{{ __st('elora.menu.label') }}</span></a>
                     @endif
                     <x-sf::logo tone="light" />
                     <x-sf::account-link compact class="ms-auto grid size-10 place-items-center rounded-full bg-white !text-elo-primary" />
@@ -137,3 +138,6 @@
     </div>
 </header>
 <x-sf::preferences />
+@if (request()->routeIs('storefront.home') && $context->theme()->variant > 1 && ! $mobileTitle)
+    <x-sf::elora.menu-drawer />
+@endif
