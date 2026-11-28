@@ -12,7 +12,6 @@
     $variant = 2;
     $tiles = $tiles ?? [];
     /* Category tiles (1:26666) and the mosaic (1:26945) list sub-categories too, like Essence. */
-    $tileCategories = $tiles !== [] ? array_column($tiles, 'category') : ($categories ?? []);
     $rails = [
         'trending' => $trending ?? [],
         'best' => $best->cards,
@@ -46,7 +45,11 @@
                     <x-sf::elora.section.tabs :rails="$rails" />
                     @break
                 @case('categories')
-                    <x-sf::elora.section.categories :categories="$tileCategories" style="tiles" />
+                    @if ($tiles !== [])
+                        <x-sf::elora.bloom.categories :tiles="$tiles" />
+                    @else
+                        <x-sf::elora.section.categories :categories="$categories ?? []" style="tiles" />
+                    @endif
                     @break
                 @case('flash')
                     <x-sf::elora.bloom.flash :sale="$flash" :deals="$deals" />

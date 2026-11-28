@@ -59,7 +59,7 @@
         font-weight: 600;
         line-height: 1.5;
         letter-spacing: 0.99px;
-        overflow-wrap: anywhere;
+        overflow-wrap: break-word;
         hyphens: auto;
         display: -webkit-box;
         -webkit-box-orient: vertical;
@@ -70,6 +70,14 @@
     .bloom-home .elo-cat-tile {
         border-radius: 17.77px;
         padding: 24px 22px;
+    }
+
+    .bloom-home .elo-cat-tile:not(.elo-cat-tile-wide) .elo-cat-tile-name {
+        max-width: 100%;
+    }
+
+    .bloom-home .elo-cat-tile-wide .elo-cat-tile-name {
+        max-width: 62%;
     }
 
     .bloom-home .elo-cat-tile-wide {
@@ -343,6 +351,11 @@
         .bloom-home .elo-cat-tile-name {
             font-size: 12px;
             letter-spacing: 0.5px;
+        }
+
+        .bloom-home .elo-cat-tile {
+            padding: 12px 10px;
+            border-radius: 9px;
         }
 
         .bloom-flash {
