@@ -340,7 +340,6 @@
 
     .v1-card-media {
         position: relative;
-        height: 183px;
         flex-shrink: 0;
         border-radius: 8px 8px 0 0;
         background: #fff;
@@ -557,10 +556,6 @@
     }
 
     @media (max-width: 1023px) {
-        .v1-card-media {
-            height: 115px;
-        }
-
         .v1-card-cart {
             bottom: 3px;
             inset-inline-end: 4px;
@@ -660,11 +655,6 @@
         }
 
         /* Two-column grid (m 1:21360, 164 wide). */
-        .v1-card-grid .v1-card-media {
-            height: auto;
-            aspect-ratio: 164 / 143;
-        }
-
         .v1-card-grid .v1-card-name {
             font-size: 13px;
         }
@@ -694,7 +684,6 @@
         }
 
         .v1-card-mini .v1-card-media {
-            height: 64px;
             border-radius: 4px 4px 0 0;
         }
 
@@ -2245,7 +2234,6 @@
     .v1-mini-band .v1-dots .swiper-pagination-bullet-active { background: #fff; }
 
     /* Rail / grid card */
-    .v1-card-media, .v1-card-grid .v1-card-media { height: auto; aspect-ratio: 1 / 1; }
     .v1-card-cart { bottom: 6px; inset-inline-end: 6px; width: 36px; height: 36px; border-radius: 12px; }
     .v1-card-grid .v1-card-cart { width: 40px; }
     .v1-card-cart .v1-ico { width: 20px; height: 20px; }
@@ -2303,7 +2291,6 @@
 
 /* Home rails, 768-1023: the Figma desktop card (the phone rules of the block above 1024 are put back). */
 @media (min-width: 768px) and (max-width: 1023px) {
-    .v1-home .v1-rail .v1-card-media { height: 183px; aspect-ratio: auto; }
     .v1-home .v1-rail .v1-card-cart { bottom: 5px; inset-inline-end: 6px; width: 57px; height: 45px; border-radius: 16px; }
     .v1-home .v1-rail .v1-card-cart .v1-ico { width: 24px; height: 24px; }
     .v1-home .v1-rail .v1-card-heart { top: 8px; inset-inline-start: 8px; width: 32px; height: 32px; }
@@ -2374,7 +2361,6 @@
  */
 @media (min-width: 768px) and (max-width: 1023px) {
     .v1-home .v1-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-    .v1-home .v1-grid .v1-card-media { height: auto; aspect-ratio: 210 / 183; }
     .v1-home .v1-grid .v1-card-cart { bottom: 5px; inset-inline-end: 6px; width: 57px; height: 45px; border-radius: 16px; }
     .v1-home .v1-grid .v1-card-cart .v1-ico { width: 24px; height: 24px; }
     .v1-home .v1-grid .v1-card-heart { top: 8px; inset-inline-start: 8px; width: 32px; height: 32px; }

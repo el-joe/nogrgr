@@ -14,12 +14,12 @@
 <article {{ $attributes->class(['v1-card mo-card', 'v1-card-'.$size]) }} data-product="{{ $card->id }}">
     <div class="v1-card-media mo-card-media">
         @if ($card->image)
-            <img src="{{ $card->image }}" alt="{{ $card->name }}" width="210" height="183" class="size-full object-contain" loading="{{ $eager ? 'eager' : 'lazy' }}" decoding="async" data-fly-image>
+            <img src="{{ $card->image }}" alt="{{ $card->name }}" width="600" height="600" class="block h-auto w-full object-contain" loading="{{ $eager ? 'eager' : 'lazy' }}" decoding="async" data-fly-image>
             @if ($card->image2 && $size !== 'mini')
-                <img src="{{ $card->image2 }}" alt="" width="210" height="183" loading="lazy" decoding="async" aria-hidden="true" data-hover-image>
+                <img src="{{ $card->image2 }}" alt="" width="600" height="600" loading="lazy" decoding="async" aria-hidden="true" data-hover-image>
             @endif
         @else
-            <span class="grid size-full place-items-center text-sf-muted" data-fly-image><x-ui::icon name="image" :size="40" /></span>
+            <span class="grid aspect-square w-full place-items-center text-sf-muted" data-fly-image><x-ui::icon name="image" :size="40" /></span>
         @endif
         {{-- Corner badge = the product's badge record (Figma "sale" component 1:16840 / 1:16842). --}}
         @if ($badges && $card->badge)

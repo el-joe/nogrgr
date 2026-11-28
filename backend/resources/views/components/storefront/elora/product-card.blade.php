@@ -36,7 +36,7 @@
                 <img src="{{ $card->image2 }}" alt="" width="210" height="183" loading="lazy" decoding="async" aria-hidden="true" data-hover-image>
             @endif
         @else
-            <span class="grid size-full place-items-center text-sf-muted" data-fly-image><x-ui::icon name="image" :size="40" /></span>
+            <span @class(['grid w-full place-items-center text-sf-muted', 'size-full' => $wide, 'aspect-square' => ! $wide]) data-fly-image><x-ui::icon name="image" :size="40" /></span>
         @endif
         @if ($wide && $sold !== null)
             <span class="elo-card-sold">{{ __st('elora.card.sold_percent', ['percent' => $sold]) }}</span>

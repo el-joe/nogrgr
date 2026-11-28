@@ -1047,7 +1047,6 @@
 
 /* 768 and up: the Figma desktop card (the phone rules of elora-v1.css below 1024 are put back to the desktop values). */
 @media (min-width: 768px) and (max-width: 1023px) {
-    .epd .v1-card-media { height: 183px; aspect-ratio: auto; }
     .epd .v1-card-cart { bottom: 5px; inset-inline-end: 6px; width: 57px; height: 45px; border-radius: 16px; }
     .epd .v1-card-cart .v1-ico { width: 24px; height: 24px; }
     .epd .v1-card-heart { top: 8px; inset-inline-start: 8px; width: 32px; height: 32px; }

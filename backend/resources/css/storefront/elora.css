@@ -444,7 +444,6 @@
 
     .elo-card-media {
         position: relative;
-        aspect-ratio: 210 / 183;
         border-radius: 8px;
         background: #f2f2f2;
     }

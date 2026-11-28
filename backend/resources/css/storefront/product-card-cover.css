@@ -1,14 +1,36 @@
 /*
- * Elora image boxes (client 2026-11-28, decisions #131 / #132 narrowed by #141).
- * Product CARD photos never crop: on every Elora variant and page the photo spans 100% of the
- * Essence card's media box and fits it with object-contain (decision #141). Only the
- * "Shop by Category" tiles of the Elora base design still fill their box edge to edge.
- * Unlayered so it wins over per-page utilities.
+ * Elora image boxes (client 2026-11-28/29, decisions #131 / #132 narrowed by #141).
+ * Product CARD photos never crop and never show side bars: on every Elora variant and page the
+ * photo spans 100% of the card's width at its own height (object-contain), and the media box
+ * has no fixed height or ratio, it is as tall as the photo (decision #141). The hover photo
+ * sits over the first at the same size. Only the "Shop by Category" tiles of the Elora base
+ * design still fill their box edge to edge. Unlayered so it wins over per-page utilities.
  */
-.v1-card-media > img,
-.v1-pair-img > img,
-[data-theme-family='elora'] .elo-card-media > img,
-[data-theme-family='elora'] [data-card-image] {
+.v1-card-media > img:first-child,
+[data-theme-family='elora'] .elo-card:not(.elo-card-wide) .elo-card-media > img:first-child {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+}
+
+.v1-card-media > img[data-hover-image],
+[data-theme-family='elora'] .elo-card-media > img[data-hover-image] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* The horizontal "wide" card keeps its side image column; the photo fits it. */
+[data-theme-family='elora'] .elo-card-wide .elo-card-media > img:first-child {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.v1-pair-img > img {
     width: 100%;
     height: 100%;
     object-fit: contain;
@@ -20,17 +42,29 @@
     object-fit: cover;
 }
 
-.v1-card-media {
-    overflow: hidden;
-    border-radius: 8px 8px 0 0;
-}
-
+.v1-card-media,
 [data-theme-family='elora'] .elo-card-media {
     overflow: hidden;
 }
 
-/* Spotlight sliders of variants 2–6 widen the slide: the card's media keeps the Essence box ratio. */
-.elo-spotlight .v1-card-media {
+.v1-card-media {
+    border-radius: 8px 8px 0 0;
+}
+
+/* Cards of one rail row share the row height; the price block sits at the bottom. */
+.swiper-slide:has(> .v1-card, > .elo-card) {
     height: auto;
-    aspect-ratio: 210 / 183;
+}
+
+.swiper-slide > .v1-card,
+.swiper-slide > .elo-card {
+    height: 100%;
+}
+
+.v1-card > .v1-card-body {
+    flex: 1 1 auto;
+}
+
+.v1-card-body > .v1-card-meta {
+    margin-top: auto;
 }
