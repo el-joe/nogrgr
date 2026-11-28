@@ -71,14 +71,14 @@
                     @break
                 @case('badges')
                     @foreach ($badges as $shelf)
-                        <x-sf::elora.section.rail :cards="$shelf['cards']" :section="['title_text' => $shelf['name'], 'heading' => 'start', 'icon' => 'tag', 'more' => null]" />
+                        <x-sf::elora.section.rail :cards="$shelf['cards']" :section="['title_text' => $shelf['name'], 'heading' => 'start', 'icon' => 'tag', 'more' => null, 'badges' => false]" />
                     @endforeach
                     @break
                 @case('promo-rail')
                     <x-sf::elora.section.promo-rail :cards="$rails['offers'] !== [] ? $rails['offers'] : $rails['topRated']" />
                     @break
                 @case('recommended')
-                    <x-sf::elora.section.recommended :rows="$recommended" />
+                    <x-sf::elora.bloom.recommended :rows="$recommended" />
                     @break
             @endswitch
         @endforeach

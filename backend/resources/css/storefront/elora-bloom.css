@@ -635,3 +635,41 @@
         height: 237px;
     }
 }
+
+/* ---------- Recommended For You (1:26772 / m 1:24444): plain grid in the section container ---------- */
+.bloom-rec-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 24px;
+    align-items: stretch;
+}
+
+.bloom-rec-grid > * {
+    min-width: 0;
+}
+
+/* Hover keeps the card's box: shadow only, no lift. */
+.bloom-rec-grid .mo-card:hover,
+.bloom-rec-grid .mo-card:focus-within {
+    transform: none;
+}
+
+@media (max-width: 1279px) {
+    .bloom-rec-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1023px) {
+    .bloom-rec-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+    }
+}
+
+@media (max-width: 639px) {
+    .bloom-rec-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px 15px;
+    }
+}

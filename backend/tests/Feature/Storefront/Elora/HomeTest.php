@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Catalog\Models\Category;
+use App\Modules\Catalog\Models\ProductBadge;
 use App\Modules\Storefront\Database\Seeders\ThemeCatalogSeeder;
 use App\Modules\Storefront\Services\StoreThemeService;
 use App\Modules\Storefront\Support\EloraVariants;
@@ -61,12 +62,32 @@ it('renders the Elora Bloom home, phone header and footer from its Figma frames'
         ->assertSee('bloom-home', false)
         ->assertSee('bloom-mhead', false)
         ->assertSee('elo-cats-tiles', false)
+        ->assertSee('bloom-rec-grid', false)
         ->assertSee('v1-footer', false)
         ->assertSee('data-text-menu', false)
         ->assertSee('data-sheet-open="elo-cat-drawer"', false)
         ->assertSee('id="elo-cat-drawer"', false)
         ->assertViewHas('tiles')
         ->assertDontSee('elo-footer', false);
+});
+
+it('drops the card corner labels on the Bloom badge shelves between Best Seller and Recommended', function (): void {
+    $badge = ProductBadge::factory()->create(['name' => ['en' => 'Hot Deal', 'ar' => 'عرض ساخن'], 'is_active' => true]);
+    $this->shop->tenant->run(function () use ($badge): void {
+        $this->shop->own->forceFill(['badge_ids' => [$badge->id]])->save();
+        app(StoreThemeService::class)->activate('elora-2');
+    });
+    tenancy()->end();
+
+    $html = $this->withSession($this->sa)->get(($this->url)('/'))
+        ->assertOk()
+        ->assertSee('aria-label="Hot Deal"', false)
+        ->getContent();
+
+    preg_match('~<section[^>]*aria-label="Hot Deal"[^>]*>.*?</section>~s', $html, $shelf);
+
+    expect($shelf[0] ?? '')->toContain('Desk Lamp', 'data-favorite', 'data-add-to-cart')
+        ->not->toContain('v1-card-badge');
 });
 
 it('keeps the Ecommet home for Ecommet stores', function (): void {
