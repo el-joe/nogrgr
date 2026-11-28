@@ -89,8 +89,14 @@ class StoreSettingsService extends BaseService
      */
     public static function storeUrl(Tenant $tenant): string
     {
-        $scheme = app()->runningInConsole() && ! app()->runningUnitTests() ? 'https' : request()->getScheme();
+        if (app()->runningInConsole() && ! app()->runningUnitTests()) {
+            return 'https://'.$tenant->subdomainHost();
+        }
 
-        return $scheme.'://'.$tenant->subdomainHost();
+        $request = request();
+        $port = $request->getPort();
+        $standard = $port === null || in_array((int) $port, [80, 443], true);
+
+        return $request->getScheme().'://'.$tenant->subdomainHost().($standard ? '' : ':'.$port);
     }
 }
