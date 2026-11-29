@@ -10,7 +10,7 @@
         <div class="elo-home-wrap">
             <x-sf::elora.heading id="noir-rec-title" :title="__st('elora.home.recommended')" :more="Route::has('storefront.new-in') ? route('storefront.new-in') : null" class="noir-heading" />
             <div class="noir-rec-rows max-lg:hidden">
-                @foreach ($rows as $row)
+                @foreach (array_slice($rows, 0, 7) as $row)
                     <div class="noir-rec-row" data-reveal="fade-up">
                         <div class="swiper !overflow-visible" data-rail='{"spaceBetween":24}'>
                             <div class="swiper-wrapper">

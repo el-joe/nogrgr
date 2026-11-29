@@ -12,6 +12,8 @@
     $favoriteUrl = Route::has('storefront.favorites.toggle') ? route('storefront.favorites.toggle') : null;
     $low = $card->lowStock();
     $sold = $card->flash !== null ? $card->flashProgress() : null;
+    /* Sold bar (New In 1:27108): the flash sale's progress, else units sold against units left; hidden without data. */
+    $barPercent = $sold ?? ($card->stockLeft !== null && $card->soldCount > 0 ? (int) round($card->soldCount / ($card->soldCount + max(0, $card->stockLeft)) * 100) : null);
 @endphp
 <article {{ $attributes->class(['noir-wc mo-card', 'noir-wc-'.$size]) }} data-product="{{ $card->id }}">
     <div class="noir-wc-media mo-card-media">
@@ -49,9 +51,9 @@
             </div>
             @if ($card->summary)<p class="noir-wc-summary" dir="auto">{{ $card->summary }}</p>@endif
         </div>
-        @if ($bar && $sold !== null)
+        @if ($bar && $barPercent !== null)
             <div class="noir-wc-progress">
-                <span class="noir-wc-bar" data-progress="{{ $sold }}" style="--p: {{ $sold }}%" aria-hidden="true"><span></span></span>
+                <span class="noir-wc-bar" data-progress="{{ $barPercent }}" style="--p: {{ $barPercent }}%" aria-hidden="true"><span></span></span>
                 @if ($card->soldCount > 0)<span class="noir-wc-bar-note">{{ __st('elora.card.sold_count', ['count' => $card->soldCount]) }}</span>@endif
             </div>
         @endif

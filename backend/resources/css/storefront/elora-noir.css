@@ -57,7 +57,7 @@
 .noir-heading .elo-heading-title {
     font-size: 32px;
     font-weight: 500;
-    line-height: 1.2;
+    line-height: normal;
     color: #000;
 }
 
@@ -1035,9 +1035,8 @@ span.noir-cat-img,
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background:
-        repeating-radial-gradient(ellipse 90% 140% at 15% 130%, transparent 0 17px, #8a5a00 17px 19px),
-        repeating-radial-gradient(ellipse 80% 130% at 85% 140%, transparent 0 21px, #8a5a00 21px 23px);
+    /* Raster wave texture exported from node 1:27108 (736 x 920), 21% over the gold, multiplied. */
+    background: url('../../images/elora/noir/new-in-texture.webp') center bottom / cover no-repeat;
     mix-blend-mode: multiply;
     opacity: 0.21;
 }
@@ -1623,12 +1622,11 @@ span.noir-cat-img,
     --k: 1.1139;
 }
 
-.noir-wc-new .noir-wc-summary {
-    font-size: 19.6px;
-}
-
-.noir-wc-new .noir-wc-rating {
-    font-size: 19.6px;
+@media (min-width: 1024px) {
+    .noir-wc-new .noir-wc-summary,
+    .noir-wc-new .noir-wc-rating {
+        font-size: 19.6px;
+    }
 }
 
 @media (max-width: 1023px) {
@@ -1653,4 +1651,83 @@ span.noir-cat-img,
 
 @media (max-width: 1023px) {
     .noir-flash-big .v1-card-name { height: 18px; }
+}
+
+/* Phone Flash big card = node 1:24580: 158.5 x 239.4 (photo 137.7, body 101.7). */
+@media (max-width: 1023px) {
+    .noir-flash-big .v1-card {
+        height: 239.4px;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .noir-flash-big .v1-card-media {
+        height: 137.7px;
+    }
+
+    .noir-flash-big .v1-card-body {
+        height: 101.7px;
+        overflow: hidden;
+    }
+}
+
+@media (max-width: 1023px) {
+    .noir-flash-big .v1-card-row { height: 18px; }
+    .noir-flash-big .v1-card-weight { line-height: 18px; }
+}
+
+@media (max-width: 1023px) {
+    .noir-flash-big .v1-card-rating { height: 10px; line-height: 10px; }
+    .noir-flash-big .v1-card-rating .v1-stars svg { width: 8px; height: 8px; }
+    .noir-flash-big .v1-card-prices { height: 15px; line-height: 15px; }
+    .noir-flash-big .v1-card-head { gap: 3px; }
+    .noir-flash-big .v1-card-meta { gap: 2.5px; }
+}
+
+/* Best Seller fan card = 283.7 x 430 (1:27458), photo ~58% of the height. */
+@media (min-width: 1024px) {
+    .noir-fan .v1-card {
+        height: 318.3px;
+    }
+
+    .noir-fan .v1-card-media {
+        height: 185px;
+        overflow: hidden;
+    }
+
+    .noir-fan .v1-card-media > img {
+        height: 100%;
+        object-fit: contain;
+    }
+}
+
+/* Header labels (1:26979): #1B1B1B, tracking 0.5. */
+[data-theme-variant='3'] .v1-header-actions {
+    letter-spacing: 0.5px;
+}
+
+[data-theme-variant='3'] .v1-header-fav {
+    color: #1b1b1b;
+}
+
+/* "Ends in" label: vertical text that grows with the translation (Arabic is longer). */
+.noir-flash-ends,
+.noir-flash-ends {
+    display: block;
+    width: auto;
+    height: auto;
+    min-width: 32px;
+    min-height: 75px;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    text-align: center;
+    line-height: 32px;
+}
+
+@media (max-width: 1023px) {
+    .noir-flash-ends {
+        min-width: 18px;
+        min-height: 42px;
+        line-height: 18px;
+    }
 }
