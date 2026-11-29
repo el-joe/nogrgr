@@ -44,3 +44,5 @@ Hero carousels (dots/arrows) · Featured marquee strip · card-fan/coverflow bes
 2. Missing vendor-panel screens.
 3. **Native mobile app designs for 13 themes** (only mobile-web exists; Elora/Souqify mobile flows are a good base).
 4. Souqify footers show the Elora logo in Figma — **do not edit the Figma** (client rule: existing designs stay as is). In code, the storefront footer uses the tenant's own logo, so this has no effect on the build.
+
+- **Souqify additions** (our page "Storefront additions" 97:10147): Offers desktop 283:23155, empty 284:23764, motion note 284:24041, offer card 283:23154 (section 283:22847); static home hero single 285:23975 (art 2606x1200), double 285:24066 (1626x1200 + 932x1200) (section 285:23896).
