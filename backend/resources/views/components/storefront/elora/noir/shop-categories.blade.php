@@ -23,7 +23,7 @@
                         $columns[] = array_splice($rest, 0, $size(count($columns)));
                     }
                 @endphp
-                <div @class(['swiper noir-shop-rail', 'max-lg:hidden' => $name === 'desk', 'lg:hidden' => $name === 'phone'])
+                <div @class(['swiper noir-shop-rail', 'noir-shop-rail-'.$name])
                     data-rail='{"spaceBetween":{{ $name === 'desk' ? 16 : 12 }}}'>
                     <div class="swiper-wrapper" @if ($name === 'desk') data-reveal-stagger @endif>
                         @foreach ($columns as $column)

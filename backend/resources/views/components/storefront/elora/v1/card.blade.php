@@ -5,7 +5,7 @@
     "Recommended for You" band). The favourite heart appears on hover / focus only, so the
     resting card stays as designed. JS hooks: [data-add-to-cart], [data-favorite].
 --}}
-@props(['card', 'size' => 'card', 'delivery' => null, 'eager' => false, 'badges' => true])
+@props(['card', 'size' => 'card', 'delivery' => null, 'eager' => false, 'badges' => true, 'tight' => false])
 @php
     /** @var \App\Modules\Storefront\DTOs\Catalog\ProductCardData $card */
     $favoriteUrl = $size !== 'mini' && Route::has('storefront.favorites.toggle') ? route('storefront.favorites.toggle') : null;
@@ -52,7 +52,7 @@
                 <a href="{{ $card->url }}" class="v1-card-name" dir="auto" title="{{ $card->name }}">{{ $card->name }}</a>
                 @if ($card->weight)<span class="v1-card-weight" dir="ltr">{{ $card->weight }}</span>@endif
             </div>
-            <p class="v1-card-summary" dir="auto">{{ $card->summary }}</p>
+            @if (! $tight || $card->summary)<p class="v1-card-summary" dir="auto">{{ $card->summary }}</p>@endif
         </div>
         <div class="v1-card-meta">
             <div class="v1-card-rating">
@@ -66,6 +66,7 @@
                 @if ($card->discount)<span class="v1-card-off">{{ __st('elora.card.off', ['percent' => $card->discount]) }}</span>@endif
             </p>
         </div>
+        @if (! $tight || $low || ($card->inStock && $delivery))
         <p class="v1-card-line">
             @if ($low)
                 <span class="v1-card-low"><span class="v1-ico v1-ico-cart-low" aria-hidden="true"></span>{{ __st('elora.card.only_left', ['count' => $low]) }}</span>
@@ -73,5 +74,6 @@
                 <span class="v1-card-delivery"><span class="v1-ico v1-ico-delivery" aria-hidden="true"></span>{{ __st('elora.card.delivered_by', ['date' => $delivery]) }}</span>
             @endif
         </p>
+        @endif
     </div>
 </article>

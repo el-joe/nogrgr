@@ -488,8 +488,8 @@ span.noir-cat-img,
 /* ---------- Flash Sale (1:27037): mesh panel, big cards + middle column ---------- */
 .noir-flash {
     overflow: hidden;
-    /* Figma mesh-gradient shader (1:27037), pre-rendered once from its 4 x 4 colour points (decisions.md); the base gradient shows where the mesh does not reach. */
-    background: url('../../images/elora/noir/flash-mesh.webp') center / 100% 100% no-repeat, var(--elo-flash-bg);
+    /* Solid royal-blue base fill of node 1:27037 (#3949DB, #4D5FFF, #1F31C9); the mesh shader on top is not used (decisions.md #142). */
+    background: var(--elo-flash-bg);
 }
 
 .noir-flash-inner {
@@ -743,17 +743,23 @@ span.noir-cat-img,
 .noir-wc-media {
     position: relative;
     flex: none;
-    width: calc(var(--k) * 212px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    width: auto;
+    max-width: calc(var(--k) * 212px);
     background: #fff;
 }
 
 .noir-wc-new .noir-wc-media {
-    width: 216px;
+    max-width: 216px;
 }
 
 .noir-wc-img {
     display: block;
-    width: 100%;
+    width: auto;
+    max-width: 100%;
     height: 100%;
     object-fit: contain;
 }
@@ -997,7 +1003,7 @@ span.noir-cat-img,
     }
 
     .noir-wc-new .noir-wc-media {
-        width: 132px;
+        max-width: 132px;
     }
 
     .noir-wc-new .noir-wc-price {
@@ -1476,7 +1482,7 @@ span.noir-cat-img,
     border-radius: 11.27px;
 }
 
-.noir-wc-flash .noir-wc-media { width: 232.3px; }
+.noir-wc-flash .noir-wc-media { max-width: 232.3px; }
 .noir-wc-flash .noir-wc-heart { inset-block-start: 7.1px; inset-inline-start: 7.1px; width: 37.8px; height: 37.8px; }
 .noir-wc-flash .noir-wc-cart { inset-block-end: 5.9px; inset-inline-end: 7.1px; width: 67.3px; height: 53.1px; border-radius: 18.9px; font-size: 28px; }
 .noir-wc-flash .noir-wc-sold { font-size: 14.49px; letter-spacing: 0.52px; padding: 6.2px; border-radius: 0 8.28px 0 8.28px; }
@@ -1517,7 +1523,7 @@ span.noir-cat-img,
         border-radius: 6px;
     }
 
-    .noir-wc-flash .noir-wc-media { width: 124px; }
+    .noir-wc-flash .noir-wc-media { max-width: 123.7px; }
     .noir-wc-flash .noir-wc-heart { inset-block-start: 4px; inset-inline-start: 4px; width: 20px; height: 20px; }
     .noir-wc-flash .noir-wc-cart { inset-block-end: 3px; inset-inline-end: 4px; width: 36px; height: 28px; border-radius: 10px; font-size: 15px; }
     .noir-wc-flash .noir-wc-sold { font-size: 8px; padding: 3px; border-radius: 0 4.4px 0 4.4px; }
@@ -1575,4 +1581,58 @@ span.noir-cat-img,
     .noir-flash-big .v1-card-compare { font-size: 9px; }
     .noir-flash-big .v1-card-off,
     .noir-flash-big .v1-card-rating { font-size: 9.58px; }
+}
+
+/* Best Seller / Recommended weights are orange in the nodes (1:27458, 1:27200); price stays ink. */
+.noir-best .v1-card-weight,
+.noir-rec .v1-card-weight {
+    color: #ff4d00;
+}
+
+.noir-best .v1-card-price,
+.noir-rec .v1-card-price {
+    color: #121212;
+}
+
+/* Phone Best Seller (m 1:24825): navy gradient with the concentric light-blue rings at 20%. */
+@media (max-width: 1023px) {
+    .noir-best {
+        background:
+            repeating-radial-gradient(circle at 84% 136%, rgb(50 177 255 / 0) 0 34px, rgb(50 177 255 / 0.2) 34px 68px),
+            var(--elo-best-bg-m);
+    }
+}
+
+/* Swiper's own display is unlayered, so the desktop / phone mosaic switch is too. */
+.noir-shop-rail.noir-shop-rail-phone {
+    display: none;
+}
+
+@media (max-width: 1023px) {
+    .noir-shop-rail.noir-shop-rail-desk {
+        display: none;
+    }
+
+    .noir-shop-rail.noir-shop-rail-phone {
+        display: block;
+    }
+}
+
+/* New In (1:27108): exact type sizes. */
+.noir-wc-new {
+    --k: 1.1139;
+}
+
+.noir-wc-new .noir-wc-summary {
+    font-size: 19.6px;
+}
+
+.noir-wc-new .noir-wc-rating {
+    font-size: 19.6px;
+}
+
+@media (max-width: 1023px) {
+    .noir-wc-new {
+        --k: 0.66;
+    }
 }

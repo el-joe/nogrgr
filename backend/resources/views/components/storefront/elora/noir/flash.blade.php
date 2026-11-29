@@ -30,7 +30,7 @@
                         @foreach ($slides as [$kind, $cards])
                             @continue($cards === [])
                             @if ($kind === 'big')
-                                <div class="swiper-slide noir-flash-big"><x-sf::elora.product-card :card="$cards[0]" :badges="false" :delivery="$delivery" /></div>
+                                <div class="swiper-slide noir-flash-big"><x-sf::elora.product-card :card="$cards[0]" :badges="false" :delivery="$delivery" tight /></div>
                             @else
                                 <div class="swiper-slide noir-flash-mid">
                                     <div class="noir-flash-timer">

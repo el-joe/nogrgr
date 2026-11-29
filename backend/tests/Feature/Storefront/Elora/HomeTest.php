@@ -89,10 +89,9 @@ it('renders the Elora Noir home in the Figma section order with its phone header
 
     /* Figma 1:26978 order: hero, features, categories, flash, New In, Trending, (Shop by Category), Best Seller, Recommended. */
     $order = ['elo-hero-full', 'noir-features', 'noir-cats', 'noir-flash', 'noir-wide-new', 'noir-wide-trend', 'noir-best', 'noir-rec'];
-    $positions = array_map(static fn (string $class): int|false => strpos($html, 'class="'.$class) !== false ? strpos($html, 'class="'.$class) : strpos($html, $class.' '), $order);
-    $present = array_filter($positions, static fn ($position): bool => $position !== false);
-    expect($present)->toBe(array_values(array_filter($present)) === array_values($present) ? $present : [])
-        ->and(array_values($present))->toBe(collect($present)->sort()->values()->all());
+    $positions = array_values(array_filter(array_map(static fn (string $class): int|false => strpos($html, $class), $order), static fn ($position): bool => $position !== false));
+
+    expect($positions)->toBe(collect($positions)->sort()->values()->all());
 });
 
 it('draws no badge shelves on the Bloom home, only Best Seller then Recommended For You', function (): void {
