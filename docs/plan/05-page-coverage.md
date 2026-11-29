@@ -468,7 +468,7 @@
 | SF-ELO-002 | Home — Elora v2 (Theme #1) | `store.home` | | tenant.home (elora home-v2) | 1:26559, m 1:24137 | P7 | done |
 | SF-ELO-003 | Home — Elora v3 (Theme #2) | `store.home` | | tenant.home (elora home-v3) | 1:26978, m 1:24477 | P7 | done |
 | SF-ELO-004 | Home — Elora v4 (Theme #3) | `store.home` | | tenant.home (elora home-v4, coral/*; no badge shelves) | 1:27464, m 1:24870 | P7 | done — decision #143 |
-| SF-ELO-005 | Home — Elora v5 (Theme #4) | `store.home` | | tenant.home (elora home-v5) | 1:28050, m 1:25467 | P7 | done |
+| SF-ELO-005 | Home — Elora v5 (Theme #4) | `store.home` | | tenant.home (elora home-v5, breeze/*; no badge shelves) | 1:28050, m 1:25467 | P7 | done — decision #145 |
 | SF-ELO-006 | Home — Elora v6 (Theme #5) | `store.home` | | tenant.home (elora home-v6) | 1:28992, m 1:25994 | P7 | done |
 | SF-SQF-001 | Home — Souqify v1 (base) | `store.home` | flash countdown, deals | tenant.home (souqify home) | 1:72835, m 1:77852 | P7 | done |
 | SF-SQF-002 | Home — Souqify v2 (Theme #1) | `store.home` | | tenant.home (souqify home-v2) | 1:81585, m 1:78202 | P7 | done |

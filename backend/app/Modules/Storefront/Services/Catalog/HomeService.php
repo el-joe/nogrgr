@@ -103,7 +103,7 @@ class HomeService
      * photo of one of its products), the in-stock "Fast delivery" tab, the "delivered by" date
      * of the shopping country and the free-shipping weight of the bottom strip.
      *
-     * @return array{tiles: list<array{category: Category, image: string|null}>, fast: list<ProductCardData>, deliveryBy: string|null, freeShippingWeight: string|null, freeShippingAlways: bool}
+     * @return array{tiles: list<array{category: Category, image: string|null, count?: int}>, fast: list<ProductCardData>, deliveryBy: string|null, freeShippingWeight: string|null, freeShippingAlways: bool}
      */
     public function eloraBase(): array
     {
@@ -158,7 +158,7 @@ class HomeService
     }
 
     /**
-     * @return list<array{category: Category, image: string|null}>
+     * @return list<array{category: Category, image: string|null, count?: int}>
      */
     private function categoryTiles(): array
     {
@@ -176,28 +176,32 @@ class HomeService
 
         foreach ($categories as $category) {
             $image = $category->thumbnailUrl();
+            $ids = [$category->id => true];
+            $walk = [$category];
 
-            if ($image === null) {
-                $ids = [$category->id => true];
-                $walk = [$category];
-
-                while ($walk !== []) {
-                    foreach ($this->categories->children(array_pop($walk)) as $child) {
-                        $ids[$child->id] = true;
-                        $walk[] = $child;
-                    }
-                }
-
-                foreach ($entries as $entry) {
-                    if ($entry->image !== null && ! isset($used[$entry->image]) && array_intersect_key($ids, array_flip($entry->categoryIds)) !== []) {
-                        $image = $entry->image;
-                        $used[$image] = true;
-                        break;
-                    }
+            while ($walk !== []) {
+                foreach ($this->categories->children(array_pop($walk)) as $child) {
+                    $ids[$child->id] = true;
+                    $walk[] = $child;
                 }
             }
 
-            $tiles[] = ['category' => $category, 'image' => $image];
+            $count = 0;
+
+            foreach ($entries as $entry) {
+                if (array_intersect_key($ids, array_flip($entry->categoryIds)) === []) {
+                    continue;
+                }
+
+                $count++;
+
+                if ($image === null && $entry->image !== null && ! isset($used[$entry->image])) {
+                    $image = $entry->image;
+                    $used[$image] = true;
+                }
+            }
+
+            $tiles[] = ['category' => $category, 'image' => $image, 'count' => $count];
         }
 
         return $tiles;

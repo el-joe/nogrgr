@@ -40,6 +40,7 @@ it('renders every Elora home variant from the variant config', function (int $va
             2 => 'storefront::themes.elora.pages.home-v2',
             3 => 'storefront::themes.elora.pages.home-v3',
             4 => 'storefront::themes.elora.pages.home-v4',
+            5 => 'storefront::themes.elora.pages.home-v5',
             default => 'storefront::themes.elora.pages.home',
         })
         ->assertViewHas('variant', $variant)
@@ -47,9 +48,9 @@ it('renders every Elora home variant from the variant config', function (int $va
         ->assertSee('v1-card', false)
         ->assertSee('Desk Lamp')
         ->assertSee('data-rail', false)
-        ->assertSee($variant === 1 ? 'data-elo-tabs' : ($variant === 3 ? 'noir-features' : ($variant === 4 ? 'coral-features' : 'data-marquee')), false)
+        ->assertSee($variant === 1 ? 'data-elo-tabs' : ($variant === 3 ? 'noir-features' : ($variant === 4 ? 'coral-features' : ($variant === 5 ? 'brz-features' : 'data-marquee'))), false)
         ->assertSee('data-elo-menu-toggle', false)
-        ->assertSee($variant <= 4 ? 'v1-footer' : 'elo-footer', false)
+        ->assertSee($variant <= 5 ? 'v1-footer' : 'elo-footer', false)
         ->assertSee('v1-header-actions', false)
         ->assertSee($variant === 1 ? 'elo-mobile-nav' : 'elo-mobile-bar', false);
 })->with(range(1, EloraVariants::COUNT));

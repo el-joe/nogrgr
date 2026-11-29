@@ -32,6 +32,19 @@ export function initMarquee(element) {
     let last = performance.now();
     let width = track.getBoundingClientRect().width;
     let dragging = null;
+    let still = false;
+
+    /* fit = "static": nothing to scroll while the track fits its container. */
+    const settle = () => {
+        still = config.fit === 'static' && width <= element.clientWidth + 1;
+        clone.style.display = still ? 'none' : '';
+        element.toggleAttribute('data-still', still);
+
+        if (still) {
+            offset = 0;
+            lane.style.transform = '';
+        }
+    };
 
     const apply = () => {
         if (width > 0) {
@@ -45,7 +58,7 @@ export function initMarquee(element) {
         const elapsed = Math.min(64, now - last);
         last = now;
 
-        if (running && !dragging) {
+        if (running && !dragging && !still) {
             offset += (config.speed * elapsed) / 1000;
             apply();
         }
@@ -55,10 +68,14 @@ export function initMarquee(element) {
         }
     };
 
-    new ResizeObserver(() => (width = track.getBoundingClientRect().width)).observe(track);
+    new ResizeObserver(() => {
+        width = track.getBoundingClientRect().width;
+        settle();
+    }).observe(element);
+    settle();
 
     element.addEventListener('pointerdown', (event) => {
-        if (event.button !== 0 || event.target.closest('[data-motion-pause]')) {
+        if (still || event.button !== 0 || event.target.closest('[data-motion-pause]')) {
             return;
         }
 

@@ -207,9 +207,9 @@
     --elo-weight: #fe3a6a;
     --elo-see-all: #fe3a6a;
     --elo-features-bg: #fe3a6a;
-    --elo-flash-bg: radial-gradient(circle at 20% 30%, rgb(255 255 255 / 0.18) 0 2px, transparent 3px) 0 0 / 46px 46px, linear-gradient(180deg, #e0386a 0%, #cf2f5b 100%);
-    --elo-new-bg: linear-gradient(115deg, #ff7eb3 0%, #ffb36b 30%, #ffe66d 50%, #5ce1e6 75%, #ff5fa2 100%);
-    --elo-best-bg: linear-gradient(180deg, #ff6f9c 0%, #e8336b 100%);
+    --elo-flash-bg: #fe3a6a;
+    --elo-new-bg: #fe3a6a;
+    --elo-best-bg: #fe3a6a;
     --elo-section-ink: #121212;
     --elo-cta-bg: #fe3a6a;
     --elo-cta-ink: #ffffff;

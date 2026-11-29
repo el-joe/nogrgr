@@ -18,6 +18,7 @@ use Symfony\Component\Finder\Finder;
 $allowlist = [
     'resources/css/storefront/product-card-cover.css' => 'client 2026-11-28 (decisions #131 / #132): product CARD photos and category tiles of the Elora base theme fill the box',
     'resources/css/storefront/elora-noir.css' => 'client 2026-11-28 (decision #132): the Noir Shop-by-category photo tiles (.noir-shop-img) are category tiles of the Elora family and fill the tile like the base theme',
+    'resources/css/storefront/elora-breeze.css' => 'client 2026-11-29 (decision #132 pattern): the Breeze Shop-by-category photo tiles (.brz-shop-img) are category tiles of the Elora family and fill the tile',
     'resources/css/storefront/elora-coral.css' => 'client 2026-11-29 (decision #132 pattern): the Coral Shop-by-category photo tiles (.coral-shop-img) are category tiles of the Elora family and fill the tile',
 ];
 

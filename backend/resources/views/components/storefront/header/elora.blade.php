@@ -133,6 +133,22 @@
                 </div>
                 <x-sf::header.search variant="elora-mobile" class="coral-mhead-search" />
             </div>
+        @elseif ($home && $context->theme()->variant === 5)
+            {{-- Breeze phone (m 1:25484 / 1:25518): store logo + menu (categories) on the grey page, then the search pill and a round camera button. --}}
+            <div class="brz-mhead">
+                <div class="brz-mhead-row">
+                    <x-sf::logo tone="dark" size="lg" />
+                    @if (Route::has('storefront.categories.index'))
+                        <a href="{{ route('storefront.categories.index') }}" data-sheet-open="elo-cat-drawer" aria-haspopup="dialog" class="brz-mhead-menu" aria-label="{{ __st('shell.nav.categories') }}"><span class="nz-ico nz-ico-menu" aria-hidden="true"></span><span>{{ __st('elora.menu.label') }}</span></a>
+                    @endif
+                </div>
+                <div class="brz-mhead-bar">
+                    <x-sf::header.search variant="elora-mobile" class="brz-mhead-search" />
+                    @if (\App\Modules\Ai\Services\Tools\OpenAiTools::storefrontImageSearch())
+                        <button type="button" class="brz-mhead-cam mo-press" data-image-search-open aria-label="{{ __st('search.image.open') }}" title="{{ __st('search.image.open') }}"><span class="brz-ico brz-ico-camera" aria-hidden="true"></span></button>
+                    @endif
+                </div>
+            </div>
         @elseif ($home && $context->theme()->variant > 1)
             {{-- v2–v6 phone (m 1:24137 …): dark bar — menu (categories), store logo, white search pill. --}}
             <div class="bg-[#121212] px-4 pb-4 pt-4">

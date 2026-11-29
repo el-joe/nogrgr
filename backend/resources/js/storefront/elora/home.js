@@ -166,7 +166,26 @@ function initCopyCode(root) {
     });
 }
 
+/**
+ * Breeze flash sale: the arrow beside the countdown ([data-flash-next]) slides the rail that is on
+ * screen (the desktop rail or the phone rail) one step; it dims at the last slide.
+ */
+function initFlashNext(root) {
+    root.querySelectorAll('[data-flash-next]').forEach((button) => {
+        const section = button.closest('section');
+        const rails = () => [...section.querySelectorAll('.swiper')].filter((rail) => rail.offsetParent !== null && rail.swiper);
+
+        const sync = () => rails().forEach((rail) => button.classList.toggle('is-disabled', rail.swiper.isEnd));
+
+        button.addEventListener('click', () => {
+            rails().forEach((rail) => rail.swiper.slideNext());
+            window.setTimeout(sync, 650);
+        });
+    });
+}
+
 export function initEloraHome(root = document) {
+    initFlashNext(root);
     initCopyCode(root);
     initMegaMenu(root);
     initTabs(root);

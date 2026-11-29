@@ -27,6 +27,7 @@ return [
         'shop_by_category' => 'Shop by Category',
         'explore_all' => 'Explore all',
         'shop_now' => 'Shop now',
+        'items_count' => ':count items',
         'shop' => 'Shop',
         'promo_strip' => 'Great deals on every order — shop today\'s offers',
         'see_all_link' => 'See all',

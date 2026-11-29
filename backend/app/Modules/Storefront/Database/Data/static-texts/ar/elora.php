@@ -27,6 +27,7 @@ return [
         'shop_by_category' => 'تسوّق حسب القسم',
         'explore_all' => 'استكشف الكل',
         'shop_now' => 'تسوّق الآن',
+        'items_count' => ':count منتج',
         'shop' => 'تسوّق',
         'promo_strip' => 'عروض رائعة على كل طلب — تسوّق عروض اليوم',
         'see_all_link' => 'عرض الكل',
