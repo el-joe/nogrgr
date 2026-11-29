@@ -21,6 +21,7 @@
     $rate = $rate > 0 ? $rate : 1;
     $keep = array_filter([
         'q' => $query->term,
+        'flash_sale' => $query->saleKey,
         'sort' => $query->sort !== $kind->defaultSort() ? $query->sort->value : null,
         'period' => $kind === ListingKind::BestSelling && $query->period?->value !== 30 ? $query->period?->value : null,
     ]);

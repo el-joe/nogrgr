@@ -46,7 +46,7 @@ it('renders the Souqify listings with the filter sidebar, filter sheet and sort 
     'new in' => ['/new-in', 'storefront::themes.souqify.pages.listing'],
     'best selling' => ['/best-selling?period=7', 'storefront::themes.souqify.pages.listing'],
     'top rated' => ['/top-rated', 'storefront::themes.souqify.pages.listing'],
-    'offers' => ['/offers', 'storefront::themes.souqify.pages.listing'],
+    'offers' => ['/offers?sale=1', 'storefront::themes.souqify.pages.listing'],
     'search' => ['/search?q=lamp', 'storefront::themes.souqify.pages.listing'],
     'category' => ['/category/sq-gadgets', 'storefront::themes.souqify.pages.listing'],
 ]);

@@ -9,12 +9,12 @@ namespace App\Modules\Storefront\DTOs\Catalog;
  * `badge` = the product's own badge (assigned / auto-filled central badge); `ribbon` = the ONE corner label
  * (discount / flash first, then the badge; `ribbonKind` discount|flash|badge), decided per product.
  *
- * @property-read array{percentage: float, starts_at: string, ends_at: string}|null $flash
+ * @property-read array{key?: string, percentage: float, starts_at: string, ends_at: string}|null $flash
  */
 final readonly class ProductCardData
 {
     /**
-     * @param  array{percentage: float, starts_at: string, ends_at: string}|null  $flash
+     * @param  array{key?: string, percentage: float, starts_at: string, ends_at: string}|null  $flash
      */
     public function __construct(
         public int $id,

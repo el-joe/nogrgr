@@ -195,7 +195,7 @@ class ProductIndex
                     price: $priced['price'],
                     regular: $priced['regular'],
                     compare: $priced['compare'],
-                    flash: $flash !== null && $sale !== null ? ['percentage' => $flash->percentage, 'starts_at' => $sale->startsAt->toIso8601String(), 'ends_at' => $sale->endsAt->toIso8601String()] : null,
+                    flash: $flash !== null && $sale !== null ? ['key' => $sale->key(), 'percentage' => $flash->percentage, 'starts_at' => $sale->startsAt->toIso8601String(), 'ends_at' => $sale->endsAt->toIso8601String()] : null,
                     inStock: $priced['in_stock'],
                     hasVariants: count($priced['variants']) > 0,
                     categoryIds: [...$view->categoryIds, ...array_map(static fn (mixed $id): int => StoreOwnCategory::idFor((int) $id), $view->product->store_category_ids ?? [])],

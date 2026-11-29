@@ -10,6 +10,7 @@ import { initListing } from '../catalog/listing';
 import { initUi } from '../catalog/ui';
 import { initCommerce } from '../commerce/index.js';
 import { initSouqifyHome } from './home.js';
+import { initSouqifyOffers } from './offers.js';
 import { initSouqifyPages } from './pages.js';
 
 export function initSouqify() {
@@ -21,6 +22,7 @@ export function initSouqify() {
     initUi(document);
     initCommerce(document);
     initSouqifyHome(document);
+    initSouqifyOffers(document);
     initSouqifyPages(document);
 
     if (document.querySelector('[data-product-page]')) {

@@ -18,6 +18,11 @@ final readonly class ListingQuery
     public const PER_PAGE = 20;
 
     /**
+     * Query parameters that make a listing URL (the Souqify offers hub is the bare /offers).
+     */
+    public const PARAMS = ['view', 'q', 'page', 'per', 'sort', 'period', 'cat', 'price', 'min', 'max', 'rating', 'in_stock', 'out_of_stock', 'opt', 'added', 'discount', 'flash', 'flash_sale', 'sale', 'featured', 'fragment', 'ribbon'];
+
+    /**
      * Allowed ?per= sizes (home grids page by 15 = 5 × 3).
      */
     public const PAGE_SIZES = [10, 15, 20];
@@ -47,6 +52,7 @@ final readonly class ListingQuery
         public bool $outOfStockOnly = false,
         public ?string $minInput = null,
         public ?string $maxInput = null,
+        public ?string $saleKey = null,
     ) {}
 
     public static function fromRequest(Request $request, ListingKind $kind, int $perPage = self::PER_PAGE): self
@@ -103,6 +109,7 @@ final readonly class ListingQuery
             outOfStockOnly: ! $request->boolean('in_stock') && $request->boolean('out_of_stock'),
             minInput: $minInput,
             maxInput: $maxInput,
+            saleKey: preg_match('/^(central|vendor):\d{1,10}$/', (string) $request->string('flash_sale')) === 1 ? (string) $request->string('flash_sale') : null,
         );
     }
 

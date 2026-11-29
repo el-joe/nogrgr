@@ -17,7 +17,7 @@ final readonly class IndexEntry
      * @param  list<int>  $categoryIds
      * @param  list<int>  $badgeIds
      * @param  array<int, list<string>>  $options  attribute id => option names (variation filters)
-     * @param  array{percentage: float, starts_at: string, ends_at: string}|null  $flash
+     * @param  array{key?: string, percentage: float, starts_at: string, ends_at: string}|null  $flash
      */
     public function __construct(
         public int $id,

@@ -16,7 +16,7 @@
     Same JS hooks as every storefront card: [data-add-to-cart] (fly-to-cart), [data-favorite]
     (heart burst), hover image cross-fade (mo-card / data-hover-image).
 --}}
-@props(['card', 'variant' => 'card', 'eager' => false, 'rank' => null, 'tone' => 'orange', 'progress' => false])
+@props(['card', 'variant' => 'card', 'eager' => false, 'rank' => null, 'tone' => 'orange', 'progress' => false, 'offer' => null])
 @php
     /** @var \App\Modules\Storefront\DTOs\Catalog\ProductCardData $card */
     $favoriteUrl = Route::has('storefront.favorites.toggle') ? route('storefront.favorites.toggle') : null;
@@ -114,7 +114,7 @@
                     <svg class="sq-heart-icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path class="mo-heart-fill" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M10.517 17.342c-.284.1-.75.1-1.034 0C7.067 16.517 1.667 13.075 1.667 7.242c0-2.575 2.075-4.659 4.633-4.659 1.517 0 2.858.734 3.7 1.867.842-1.133 2.192-1.867 3.7-1.867 2.558 0 4.633 2.084 4.633 4.659 0 5.833-5.4 9.275-7.816 10.1Z"/></svg>
                 </button>
             @endif
-            @include('components.storefront.souqify.partials.card-cart', ['card' => $card, 'class' => 'sq-pc-cart'])
+            @include('components.storefront.souqify.partials.card-cart', ['card' => $card, 'class' => 'sq-pc-cart', 'picker' => $offer !== null])
             @if (! $wide)
                 @if (! $card->inStock)
                     <span class="sq-pc-strip sq-pc-strip-dark">{{ __st('catalog.card.out_of_stock') }}</span>
@@ -134,6 +134,15 @@
                 <a href="{{ $card->url }}" dir="auto" class="sq-pc-name" title="{{ $card->name }}">{{ $card->name }}</a>
                 @if ($card->weight)<span class="sq-pc-weight">{{ $card->weight }}</span>@endif
             </div>
+            @if ($offer && ! $wide)
+                {{-- Offers hub (283:23154): the sale's countdown strip, coloured per sale. --}}
+                <div @class(['sqo-strip sqo-strip-'.$offer['tone'], 'sqo-strip-long' => strtotime($offer['endsAt']) - time() >= 360000])>
+                    <span class="sqo-strip-label" dir="auto">{{ $offer['label'] }}</span>
+                    <span class="sqo-strip-clock" data-countdown="{{ $offer['endsAt'] }}" data-countdown-total data-countdown-label="{{ __st('catalog.card.ends_in') }}">
+                        <bdi><span data-unit="hours">00</span>{{ __st('souqify_offers.h') }}</bdi><i>:</i><bdi><span data-unit="minutes">00</span>{{ __st('souqify_offers.m') }}</bdi><i>:</i><bdi><span data-unit="seconds">00</span>{{ __st('souqify_offers.s') }}</bdi>
+                    </span>
+                </div>
+            @endif
             @if ($wide && $progress && $soldBar !== null)
                 <div class="grid gap-1">
                     <span class="sq-bar sq-bar-accent" data-progress="{{ $soldBar }}" aria-hidden="true"><span class="w-[var(--p,0%)]"></span></span>

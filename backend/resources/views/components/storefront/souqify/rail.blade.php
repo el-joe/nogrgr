@@ -4,7 +4,7 @@
     x-sf::souqify.product-card (variant card | wide | side); $rows > 1 stacks that many cards
     per slide (two-row / three-row rails of the Figma).
 --}}
-@props(['cards' => [], 'variant' => 'card', 'rows' => 1, 'slide' => null, 'label' => null, 'tone' => 'orange', 'progress' => false])
+@props(['cards' => [], 'variant' => 'card', 'rows' => 1, 'slide' => null, 'label' => null, 'tone' => 'orange', 'progress' => false, 'offer' => null, 'space' => 12])
 @php
     $slide ??= match ($variant) {
         'wide' => '!w-[300px] lg:!w-[448px]',
@@ -13,7 +13,7 @@
     };
     $groups = array_chunk($cards, max(1, (int) $rows));
     /* Gaps of the Figma rails: 12px on phones, 24px (cards) / 20px (wide / side) on desktop. */
-    $config = ['spaceBetween' => 12, 'breakpoints' => ['1024' => ['spaceBetween' => $variant === 'card' ? 24 : 20]]];
+    $config = ['spaceBetween' => $space, 'breakpoints' => ['1024' => ['spaceBetween' => $variant === 'card' ? 24 : 20]]];
 @endphp
 <div {{ $attributes->class(['sq-rail group/rail relative']) }}>
     <div class="swiper !overflow-visible" data-rail='@json($config)' @if ($label) aria-label="{{ $label }}" @endif>
@@ -22,7 +22,7 @@
                 <div class="swiper-slide !h-auto {{ $slide }}" data-reveal="fade-up">
                     <div @class(['grid h-full gap-4 max-lg:gap-3', 'content-start' => count($group) > 1])>
                         @foreach ($group as $card)
-                            <x-sf::souqify.product-card :card="$card" :variant="$variant" :tone="$tone" :progress="$progress" :eager="$index < 2" class="h-full" />
+                            <x-sf::souqify.product-card :card="$card" :variant="$variant" :tone="$tone" :progress="$progress" :offer="$offer" :eager="$index < 2" class="h-full" />
                         @endforeach
                     </div>
                 </div>

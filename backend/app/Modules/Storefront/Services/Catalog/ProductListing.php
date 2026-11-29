@@ -86,6 +86,19 @@ class ProductListing
     }
 
     /**
+     * Products whose best live discount is this flash sale ("source:id"), in stock and best sellers first.
+     *
+     * @return list<IndexEntry>
+     */
+    public function inSale(string $saleKey, int $limit): array
+    {
+        $entries = array_values(array_filter($this->index->entries(), static fn (IndexEntry $entry): bool => ($entry->flash['key'] ?? null) === $saleKey));
+        usort($entries, static fn (IndexEntry $a, IndexEntry $b): int => [! $a->inStock, -$a->soldCount, $a->id] <=> [! $b->inStock, -$b->soldCount, $b->id]);
+
+        return array_slice($entries, 0, $limit);
+    }
+
+    /**
      * Clearance: biggest list-price discounts that are not flash sales.
      *
      * @return list<IndexEntry>
@@ -174,6 +187,10 @@ class ProductListing
         }
 
         if ($query->flashOnly && $entry->flash === null) {
+            return false;
+        }
+
+        if ($query->saleKey !== null && ($entry->flash['key'] ?? null) !== $query->saleKey) {
             return false;
         }
 
