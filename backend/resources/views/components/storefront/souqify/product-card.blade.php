@@ -1,5 +1,6 @@
 {{--
-    Souqify product card (Figma "Souqify Variants": Deal Card 1:80148, SideProductCard 1:74511,
+    Souqify product card; every photo box is square and the home photo fills it (#146).
+    (Figma "Souqify Variants": Deal Card 1:80148, SideProductCard 1:74511,
     wide card 1:76304, featured deal 1:72886).
       variant="card"  vertical: tall image (badge ribbon top-start, heart top-end, cart button
                       bottom-end, red "Only N left - Hurry up" / yellow star-seller strip),
@@ -24,6 +25,11 @@
     $tag = $card->badge ?? ($rank ? __st('catalog.card.rank', ['rank' => $rank]) : ($card->flash !== null ? __st('souqify.card.flash') : null));
     $chip = $card->discount === null ? null : ($card->discount >= 50 ? 'sq-chip-red' : ($card->discount >= 30 ? 'sq-chip-yellow' : 'sq-chip-orange'));
     $endsAt = $card->flash['ends_at'] ?? null;
+    /* "Delivered by …" strip of the v1 Deal Card (1:80154); resolved once per page. */
+    $delivery = $variant === 'card' && app(\App\Modules\Storefront\Services\StorefrontContext::class)->theme()->variant <= 1
+        ? once(static fn (): ?string => app(\App\Modules\Storefront\Services\Catalog\HomeService::class)->deliveryBy())
+        : null;
+    $bullets = $variant === 'deal' && $card->summary ? array_slice(array_values(array_filter(array_map('trim', preg_split('/\R+|(?<=[.!?])\s+/u', strip_tags($card->summary)) ?: []))), 0, 4) : [];
     $soldBar = $sold ?? ($card->soldCount > 0 && $card->stockLeft !== null ? (int) round($card->soldCount / max(1, $card->soldCount + $card->stockLeft) * 100) : null);
 @endphp
 @if ($variant === 'side' || $variant === 'deal')
@@ -31,7 +37,7 @@
     <article {{ $attributes->class(['sq-side mo-card', 'sq-side-deal' => $deal, 'sq-side-accent' => $tone === 'accent']) }} data-product="{{ $card->id }}">
         <div class="sq-side-media mo-card-media">
             @if ($card->image)
-                <img src="{{ $card->image }}" alt="{{ $card->name }}" width="{{ $deal ? 328 : 176 }}" height="{{ $deal ? 195 : 176 }}" class="size-full object-contain bg-media" loading="{{ $eager ? 'eager' : 'lazy' }}" decoding="async" data-fly-image>
+                <img src="{{ $card->image }}" alt="{{ $card->name }}" width="{{ $deal ? 328 : 176 }}" height="{{ $deal ? 328 : 176 }}" loading="{{ $eager ? 'eager' : 'lazy' }}" decoding="async" data-fly-image>
                 @if ($card->image2)
                     <img src="{{ $card->image2 }}" alt="" width="176" height="176" loading="lazy" decoding="async" aria-hidden="true" data-hover-image>
                 @endif
@@ -43,15 +49,13 @@
             @elseif ($card->discount)
                 <span class="sq-side-off">-{{ $card->discount }}%</span>
             @endif
-            @unless ($deal)
-                @include('components.storefront.souqify.partials.card-cart', ['card' => $card, 'class' => 'sq-side-cart', 'size' => 24])
-            @endunless
+            @include('components.storefront.souqify.partials.card-cart', ['card' => $card, 'class' => $deal ? 'sq-side-cart sq-side-quick' : 'sq-side-cart'])
             @unless ($card->inStock)
                 <span class="absolute inset-x-0 bottom-0 bg-black/70 py-1 text-center text-xs text-white">{{ __st('catalog.card.out_of_stock') }}</span>
             @endunless
         </div>
         <div class="sq-side-body">
-            <a href="{{ $card->url }}" class="sq-side-name" title="{{ $card->name }}">{{ $card->name }}</a>
+            <a href="{{ $card->url }}" dir="auto" class="sq-side-name" title="{{ $card->name }}">{{ $card->name }}</a>
             <p class="flex flex-wrap items-baseline gap-x-1 whitespace-nowrap">
                 <span class="sq-side-price"><span class="sr-only">{{ __st('catalog.card.now') }}</span>{{ $card->price }}</span>
                 @if ($card->compare)<span class="text-xs tracking-[0.5px] text-[#99a1af] line-through"><span class="sr-only">{{ __st('catalog.card.was') }}</span>{{ $card->compare }}</span>@endif
@@ -60,6 +64,11 @@
                 <x-sf::stars :rating="$card->rating" :size="$deal ? 14 : 12" />
                 @if ($card->reviewCount > 0)<span class="text-xs text-[#6a7282]">({{ $card->reviewCount }})</span>@endif
             </div>
+            @if ($bullets !== [])
+                <ul class="sq-side-bullets">
+                    @foreach ($bullets as $bullet)<li>{{ $bullet }}</li>@endforeach
+                </ul>
+            @endif
             @if ($soldBar !== null || $low)
                 <div class="grid gap-0.5">
                     <span class="sq-bar" data-progress="{{ $soldBar ?? 0 }}" aria-hidden="true"><span class="w-[var(--p,0%)]"></span></span>
@@ -71,14 +80,11 @@
             @endif
             @if ($endsAt)
                 <div class="flex items-center justify-between gap-2">
-                    <span class="text-base font-medium text-[#242424] max-lg:sr-only">{{ __st('souqify.card.deal_ends') }}</span>
-                    <p class="sq-side-clock" data-countdown="{{ $endsAt }}" data-countdown-label="{{ __st('catalog.card.ends_in') }}">
+                    <span class="sq-side-ends">{{ __st('souqify.card.deal_ends') }}</span>
+                    <p class="sq-side-clock" dir="ltr" data-countdown="{{ $endsAt }}" data-countdown-label="{{ __st('catalog.card.ends_in') }}">
                         <span><span data-unit="hours">00</span> :</span><span><span data-unit="minutes">00</span> :</span><span data-unit="seconds">00</span>
                     </p>
                 </div>
-            @endif
-            @if ($deal)
-                @include('components.storefront.souqify.partials.card-cart', ['card' => $card, 'class' => 'sq-side-cart', 'size' => 24])
             @endif
         </div>
     </article>
@@ -87,9 +93,9 @@
     <article {{ $attributes->class(['sq-pc mo-card', 'sq-pc-wide' => $wide]) }} data-product="{{ $card->id }}">
         <div class="sq-pc-media mo-card-media">
             @if ($card->image)
-                <img src="{{ $card->image }}" alt="{{ $card->name }}" width="{{ $wide ? 140 : 394 }}" height="{{ $wide ? 140 : 451 }}" class="size-full object-contain bg-media" loading="{{ $eager ? 'eager' : 'lazy' }}" @if ($eager) fetchpriority="high" @endif decoding="async" data-fly-image>
+                <img src="{{ $card->image }}" alt="{{ $card->name }}" width="{{ $wide ? 140 : 394 }}" height="{{ $wide ? 140 : 394 }}" loading="{{ $eager ? 'eager' : 'lazy' }}" @if ($eager) fetchpriority="high" @endif decoding="async" data-fly-image>
                 @if ($card->image2)
-                    <img src="{{ $card->image2 }}" alt="" width="{{ $wide ? 140 : 394 }}" height="{{ $wide ? 140 : 451 }}" loading="lazy" decoding="async" aria-hidden="true" data-hover-image>
+                    <img src="{{ $card->image2 }}" alt="" width="{{ $wide ? 140 : 394 }}" height="{{ $wide ? 140 : 394 }}" loading="lazy" decoding="async" aria-hidden="true" data-hover-image>
                 @endif
             @else
                 <span class="grid size-full place-items-center text-sf-muted" data-fly-image><x-ui::icon name="image" :size="40" /></span>
@@ -105,15 +111,17 @@
             @endif
             @if ($favoriteUrl)
                 <button type="button" class="sq-pc-heart" data-favorite data-favorite-url="{{ $favoriteUrl }}" data-product-id="{{ $card->id }}" aria-pressed="{{ $card->favorited ? 'true' : 'false' }}" aria-label="{{ __st('souqify.card.favorite', ['name' => $card->name]) }}">
-                    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path class="mo-heart-fill" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12.6 20.3a1.3 1.3 0 0 1-1.2 0C8.7 18.9 3 15.3 3 9.6A4.9 4.9 0 0 1 7.9 4.7c1.7 0 3.2.8 4.1 2.1a4.9 4.9 0 0 1 4.1-2.1A4.9 4.9 0 0 1 21 9.6c0 5.7-5.7 9.3-8.4 10.7Z"/></svg>
+                    <svg class="sq-heart-icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path class="mo-heart-fill" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M10.517 17.342c-.284.1-.75.1-1.034 0C7.067 16.517 1.667 13.075 1.667 7.242c0-2.575 2.075-4.659 4.633-4.659 1.517 0 2.858.734 3.7 1.867.842-1.133 2.192-1.867 3.7-1.867 2.558 0 4.633 2.084 4.633 4.659 0 5.833-5.4 9.275-7.816 10.1Z"/></svg>
                 </button>
             @endif
-            @include('components.storefront.souqify.partials.card-cart', ['card' => $card, 'class' => 'sq-pc-cart', 'size' => $wide ? 20 : 30])
+            @include('components.storefront.souqify.partials.card-cart', ['card' => $card, 'class' => 'sq-pc-cart'])
             @if (! $wide)
                 @if (! $card->inStock)
                     <span class="sq-pc-strip sq-pc-strip-dark">{{ __st('catalog.card.out_of_stock') }}</span>
                 @elseif ($low)
-                    <span class="sq-pc-strip sq-pc-strip-red"><x-ui::icon name="cart" :size="16" />{{ __st('souqify.card.hurry', ['count' => $low]) }}</span>
+                    <span class="sq-pc-strip sq-pc-strip-red"><span class="sq-ico sq-ico-cart-x" aria-hidden="true"></span>{{ __st('souqify.card.hurry', ['count' => $low]) }}</span>
+                @elseif ($delivery)
+                    <span class="sq-pc-strip sq-pc-strip-yellow"><span class="sq-ico sq-ico-truck" aria-hidden="true"></span>{{ __st('elora.card.delivered_by', ['date' => $delivery]) }}</span>
                 @elseif ($card->starSeller)
                     <span class="sq-pc-strip sq-pc-strip-yellow"><x-ui::icon name="award" :size="16" />{{ __st('catalog.card.star_seller') }}</span>
                 @endif
@@ -123,7 +131,7 @@
         </div>
         <div class="sq-pc-body">
             <div class="flex min-w-0 items-start justify-between gap-2">
-                <a href="{{ $card->url }}" class="sq-pc-name" title="{{ $card->name }}">{{ $card->name }}</a>
+                <a href="{{ $card->url }}" dir="auto" class="sq-pc-name" title="{{ $card->name }}">{{ $card->name }}</a>
                 @if ($card->weight)<span class="sq-pc-weight">{{ $card->weight }}</span>@endif
             </div>
             @if ($wide && $progress && $soldBar !== null)

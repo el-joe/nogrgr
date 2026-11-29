@@ -16,6 +16,6 @@
         <h2 @if ($id) id="{{ $id }}" @endif class="sq-heading-title">{{ $title }}</h2>
     @endif
     @if ($more && ! $center)
-        <a href="{{ $more }}" class="sq-see-all">{{ $v1 ? __st('souqify.home.view_all') : __st('souqify.home.see_all') }}@if ($v1)<x-ui::icon name="arrow-right" :size="16" class="rtl:-scale-x-100" />@endif</a>
+        <a href="{{ $more }}" class="sq-see-all">{{ $v1 ? __st('souqify.home.view_all') : __st('souqify.home.see_all') }}@if ($v1)<span class="sq-ico sq-ico-arrow rtl:-scale-x-100" aria-hidden="true"></span>@endif</a>
     @endif
 </div>

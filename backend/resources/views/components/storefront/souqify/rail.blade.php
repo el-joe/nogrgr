@@ -12,9 +12,11 @@
         default => 'sq-rail-slide',
     };
     $groups = array_chunk($cards, max(1, (int) $rows));
+    /* Gaps of the Figma rails: 12px on phones, 24px (cards) / 20px (wide / side) on desktop. */
+    $config = ['spaceBetween' => 12, 'breakpoints' => ['1024' => ['spaceBetween' => $variant === 'card' ? 24 : 20]]];
 @endphp
 <div {{ $attributes->class(['sq-rail group/rail relative']) }}>
-    <div class="swiper !overflow-visible" data-rail='{"spaceBetween":{{ $variant === 'card' ? 24 : 20 }}}' @if ($label) aria-label="{{ $label }}" @endif>
+    <div class="swiper !overflow-visible" data-rail='@json($config)' @if ($label) aria-label="{{ $label }}" @endif>
         <div class="swiper-wrapper">
             @foreach ($groups as $index => $group)
                 <div class="swiper-slide !h-auto {{ $slide }}" data-reveal="fade-up">

@@ -6,6 +6,8 @@
  * Rails, hero, spotlight sliders, marquee, countdowns and reveals come from core/motion via
  * data-* attributes (no per-theme copies).
  */
+import { initAutoMore } from '../catalog/auto-more';
+
 function initMegaMenu(root) {
     const bar = root.querySelector('[data-sq-menu]');
     const toggle = bar?.querySelector('[data-sq-menu-toggle]');
@@ -54,4 +56,5 @@ function initMegaMenu(root) {
 
 export function initSouqifyHome(root = document) {
     initMegaMenu(root);
+    initAutoMore(root);
 }

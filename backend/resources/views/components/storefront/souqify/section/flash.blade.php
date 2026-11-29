@@ -21,13 +21,13 @@
     <section @class(['sq-flash', 'sq-flash-'.$style]) aria-labelledby="sq-flash-title">
         @if ($style === 'deck')
             <div class="sq-hwrap">
-                <div class="mb-9 flex flex-wrap items-center justify-between gap-6 max-lg:mb-4 max-lg:gap-2" data-reveal="fade-up">
-                    <div class="flex flex-wrap items-center gap-7 max-lg:gap-3">
+                <div class="sq-flash-head" data-reveal="fade-up">
+                    <div class="flex min-w-0 items-center gap-7 max-lg:flex-wrap max-lg:gap-3">
                         <h2 id="sq-flash-title" class="sq-flash-title">{{ $title }}</h2>
                         <span class="text-5xl font-medium text-[#242424] max-lg:hidden">{{ __st('souqify.flash.ends_in') }}</span>
                         <x-sf::souqify.countdown :ends-at="$sale->endsAt" style="boxes" labels />
                     </div>
-                    @if ($more)<a href="{{ $more }}" class="sq-see-all sq-see-all-lg">{{ __st('souqify.home.view_all') }}<x-ui::icon name="arrow-right" :size="20" class="rtl:-scale-x-100" /></a>@endif
+                    @if ($more)<a href="{{ $more }}" class="sq-see-all sq-see-all-lg">{{ __st('souqify.home.view_all') }}<span class="sq-ico sq-ico-arrow rtl:-scale-x-100" aria-hidden="true"></span></a>@endif
                 </div>
                 @php
                     $featured = $deals[0];
@@ -43,7 +43,7 @@
                         @foreach ($end as $card)<x-sf::souqify.product-card :card="$card" variant="side" data-reveal="fade-up" />@endforeach
                     </div>
                 </div>
-                <x-sf::souqify.rail :cards="$deals" variant="side" :label="$title" class="lg:hidden" />
+                <x-sf::souqify.rail :cards="$deals" variant="side" :rows="2" :label="$title" class="lg:hidden" />
             </div>
         @elseif ($style === 'rail' || $style === 'cards')
             <div class="sq-hwrap">

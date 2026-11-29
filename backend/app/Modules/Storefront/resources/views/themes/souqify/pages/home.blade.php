@@ -18,9 +18,7 @@
         'offers' => $offers ?? [],
         'deals' => $deals,
     ];
-    $sideBanners = $variant <= 1 ? array_slice($promo, 0, 2) : [];
-    $promoBanners = $variant <= 1 ? array_slice($promo, 2) : [];
-    $empty = $hero === [] && $deals === [] && $best->isEmpty() && ($newRail ?? []) === [] && ($categories ?? []) === [];
+    $empty = $hero === [] && $deals === [] && $best->isEmpty() && ($newRail ?? []) === [] && ($categories ?? []) === [] && ($recommendedPage ?? []) === [];
 @endphp
 <x-sf::layout :seo="$seo" nav="home" page="home" class="sq-home">
     <h1 class="sr-only">{{ $store }}</h1>
@@ -67,13 +65,8 @@
                 @case('best')
                     <x-sf::souqify.section.best :cards="$section['cards'] ?? $rails[$section['data']]" :section="$section" />
                     @break
-                @case('badges')
-                    @foreach ($badges as $shelf)
-                        <x-sf::souqify.section.rail :cards="$shelf['cards']" :section="['title_text' => $shelf['name'], 'more' => null]" />
-                    @endforeach
-                    @break
                 @case('recommended')
-                    <x-sf::souqify.section.recommended :rows="$recommended" :style="$section['style']" />
+                    <x-sf::souqify.section.recommended :cards="$recommendedPage ?? []" :next="$recommendedNext ?? null" />
                     @break
             @endswitch
         @endforeach

@@ -16,8 +16,8 @@
                 <div class="mb-4 flex items-center justify-between gap-4" data-reveal="fade-up">
                     <h2 id="sq-cats-title" class="text-lg font-medium text-[#1b1b1b] max-lg:text-base">{{ __st('souqify.home.browse_categories') }}</h2>
                     <div class="flex gap-2">
-                        <button type="button" class="sq-mini-btn mo-press" data-motion-prev aria-label="{{ __st('catalog.rail.previous') }}"><x-ui::icon name="chevron-left" :size="14" class="rtl:-scale-x-100" /></button>
-                        <button type="button" class="sq-mini-btn mo-press" data-motion-next aria-label="{{ __st('catalog.rail.next') }}"><x-ui::icon name="chevron-right" :size="14" class="rtl:-scale-x-100" /></button>
+                        <button type="button" class="sq-mini-btn mo-press" data-motion-prev aria-label="{{ __st('catalog.rail.previous') }}"><span class="sq-ico sq-ico-prev rtl:-scale-x-100" aria-hidden="true"></span></button>
+                        <button type="button" class="sq-mini-btn mo-press" data-motion-next aria-label="{{ __st('catalog.rail.next') }}"><span class="sq-ico sq-ico-next rtl:-scale-x-100" aria-hidden="true"></span></button>
                     </div>
                 </div>
             @else
@@ -30,7 +30,7 @@
                             <a href="{{ route('storefront.category', $category->slug) }}" class="sq-hcat group">
                                 <span class="sq-hcat-art">
                                     @if ($style !== 'squares')<span class="sq-hcat-shape" aria-hidden="true"></span>@endif
-                                    <span class="sq-hcat-img"><x-sf::category-image :category="$category" :size="132" class="size-full object-contain bg-media transition duration-500 group-hover:scale-110" /></span>
+                                    <span class="sq-hcat-img"><x-sf::category-image :category="$category" :size="132" class="sq-fill transition duration-500 group-hover:scale-110" /></span>
                                 </span>
                                 <span class="sq-hcat-name">{{ $category->name }}</span>
                             </a>
