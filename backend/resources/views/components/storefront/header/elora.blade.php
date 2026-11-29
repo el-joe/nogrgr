@@ -116,6 +116,23 @@
                 </div>
                 <x-sf::header.search variant="elora-mobile" class="noir-mhead-search" />
             </div>
+        @elseif ($home && $context->theme()->variant === 4)
+            {{-- Coral phone (m 1:24870): avatar, greeting + delivery place and the menu (categories) at the end; the search pill (m 1:24916) straddles the hero. --}}
+            <div class="coral-mhead">
+                <div class="coral-mhead-row">
+                    <span class="coral-mhead-avatar" aria-hidden="true"><x-ui::icon name="user" :size="22" /></span>
+                    <div class="min-w-0 flex-1">
+                        <p class="coral-mhead-hi truncate">{{ $customer ? __st('elora.mobile.hi', ['name' => \Illuminate\Support\Str::of((string) $customer->name)->before(' ')]) : __st('shell.welcome') }} <span aria-hidden="true">&#128075;</span></p>
+                        <button type="button" data-sheet-open="sf-preferences" class="coral-mhead-place" aria-haspopup="dialog">
+                            <span class="truncate">{{ $context->country()?->name ? __st('elora.mobile.deliver_to', ['place' => $context->country()->name]) : __st('shell.preferences.title') }}</span><span class="v1-mhead-pin" aria-hidden="true"></span>
+                        </button>
+                    </div>
+                    @if (Route::has('storefront.categories.index'))
+                        <a href="{{ route('storefront.categories.index') }}" data-sheet-open="elo-cat-drawer" aria-haspopup="dialog" class="coral-mhead-menu" aria-label="{{ __st('shell.nav.categories') }}"><span class="nz-ico nz-ico-menu" aria-hidden="true"></span><span>{{ __st('elora.menu.label') }}</span></a>
+                    @endif
+                </div>
+                <x-sf::header.search variant="elora-mobile" class="coral-mhead-search" />
+            </div>
         @elseif ($home && $context->theme()->variant > 1)
             {{-- v2–v6 phone (m 1:24137 …): dark bar — menu (categories), store logo, white search pill. --}}
             <div class="bg-[#121212] px-4 pb-4 pt-4">

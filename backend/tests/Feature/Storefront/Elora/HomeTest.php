@@ -39,6 +39,7 @@ it('renders every Elora home variant from the variant config', function (int $va
             1 => 'storefront::themes.elora.pages.home-v1',
             2 => 'storefront::themes.elora.pages.home-v2',
             3 => 'storefront::themes.elora.pages.home-v3',
+            4 => 'storefront::themes.elora.pages.home-v4',
             default => 'storefront::themes.elora.pages.home',
         })
         ->assertViewHas('variant', $variant)
@@ -46,9 +47,9 @@ it('renders every Elora home variant from the variant config', function (int $va
         ->assertSee('v1-card', false)
         ->assertSee('Desk Lamp')
         ->assertSee('data-rail', false)
-        ->assertSee($variant === 1 ? 'data-elo-tabs' : ($variant === 3 ? 'noir-features' : 'data-marquee'), false)
+        ->assertSee($variant === 1 ? 'data-elo-tabs' : ($variant === 3 ? 'noir-features' : ($variant === 4 ? 'coral-features' : 'data-marquee')), false)
         ->assertSee('data-elo-menu-toggle', false)
-        ->assertSee($variant <= 3 ? 'v1-footer' : 'elo-footer', false)
+        ->assertSee($variant <= 4 ? 'v1-footer' : 'elo-footer', false)
         ->assertSee('v1-header-actions', false)
         ->assertSee($variant === 1 ? 'elo-mobile-nav' : 'elo-mobile-bar', false);
 })->with(range(1, EloraVariants::COUNT));
@@ -94,6 +95,35 @@ it('renders the Elora Noir home in the Figma section order with its phone header
     expect($positions)->toBe(collect($positions)->sort()->values()->all());
 });
 
+it('renders the Elora Coral home in the Figma section order with its phone header and footer and no badge shelves', function (): void {
+    $badge = ProductBadge::factory()->create(['name' => ['en' => 'Hot Deal', 'ar' => 'عرض ساخن'], 'is_active' => true]);
+    $this->shop->tenant->run(function () use ($badge): void {
+        $this->shop->own->forceFill(['badge_ids' => [$badge->id]])->save();
+        app(StoreThemeService::class)->activate('elora-4');
+    });
+    tenancy()->end();
+
+    $html = $this->withSession($this->sa)->get(($this->url)('/'))
+        ->assertOk()
+        ->assertViewIs('storefront::themes.elora.pages.home-v4')
+        ->assertSee('coral-home', false)
+        ->assertSee('id="bloom-rec-grid"', false)
+        ->assertViewHas('recommendedPage')
+        ->assertSee('coral-mhead', false)
+        ->assertSee('v1-footer', false)
+        ->assertSee('data-sheet-open="elo-cat-drawer"', false)
+        ->assertDontSee('elo-footer', false)
+        ->assertDontSee('noir-home', false)
+        ->assertDontSee('aria-label="Hot Deal"', false)
+        ->getContent();
+
+    /* Figma 1:27464 order: hero, features, categories, flash, New In, Trending, Shop by Category, Best Seller, Recommended. */
+    $order = ['elo-hero-full', 'coral-features', 'coral-cats', 'coral-flash', 'coral-new', 'coral-trend', 'coral-shop', 'coral-best', 'bloom-rec'];
+    $positions = array_values(array_filter(array_map(static fn (string $class): int|false => strpos($html, 'class="'.$class) !== false ? strpos($html, 'class="'.$class) : strpos($html, $class), $order), static fn ($position): bool => $position !== false));
+
+    expect($positions)->toBe(collect($positions)->sort()->values()->all());
+});
+
 it('pages the Recommended For You grid of Bloom and Noir on scroll (home.tab fragments)', function (int $variant): void {
     $this->shop->tenant->run(fn () => app(StoreThemeService::class)->activate('elora-'.$variant));
     tenancy()->end();
@@ -103,7 +133,7 @@ it('pages the Recommended For You grid of Bloom and Noir on scroll (home.tab fra
         ->assertViewHas('recommendedPage');
     expect($home->viewData('recommendedPage'))->not->toBeEmpty();
 
-    $first = $this->withSession($this->sa)->getJson(($this->url)('/home/tab/recommended?page=1'.($variant === 3 ? '&badges=0' : '')))
+    $first = $this->withSession($this->sa)->getJson(($this->url)('/home/tab/recommended?page=1'.(in_array($variant, [3, 4], true) ? '&badges=0' : '')))
         ->assertOk()
         ->assertJsonStructure(['html', 'next_url', 'total', 'page'])
         ->assertJsonPath('page', 1);
@@ -116,7 +146,7 @@ it('pages the Recommended For You grid of Bloom and Noir on scroll (home.tab fra
 
     /* Only this store's products (tenant scope): the fixture's own catalogue. */
     $this->withSession($this->sa)->getJson(($this->url)('/home/tab/no-such-tab'))->assertNotFound();
-})->with([2, 3]);
+})->with([2, 3, 4]);
 
 it('draws no badge shelves on the Bloom home, only Best Seller then Recommended For You', function (): void {
     $badge = ProductBadge::factory()->create(['name' => ['en' => 'Hot Deal', 'ar' => 'عرض ساخن'], 'is_active' => true]);

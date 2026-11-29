@@ -187,8 +187,9 @@
     --elo-see-all: #019842;
     --elo-features-bg: #019842;
     --elo-flash-bg: repeating-linear-gradient(135deg, #019842 0 56px, #0fa24d 56px 112px);
-    --elo-new-bg: #f6e8a4;
-    --elo-best-bg: #f6e8a4;
+    --elo-new-bg: #f5e79c;
+    --elo-best-bg: #ffd428;
+    --elo-best-bg-m: linear-gradient(270deg, #1c8b4c 0%, #1c8b4c 35%, #0dd061 50%, #1c8b4c 65%, #1c8b4c 100%);
     --elo-cta-bg: #ffffff;
     --elo-cta-ink: #019842;
     --elo-tag-bg: #019842;

@@ -1,0 +1,862 @@
+/*
+ * Elora Coral (theme elora-4) — pixel layer of Figma "Elora Variants" Theme #3: home 1:27464 /
+ * phone m 1:24870, the shared Elora navbar and the Footer component. Scoped to .coral-* classes
+ * (home-v4 / elora/coral/*) and [data-theme-variant='4'], so the other variants are untouched.
+ * Colours come from the variant tokens (tokens/storefront-elora.css, [data-theme-variant='4']).
+ * Swiper sets its own (unlayered) slide sizes, so these rules are unlayered too. Wide cards are
+ * the shared elora/noir/card ("noir-wc") at the Coral sizes; all their numbers scale from --s.
+ */
+
+/* ---------- Heading: title 32 / see all 20 (phone 18 / 12) ---------- */
+.coral-home .coral-heading {
+    min-height: 40px;
+}
+
+.coral-home .elo-see-all {
+    font-size: 20px;
+    letter-spacing: 0.5px;
+    line-height: 1.5;
+}
+
+/* ---------- Hero: 529 tall (phone 238), accent fade at the start, 64px title, white pill ---------- */
+.coral-home .elo-hero-full .elo-hero-slide {
+    height: 529px;
+}
+
+.coral-home .elo-hero-slide::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(269.27deg, transparent 8%, color-mix(in srgb, var(--nog-primary) 56%, transparent) 99.8%);
+}
+
+[dir='rtl'] .coral-home .elo-hero-slide::after {
+    background: linear-gradient(90.73deg, transparent 8%, color-mix(in srgb, var(--nog-primary) 56%, transparent) 99.8%);
+}
+
+.coral-home .elo-hero-full .elo-hero-copy {
+    z-index: 2;
+    width: 524px;
+    max-width: 100%;
+    gap: 19px;
+    justify-items: stretch;
+    background: none;
+}
+
+.coral-home .elo-hero-full .elo-hero-title {
+    font-size: 64px;
+    font-weight: 700;
+    line-height: 0.9972;
+    letter-spacing: 0.688px;
+}
+
+.coral-home .elo-hero-full .elo-hero-cta {
+    width: 100%;
+    min-width: 0;
+    height: 68px;
+    padding: 8px;
+    border-radius: 34px;
+    font-size: 24px;
+    letter-spacing: 0.5px;
+    line-height: 25px;
+}
+
+.coral-home .elo-hero-dots {
+    position: relative;
+    gap: 0;
+    padding: 24px 0 0;
+}
+
+.coral-home .elo-hero-dots .swiper-pagination-bullet {
+    width: 13.47px;
+    height: 13.47px;
+    margin: 0 2.5px !important;
+    background: #d9d9d9;
+}
+
+.coral-home .elo-hero-dots .swiper-pagination-bullet-active {
+    width: 40.42px;
+    background: var(--nog-primary);
+}
+
+.coral-home .elo-hero-dots [data-motion-pause] {
+    position: absolute;
+    inset-inline-end: 56px;
+    inset-block-start: 19px;
+}
+
+/* ---------- Trust strip 1:27477 (88 tall; phone 63): white icon over the title ---------- */
+.coral-features {
+    margin-top: 43.5px;
+    background: var(--elo-features-bg);
+    color: #fff;
+}
+
+.coral-features-track {
+    display: flex;
+    flex-shrink: 0;
+    align-items: flex-start;
+    gap: 52.6px;
+    height: 88px;
+    padding-block: 11px 0;
+    padding-inline-end: 52.6px;
+}
+
+.coral-feature {
+    display: grid;
+    flex-shrink: 0;
+    justify-items: center;
+    align-content: start;
+    gap: 11px;
+    width: 271px;
+    white-space: nowrap;
+}
+
+.coral-feature .nz-ico {
+    --s: 33px;
+}
+
+.coral-feature-title {
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: 0.9px;
+    line-height: 21px;
+}
+
+/* ---------- Categories 1:27510 ---------- */
+.coral-cats {
+    margin-top: 48.7px;
+}
+
+.coral-cats .coral-heading {
+    margin-bottom: 34px;
+}
+
+.coral-cat.swiper-slide {
+    width: max-content;
+    min-width: 133px;
+}
+
+.coral-cat-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    height: 151.3px;
+    padding: 14.9px 22.35px;
+    border: 1.862px solid var(--nog-primary);
+    border-radius: 22.35px;
+    color: var(--nog-primary);
+    transition: background-color var(--motion-base) var(--ease-out), color var(--motion-base) var(--ease-out), transform var(--motion-base) var(--ease-out);
+}
+
+.coral-cat-art {
+    display: grid;
+    place-items: center;
+    width: 72.6px;
+    height: 72.6px;
+}
+
+.coral-cat-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.coral-cat-name {
+    margin-top: 4px;
+    font-size: 22.35px;
+    font-weight: 600;
+    letter-spacing: 0.93px;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+.coral-cat-link:is(:hover, :focus-visible) {
+    background: var(--nog-primary);
+    color: #fff;
+    transform: translateY(-3px);
+}
+
+/* ---------- Flash 1:27547 (phone m 1:24948) ---------- */
+.coral-flash {
+    margin-top: 47.4px;
+    position: relative;
+    overflow: hidden;
+    background: var(--nog-primary);
+    color: #fff;
+}
+
+.coral-flash::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(135deg, transparent 0 28.28px, rgb(255 255 255 / 0.16) 28.28px 56.57px);
+    mask: linear-gradient(90deg, rgb(0 0 0 / 0.35), #000 50%, rgb(0 0 0 / 0.35));
+}
+
+.coral-flash-inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding: 24px 0;
+}
+
+.coral-flash-inner > * {
+    min-width: 0;
+}
+
+.coral-flash-head {
+    padding-inline: 56px;
+}
+
+.coral-flash-head .elo-heading-title {
+    gap: 14px;
+    font-size: 40px;
+    line-height: 50px;
+    color: #fff;
+}
+
+.coral-flash-head .elo-see-all {
+    color: #fff;
+}
+
+.coral-bolt {
+    width: 41.27px;
+    height: 41.27px;
+    background: #ffd428;
+    mask: url('../../images/elora/icons/noir/flash-bolt.svg') center / contain no-repeat;
+}
+
+.coral-flash-railwrap {
+    position: relative;
+    padding-inline-start: 56px;
+}
+
+.coral-flash-rail {
+    overflow: visible;
+}
+
+.coral-flash-col.swiper-slide {
+    display: grid;
+    gap: 16.5px;
+    align-content: start;
+    width: 470.8px;
+    height: auto;
+}
+
+.coral-arrow {
+    position: absolute;
+    inset-block-start: 50%;
+    z-index: 5;
+    translate: 0 -50%;
+    opacity: 0;
+    transition: opacity var(--motion-base) var(--ease-out);
+}
+
+.coral-arrow-prev { inset-inline-start: 20px; }
+.coral-arrow-next { inset-inline-end: 20px; }
+
+.coral-flash-railwrap:hover .coral-arrow,
+.coral-flash-railwrap:focus-within .coral-arrow {
+    opacity: 1;
+}
+
+.coral-flash-foot {
+    display: flex;
+    align-items: center;
+    gap: 19.8px;
+    padding-inline: 56px;
+}
+
+.coral-flash-timer {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 4.95px;
+}
+
+.coral-flash-ends {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 69px;
+    color: #ffd428;
+    font-size: 19.8px;
+    font-weight: 600;
+    letter-spacing: 0.83px;
+    line-height: 1.5;
+    white-space: nowrap;
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+}
+
+.coral-countdown {
+    display: flex;
+    gap: 4.95px;
+}
+
+.coral-countdown .elo-countdown-box {
+    display: grid;
+    place-items: center;
+    width: 75.93px;
+    height: 72.63px;
+    border: 1.651px solid #fff;
+    border-radius: 11.555px;
+    background: var(--nog-primary);
+    color: #fff;
+    font-size: 39.6px;
+    font-weight: 600;
+    letter-spacing: 0.83px;
+    line-height: 1.5;
+}
+
+.coral-flash-more {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    height: 62.7px;
+    border-radius: 56px;
+    background: #fff;
+    color: var(--nog-primary);
+    font-size: 23.1px;
+    font-weight: 500;
+    letter-spacing: 0.83px;
+    transition: transform var(--motion-base) var(--ease-out), box-shadow var(--motion-base) var(--ease-out);
+}
+
+.coral-flash-more:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgb(0 0 0 / 0.18);
+}
+
+/* ---------- Wide cards at the Coral sizes (all numbers = Figma px x --s) ---------- */
+.noir-wc-coral-flash,
+.noir-wc-coral-best {
+    --s: 1;
+    height: calc(var(--s) * 148.5px);
+    border-radius: calc(var(--s) * 9.9px);
+}
+
+.noir-wc-coral-best {
+    height: calc(var(--s) * 154.35px);
+}
+
+.noir-wc-coral-flash .noir-wc-media { max-width: calc(var(--s) * 204.5px); }
+.noir-wc-coral-flash .noir-wc-heart { inset-block-start: calc(var(--s) * 6.2px); inset-inline-start: calc(var(--s) * 6.2px); width: calc(var(--s) * 33.2px); height: calc(var(--s) * 33.2px); }
+.noir-wc-coral-flash .noir-wc-cart { inset-block-end: calc(var(--s) * 5.2px); inset-inline-end: calc(var(--s) * 6.2px); width: calc(var(--s) * 59.1px); height: calc(var(--s) * 46.7px); border-radius: calc(var(--s) * 16.6px); font-size: calc(var(--s) * 24.9px); }
+.noir-wc-coral-flash .noir-wc-sold { padding: calc(var(--s) * 5.5px); border-radius: 0 calc(var(--s) * 7.3px) 0 calc(var(--s) * 7.3px); font-size: calc(var(--s) * 12.73px); letter-spacing: calc(var(--s) * 0.45px); }
+.noir-wc-coral-flash .noir-wc-body { padding: calc(var(--s) * 6.6px); gap: calc(var(--s) * 6.6px); justify-content: flex-start; letter-spacing: calc(var(--s) * 0.52px); }
+.noir-wc-coral-flash .noir-wc-name { font-size: calc(var(--s) * 19.8px); }
+.noir-wc-coral-flash .noir-wc-weight { font-size: calc(var(--s) * 16.5px); color: var(--elo-weight); }
+.noir-wc-coral-flash .noir-wc-summary { font-size: calc(var(--s) * 16.5px); }
+.noir-wc-coral-flash .noir-wc-rating { font-size: calc(var(--s) * 13.2px); }
+.noir-wc-coral-flash .noir-wc-price { font-size: calc(var(--s) * 19.8px); color: #121212; }
+.noir-wc-coral-flash .noir-wc-compare { font-size: calc(var(--s) * 14.5px); }
+.noir-wc-coral-flash .noir-wc-off { font-size: calc(var(--s) * 13.2px); }
+.noir-wc-coral-flash .noir-wc-line { font-size: calc(var(--s) * 13.2px); }
+
+/* Best Seller wide card 398 x 154.35: photo 157.9, price blue (#0018e8 in Figma) */
+.noir-wc-coral-best .noir-wc-media { max-width: calc(var(--s) * 157.9px); }
+.noir-wc-coral-best .noir-wc-heart { inset-block-start: calc(var(--s) * 5.1px); inset-inline-start: calc(var(--s) * 5.1px); width: calc(var(--s) * 27px); height: calc(var(--s) * 27px); }
+.noir-wc-coral-best .noir-wc-cart { inset-block-end: calc(var(--s) * 5.4px); inset-inline-end: calc(var(--s) * 5.4px); width: calc(var(--s) * 61.5px); height: calc(var(--s) * 48.5px); border-radius: calc(var(--s) * 17.3px); font-size: calc(var(--s) * 25.9px); }
+.noir-wc-coral-best .noir-wc-sold { padding: calc(var(--s) * 5px); border-radius: 0 calc(var(--s) * 7px) 0 calc(var(--s) * 7px); font-size: calc(var(--s) * 13px); }
+.noir-wc-coral-best .noir-wc-body { padding: calc(var(--s) * 6.9px); gap: calc(var(--s) * 6.9px); justify-content: flex-start; letter-spacing: calc(var(--s) * 0.54px); }
+.noir-wc-coral-best .noir-wc-name { font-size: calc(var(--s) * 20.6px); }
+.noir-wc-coral-best .noir-wc-weight { font-size: calc(var(--s) * 17.2px); color: var(--elo-weight); }
+.noir-wc-coral-best .noir-wc-summary { font-size: calc(var(--s) * 17.2px); }
+.noir-wc-coral-best .noir-wc-rating { font-size: calc(var(--s) * 13.7px); }
+.noir-wc-coral-best .noir-wc-price { font-size: calc(var(--s) * 20.6px); color: #0018e8; }
+.noir-wc-coral-best .noir-wc-compare { font-size: calc(var(--s) * 15.1px); }
+.noir-wc-coral-best .noir-wc-off { font-size: calc(var(--s) * 13.7px); }
+.noir-wc-coral-best .noir-wc-line { font-size: calc(var(--s) * 13.7px); }
+
+/* Trending wide card 532.7 x 236: photo 222.5, bar + "ordered" line */
+.noir-wc-coral-trend {
+    --s: 1;
+    height: calc(var(--s) * 236px);
+    border-radius: calc(var(--s) * 15.8px);
+}
+
+.noir-wc-coral-trend .noir-wc-media { max-width: calc(var(--s) * 222.5px); }
+.noir-wc-coral-trend .noir-wc-heart { inset-block-start: calc(var(--s) * 6.4px); inset-inline-start: calc(var(--s) * 6.4px); width: calc(var(--s) * 33.9px); height: calc(var(--s) * 33.9px); }
+.noir-wc-coral-trend .noir-wc-cart { inset-block-end: calc(var(--s) * 5.3px); inset-inline-end: calc(var(--s) * 6.4px); width: calc(var(--s) * 60.4px); height: calc(var(--s) * 47.7px); border-radius: calc(var(--s) * 17px); font-size: calc(var(--s) * 25.4px); }
+.noir-wc-coral-trend .noir-wc-sold { padding: calc(var(--s) * 6px); border-radius: 0 calc(var(--s) * 7.4px) 0 calc(var(--s) * 7.4px); font-size: calc(var(--s) * 13.2px); }
+.noir-wc-coral-trend .noir-wc-body { padding: calc(var(--s) * 6.7px) calc(var(--s) * 13.5px); justify-content: space-between; letter-spacing: calc(var(--s) * 0.7px); }
+.noir-wc-coral-trend .noir-wc-name { font-size: calc(var(--s) * 25px); }
+.noir-wc-coral-trend .noir-wc-weight { font-size: calc(var(--s) * 20.7px); color: var(--elo-weight); }
+.noir-wc-coral-trend .noir-wc-summary { font-size: calc(var(--s) * 20.7px); }
+.noir-wc-coral-trend .noir-wc-progress { gap: calc(var(--s) * 4px); }
+.noir-wc-coral-trend .noir-wc-bar { max-width: calc(var(--s) * 264.7px); height: calc(var(--s) * 8.43px); }
+.noir-wc-coral-trend .noir-wc-bar > span { background: var(--nog-primary); }
+.noir-wc-coral-trend .noir-wc-bar-note { font-size: calc(var(--s) * 16.6px); color: var(--nog-primary); }
+.noir-wc-coral-trend .noir-wc-rating { font-size: calc(var(--s) * 20.7px); }
+.noir-wc-coral-trend .noir-wc-price { font-size: calc(var(--s) * 28px); color: #121212; }
+.noir-wc-coral-trend .noir-wc-compare { font-size: calc(var(--s) * 18.2px); }
+.noir-wc-coral-trend .noir-wc-off { font-size: calc(var(--s) * 20.7px); }
+.noir-wc-coral-trend .noir-wc-line { font-size: calc(var(--s) * 17px); }
+
+/* ---------- New In 1:27785 ---------- */
+.coral-new {
+    margin-top: 17.4px;
+    padding-block: 24px;
+    background: var(--elo-new-bg);
+}
+
+.coral-new .coral-heading {
+    margin-bottom: 24px;
+}
+
+.coral-new-slide.swiper-slide {
+    width: 282.4px;
+    height: auto;
+}
+
+.coral-new-card.v1-card {
+    width: 210px;
+    height: auto;
+    zoom: 1.3449;
+    box-shadow: 0 0 5px rgb(0 0 0 / 0.1);
+}
+
+/* ---------- Trending Now 1:27876 ---------- */
+.coral-trend {
+    padding-block: 20.4px 0;
+    margin-bottom: 51.7px;
+}
+
+.coral-trend .coral-heading {
+    margin-bottom: 24px;
+}
+
+.coral-trend-slide.swiper-slide {
+    width: 532.7px;
+}
+
+/* ---------- Shop by Category 1:27968 ---------- */
+.coral-shop {
+    display: grid;
+    justify-items: center;
+    gap: 24px;
+    padding: 32px 56px;
+    border-inline-start: 14px solid var(--nog-primary);
+    background: #fff;
+}
+
+.coral-shop-main {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    max-width: 1328px;
+}
+
+.coral-shop-title {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 66px;
+    height: 364px;
+    color: var(--nog-primary);
+    font-size: 43.9px;
+    font-weight: 600;
+    letter-spacing: 0.69px;
+    line-height: 1.5;
+    white-space: nowrap;
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+}
+
+.coral-shop-rail {
+    flex: 1;
+    min-width: 0;
+}
+
+.coral-shop-col.swiper-slide {
+    display: grid;
+    gap: 19px;
+    width: calc((100% - 38px) / 3);
+    height: 376.3px;
+}
+
+.coral-shop-col:first-child {
+    grid-template-rows: 1fr;
+}
+
+.coral-shop-col:not(:first-child) {
+    grid-template-rows: 1fr 1fr;
+}
+
+.coral-shop-tile {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 12.7px;
+    padding: 25px 12px;
+    background: #222;
+    color: #fff;
+}
+
+.coral-shop-tile::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(0 0 0 / 0.79), transparent);
+}
+
+.coral-shop-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--motion-slow) var(--ease-out);
+}
+
+.coral-shop-tile:hover .coral-shop-img {
+    transform: scale(1.05);
+}
+
+.coral-shop-name {
+    position: relative;
+    z-index: 1;
+    font-size: 25.4px;
+    font-weight: 500;
+    letter-spacing: 0.79px;
+    line-height: 1.5;
+}
+
+.coral-shop-more {
+    display: grid;
+    place-items: center;
+    width: 208px;
+    height: 64px;
+    border: 1px solid #121212;
+    border-radius: 34px;
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    transition: background-color var(--motion-base) var(--ease-out), color var(--motion-base) var(--ease-out);
+}
+
+.coral-shop-more:hover {
+    background: #121212;
+    color: #fff;
+}
+
+/* ---------- Best Seller 1:27986 ---------- */
+.coral-best {
+    margin-top: 54px;
+    padding-block: 32px;
+    background: var(--elo-best-bg);
+}
+
+.coral-best .coral-heading {
+    margin-bottom: 24px;
+}
+
+.coral-best .elo-see-all {
+    color: #373737;
+}
+
+.coral-best-rail .swiper-wrapper {
+    align-items: flex-start;
+}
+
+.coral-best-big.swiper-slide {
+    width: 304.5px;
+    height: auto;
+}
+
+.coral-best-col.swiper-slide {
+    display: grid;
+    gap: 17.2px;
+    width: 398px;
+    height: auto;
+}
+
+.coral-best-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15.4px;
+}
+
+.coral-best :is(.v1-card) {
+    --elo-price: #121212;
+    --elo-weight: #ff4d00;
+    height: auto;
+    box-shadow: 0 6.8px 18.3px rgb(0 0 0 / 0.25);
+}
+
+.coral-best-big .v1-card {
+    width: 210px;
+    zoom: 1.45;
+}
+
+.coral-best-small.v1-card {
+    width: 210px;
+    zoom: 0.9109;
+}
+
+.noir-wc-coral-best {
+    box-shadow: 0 6.8px 18.3px rgb(0 0 0 / 0.25);
+}
+
+/* ---------- Recommended For You 1:27795: the Essence section, prices black / weights orange ---------- */
+.coral-home .bloom-rec {
+    margin-top: 16px;
+    padding-block: 12px 86px;
+    --elo-price: #121212;
+    --elo-weight: #ff4d00;
+}
+
+.coral-home .bloom-rec .elo-see-all {
+    color: #8a38f5;
+}
+
+/* ---------- Phone home header (m 1:24870) ---------- */
+.coral-mhead {
+    padding: 8px 21px 0;
+}
+
+.coral-mhead-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.coral-mhead-avatar {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    background: #ffd428;
+    color: #121212;
+}
+
+.coral-mhead-hi {
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 23px;
+}
+
+.coral-mhead-place {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    gap: 4px;
+    color: #4a4a4a;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    line-height: 16px;
+}
+
+.coral-mhead-menu {
+    display: grid;
+    justify-items: center;
+    color: #121212;
+    font-size: 10px;
+    letter-spacing: 0.5px;
+    line-height: 1;
+}
+
+.coral-mhead-search {
+    position: relative;
+    z-index: 5;
+    margin-top: 24px;
+    margin-bottom: -22px;
+    margin-inline: -5px;
+}
+
+.coral-mhead-search [data-search] > div:first-of-type,
+.coral-mhead-search > div:first-of-type {
+    border: 1px solid #d4d4d4;
+    background: #f6f5f5;
+    box-shadow: none;
+}
+
+/* ---------- Phone (<= 1023) ---------- */
+@media (max-width: 1023px) {
+    .coral-home .elo-heading-title { font-size: 18px; line-height: 23px; }
+    .coral-home .coral-heading { min-height: 23px; }
+    .coral-home .elo-see-all { font-size: 12px; letter-spacing: 0; line-height: 15px; }
+
+    .coral-home .elo-hero-full .elo-hero-slide { height: 238px; }
+    .coral-home .elo-hero-full .elo-hero-copy { width: 70%; gap: 12px; padding-inline: 18px; }
+    .coral-home .elo-hero-full .elo-hero-title { font-size: 24px; letter-spacing: 0.3px; }
+    .coral-home .elo-hero-full .elo-hero-cta { width: 149px; height: 38px; border-radius: 19px; font-size: 16px; line-height: 20px; }
+    .coral-home .elo-hero-dots { padding-top: 8px; }
+    .coral-home .elo-hero-dots .swiper-pagination-bullet { width: 8px; height: 8px; margin: 0 1.5px !important; }
+    .coral-home .elo-hero-dots .swiper-pagination-bullet-active { width: 24px; }
+    .coral-home .elo-hero-dots [data-motion-pause] { inset-inline-end: 16px; inset-block-start: 2px; }
+
+    .coral-features { margin-top: 16px; }
+    .coral-features-track { gap: 24px; height: 63px; padding-block-start: 8px; padding-inline-end: 24px; }
+    .coral-feature { gap: 8px; width: auto; padding-inline: 8px; }
+    .coral-feature .nz-ico { --s: 24px; }
+    .coral-feature-title { font-size: 12px; letter-spacing: 0.3px; line-height: 15px; }
+
+    .coral-cats { margin-top: 16px; }
+    .coral-cats .coral-heading { margin-bottom: 16px; }
+    .coral-cat.swiper-slide { min-width: 71px; }
+    .coral-cat-link { height: 81px; padding: 8px 12px; border-width: 1px; border-radius: 12px; }
+    .coral-cat-art { width: 39px; height: 39px; }
+    .coral-cat-name { margin-top: 0; font-size: 12px; letter-spacing: 0.5px; line-height: 18px; }
+
+    .coral-flash { margin-top: 11px; }
+    .coral-flash-inner { gap: 12px; padding: 12px 0; }
+    .coral-flash-head { padding-inline: 16px; }
+    .coral-flash-head .elo-heading-title { gap: 8px; font-size: 18px; line-height: 25px; }
+    .coral-bolt { width: 25px; height: 25px; }
+    .coral-flash-railwrap { padding-inline-start: 16px; }
+    .coral-flash-col.swiper-slide { gap: 10px; width: 285px; }
+    .noir-wc-coral-flash, .noir-wc-coral-best, .noir-wc-coral-trend { --s: 0.606; }
+    .noir-wc-coral-trend { --s: 0.593; }
+    .noir-wc-coral-flash .noir-wc-media { max-width: 124px; }
+    .coral-arrow { display: none; }
+    .coral-flash-foot { gap: 12px; padding-inline: 16px; }
+    .coral-flash-timer { gap: 3px; }
+    .coral-flash-ends { width: 18px; height: 42px; font-size: 12px; }
+    .coral-countdown { gap: 3px; }
+    .coral-countdown .elo-countdown-box { width: 46px; height: 44px; border-radius: 7px; font-size: 24px; border-width: 1px; }
+    .coral-flash-more { height: 38px; border-radius: 34px; font-size: 16px; letter-spacing: 0.5px; }
+
+    .coral-new { margin-top: 16px; padding-block: 12px; }
+    .coral-new .coral-heading { margin-bottom: 12px; }
+    .coral-new-slide.swiper-slide { width: 192px; }
+
+    .coral-trend { padding-block-start: 11px; margin-bottom: 11px; }
+    .coral-trend .coral-heading { margin-bottom: 12px; }
+    .coral-trend-slide.swiper-slide { width: 316px; }
+    .noir-wc-coral-trend .noir-wc-media { max-width: 132px; }
+    .noir-wc-coral-trend .noir-wc-bar { height: 5px; }
+
+    .coral-shop { gap: 16px; padding: 18px 18px 18px 18px; border-inline-start-width: 6px; }
+    .coral-shop-main { gap: 8px; }
+    .coral-shop-title { width: 48px; height: 265px; font-size: 24px; letter-spacing: 0.4px; }
+    .coral-shop-col.swiper-slide { width: 130.3px; height: 237px; gap: 12px; }
+    .coral-shop-tile { border-radius: 8px; padding: 14px 6px; }
+    .coral-shop-name { font-size: 15px; letter-spacing: 0.5px; }
+    .coral-shop-more { width: 121px; height: 38px; border-radius: 34px; font-size: 16px; }
+
+    .coral-best { margin-top: 16px; padding-block: 18px; background: var(--elo-best-bg-m, var(--elo-best-bg)); }
+    .coral-best .coral-heading { margin-bottom: 17px; }
+    .coral-best .coral-heading .elo-heading-title { color: #fff; }
+    .coral-best .elo-see-all { color: #ffd428; }
+    .coral-best-big.swiper-slide { width: 177.5px; }
+    .coral-best-col.swiper-slide { width: 232px; gap: 10px; }
+    .coral-best-pair { gap: 9px; }
+
+    .coral-home .bloom-rec { margin-top: 11px; padding-block: 0 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .coral-cat-link, .coral-flash-more, .coral-shop-more, .coral-shop-img { transition: none; }
+    .coral-cat-link:is(:hover, :focus-visible) { transform: none; }
+    .coral-flash-more:hover { transform: none; }
+}
+
+/* Card photo box 210 x 183 (Figma 1:20600): every Coral card keeps that ratio, photo contained. */
+.coral-home .v1-card-media {
+    aspect-ratio: 210 / 183;
+}
+
+.coral-home .v1-card-media > img:not([data-hover-image]) {
+    width: 100%;
+    height: 100%;
+}
+
+/* Weight / price colours per section as in Figma: New In green price, Best Seller + Recommended orange weight, black price. */
+.coral-new-card .v1-card-price {
+    color: var(--nog-primary);
+}
+
+:is(.coral-best, .bloom-rec) .v1-card-weight {
+    color: #ff4d00;
+}
+
+/* Home cards are drawn without a heart (Figma 1:20600): it shows on hover / focus (or when set). */
+.coral-home .v1-card .v1-card-heart {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.coral-home .v1-card .v1-card-heart[aria-pressed='true'],
+.coral-home .v1-card:hover .v1-card-heart,
+.coral-home .v1-card:focus-within .v1-card-heart {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* Phone New In / Best Seller cards (m 1:25113 / 1:25121) are the desktop card scaled by zoom, so the
+   desktop numbers of the Essence card (1:20600) apply there too, not the small phone grid ones. */
+@media (max-width: 1023px) {
+    :is(.coral-new-card, .coral-best .v1-card) .v1-card-cart { bottom: 5px; inset-inline-end: 6px; width: 57px; height: 45px; border-radius: 16px; }
+    :is(.coral-new-card, .coral-best .v1-card) .v1-card-cart .v1-ico { width: 24px; height: 24px; }
+    :is(.coral-new-card, .coral-best .v1-card) .v1-card-body { gap: 8px; padding: 8px; }
+    :is(.coral-new-card, .coral-best .v1-card) :is(.v1-card-head, .v1-card-meta) { gap: 4px; }
+    :is(.coral-new-card, .coral-best .v1-card) .v1-card-row { gap: 8px; line-height: 25px; }
+    :is(.coral-new-card, .coral-best .v1-card) .v1-card-name { font-size: 16px; }
+    :is(.coral-new-card, .coral-best .v1-card) .v1-card-weight { font-size: 14px; }
+    :is(.coral-new-card, .coral-best .v1-card) .v1-card-summary { height: 18px; font-size: 14px; line-height: 18px; }
+    :is(.coral-new-card, .coral-best .v1-card) .v1-card-rating { font-size: 12px; line-height: 15px; }
+    :is(.coral-new-card, .coral-best .v1-card) .v1-card-prices { line-height: 23px; }
+    :is(.coral-new-card, .coral-best .v1-card) .v1-card-price { font-size: 18px; }
+    :is(.coral-new-card, .coral-best .v1-card) .v1-card-compare { font-size: 14px; line-height: 18px; }
+    :is(.coral-new-card, .coral-best .v1-card) .v1-card-off { font-size: 12px; line-height: 17px; }
+    :is(.coral-new-card, .coral-best .v1-card) .v1-card-line { height: 17px; font-size: 12px; line-height: 17px; }
+    :is(.coral-new-card, .coral-best .v1-card) .v1-card-line .v1-ico { width: 19px; height: 19px; }
+    .coral-new-card.v1-card { width: 210px; zoom: 0.9143; }
+    .coral-best-big .v1-card { width: 210px; zoom: 0.8452; }
+    .coral-best-small.v1-card { width: 210px; zoom: 0.531; }
+}
+
+/* One-line names like the frames (the v1 phone card allows two). */
+.coral-home .v1-card .v1-card-name {
+    display: block;
+    min-height: 0;
+    white-space: nowrap;
+}
+
+.coral-shop {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 1023px) {
+    .coral-home .bloom-rec .v1-card-line {
+        font-size: 9px;
+    }
+}
+
+/* Card photos fill their Figma box edge to edge (100% x 100%, contained, never cropped). */
+:is(.noir-wc-coral-flash, .noir-wc-coral-trend, .noir-wc-coral-best) .noir-wc-media {
+    width: 100%;
+}
+
+:is(.noir-wc-coral-flash, .noir-wc-coral-trend, .noir-wc-coral-best) .noir-wc-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* Three boxes like the frame: with days (sale > 1 day) the seconds box is dropped. */
+.coral-countdown:has([data-unit='days']) .elo-countdown-box:last-child {
+    display: none;
+}
+
+/* No arrow over the first / last column (the frames draw none). */
+.coral-arrow.swiper-button-disabled,
+.coral-arrow[disabled] {
+    opacity: 0 !important;
+    pointer-events: none;
+}

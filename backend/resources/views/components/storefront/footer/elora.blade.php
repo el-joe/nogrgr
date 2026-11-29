@@ -5,8 +5,8 @@
     logo, two-column links. The store's about line and social icons (Appearance, VEN-034e/f) sit under the logo.
 --}}
 @props(['columns' => [], 'legal' => [], 'name', 'copyright' => null])
-{{-- v1 (1:15433), Bloom v2 (1:26977) and Noir v3 (1:27463) place the same Figma Footer component. --}}
-@if (in_array(app(\App\Modules\Storefront\Services\StorefrontContext::class)->theme()->variant, [1, 2, 3], true))
+{{-- v1 (1:15433), Bloom v2 (1:26977) and Noir v3 (1:27463) and Coral v4 (1:28049) place the same Figma Footer component. --}}
+@if (in_array(app(\App\Modules\Storefront\Services\StorefrontContext::class)->theme()->variant, [1, 2, 3, 4], true))
     <x-sf::footer.elora-v1 :name="$name" :copyright="$copyright" />
 @else
 <footer class="elo-footer mt-auto text-white" aria-label="{{ __st('shell.footer.label') }}">

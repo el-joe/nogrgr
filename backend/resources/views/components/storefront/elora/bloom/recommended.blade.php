@@ -5,17 +5,17 @@
     6 columns on desktop, 4 at tablet, 3 on small tablets, 2 on phones. Not a slider. The first
     page (HomeService::RECOMMENDED_PAGE cards) is server-rendered; the next pages load on scroll
     from home.tab (JSON {html, next_url}, see elora/home.js initAutoMore) and the "See more" link
-    stays a real link for crawlers / no-JS. Cards keep their corner labels; hover only adds the
+    stays a real link for crawlers / no-JS. Cards keep their corner labels (`badges` false drops them: Noir / Coral); hover only adds the
     shadow (no lift), so rows stay aligned.
 --}}
-@props(['cards' => [], 'next' => null, 'delivery' => null])
+@props(['cards' => [], 'next' => null, 'delivery' => null, 'badges' => true])
 @if ($cards !== [])
     <section class="elo-section bloom-rec" aria-labelledby="bloom-rec-title">
         <div class="elo-home-wrap">
             <x-sf::elora.heading id="bloom-rec-title" :title="__st('elora.home.recommended')" :more="Route::has('storefront.new-in') ? route('storefront.new-in') : null" class="mb-6 max-lg:mb-4" />
             <div class="bloom-rec-grid" id="bloom-rec-grid" data-reveal-stagger>
                 @foreach ($cards as $card)
-                    <div class="min-w-0" data-reveal="fade-up"><x-sf::elora.product-card :card="$card" :delivery="$delivery" /></div>
+                    <div class="min-w-0" data-reveal="fade-up"><x-sf::elora.product-card :card="$card" :delivery="$delivery" :badges="$badges" /></div>
                 @endforeach
             </div>
             @if ($next)
