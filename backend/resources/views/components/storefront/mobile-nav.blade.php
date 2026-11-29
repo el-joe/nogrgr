@@ -16,7 +16,7 @@
         'cart' => ['route' => 'storefront.cart', 'icon' => 'cart', 'label' => 'shell.mobile.cart'],
         'account' => ['route' => $account, 'icon' => $family === 'ecommet' ? 'user-circle' : 'user', 'label' => 'shell.mobile.profile'],
     ];
-    $order = ['ecommet' => ['home', 'cart', 'favorites', 'account'], 'elora' => ['home', 'favorites', 'orders', 'account', 'cart'], 'souqify' => ['home', 'favorites', 'cart', 'orders', 'account']][$family] ?? ['home', 'account'];
+    $order = ['ecommet' => ['home', 'cart', 'favorites', 'account'], 'elora' => ['home', 'favorites', 'orders', 'account', 'cart'], 'souqify' => ['home', 'favorites', 'offers', 'orders', 'account']][$family] ?? ['home', 'account'];
     $items = collect($order)->mapWithKeys(fn ($key) => [$key => $catalog[$key]])->filter(fn ($item) => Route::has($item['route']))->all();
 @endphp
 @if (count($items) > 1)

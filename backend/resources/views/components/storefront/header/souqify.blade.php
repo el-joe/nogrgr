@@ -24,21 +24,21 @@
             <div class="mx-auto flex h-10 max-w-[1440px] items-center justify-between gap-4 px-8 text-xs tracking-[0.5px]">
                 <nav class="flex items-center gap-4" aria-label="{{ __st('souqify.header.quick_links') }}">
                     @if (Route::has('storefront.orders.index'))
-                        <a href="{{ route('storefront.orders.index') }}" class="inline-flex items-center gap-1 hover:text-white"><x-ui::icon name="truck" :size="12" class="text-sf-accent" />{{ __st('souqify.header.order_tracking') }}</a>
+                        <a href="{{ route('storefront.orders.index') }}" class="inline-flex items-center gap-1 hover:text-white"><span class="sq-ico sq-ico-h-tracking" aria-hidden="true"></span>{{ __st('souqify.header.order_tracking') }}</a>
                     @endif
                     @if (Route::has('storefront.categories.index'))
-                        <a href="{{ route('storefront.categories.index') }}" class="inline-flex items-center gap-1 hover:text-white"><x-ui::icon name="store" :size="12" class="text-sf-accent" />{{ __st('souqify.header.shop') }}</a>
+                        <a href="{{ route('storefront.categories.index') }}" class="inline-flex items-center gap-1 hover:text-white"><span class="sq-ico sq-ico-h-shop" aria-hidden="true"></span>{{ __st('souqify.header.shop') }}</a>
                     @endif
                     @if (Route::has('storefront.offers'))
-                        <a href="{{ route('storefront.offers') }}" class="inline-flex items-center gap-1 hover:text-white"><x-ui::icon name="percent" :size="12" class="text-sf-accent" />{{ __st('souqify.header.offers') }}</a>
+                        <a href="{{ route('storefront.offers') }}" class="inline-flex items-center gap-1 hover:text-white"><x-ui::icon name="percent" :size="11" class="text-sf-accent" />{{ __st('souqify.header.offers') }}</a>
                     @endif
                 </nav>
                 <div class="flex items-center gap-4">
                     @if ($country)
-                        <button type="button" data-sheet-open="sf-preferences" class="inline-flex items-center gap-1 text-white" aria-haspopup="dialog"><x-ui::icon name="map-pin" :size="12" class="text-sf-accent" />{{ __st('souqify.header.deliver_to', ['place' => $country->name]) }}</button>
+                        <button type="button" data-sheet-open="sf-preferences" class="inline-flex items-center gap-1 text-white" aria-haspopup="dialog"><span class="sq-ico sq-ico-h-truck" aria-hidden="true"></span>{{ __st('souqify.header.deliver_to', ['place' => $country->name]) }}</button>
                     @endif
-                    <button type="button" data-sheet-open="sf-preferences" class="inline-flex items-center gap-1 hover:text-white" aria-haspopup="dialog" aria-label="{{ __st('shell.preferences.open', ['language' => strtoupper(app()->getLocale()), 'currency' => $context->currencyCode()]) }}">{{ $context->currencyCode() }}<x-ui::icon name="chevron-down" :size="10" /></button>
-                    <button type="button" data-sheet-open="sf-preferences" class="inline-flex items-center gap-1 hover:text-white" aria-haspopup="dialog"><x-ui::icon name="globe" :size="12" />{{ app()->getLocale() === 'ar' ? 'العربية' : 'English' }}<x-ui::icon name="chevron-down" :size="10" /></button>
+                    <button type="button" data-sheet-open="sf-preferences" class="inline-flex items-center gap-1 hover:text-white" aria-haspopup="dialog" aria-label="{{ __st('shell.preferences.open', ['language' => strtoupper(app()->getLocale()), 'currency' => $context->currencyCode()]) }}">{{ $context->currencyCode() }}<span class="sq-ico sq-ico-h-chevron-small" aria-hidden="true"></span></button>
+                    <button type="button" data-sheet-open="sf-preferences" class="inline-flex items-center gap-1 hover:text-white" aria-haspopup="dialog"><span class="sq-ico sq-ico-h-globe" aria-hidden="true"></span>{{ app()->getLocale() === 'ar' ? 'العربية' : 'English' }}<span class="sq-ico sq-ico-h-chevron-small" aria-hidden="true"></span></button>
                 </div>
             </div>
         </div>
@@ -47,7 +47,7 @@
             <div class="flex min-w-0 flex-1 items-center gap-2">
                 @if ($menu !== [])
                     <button type="button" class="sq-hcat-btn mo-press" aria-expanded="false" aria-controls="sq-mega" data-sq-menu-toggle>
-                        <x-ui::icon name="menu" :size="20" />{{ __st('shell.nav.shop_by_categories') }}<x-ui::icon name="chevron-down" :size="18" class="sq-hcat-btn-caret" />
+                        <span class="sq-ico sq-ico-h-menu" aria-hidden="true"></span>{{ __st('shell.nav.shop_by_categories') }}<span class="sq-ico sq-ico-h-chevron sq-hcat-btn-caret" aria-hidden="true"></span>
                     </button>
                 @endif
                 <x-sf::header.search variant="souqify" class="min-w-0 flex-1" />
@@ -55,7 +55,7 @@
             <div class="flex shrink-0 items-center gap-[38px]">
                 <x-sf::header.cart class="sq-header-cart" />
                 @if ($account)
-                    <a href="{{ $account }}" class="inline-flex items-center gap-2 text-sm uppercase tracking-[0.5px] text-[#4b4b4b] hover:text-sf-accent"><x-ui::icon name="user" :size="24" /><span class="max-w-[140px] truncate">{{ $customer ? $customer->name : __st('shell.account') }}</span></a>
+                    <a href="{{ $account }}" class="inline-flex items-center gap-2 text-sm uppercase tracking-[0.5px] text-[#4b4b4b] hover:text-sf-accent"><span class="sq-ico sq-ico-h-user" aria-hidden="true"></span><span class="max-w-[140px] truncate">{{ $customer ? $customer->name : __st('shell.account') }}</span></a>
                 @endif
             </div>
 
@@ -92,7 +92,7 @@
             <div class="sq-mobile-head px-4 pb-5 pt-4">
                 <div class="mb-4 flex items-center gap-3 text-white">
                     @if (Route::has('storefront.categories.index'))
-                        <a href="{{ route('storefront.categories.index') }}" class="grid size-9 place-items-center" aria-label="{{ __st('shell.nav.categories') }}"><x-ui::icon name="menu" :size="26" /></a>
+                        <a href="{{ route('storefront.categories.index') }}" class="grid size-9 place-items-center" aria-label="{{ __st('shell.nav.categories') }}"><span class="sq-ico sq-ico-h-menu-mobile" aria-hidden="true"></span></a>
                     @endif
                     <x-sf::logo tone="light" size="md" />
                     <x-sf::header.cart compact tone="light" class="ms-auto grid size-10 place-items-center rounded-full bg-white !text-sf-accent" />

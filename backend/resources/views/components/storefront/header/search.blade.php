@@ -39,15 +39,15 @@
                         @foreach ($scopes as $node)<option value="{{ $node['category']->id }}" @selected($picked === $node['category']->id)>{{ $node['category']->name }}</option>@endforeach
                     </select>
                 @endif
-                <button type="submit" class="grid shrink-0 place-items-center text-sf-ink" aria-label="{{ __st('shell.search_submit') }}"><x-ui::icon name="search" :size="24" /></button>
+                <button type="submit" class="grid shrink-0 place-items-center text-sf-ink" aria-label="{{ __st('shell.search_submit') }}"><span class="sq-ico sq-ico-h-search" aria-hidden="true"></span></button>
                 <input id="{{ $id }}" type="search" name="q" value="{{ request()->routeIs('storefront.search') ? request()->query('q') : '' }}" placeholder="{{ __st('souqify.header.search_placeholder') }}" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="{{ $id }}-panel" class="min-w-0 flex-1 bg-transparent text-base text-[#4c4c4c] outline-none placeholder:text-[#4c4c4c]" data-search-input>
-                @if ($imageSearch)<button type="button" class="mo-press grid size-9 shrink-0 place-items-center rounded-full text-sf-ink hover:bg-black/5" aria-label="{{ __st('search.image.open') }}" title="{{ __st('search.image.open') }}" data-image-search-open><x-ui::icon name="camera" :size="22" /></button>@endif
+                @if ($imageSearch)<button type="button" class="mo-press grid size-9 shrink-0 place-items-center rounded-full text-sf-ink hover:bg-black/5" aria-label="{{ __st('search.image.open') }}" title="{{ __st('search.image.open') }}" data-image-search-open><span class="sq-ico sq-ico-h-camera" aria-hidden="true"></span></button>@endif
             </div>
         @elseif ($variant === 'souqify-mobile')
             <div class="sq-search-pill flex h-12 items-center gap-3 rounded-full bg-white px-4 shadow-[0_4px_12px_rgba(0,0,0,0.12)]">
-                <x-ui::icon name="search" :size="20" class="shrink-0 text-[#8f8f8f]" />
+                <span class="sq-ico sq-ico-h-search shrink-0 !size-5 text-[#8f8f8f]" aria-hidden="true"></span>
                 <input id="{{ $id }}" type="search" name="q" value="{{ request()->routeIs('storefront.search') ? request()->query('q') : '' }}" placeholder="{{ __st('shell.search') }}" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="{{ $id }}-panel" class="min-w-0 flex-1 bg-transparent text-base text-sf-ink outline-none placeholder:text-[#8f8f8f]" data-search-input>
-                @if ($imageSearch)<button type="button" class="grid size-8 shrink-0 place-items-center text-[#8f8f8f]" aria-label="{{ __st('search.image.open') }}" title="{{ __st('search.image.open') }}" data-image-search-open><x-ui::icon name="camera" :size="20" /></button>@endif
+                @if ($imageSearch)<button type="button" class="grid size-8 shrink-0 place-items-center text-[#8f8f8f]" aria-label="{{ __st('search.image.open') }}" title="{{ __st('search.image.open') }}" data-image-search-open><span class="sq-ico sq-ico-h-camera" aria-hidden="true"></span></button>@endif
             </div>
         @else
             <div class="flex h-[54px] items-center gap-3 rounded-full bg-[#f1f1f1] px-5">
