@@ -1,28 +1,36 @@
 {{--
     Souqify hero (merged BannerCatalog 'home.hero' + 'home.promo').
-      deck    v1 1:72836: 600-tall slider; with side banners (placement home.side, $side) it
-              becomes double (one, full height) or triple (two stacked, 813 : 466). Tablet: side
-              banners in a row below; phone: the slider only, 205 tall (m 1:77894).
+      deck    v1: from lg a static split, no slider, every slot its own banner. Big slot = first
+              home.hero banner; side slots = home.side (max 2), then the further home.hero banners.
+              Three 813 + 466 stacked (1:72836), two 813 + 466 full height (285:24066), one full
+              width (285:23975), all 600 tall. Below lg: a swiper of every home.hero banner
+              (m 1:77894, souqify/home.js starts it); tablet adds the home.side row below.
       split   v2 / v4 / v5 / v6: full-width banner, copy at the start — the title's first word in
               the variant accent, big pill "Shop Now".
       center  v3: full-width dark banner, centred copy.
-    Photos fill their box (object-fit: fill, whole banner, #146). Swiper hero: autoplay + progress bar, swipe (no Ken Burns / parallax), / drag, keys, pause control, RTL;
-    hidden when the store has no hero banners.
+    Photos fill their box (object-fit: fill, whole banner, #146). Swiper hero: autoplay + progress
+    bar, swipe / drag, keys, pause control, RTL (no Ken Burns / parallax); hidden when the store
+    has no hero banners.
 --}}
 @props(['banners' => [], 'side' => [], 'style' => 'deck'])
 @if ($banners !== [])
     @php
+        $banners = array_values($banners);
         $many = count($banners) > 1;
-        $side = $style === 'deck' ? array_slice(array_values($side), 0, 2) : [];
+        $deck = $style === 'deck';
+        $side = $deck ? array_slice(array_values($side), 0, 2) : [];
+        /* Desktop only: hero banners 2 and 3 take the side slots home.side leaves free. */
+        $fill = $deck ? array_slice($banners, 1, 2 - count($side)) : [];
+        $tiles = [...$side, ...$fill];
         /* v1: sliding hero (swipe); other styles cross-fade. Banners always show whole. */
         $config = $style === 'deck'
             ? ['delay' => 6000, 'effect' => 'slide', 'swiper' => ['slidesPerView' => 1, 'spaceBetween' => 16, 'loop' => false, 'rewind' => true]]
             : ['delay' => 6000];
     @endphp
-    <section @class(['sq-hero', 'sq-hero-'.$style]) aria-roledescription="carousel" aria-label="{{ __st('catalog.home.hero_label') }}">
-        <div @class(['sq-hwrap sq-hgrid' => $style === 'deck', 'sq-hgrid-side' => $side !== []])>
+    <section @class(['sq-hero', 'sq-hero-'.$style]) @if (! $deck) aria-roledescription="carousel" @endif aria-label="{{ __st('catalog.home.hero_label') }}">
+        <div @class(['sq-hwrap sq-hgrid' => $deck, 'sq-hgrid-side' => $tiles !== []])>
             <div class="sq-hero-main relative min-w-0" data-reveal="fade">
-                <div class="swiper mo-hero sq-hero-swiper" @if ($many) data-hero='@json($config)' @endif>
+                <div class="swiper mo-hero sq-hero-swiper" @if ($many) {{ $deck ? 'data-sq-hero' : 'data-hero' }}='@json($config)' @endif>
                     <div class="swiper-wrapper">
                         @foreach ($banners as $index => $banner)
                             @php
@@ -31,11 +39,11 @@
                                 /* v1: a short subtitle is the "Limited Edition" pill above the title, a long one the paragraph under it. */
                                 $chip = $style === 'deck' && $banner->subtitle && mb_strlen($banner->subtitle) <= 32;
                             @endphp
-                            <div class="swiper-slide" role="group" aria-roledescription="slide" aria-label="{{ $index + 1 }} / {{ count($banners) }}">
+                            <div class="swiper-slide" @if (! $deck) role="group" aria-roledescription="slide" aria-label="{{ $index + 1 }} / {{ count($banners) }}" @endif>
                                 <{{ $tag }} @if ($banner->url) href="{{ $banner->url }}" @endif class="sq-hero-slide">
                                     <picture class="block size-full">
                                         @if ($banner->mobileImageUrl)<source media="(max-width: 767px)" srcset="{{ $banner->mobileImageUrl }}">@endif
-                                        <img src="{{ $banner->imageUrl }}" alt="{{ $banner->alt ?? $banner->title ?? '' }}" width="{{ $banner->width ?? ($style === 'deck' ? 813 : 1440) }}" height="{{ $banner->height ?? 600 }}" class="sq-fill" @if ($index === 0) fetchpriority="high" loading="eager" @else loading="lazy" @endif decoding="async">
+                                        <img src="{{ $banner->imageUrl }}" alt="{{ $banner->alt ?? $banner->title ?? '' }}" width="{{ $banner->width ?? ($deck ? 813 : 1440) }}" height="{{ $banner->height ?? 600 }}" class="sq-fill" @if ($index === 0) fetchpriority="high" loading="eager" @else loading="lazy" @endif decoding="async">
                                     </picture>
                                     @if ($banner->title || $banner->ctaLabel)
                                         <span class="sq-hero-copy">
@@ -62,10 +70,10 @@
                     </div>
                 @endif
             </div>
-            @if ($side !== [])
-                <div @class(['sq-hside', 'sq-hside-'.count($side)]) data-reveal-stagger>
-                    @foreach ($side as $banner)
-                        <x-sf::souqify.banner :banner="$banner" size="side" data-reveal="slide-start" />
+            @if ($tiles !== [])
+                <div @class(['sq-hside', 'sq-hside-'.count($tiles), 'sq-hside-row' => count($side) === 2, 'max-lg:hidden' => $side === []]) data-reveal-stagger>
+                    @foreach ($tiles as $index => $banner)
+                        <x-sf::souqify.banner :banner="$banner" size="side" :tall="count($tiles) === 1" data-reveal="slide-start" @class(['max-lg:hidden' => $index >= count($side)]) />
                     @endforeach
                 </div>
             @endif

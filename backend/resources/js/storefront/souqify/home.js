@@ -3,10 +3,63 @@
  *  - "Shop By Categories" mega menu (navbar 1:81340): [data-sq-menu-toggle] opens
  *    [data-sq-mega]; hovering / focusing a category tab shows its sub-categories; Esc and an
  *    outside click close it.
- * Rails, hero, spotlight sliders, marquee, countdowns and reveals come from core/motion via
+ *  - Market hero ([data-sq-hero]): a swiper below lg only; from lg the CSS shows a static split.
+ * Rails, other heroes, spotlight sliders, marquee, countdowns and reveals come from core/motion via
  * data-* attributes (no per-theme copies).
  */
 import { initAutoMore } from '../catalog/auto-more';
+import { prefersReducedMotion } from '../core/motion/utils';
+
+/** Starts the core hero swiper the first time the viewport is below lg; switches it off from lg. */
+function initDeckHero(root) {
+    const element = root.querySelector('[data-sq-hero]');
+
+    if (!element) {
+        return;
+    }
+
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    let swiper = null;
+    let loading = false;
+
+    const sync = async () => {
+        if (swiper) {
+            if (desktop.matches) {
+                swiper.slideTo(0, 0);
+                swiper.autoplay.stop();
+                swiper.disable();
+            } else {
+                swiper.enable();
+                swiper.update();
+
+                if (!prefersReducedMotion()) {
+                    swiper.autoplay.start();
+                }
+            }
+
+            return;
+        }
+
+        if (desktop.matches || loading) {
+            return;
+        }
+
+        loading = true;
+        const { initHero } = await import('../core/motion/hero');
+        element.dataset.motionReady = '';
+        element.dataset.hero = element.dataset.sqHero;
+        swiper = initHero(element);
+        /* The core auto-pause may try to resume while the split is showing. */
+        swiper.on('autoplayStart', () => desktop.matches && swiper.autoplay.stop());
+
+        if (desktop.matches) {
+            sync();
+        }
+    };
+
+    desktop.addEventListener('change', sync);
+    sync();
+}
 
 function initMegaMenu(root) {
     const bar = root.querySelector('[data-sq-menu]');
@@ -56,5 +109,6 @@ function initMegaMenu(root) {
 
 export function initSouqifyHome(root = document) {
     initMegaMenu(root);
+    initDeckHero(root);
     initAutoMore(root);
 }

@@ -47,7 +47,7 @@ return [
         'subtitle' => 'Subtitle',
         'cta_label' => 'Button text',
         'image' => 'Image',
-        'image_help' => 'Home hero: 2408 × 774 px on the Elora base theme, 1626 × 1200 px on the Souqify base theme, 1440 × 280 px on other themes. Home hero side (Souqify): 932 × 576 px. Home promo strip on Souqify: 1340 × 618 px. A different ratio is shown whole, with side bars (JPG, PNG, WebP or AVIF, max 4 MB).',
+        'image_help' => 'Home hero: 2408 × 774 px on the Elora base theme, Souqify base theme 2606 × 1200 px when it is the only banner or 1626 × 1200 px with side banners, 1440 × 280 px on other themes. Home hero side (Souqify): 932 × 576 px for two stacked, 932 × 1200 px when only one shows. Home promo strip on Souqify: 1340 × 618 px. A different ratio is shown whole, with side bars (JPG, PNG, WebP or AVIF, max 4 MB).',
         'mobile_image' => 'Mobile image',
         'mobile_image_help' => 'Optional, 720 × 360 px. The main image is used when empty.',
         'link' => 'Link URL',

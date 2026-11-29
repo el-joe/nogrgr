@@ -1333,12 +1333,45 @@
         border-radius: 12px;
     }
 
-    .sq-hside-1 .sq-banner-side {
-        height: 600px;
+    /* lg+: the static split. The swiper is off (souqify/home.js); only its first slide shows. */
+    @media (min-width: 1024px) {
+        .sq-hside {
+            grid-auto-rows: minmax(0, 1fr);
+            height: 600px;
+        }
+
+        .sq-hside .sq-banner-side {
+            height: 100%;
+        }
+
+        .sq-hero-deck .sq-hero-swiper {
+            cursor: auto !important;
+        }
+
+        .sq-hero-deck .sq-hero-swiper .swiper-wrapper {
+            transform: none !important;
+        }
+
+        .sq-hero-deck .sq-hero-swiper .swiper-slide {
+            width: 100% !important;
+            margin: 0 !important;
+        }
+
+        .sq-hero-deck .sq-hero-swiper .swiper-slide:not(:first-child),
+        .sq-hero-deck .sq-hero-dots,
+        .sq-hero-deck [data-hero-progress] {
+            display: none !important;
+        }
+    }
+
+    @media (max-width: 1023px) {
+        .sq-banner-btn {
+            display: none !important;
+        }
     }
 
     @media (min-width: 768px) and (max-width: 1023px) {
-        .sq-hside-2 {
+        .sq-hside-row {
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
 
@@ -1351,7 +1384,6 @@
         .sq-hside {
             display: none;
         }
-
     }
 
     .sq-hero-copy {
@@ -1386,7 +1418,7 @@
     }
 
     .sq-hero-deck .sq-hero-sub {
-        max-width: 500px;
+        max-width: 440px;
         margin-top: 12px;
         font-size: 18px;
         line-height: 1.5;
@@ -1534,15 +1566,44 @@
         height: 288px;
     }
 
+    /* Side slots (1:72848 / 1:72854): flat tints, first purple, second black. */
     .sq-banner-side .sq-banner-copy {
+        align-items: flex-start;
         padding: 32px;
-        background: linear-gradient(0deg, rgb(0 0 0 / 0.45), rgb(0 0 0 / 0.1));
+        background: rgb(113 42 226 / 0.2);
+    }
+
+    .sq-banner-side + .sq-banner-side .sq-banner-copy {
+        background: rgb(0 0 0 / 0.3);
     }
 
     .sq-banner-side .sq-banner-title {
-        max-width: 170px;
+        max-width: 160px;
         font-weight: 700;
         line-height: 1.5;
+    }
+
+    .sq-banner-eyebrow {
+        color: rgb(255 255 255 / 0.8);
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.5;
+        text-transform: uppercase;
+    }
+
+    /* The full-height side slot's button (285:24164). */
+    .sq-banner-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 56px;
+        margin-top: 16px;
+        padding-inline: 24px;
+        border-radius: 8px;
+        background: #fdfdfd;
+        color: #004ac6;
+        font-size: 16px;
+        font-weight: 500;
     }
 
     .sq-banner-promo {

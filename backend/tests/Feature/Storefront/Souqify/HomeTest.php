@@ -115,6 +115,35 @@ it('passes the hero side banners (at most two) and the promo banners to the view
         ->assertViewHas('promoBanners', fn (array $banners): bool => count($banners) === 1);
 })->with([0, 1, 2, 3]);
 
+it('fills the free Market hero side slots with further hero banners', function (int $sides, int $heroes, int $tiles, int $fillers): void {
+    $this->shop->tenant->run(function () use ($sides, $heroes): void {
+        app(StoreThemeService::class)->activate('souqify-1');
+
+        for ($index = 1; $index <= $heroes; $index++) {
+            souqifyStoreBanner(BannerPlacement::HomeHero, $index);
+        }
+
+        for ($index = 1; $index <= $sides; $index++) {
+            souqifyStoreBanner(BannerPlacement::HomeSide, 10 + $index);
+        }
+    });
+    tenancy()->end();
+
+    $html = $this->withSession($this->sa)->get(($this->url)('/'))->assertOk()->getContent();
+
+    expect(substr_count($html, 'sq-banner-side'))->toBe($tiles)
+        ->and(preg_match_all('/class="sq-banner sq-banner-side max-lg:hidden"/', $html))->toBe($fillers)
+        ->and(str_contains($html, 'data-sq-hero='))->toBe($heroes > 1)
+        ->and(str_contains($html, 'sq-hgrid-side'))->toBe($tiles > 0);
+})->with([
+    'single' => [0, 1, 0, 0],
+    'two heroes' => [0, 2, 1, 1],
+    'three heroes' => [0, 4, 2, 2],
+    'one side banner' => [1, 1, 1, 0],
+    'one side and a filler' => [1, 3, 2, 1],
+    'two side banners' => [2, 3, 2, 0],
+]);
+
 it('lets the page builder pick the hero side banners', function (): void {
     $picked = $this->shop->tenant->run(function (): int {
         app(StoreThemeService::class)->activate('souqify-1');

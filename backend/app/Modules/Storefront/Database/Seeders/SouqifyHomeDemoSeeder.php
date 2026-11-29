@@ -31,8 +31,8 @@ class SouqifyHomeDemoSeeder extends Seeder
      */
     private const BANNERS = [
         'home.side' => [
-            'souqify-side-1' => ['Gift ideas', 'أفكار للهدايا', 'New this week', 'جديد هذا الأسبوع', '/new-in'],
-            'souqify-side-2' => ['Style picks', 'اختيارات مميزة', 'Limited offers', 'عروض لفترة محدودة', '/offers'],
+            'souqify-side-1' => ['Best 2024 LED Watch', 'أفضل ساعة LED لعام 2024', 'Starting at $199', 'تبدأ من 199 $', '/new-in'],
+            'souqify-side-2' => ['Find the Best iPhone Deals', 'اكتشف أفضل عروض آيفون', 'Trade-in & Save', 'استبدل ووفّر', '/offers'],
         ],
         'home.promo' => [
             'souqify-promo-1' => ['New technology', 'تقنيات جديدة', 'Just landed', 'وصل حديثًا', '/new-in'],
@@ -66,6 +66,7 @@ class SouqifyHomeDemoSeeder extends Seeder
 
         $tenant->run(function (): void {
             $this->hero();
+            $this->refreshSideArt();
 
             foreach (self::BANNERS as $placement => $banners) {
                 $this->topUp(BannerPlacement::from($placement), $banners);
@@ -99,6 +100,27 @@ class SouqifyHomeDemoSeeder extends Seeder
             'sort_order' => 0,
             'is_active' => true,
         ]);
+    }
+
+    /**
+     * Stores seeded before the Figma art (1:72836) get the new image and copy on their untouched
+     * demo side rows (demo file path and old demo title); edited rows are left alone.
+     */
+    private function refreshSideArt(): void
+    {
+        $images = app(BannerImageStore::class);
+        $old = ['souqify-side-1' => 'Gift ideas', 'souqify-side-2' => 'Style picks'];
+
+        foreach (self::BANNERS[BannerPlacement::HomeSide->value] as $file => [$titleEn, $titleAr, $subtitleEn, $subtitleAr]) {
+            $banner = StoreBanner::query()->where('image_path', BannerImageStore::DIRECTORY.'/'.$file.'.webp')->first();
+
+            if (! $banner instanceof StoreBanner || ($banner->getTranslations('title')['en'] ?? null) !== $old[$file]) {
+                continue;
+            }
+
+            $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.$file.'.webp'));
+            $banner->update(['title' => ['en' => $titleEn, 'ar' => $titleAr], 'subtitle' => ['en' => $subtitleEn, 'ar' => $subtitleAr]]);
+        }
     }
 
     /**

@@ -161,3 +161,6 @@ One template for all six entry points and variants (`themes/souqify/pages/listin
 
 ## #149 — Home banners always whole on Ecommet and Elora 1-6 (2026-11-29)
 Extends #146 (client "fit not cover", #144/#145): every home banner (hero, promo, sale / band) fills its box 100% x 100% with `object-fit: fill`; no Ken Burns, parallax, hover zoom or peeking slide on banners (overrides docs/plan/07-motion-guidelines.md for banner images; shared motion modules unchanged). Elora Essence phone hero shows one banner per view; the Ecommet promo swiper has no free mode. Decorative section textures and category tiles are not banners and are unchanged.
+
+## #150 — Souqify Market hero is a static split from lg (2026-11-29)
+Client: no slider on desktop (souqify-1 "deck" only). Big slot = first `home.hero`; side slots = `home.side` (max 2), then further `home.hero` banners; 3 = 1:72836, 2 = 285:24066 (full-height side with button), 1 = 285:23975. Below lg the same DOM is a swiper of all hero banners (`data-sq-hero`, started by `souqify/home.js`, disabled from lg); filler tiles are `max-lg:hidden`, side tiles load a blank pixel on phones. Banners fill their boxes (#146, #149). Recommended uploads: 2606x1200 single, 1626x1200 big, side 932x576 stacked / 932x1200 alone.
