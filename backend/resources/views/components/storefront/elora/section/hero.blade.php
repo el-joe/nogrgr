@@ -4,7 +4,7 @@
     543 tall slide with the banner title / subtitle / CTA over it, pill dots under it).
     Swiper hero: autoplay + progress, Ken Burns, swipe / drag, keys, RTL; hidden when empty.
 --}}
-@props(['banners' => [], 'style' => 'full'])
+@props(['banners' => [], 'style' => 'full', 'accent' => false])
 @if ($banners !== [])
     @php($many = count($banners) > 1)
     <section @class(['elo-hero relative', 'elo-hero-contained' => $style === 'contained', 'elo-hero-full' => $style === 'full']) aria-roledescription="carousel" aria-label="{{ __st('catalog.home.hero_label') }}">
@@ -20,7 +20,7 @@
                             </picture>
                             @if ($style === 'full' && ($banner->title || $banner->ctaLabel))
                                 <span class="elo-hero-copy">
-                                    @if ($banner->title)<span class="elo-hero-title">{{ $banner->title }}</span>@endif
+                                    @if ($banner->title)<span class="elo-hero-title">@if ($accent && str_contains(trim($banner->title), ' '))<span class="elo-hero-accent">{{ \Illuminate\Support\Str::before(trim($banner->title), ' ') }}</span> {{ \Illuminate\Support\Str::after(trim($banner->title), ' ') }}@else{{ $banner->title }}@endif</span>@endif
                                     @if ($banner->subtitle)<span class="elo-hero-sub">{{ $banner->subtitle }}</span>@endif
                                     @if ($banner->ctaLabel)<span class="elo-hero-cta mo-press">{{ $banner->ctaLabel }}</span>@endif
                                 </span>

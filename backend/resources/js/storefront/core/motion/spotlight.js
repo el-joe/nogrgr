@@ -24,6 +24,8 @@ const DEFAULTS = {
     perspective: 1200,
     /* Degrees a card next to the spotlight leans away from it (0 = flat; Souqify card fan). */
     tilt: 0,
+    /* Cards further than this from the spotlight stop tucking further (Noir fan: 6). */
+    cap: 4,
 };
 
 /**
@@ -51,7 +53,13 @@ function position(swiper) {
     return last + (travelled - grid[last]) / (grid[last] - grid[last - 1] || 1);
 }
 
-function render(swiper, config) {
+/** The config for the current viewport: `mobile` (≤ 1023px) overrides the desktop values. */
+function active(config) {
+    return config.mobile && window.matchMedia('(max-width: 1023px)').matches ? { ...config, ...config.mobile } : config;
+}
+
+function render(swiper, base) {
+    const config = active(base);
     const rtl = swiper.rtlTranslate ? -1 : 1;
     const spot = position(swiper);
 
@@ -62,7 +70,7 @@ function render(swiper, config) {
         const distance = config.layout === 'left' ? Math.max(progress * -1, 0) + Math.max(progress, 0) * 3 : Math.abs(progress);
         const scale = Math.max(config.minScale, config.maxScale - distance * config.step);
         /* Swiper progress: 0 = active, negative = after it, positive = before it. Cards tuck toward the spotlight. */
-        const tuck = Math.sign(progress) * rtl * Math.min(distance, 4) * config.overlap * 100;
+        const tuck = Math.sign(progress) * rtl * Math.min(distance, config.cap) * config.overlap * 100;
         const opacity = config.layout === 'left' && progress > 0 ? Math.max(0, 1 - progress * 1.5) : Math.max(0.25, 1 - Math.max(distance - 1, 0) * config.fade);
         const card = slide.firstElementChild ?? slide;
 
@@ -108,5 +116,31 @@ export function initSpotlight(element) {
         },
     });
 
+    bindDots(element, swiper);
+
     return bindKeys(swiper);
+}
+
+/** Optional dots ([data-spotlight-dots] next to the slider): one per card, up to 5, clickable. */
+function bindDots(element, swiper) {
+    const holder = element.parentElement?.querySelector('[data-spotlight-dots]');
+
+    if (!holder) {
+        return;
+    }
+
+    const count = Math.min(swiper.slides.length, 5);
+    holder.replaceChildren(...Array.from({ length: count }, (_, index) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'noir-fan-dot';
+        dot.setAttribute('aria-label', String(index + 1));
+        dot.addEventListener('click', () => swiper.slideTo(index));
+
+        return dot;
+    }));
+
+    const sync = () => holder.querySelectorAll('.noir-fan-dot').forEach((dot, index) => dot.toggleAttribute('data-active', index === Math.min(swiper.activeIndex, count - 1)));
+    swiper.on('slideChange', sync);
+    sync();
 }

@@ -38,6 +38,7 @@ it('renders every Elora home variant from the variant config', function (int $va
         ->assertViewIs(match ($variant) {
             1 => 'storefront::themes.elora.pages.home-v1',
             2 => 'storefront::themes.elora.pages.home-v2',
+            3 => 'storefront::themes.elora.pages.home-v3',
             default => 'storefront::themes.elora.pages.home',
         })
         ->assertViewHas('variant', $variant)
@@ -45,9 +46,9 @@ it('renders every Elora home variant from the variant config', function (int $va
         ->assertSee('v1-card', false)
         ->assertSee('Desk Lamp')
         ->assertSee('data-rail', false)
-        ->assertSee($variant === 1 ? 'data-elo-tabs' : 'data-marquee', false)
+        ->assertSee($variant === 1 ? 'data-elo-tabs' : ($variant === 3 ? 'noir-features' : 'data-marquee'), false)
         ->assertSee('data-elo-menu-toggle', false)
-        ->assertSee($variant <= 2 ? 'v1-footer' : 'elo-footer', false)
+        ->assertSee($variant <= 3 ? 'v1-footer' : 'elo-footer', false)
         ->assertSee('v1-header-actions', false)
         ->assertSee($variant === 1 ? 'elo-mobile-nav' : 'elo-mobile-bar', false);
 })->with(range(1, EloraVariants::COUNT));
@@ -69,6 +70,29 @@ it('renders the Elora Bloom home, phone header and footer from its Figma frames'
         ->assertSee('id="elo-cat-drawer"', false)
         ->assertViewHas('tiles')
         ->assertDontSee('elo-footer', false);
+});
+
+it('renders the Elora Noir home in the Figma section order with its phone header and footer', function (): void {
+    $this->shop->tenant->run(fn () => app(StoreThemeService::class)->activate('elora-3'));
+    tenancy()->end();
+
+    $html = $this->withSession($this->sa)->get(($this->url)('/'))
+        ->assertOk()
+        ->assertViewIs('storefront::themes.elora.pages.home-v3')
+        ->assertSee('noir-home', false)
+        ->assertSee('noir-mhead', false)
+        ->assertSee('v1-footer', false)
+        ->assertSee('data-sheet-open="elo-cat-drawer"', false)
+        ->assertDontSee('elo-footer', false)
+        ->assertDontSee('bloom-', false)
+        ->getContent();
+
+    /* Figma 1:26978 order: hero, features, categories, flash, New In, Trending, (Shop by Category), Best Seller, Recommended. */
+    $order = ['elo-hero-full', 'noir-features', 'noir-cats', 'noir-flash', 'noir-wide-new', 'noir-wide-trend', 'noir-best', 'noir-rec'];
+    $positions = array_map(static fn (string $class): int|false => strpos($html, 'class="'.$class) !== false ? strpos($html, 'class="'.$class) : strpos($html, $class.' '), $order);
+    $present = array_filter($positions, static fn ($position): bool => $position !== false);
+    expect($present)->toBe(array_values(array_filter($present)) === array_values($present) ? $present : [])
+        ->and(array_values($present))->toBe(collect($present)->sort()->values()->all());
 });
 
 it('draws no badge shelves on the Bloom home, only Best Seller then Recommended For You', function (): void {

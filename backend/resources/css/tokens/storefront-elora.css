@@ -157,12 +157,21 @@
     --elo-weight: #132092;
     --elo-see-all: #132092;
     --elo-features-bg: #132092;
-    --elo-flash-bg: linear-gradient(160deg, #ff6f91 0%, #f9a65a 35%, #f7d154 55%, #2fd6a3 80%, #1b9cc4 100%);
-    --elo-new-bg: repeating-linear-gradient(170deg, #c9a646 0 18px, #d4b456 18px 30px);
+    --elo-flash-bg: linear-gradient(180deg, #3949db, #4d5fff 54%, #1f31c9);
+    --elo-new-bg: #d7ad43;
     --elo-best-bg: #ffd428;
     --elo-cta-bg: #ffffff;
     --elo-cta-ink: #132092;
     --elo-tag-bg: #132092;
+    --elo-card-blue: #0018e8;
+    --elo-countdown-ink: #3a4bdd;
+    --elo-cat-blob: #1163ff;
+    --elo-tile-overlay: 25 56 150;
+    --elo-best-dot: #d7ad43;
+    --elo-best-bg-m: linear-gradient(270deg, #0b2575 0%, #1648e4 46.6%, #0b2575 100%);
+    --sf-footer: #3b3b3b;
+    --sf-footer-bar: #5b5b5b;
+    --sf-footer-bottom: #242424;
 }
 
 [data-theme-variant='4'] {

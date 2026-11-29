@@ -102,6 +102,20 @@
                 </div>
                 <x-sf::header.search variant="elora-mobile" class="bloom-mhead-search" />
             </div>
+        @elseif ($home && $context->theme()->variant === 3)
+            {{-- Noir phone (m 1:24489): white bar — menu (categories) + logo at the start, cart with the navy count badge at the end; the search pill (m 1:24528) straddles the hero. --}}
+            <div class="noir-mhead">
+                <div class="noir-mhead-row">
+                    <div class="flex items-start gap-3">
+                        @if (Route::has('storefront.categories.index'))
+                            <a href="{{ route('storefront.categories.index') }}" data-sheet-open="elo-cat-drawer" aria-haspopup="dialog" class="noir-mhead-menu" aria-label="{{ __st('shell.nav.categories') }}"><span class="nz-ico nz-ico-menu" aria-hidden="true"></span><span>{{ __st('elora.menu.label') }}</span></a>
+                        @endif
+                        <x-sf::logo tone="dark" />
+                    </div>
+                    <x-sf::header.cart compact class="noir-mhead-cart" />
+                </div>
+                <x-sf::header.search variant="elora-mobile" class="noir-mhead-search" />
+            </div>
         @elseif ($home && $context->theme()->variant > 1)
             {{-- v2–v6 phone (m 1:24137 …): dark bar — menu (categories), store logo, white search pill. --}}
             <div class="bg-[#121212] px-4 pb-4 pt-4">
