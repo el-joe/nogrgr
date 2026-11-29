@@ -1,24 +1,33 @@
 {{--
     Elora hero banners (merged BannerCatalog 'home.hero'). style="contained" (v1 1:15432:
     1200-wide rounded slide, round prev / next buttons outside) or "full" (v2–v6: full-width
-    543 tall slide with the banner title / subtitle / CTA over it, pill dots under it).
+    543 tall slide with the banner title / subtitle / CTA over it, pill dots under it). split (Velvet 1:28994 / m 1:25995): every slide is the accent panel (badge,
+    title, subtitle, button) beside the photo; fields a banner leaves empty use the store's texts.
     Swiper hero: autoplay + progress, Ken Burns, swipe / drag, keys, RTL; hidden when empty.
 --}}
-@props(['banners' => [], 'style' => 'full', 'accent' => false])
+@props(['banners' => [], 'style' => 'full', 'accent' => false, 'split' => false])
 @if ($banners !== [])
     @php($many = count($banners) > 1)
     <section @class(['elo-hero relative', 'elo-hero-contained' => $style === 'contained', 'elo-hero-full' => $style === 'full']) aria-roledescription="carousel" aria-label="{{ __st('catalog.home.hero_label') }}">
         <div class="swiper mo-hero elo-hero-swiper" @if ($many) data-hero='{"delay":6000}' @endif>
             <div class="swiper-wrapper">
                 @foreach ($banners as $index => $banner)
-                    @php($tag = $banner->url ? 'a' : 'div')
+                    @php($href = $banner->url ?: ($split ? route('storefront.new-in') : null))
+                    @php($tag = $href ? 'a' : 'div')
                     <div class="swiper-slide" role="group" aria-roledescription="slide" aria-label="{{ $index + 1 }} / {{ count($banners) }}">
-                        <{{ $tag }} @if ($banner->url) href="{{ $banner->url }}" @endif class="elo-hero-slide">
+                        <{{ $tag }} @if ($href) href="{{ $href }}" @endif class="elo-hero-slide">
                             <picture class="block size-full" data-parallax="0.06">
                                 @if ($banner->mobileImageUrl)<source media="(max-width: 767px)" srcset="{{ $banner->mobileImageUrl }}">@endif
                                 <img src="{{ $banner->imageUrl }}" alt="{{ $banner->alt ?? $banner->title ?? '' }}" width="{{ $banner->width ?? 1440 }}" height="{{ $banner->height ?? 543 }}" class="mo-kenburns size-full object-contain bg-media" @if ($index === 0) fetchpriority="high" loading="eager" @else loading="lazy" @endif decoding="async">
                             </picture>
-                            @if ($style === 'full' && ($banner->title || $banner->ctaLabel))
+                            @if ($split)
+                                <span class="elo-hero-copy">
+                                    <span class="elo-hero-badge">{{ __st('elora.home.hero_badge') }}</span>
+                                    <span class="elo-hero-title" dir="auto">{{ $banner->title ?: __st('elora.home.hero_title') }}</span>
+                                    <span class="elo-hero-sub" dir="auto">{{ $banner->subtitle ?: __st('elora.home.hero_sub') }}</span>
+                                    <span class="elo-hero-cta mo-press">{{ $banner->ctaLabel ?: __st('elora.home.shop_now') }}</span>
+                                </span>
+                            @elseif ($style === 'full' && ($banner->title || $banner->ctaLabel))
                                 <span class="elo-hero-copy">
                                     @if ($banner->title)<span class="elo-hero-title">@if ($accent && str_contains(trim($banner->title), ' '))<span class="elo-hero-accent">{{ \Illuminate\Support\Str::before(trim($banner->title), ' ') }}</span> {{ \Illuminate\Support\Str::after(trim($banner->title), ' ') }}@else{{ $banner->title }}@endif</span>@endif
                                     @if ($banner->subtitle)<span class="elo-hero-sub">{{ $banner->subtitle }}</span>@endif

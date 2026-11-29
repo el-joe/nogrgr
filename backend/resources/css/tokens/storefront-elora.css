@@ -227,10 +227,11 @@
     --elo-price: #ff6a00;
     --elo-weight: #ff6a00;
     --elo-see-all: #ff6a00;
+    --elo-accent-2: #fb7701;
     --elo-features-bg: #fb7701;
-    --elo-flash-bg: radial-gradient(circle at 75% 40%, #ffb347 0%, transparent 45%), linear-gradient(180deg, #ff8a2b 0%, #ff7a18 100%);
-    --elo-new-bg: repeating-radial-gradient(circle at 50% 50%, #ff7a00 0 26px, #ff8f24 26px 52px);
-    --elo-best-bg: repeating-radial-gradient(circle at 50% 40%, #ff8a1c 0 30px, #ff9a3a 30px 60px);
+    --elo-flash-bg: #fb7701;
+    --elo-new-bg: #fb7701;
+    --elo-best-bg: #fb7701;
     --elo-cta-bg: #ffffff;
     --elo-cta-ink: #ff6a00;
     --elo-tag-bg: #ff6a00;

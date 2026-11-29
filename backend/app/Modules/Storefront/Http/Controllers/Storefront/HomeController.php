@@ -29,17 +29,17 @@ class HomeController extends Controller
     {
         $theme = app(StorefrontContext::class)->theme();
         $extra = in_array($theme->family, [ThemeFamily::Elora, ThemeFamily::Souqify], true) ? $this->home->elora() + ['variant' => $theme->variant] : [];
-        /* Essence (v1), Bloom (v2), Noir (v3), Coral (v4) and Breeze (v5) draw category tiles with a product photo fallback. */
-        if ($theme->family === ThemeFamily::Elora && $theme->variant <= 5) {
+        /* Essence (v1), Bloom (v2), Noir (v3), Coral (v4), Breeze (v5) and Velvet (v6) draw category tiles with a product photo fallback. */
+        if ($theme->family === ThemeFamily::Elora && $theme->variant <= 6) {
             $extra += $this->home->eloraBase();
         }
-        /* Bloom (v2), Noir (v3), Coral (v4) and Breeze (v5): "Recommended For You" is a grid whose next pages load on scroll (home.tab). */
-        if ($theme->family === ThemeFamily::Elora && in_array($theme->variant, [2, 3, 4, 5], true)) {
+        /* Bloom (v2), Noir (v3), Coral (v4), Breeze (v5) and Velvet (v6): "Recommended For You" is a grid whose next pages load on scroll (home.tab). */
+        if ($theme->family === ThemeFamily::Elora && in_array($theme->variant, [2, 3, 4, 5, 6], true)) {
             $page = $this->home->tab('recommended', 1, HomeService::RECOMMENDED_PAGE);
             $extra += [
                 'recommendedPage' => $page?->cards ?? [],
-                /* Noir (v3), Coral (v4) and Breeze (v5) draw no corner badges (not in Figma): the paged fragments keep that (`badges=0`). */
-                'recommendedNext' => $page?->hasMore() ? route('storefront.home.tab', ['tab' => 'recommended', 'page' => 2] + (in_array($theme->variant, [3, 4, 5], true) ? ['badges' => 0] : [])) : null,
+                /* Noir (v3), Coral (v4), Breeze (v5) and Velvet (v6) draw no corner badges (not in Figma): the paged fragments keep that (`badges=0`). */
+                'recommendedNext' => $page?->hasMore() ? route('storefront.home.tab', ['tab' => 'recommended', 'page' => 2] + (in_array($theme->variant, [3, 4, 5, 6], true) ? ['badges' => 0] : [])) : null,
             ];
         }
         /* Ecommet keeps the old Ecommet home's counts: 10 cards per grid page / "See More",

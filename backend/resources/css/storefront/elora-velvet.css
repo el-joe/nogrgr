@@ -1,0 +1,1283 @@
+/*
+ * Elora Velvet (theme elora-6) — pixel layer of Figma "Elora Variants" Theme #5: home 1:28992 /
+ * phone m 1:25994, the shared Elora navbar and the Footer component. Scoped to .vlv-* classes
+ * (home-v6 / elora/velvet/*), .velvet-home and [data-theme-variant='6'], so the other variants are
+ * untouched. Colours come from the variant tokens (tokens/storefront-elora.css, variant 6).
+ * Swiper sets its own (unlayered) slide sizes, so these rules are unlayered too. Every size is the
+ * Figma px; phones (<= 767) use the phone frame's numbers, tablets scale in between. Icons are local
+ * Figma exports (images/elora/icons/velvet), the two photo textures images/elora/bg-velvet.
+ * Home photos are 100% x 100% of their Figma box with object-fit: fill
+ * (client rule, decision #144): no side bands, no crop. Category cut-outs stay contained.
+ */
+
+/* ---------- Icons ---------- */
+.vlv-ico {
+    display: inline-block;
+    flex-shrink: 0;
+    width: var(--s, 24px);
+    height: var(--s, 24px);
+    background: currentColor;
+    mask: var(--ico) center / contain no-repeat;
+}
+
+.vlv-ico-package { --ico: url('../../images/elora/icons/velvet/feature-package.svg'); --s: 35.46px; }
+.vlv-ico-arrow { --ico: url('../../images/elora/icons/velvet/shop-arrow.svg'); --s: 12px; }
+.vlv-ico-bell { --ico: url('../../images/elora/icons/velvet/bell.svg'); --s: 20px; }
+.vlv-ico-camera { --ico: url('../../images/elora/icons/velvet/camera.svg'); --s: 44px; }
+.vlv-ico-chevron { --ico: url('../../images/elora/icons/velvet/chevron-down.svg'); --s: 16px; }
+
+/* ---------- Page rhythm: 48px page-coloured gaps between sections (phone 16) ---------- */
+.velvet-home {
+    overflow-x: clip;
+}
+
+.velvet-home > section,
+.velvet-home > .elo-hero + section {
+    margin-top: 48px;
+}
+
+.velvet-home > .elo-hero {
+    margin-top: 0;
+}
+
+.vlv-wrap {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: 56px;
+}
+
+/* ---------- Section heading: title 32 / see all 24 (phone 18 / 12) ---------- */
+.vlv-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 40px;
+}
+
+.vlv-heading-title {
+    color: #000;
+    font-size: 32px;
+    font-weight: 500;
+    line-height: normal;
+}
+
+.vlv-heading-link {
+    color: var(--nog-primary);
+    font-size: 24px;
+    letter-spacing: 0.5px;
+    line-height: normal;
+    transition: opacity var(--motion-base) var(--ease-out);
+}
+
+.vlv-heading-link:hover {
+    opacity: 0.7;
+}
+
+.vlv-heading-link-ink {
+    color: #000;
+    letter-spacing: 0.89px;
+}
+
+/* ---------- Pills (Explore all) ---------- */
+.vlv-pill {
+    display: grid;
+    place-items: center;
+    width: 208px;
+    height: 64px;
+    margin-inline: auto;
+    border: 1px solid currentColor;
+    border-radius: 34px;
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    line-height: 25px;
+    transition: background-color var(--motion-base) var(--ease-out), color var(--motion-base) var(--ease-out), transform var(--motion-base) var(--ease-out);
+}
+
+.vlv-pill-accent {
+    border-color: #fff;
+    background: var(--nog-primary);
+    color: #fff;
+}
+
+.vlv-pill-accent:hover,
+.vlv-pill-light:hover {
+    background: #fff;
+    color: var(--nog-primary);
+}
+
+.vlv-pill-light {
+    color: #fff;
+}
+
+.vlv-pill-shop {
+    color: #121212;
+}
+
+.vlv-pill-shop:hover {
+    background: #121212;
+    color: #fff;
+}
+
+/* ---------- Hero 1:28994: 527 tall (phone 210), accent panel + photo, pager under it ---------- */
+.velvet-home .elo-hero-full .elo-hero-slide {
+    position: relative;
+    display: block;
+    height: 527px;
+    overflow: hidden;
+    background: var(--nog-primary);
+}
+
+.velvet-home .elo-hero-full picture {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: 61.94%;
+    overflow: hidden;
+}
+
+.velvet-home .elo-hero-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+}
+
+.velvet-home .elo-hero-full .elo-hero-copy {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    width: 38.06%;
+    gap: 0;
+    padding-inline: 20px;
+    background: var(--nog-primary);
+    font-family: var(--elo-font-inter);
+}
+
+.velvet-home .elo-hero-badge {
+    margin-bottom: 17.6px;
+    padding: 4.4px 17.6px;
+    border-radius: 8.8px;
+    background: #fff;
+    color: var(--elo-accent-2);
+    font-size: 26.4px;
+    font-weight: 900;
+    letter-spacing: 2.2px;
+    line-height: 35.2px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.velvet-home .elo-hero-full .elo-hero-title {
+    display: -webkit-box;
+    overflow: hidden;
+    max-width: 100%;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    font-size: 57.22px;
+    font-weight: 900;
+    line-height: 62.94px;
+    color: #fff;
+}
+
+.velvet-home .elo-hero-full .elo-hero-sub {
+    padding-top: 8.8px;
+    font-size: 24.2px;
+    font-weight: 400;
+    line-height: 36.3px;
+    opacity: 1;
+    color: rgb(255 255 255 / 0.8);
+}
+
+.velvet-home .elo-hero-full .elo-hero-cta {
+    min-width: 0;
+    height: 70.42px;
+    margin-top: 35.2px;
+    padding-inline: 44px;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--elo-accent-2);
+    font-size: 26.4px;
+    font-weight: 700;
+    line-height: 35.2px;
+    text-transform: capitalize;
+}
+
+/* Pager under the slide: grey dots, the active one an accent pill (13.5 / 40.4). */
+.velvet-home .elo-hero-dots {
+    position: static;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 13.47px;
+    margin-top: 24px;
+    padding: 0;
+}
+
+.velvet-home .elo-hero-dots .swiper-pagination {
+    display: flex;
+    align-items: center;
+    gap: 5.05px;
+}
+
+.velvet-home .elo-hero-dots .swiper-pagination-bullet {
+    width: 13.47px;
+    height: 13.47px;
+    margin: 0 !important;
+    border-radius: 48.8px;
+    background: #d9d9d9;
+    opacity: 1;
+    transition: width var(--motion-base) var(--ease-out), background-color var(--motion-base) var(--ease-out);
+}
+
+.velvet-home .elo-hero-dots .swiper-pagination-bullet-active {
+    width: 40.42px;
+    background: var(--nog-primary);
+}
+
+.velvet-home .elo-hero-dots [data-motion-pause] {
+    display: none;
+}
+
+/* ---------- Trust strip 1:29015 (74 tall; phone 39) ---------- */
+.vlv-features {
+    background: var(--elo-features-bg);
+    color: #fff;
+}
+
+.vlv-features-list {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 74.27px;
+    padding: 7.58px 34px;
+}
+
+.vlv-feature {
+    display: flex;
+    align-items: center;
+    gap: 11.82px;
+    padding: 11.82px;
+    white-space: nowrap;
+}
+
+.vlv-feature-title {
+    font-size: 17.73px;
+    letter-spacing: 0.739px;
+    line-height: normal;
+}
+
+/* ---------- Categories 1:29041 (phone m 1:26050): --c scales every Figma number ---------- */
+.vlv-cats {
+    --c: 1;
+}
+
+.vlv-cats .vlv-heading {
+    margin-bottom: 57px;
+}
+
+.vlv-cat-slide.swiper-slide {
+    width: max-content;
+    min-width: calc(var(--c) * 128.17px);
+}
+
+.vlv-cat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(var(--c) * 3.88px);
+    color: #000;
+    transition: transform var(--motion-base) var(--ease-out);
+}
+
+.vlv-cat-art {
+    position: relative;
+    display: block;
+    width: calc(var(--c) * 128.17px);
+    height: calc(var(--c) * 71.86px);
+    border-end-start-radius: calc(var(--c) * 62.15px);
+    border-start-end-radius: calc(var(--c) * 62.15px);
+    background: var(--elo-accent-2);
+}
+
+.vlv-cat-img {
+    position: absolute;
+    inset-block-start: calc(var(--c) * -34px);
+    left: 50%;
+    width: calc(var(--c) * 100px);
+    height: calc(var(--c) * 100px);
+    object-fit: contain;
+    transform: translateX(-50%);
+    transition: transform var(--motion-base) var(--ease-out);
+}
+
+.vlv-cat-name {
+    max-width: calc(var(--c) * 150px);
+    overflow: hidden;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: calc(var(--c) * 23.3px);
+    font-weight: 600;
+    letter-spacing: calc(var(--c) * 0.97px);
+    line-height: 1.5;
+}
+
+.vlv-cat:is(:hover, :focus-visible) .vlv-cat-img {
+    transform: translateX(-50%) translateY(-4px) scale(1.05);
+}
+
+/* ---------- Flash Sale 1:29078 (phone m 1:26071): accent band + plus-lighter texture ---------- */
+.vlv-flash {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--elo-accent-2);
+    color: #fff;
+}
+
+.vlv-flash::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url('../../images/elora/bg-velvet/flash.webp') center / cover no-repeat;
+    mix-blend-mode: plus-lighter;
+    opacity: 0.58;
+    pointer-events: none;
+}
+
+.vlv-flash-inner {
+    display: grid;
+    grid-template-columns: 316px minmax(0, 1fr);
+    column-gap: 24px;
+    row-gap: 24px;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding: 16px 0 16px 56px;
+}
+
+.vlv-flash-inner > * {
+    min-width: 0;
+}
+
+.vlv-flash-side {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 24px;
+    height: 478px;
+}
+
+.vlv-flash-off {
+    position: absolute;
+    inset-block-start: 92.25px;
+    inset-inline-start: 8px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 130px;
+    height: 62.09px;
+    border: 1.94px solid #fff;
+    border-radius: 58.2px;
+    background: var(--elo-accent-2);
+    font-size: 27.16px;
+    letter-spacing: 0.61px;
+    white-space: nowrap;
+}
+
+.vlv-flash-logo {
+    position: relative;
+    display: block;
+    width: 316px;
+    height: 231px;
+    overflow: hidden;
+}
+
+.vlv-flash-logo img {
+    position: absolute;
+    inset-inline-start: -0.34%;
+    inset-block-start: -19.65%;
+    width: 100%;
+    max-width: none;
+    height: 136.79%;
+}
+
+.vlv-flash-timer {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.vlv-flash-ends {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 69px;
+    font-size: 19.8px;
+    font-weight: 600;
+    letter-spacing: 0.83px;
+    line-height: 1.5;
+    white-space: nowrap;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+}
+
+.vlv-countdown {
+    display: flex;
+    gap: 5px;
+}
+
+.vlv-countdown .elo-countdown-box {
+    display: grid;
+    place-items: center;
+    width: 75.93px;
+    height: 72.63px;
+    border: 1.65px solid #fff;
+    border-radius: 11.55px;
+    background: var(--nog-primary);
+    color: #fff;
+    font-size: 39.6px;
+    font-weight: 600;
+    letter-spacing: 0.83px;
+    line-height: 1.5;
+}
+
+/* Three boxes like the frame: with days (sale > 1 day) the seconds box is dropped. */
+.vlv-countdown:has([data-unit='days']) .elo-countdown-box:last-child {
+    display: none;
+}
+
+.vlv-flash-railwrap {
+    overflow: visible;
+}
+
+.vlv-flash-rail {
+    overflow: visible;
+}
+
+.vlv-flash .vlv-flash-rail-narrow {
+    display: none;
+}
+
+.vlv-flash-col.swiper-slide {
+    display: grid;
+    grid-auto-rows: 148.5px;
+    gap: 16.5px;
+    width: 470.8px;
+    height: auto;
+}
+
+.vlv-flash-foot {
+    grid-column: 1 / -1;
+    padding-inline-end: 56px;
+}
+
+/* ---------- Row cards (Figma "Mobile Card" in its wide shape): numbers are Figma px x --s ---------- */
+.noir-wc:where([class*='noir-wc-vlv']) {
+    --s: 1;
+    --ch: 148.5;
+    --cr: 9.9;
+    --mw: 204.5;
+    --hp: 6.2;
+    --hs: 33.2;
+    --cw: 59.1;
+    --cht: 46.7;
+    --crad: 16.6;
+    --cico: 24.9;
+    --sp: 5.46;
+    --sfz: 12.73;
+    --srad: 7.28;
+    --bpy: 6.6;
+    --bpx: 6.6;
+    --bg: 6.6;
+    --nf: 19.8;
+    --wf: 16.5;
+    --smf: 16.5;
+    --rf: 13.2;
+    --pf: 19.8;
+    --cf: 14.5;
+    --of: 13.2;
+    --lf: 13.2;
+    --lsp: 0.52;
+}
+
+.noir-wc[class*='noir-wc-vlv'] {
+    height: calc(var(--s) * var(--ch) * 1px);
+    border-radius: calc(var(--s) * var(--cr) * 1px);
+    background: #fdfdfd;
+    box-shadow: none;
+}
+
+.noir-wc-vlv-new {
+    --ch: 193;
+    --cr: 12.87;
+    --mw: 265.3;
+    --hp: 8.09;
+    --hs: 43.15;
+    --cw: 76.85;
+    --cht: 60.67;
+    --crad: 21.57;
+    --cico: 32.36;
+    --sp: 7.09;
+    --sfz: 16.55;
+    --srad: 9.46;
+    --bpy: 8.58;
+    --bpx: 8.58;
+    --bg: 8.58;
+    --nf: 25.74;
+    --wf: 21.45;
+    --smf: 21.45;
+    --rf: 17.16;
+    --pf: 25.74;
+    --cf: 18.88;
+    --of: 17.16;
+    --lf: 17.16;
+    --lsp: 0.67;
+}
+
+.noir-wc-vlv-trend {
+    --ch: 236;
+    --cr: 10.11;
+    --mw: 222.5;
+    --hp: 6.36;
+    --hs: 33.9;
+    --cw: 60.4;
+    --cht: 47.7;
+    --crad: 16.95;
+    --cico: 25.43;
+    --sp: 5.57;
+    --sfz: 13;
+    --srad: 7.43;
+    --bpy: 6.74;
+    --bpx: 13.49;
+    --bg: 13.49;
+    --nf: 23.6;
+    --wf: 25.29;
+    --smf: 20.23;
+    --rf: 20.23;
+    --pf: 24;
+    --cf: 14.83;
+    --of: 17;
+    --lf: 13.49;
+    --lsp: 0.53;
+}
+
+/* Phone row cards (Trending m 1:26273): the Flash row card at 0.606 on #f5f5f5. */
+.noir-wc-vlv-mob {
+    --s: 0.606;
+}
+
+.noir-wc.noir-wc-vlv-mob {
+    background: #f5f5f5;
+}
+
+.noir-wc[class*='noir-wc-vlv'] .noir-wc-media {
+    flex: none;
+    width: calc(var(--s) * var(--mw) * 1px);
+    max-width: none;
+    height: 100%;
+    aspect-ratio: auto;
+    padding: 0;
+    background: transparent;
+}
+
+.noir-wc[class*='noir-wc-vlv'] .noir-wc-img,
+.noir-wc[class*='noir-wc-vlv'] .noir-wc-media > img {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    object-fit: fill;
+}
+
+.noir-wc[class*='noir-wc-vlv'] .noir-wc-heart {
+    inset-block-start: calc(var(--s) * var(--hp) * 1px);
+    inset-inline-start: calc(var(--s) * var(--hp) * 1px);
+    width: calc(var(--s) * var(--hs) * 1px);
+    height: calc(var(--s) * var(--hs) * 1px);
+}
+
+.noir-wc[class*='noir-wc-vlv'] .noir-wc-cart {
+    inset-block-end: calc(var(--s) * var(--hp) * 0.8px);
+    inset-inline-end: calc(var(--s) * var(--hp) * 1px);
+    width: calc(var(--s) * var(--cw) * 1px);
+    height: calc(var(--s) * var(--cht) * 1px);
+    border-radius: calc(var(--s) * var(--crad) * 1px);
+    font-size: calc(var(--s) * var(--cico) * 1px);
+    box-shadow: none;
+}
+
+.noir-wc[class*='noir-wc-vlv'] .nz-ico-card-cart {
+    --ico: url('../../images/elora/icons/velvet/card-cart.svg');
+    --s: 1em;
+}
+
+.noir-wc[class*='noir-wc-vlv'] .nz-ico-cart-x {
+    --ico: url('../../images/elora/icons/velvet/cart-x.svg');
+    --s: 1.3em;
+}
+
+.noir-wc[class*='noir-wc-vlv'] .nz-ico-truck {
+    --ico: url('../../images/elora/icons/velvet/delivery-truck.svg');
+    --s: 1.5em;
+}
+
+.noir-wc[class*='noir-wc-vlv'] .noir-wc-sold {
+    padding: calc(var(--s) * var(--sp) * 1px);
+    border-radius: 0;
+    border-end-start-radius: calc(var(--s) * var(--srad) * 1px);
+    border-start-end-radius: calc(var(--s) * var(--srad) * 1px);
+    font-size: calc(var(--s) * var(--sfz) * 1px);
+    letter-spacing: calc(var(--s) * 0.46px);
+    line-height: 1.4;
+}
+
+.noir-wc[class*='noir-wc-vlv'] .noir-wc-body {
+    justify-content: flex-start;
+    gap: calc(var(--s) * var(--bg) * 1px);
+    padding: calc(var(--s) * var(--bpy) * 1px) calc(var(--s) * var(--bpx) * 1px);
+    letter-spacing: calc(var(--s) * var(--lsp) * 1px);
+}
+
+.noir-wc[class*='noir-wc-vlv'] .noir-wc-head {
+    gap: calc(var(--s) * 4.15px);
+}
+
+.noir-wc[class*='noir-wc-vlv'] .noir-wc-name { font-size: calc(var(--s) * var(--nf) * 1px); }
+.noir-wc[class*='noir-wc-vlv'] .noir-wc-weight { font-size: calc(var(--s) * var(--wf) * 1px); color: var(--nog-primary); }
+.noir-wc[class*='noir-wc-vlv'] .noir-wc-summary { font-size: calc(var(--s) * var(--smf) * 1px); }
+.noir-wc[class*='noir-wc-vlv'] .noir-wc-rating { font-size: calc(var(--s) * var(--rf) * 1px); gap: calc(var(--s) * 8.3px); }
+.noir-wc[class*='noir-wc-vlv'] .noir-wc-prices { gap: calc(var(--s) * 8.3px); }
+.noir-wc[class*='noir-wc-vlv'] .noir-wc-price { font-size: calc(var(--s) * var(--pf) * 1px); color: #121212; }
+.noir-wc[class*='noir-wc-vlv'] .noir-wc-compare { font-size: calc(var(--s) * var(--cf) * 1px); }
+.noir-wc[class*='noir-wc-vlv'] .noir-wc-off { font-size: calc(var(--s) * var(--of) * 1px); }
+.noir-wc[class*='noir-wc-vlv'] .noir-wc-line { min-height: 0; font-size: calc(var(--s) * var(--lf) * 1px); }
+.noir-wc[class*='noir-wc-vlv'] .noir-wc-line > span { gap: calc(var(--s) * 6.6px); }
+
+.noir-wc[class*='noir-wc-vlv'] .noir-wc-progress { gap: calc(var(--s) * 1.7px); }
+.noir-wc[class*='noir-wc-vlv'] .noir-wc-bar { max-width: calc(var(--s) * 264.7px); height: calc(var(--s) * 8.43px); }
+.noir-wc[class*='noir-wc-vlv'] .noir-wc-bar > span { background: var(--nog-primary); }
+.noir-wc[class*='noir-wc-vlv'] .noir-wc-bar-note { font-size: calc(var(--s) * 16.86px); color: var(--nog-primary); }
+
+.noir-wc.noir-wc-vlv-new .noir-wc-weight { color: #f87601; }
+.noir-wc.noir-wc-vlv-new .noir-wc-price { color: #f67501; }
+.noir-wc.noir-wc-vlv-mob .noir-wc-weight { color: #cd0032; }
+.noir-wc.noir-wc-vlv-mob .noir-wc-price { color: #fb7701; }
+
+/* ---------- New In 1:29315: accent band with concentric rings ---------- */
+.vlv-new {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    padding-block: 32px;
+    background:
+        repeating-radial-gradient(circle at 50% 55%, rgb(255 255 255 / 0) 0 42px, rgb(255 255 255 / 0.1) 42px 84px),
+        var(--elo-accent-2);
+}
+
+.vlv-new .vlv-heading {
+    margin-bottom: 12px;
+}
+
+.vlv-new-rail {
+    overflow: visible;
+}
+
+.vlv-new-tall.swiper-slide {
+    width: 270.45px;
+    height: auto;
+}
+
+.vlv-new-tall .brz-card {
+    --s: 1.1008;
+}
+
+.vlv-new-pair.swiper-slide {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 21.45px;
+    width: 611.8px;
+    height: auto;
+}
+
+.noir-wc-vlv-new {
+    width: 100%;
+}
+
+/* ---------- Vertical cards (New In tall / Best Seller): the shared Figma card scaled by --s ---------- */
+.brz-card-vlv-new {
+    --s: 1.1008;
+    min-height: 0;
+}
+
+.brz-card-vlv-best {
+    --s: 0.7842;
+    min-height: 0;
+}
+
+.brz-card-vlv-new .brz-card-weight,
+.brz-card-vlv-new .brz-card-price {
+    color: #f67501;
+}
+
+.brz-card-vlv-best .brz-card-weight,
+.brz-card-vlv-best .brz-card-price {
+    color: #fe3a6a;
+}
+
+.brz-card-vlv-new .brz-card-progress {
+    display: none;
+}
+
+/* The delivery / low-stock icon follows the line's own size at every card scale. */
+.brz-card-vlv-new .brz-card-line .brz-ico,
+.brz-card-vlv-best .brz-card-line .brz-ico {
+    width: 1.5em;
+    height: 1.5em;
+}
+
+/* Prices with a currency code are longer than the frame's "$89.00": keep them on one row. */
+.brz-card-vlv-best .brz-card-prices {
+    gap: calc(var(--s) * 6px);
+}
+
+.brz-card-vlv-best .brz-card-price { font-size: calc(var(--s) * 20px); }
+.brz-card-vlv-best .brz-card-compare { font-size: calc(var(--s) * 14px); }
+.brz-card-vlv-best .brz-card-off { font-size: calc(var(--s) * 13px); letter-spacing: 0; }
+
+.brz-card-vlv-new .brz-card-img,
+.brz-card-vlv-best .brz-card-img,
+.brz-card-vlv-new .brz-card-media > img,
+.brz-card-vlv-best .brz-card-media > img {
+    object-fit: fill;
+}
+
+/* ---------- Trending Now 1:29501 (phone m 1:26268) ---------- */
+.vlv-trend {
+    padding-block: 28px;
+}
+
+.vlv-trend .vlv-heading {
+    margin-bottom: 24px;
+}
+
+.vlv-trend-rail {
+    overflow: visible;
+}
+
+.vlv-trend-slide.swiper-slide {
+    width: 532.7px;
+    height: auto;
+}
+
+.vlv-trend .vlv-trend-rail-narrow {
+    display: none;
+}
+
+/* ---------- Shop by Category 1:29593 (phone m 1:26345) ---------- */
+.vlv-shop {
+    padding-block: 32px;
+    background: #fff;
+}
+
+.vlv-shop .vlv-wrap {
+    display: grid;
+    gap: 24px;
+    justify-items: center;
+}
+
+.vlv-shop-title {
+    color: #121212;
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.vlv-shop-rail {
+    width: 100%;
+    overflow: visible;
+}
+
+.vlv-shop .vlv-shop-rail-narrow {
+    display: none;
+}
+
+.vlv-shop-slide.swiper-slide {
+    width: calc((100% - 120px) / 6);
+    min-width: 190px;
+    height: 128px;
+}
+
+.vlv-shop-tile {
+    position: relative;
+    display: block;
+    height: 128px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--tile, #d95f2b);
+    color: #fff;
+}
+
+.vlv-shop-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    opacity: 0.9;
+    transition: transform var(--motion-slow) var(--ease-out);
+}
+
+.vlv-shop-tile::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 1;
+    width: 90.5%;
+    background-image: linear-gradient(110.86deg, var(--tile) 41.547%, transparent 42.392%);
+}
+
+[dir='rtl'] .vlv-shop-tile::before {
+    background-image: linear-gradient(249.14deg, var(--tile) 41.547%, transparent 42.392%);
+}
+
+.vlv-shop-info {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 12px;
+}
+
+.vlv-shop-explore {
+    color: rgb(255 255 255 / 0.75);
+    font-size: 10px;
+    letter-spacing: 1px;
+    line-height: 15px;
+    text-transform: uppercase;
+}
+
+.vlv-shop-foot {
+    display: grid;
+    gap: 6px;
+}
+
+.vlv-shop-name {
+    overflow: hidden;
+    max-width: 100%;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 19.8px;
+}
+
+.vlv-shop-go {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.25);
+    transition: background-color var(--motion-base) var(--ease-out), color var(--motion-base) var(--ease-out), transform var(--motion-base) var(--ease-out);
+}
+
+.vlv-shop-tile:is(:hover, :focus-visible) .vlv-shop-img {
+    transform: scale(1.05);
+}
+
+.vlv-shop-tile:is(:hover, :focus-visible) .vlv-shop-go {
+    background: #fff;
+    color: var(--tile);
+    transform: translateX(3px);
+}
+
+[dir='rtl'] .vlv-shop-tile:is(:hover, :focus-visible) .vlv-shop-go {
+    transform: translateX(-3px);
+}
+
+/* ---------- Best Seller 1:29683 (phone m 1:26145): hard-light texture, tilted cards ---------- */
+.vlv-best {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    padding-block: 18px 24px;
+    background: var(--elo-accent-2);
+}
+
+.vlv-best::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url('../../images/elora/bg-velvet/best.webp') center / cover no-repeat;
+    mix-blend-mode: hard-light;
+    pointer-events: none;
+}
+
+.vlv-best .vlv-wrap {
+    display: grid;
+    gap: 12px;
+}
+
+.vlv-best-title {
+    color: #fff;
+    font-size: 36px;
+    font-weight: 700;
+    line-height: normal;
+    text-align: center;
+}
+
+.vlv-best-rail {
+    overflow: visible;
+}
+
+.vlv-best .vlv-best-rail-narrow {
+    display: none;
+}
+
+.vlv-best-slide.swiper-slide {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    width: 194px;
+    height: auto;
+    padding-block-end: 24px;
+}
+
+.vlv-best-slide .brz-card {
+    transform: rotate(var(--tilt, 0deg));
+    transition: transform var(--motion-slow) var(--ease-out), filter var(--motion-base) var(--ease-out);
+}
+
+.vlv-best-slide:nth-child(6n + 1) { --tilt: 4.68deg; margin-top: 5px; }
+.vlv-best-slide:nth-child(6n + 2) { --tilt: 1.79deg; margin-top: 0; }
+.vlv-best-slide:nth-child(6n + 3) { --tilt: -2.71deg; margin-top: 21px; }
+.vlv-best-slide:nth-child(6n + 4) { --tilt: 1.68deg; margin-top: 40px; }
+.vlv-best-slide:nth-child(6n + 5) { --tilt: 4.68deg; margin-top: 14px; }
+.vlv-best-slide:nth-child(6n + 6) { --tilt: -5.33deg; margin-top: 16px; }
+
+[dir='rtl'] .vlv-best-slide .brz-card,
+[dir='rtl'] .vlv-best-page .brz-card {
+    transform: rotate(calc(var(--tilt, 0deg) * -1));
+}
+
+.vlv-best .vlv-pill {
+    position: relative;
+    z-index: 2;
+    margin-top: 12px;
+}
+
+/* ---------- Recommended For You 1:29420: the Bloom paged grid, Velvet tokens ---------- */
+.velvet-home .bloom-rec {
+    margin-top: 48px;
+    padding-block: 12px 71px;
+    --elo-price: #121212;
+    --elo-weight: #ff4d00;
+}
+
+.velvet-home .bloom-rec .elo-see-all {
+    color: #8a38f5;
+}
+
+.velvet-home .v1-card-media {
+    position: relative;
+    aspect-ratio: 210 / 183;
+}
+
+.velvet-home .v1-card-media > img:first-child,
+.velvet-home .v1-card-media > img[data-hover-image] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+}
+
+.velvet-home .v1-card .v1-card-name {
+    display: block;
+    min-height: 0;
+    white-space: nowrap;
+}
+
+/* Home cards are drawn without a heart (Figma 1:20600): it shows on hover / focus (or when set). */
+.velvet-home .v1-card .v1-card-heart {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.velvet-home .v1-card .v1-card-heart[aria-pressed='true'],
+.velvet-home .v1-card:hover .v1-card-heart,
+.velvet-home .v1-card:focus-within .v1-card-heart {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* ---------- Phone home header (m 1:26029 / 1:26042 / 1:26433) ---------- */
+.vlv-mhead {
+    padding: 8px 0 0;
+    background: var(--elo-page);
+}
+
+.vlv-mhead-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 21px 0;
+}
+
+.vlv-mhead-avatar {
+    background: #d9d9d9;
+    color: #555;
+}
+
+.vlv-mhead-hi {
+    color: #000;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 23px;
+}
+
+.vlv-mhead-place {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+    color: #4a4a4a;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    line-height: 15px;
+}
+
+.vlv-mhead-place .vlv-ico {
+    --s: 16px;
+}
+
+.vlv-mhead-bell {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--nog-primary);
+}
+
+.vlv-mhead-bell .vlv-ico {
+    --s: 19.5px;
+}
+
+.vlv-mhead-bar {
+    margin: 12px 16px 0;
+    padding-bottom: 0;
+}
+
+.vlv-mhead-bar .brz-mhead-search > div {
+    border-radius: 999px;
+    background: #fff;
+}
+
+.vlv-mhead-bar .brz-mhead-cam {
+    background: #fff;
+}
+
+.vlv-mhead-bar .brz-mhead-cam .vlv-ico {
+    --s: 44px;
+    color: #121212;
+}
+
+/* Category tabs: "All" + the store's top categories, accent underline on the active one. */
+.vlv-tabs {
+    margin-top: 12px;
+    padding-inline: 5px;
+    border-bottom: 1px solid #e3e3e3;
+}
+
+.vlv-tabs .swiper-wrapper {
+    align-items: stretch;
+}
+
+.vlv-tab.swiper-slide {
+    position: relative;
+    width: auto;
+    padding: 8.5px 16px 9px;
+    color: #121212;
+    font-size: 13px;
+    line-height: 15px;
+    white-space: nowrap;
+}
+
+.vlv-tab.is-active {
+    color: var(--nog-primary);
+}
+
+.vlv-tab.is-active::after {
+    content: '';
+    position: absolute;
+    inset-block-end: -1px;
+    inset-inline: 16px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--nog-primary);
+}
+
+/* ---------- Tablet + phone (<= 1023) ---------- */
+@media (max-width: 1023px) {
+    .vlv-wrap { padding-inline: 16px; }
+
+    .velvet-home > section,
+    .velvet-home > .elo-hero + section { margin-top: 16px; }
+
+    .vlv-heading { min-height: 23px; }
+    .vlv-heading-title { font-size: 18px; }
+    .vlv-heading-link { font-size: 12px; letter-spacing: 0.5px; }
+    .vlv-heading-link-ink { letter-spacing: 0.5px; }
+    .vlv-trend .vlv-heading-link { color: #fe3a6a; }
+
+    .vlv-pill { width: 121px; height: 38px; padding: 8px; font-size: 14px; line-height: 25px; }
+
+    .velvet-home .elo-hero-dots { display: none; }
+
+    .vlv-features-list { height: 39.17px; padding: 4px 16px; }
+    .vlv-feature { gap: 6.2px; padding: 6.2px; }
+    .vlv-ico-package { --s: 18.7px; }
+    .vlv-feature-title { font-size: 10px; letter-spacing: 0.4px; }
+
+    .vlv-cats .vlv-heading { margin-bottom: 24px; }
+    .vlv-cat-img { inset-block-start: calc(var(--c) * -30px); }
+
+    /* Flash: artwork, countdown, then big tiles. */
+    .vlv-flash-inner { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 12px 16px; }
+    .vlv-flash-side { height: auto; gap: 12px; justify-content: flex-start; width: 100%; }
+    .vlv-flash-off { display: none; }
+    .vlv-flash-logo { width: 220.24px; height: 161px; }
+    .vlv-flash-ends { width: 20px; height: 47px; color: #000; font-size: 13.6px; letter-spacing: 0.57px; }
+    .vlv-flash-timer { gap: 3.4px; }
+    .vlv-countdown { gap: 3.4px; }
+    .vlv-countdown .elo-countdown-box { width: 52.13px; height: 49.87px; border: 1.13px solid var(--elo-accent-2); border-radius: 7.93px; background: #fff; color: var(--elo-accent-2); font-size: 27.2px; letter-spacing: 0.57px; }
+    .vlv-flash-railwrap { width: 100%; }
+    .vlv-flash .vlv-flash-rail-wide { display: none; }
+    .vlv-flash .vlv-flash-rail-narrow { display: block; padding-inline-start: max(0px, calc(50% - 139.9px)); }
+    .vlv-flash-foot { padding-inline-end: 0; }
+    .vlv-flash-foot .vlv-pill-accent { border-width: 1px; }
+
+    .vlv-ftile.swiper-slide { position: relative; width: 279.79px; height: 215.69px; }
+    .vlv-ftile-photo { position: absolute; inset: 0; display: block; }
+    .vlv-ftile-back,
+    .vlv-ftile-front { position: absolute; display: block; width: 262.28px; height: 190.51px; border-radius: 16px; box-shadow: 0 0 40.4px rgb(0 0 0 / 0.12); }
+    .vlv-ftile-back { inset-block-start: 12.6px; inset-inline-start: 8.8px; background: #f4f4f4; transform: rotate(5.71deg); }
+    .vlv-ftile-front { inset-block-start: 6.77px; inset-inline-start: 7.77px; overflow: hidden; background: #fff; transform: rotate(-0.44deg); transition: transform var(--motion-base) var(--ease-out); }
+    [dir='rtl'] .vlv-ftile-back { transform: rotate(-5.71deg); }
+    [dir='rtl'] .vlv-ftile-front { transform: rotate(0.44deg); }
+    .vlv-ftile-img { width: 100%; height: 100%; object-fit: fill; }
+    .vlv-ftile-price,
+    .vlv-ftile-off { position: absolute; z-index: 2; display: grid; place-items: center; height: 32px; border-radius: 30px; font-size: 14px; letter-spacing: 0.31px; white-space: nowrap; }
+    .vlv-ftile-price { inset-block-end: 18px; inset-inline-start: 0; padding-inline: 12px; border: 1px solid #000; background: #fff; color: var(--elo-accent-2); font-weight: 700; }
+    .vlv-ftile-off { inset-block-start: 22px; inset-inline-end: 0; padding-inline: 12px; border: 1px solid #fff; background: var(--elo-accent-2); color: #fff; }
+
+    .vlv-new { padding-block: 12px; }
+    .vlv-new .vlv-heading { margin-bottom: 12px; }
+    .vlv-new-pair.swiper-slide { gap: 10px; }
+
+    .vlv-trend { padding-block: 16px; background: #fff; }
+    .vlv-trend .vlv-heading { margin-bottom: 12px; }
+
+    .vlv-shop { padding-block: 18px; background: transparent; }
+    .vlv-shop .vlv-wrap { gap: 12px; padding-inline: 8px; }
+    .vlv-shop-title { font-size: 18px; font-weight: 700; letter-spacing: 0; line-height: normal; }
+    .vlv-pill-shop { color: var(--nog-primary); }
+    .vlv-pill-shop:hover { background: var(--nog-primary); color: #fff; }
+
+    .vlv-best { padding-block: 18px; }
+    .vlv-best-title { font-size: 18px; }
+    .vlv-best .vlv-pill { margin-top: 16px; }
+
+    .velvet-home .bloom-rec { margin-top: 16px; padding-block: 0 24px; }
+    .velvet-home .bloom-rec .elo-see-all { color: #fe3a6a; }
+    .velvet-home .bloom-rec .v1-card-line { font-size: 9px; }
+}
+
+/* ---------- Tablet (768 - 1023) ---------- */
+@media (min-width: 768px) and (max-width: 1023px) {
+    .velvet-home .elo-hero-full .elo-hero-slide { height: 340px; }
+    .velvet-home .elo-hero-full .elo-hero-copy { width: 46%; }
+    .velvet-home .elo-hero-full picture { width: 54%; }
+    .velvet-home .elo-hero-badge { margin-bottom: 10px; padding: 3px 10px; border-radius: 6px; font-size: 16px; letter-spacing: 1.3px; line-height: 22px; }
+    .velvet-home .elo-hero-full .elo-hero-title { font-size: 34px; line-height: 38px; }
+    .velvet-home .elo-hero-full .elo-hero-sub { font-size: 16px; line-height: 24px; }
+    .velvet-home .elo-hero-full .elo-hero-cta { height: 46px; margin-top: 20px; padding-inline: 28px; font-size: 18px; line-height: 24px; }
+
+    .vlv-cats { --c: 0.75; }
+    .vlv-new-tall .brz-card { --s: 0.8; }
+    .vlv-new-tall.swiper-slide { width: 196.5px; }
+    .vlv-new-pair.swiper-slide { width: 445px; gap: 16px; }
+    .noir-wc-vlv-new { --s: 0.73; }
+    .vlv-trend-slide.swiper-slide { width: 400px; }
+    .noir-wc-vlv-trend { --s: 0.75; }
+    .vlv-shop-slide.swiper-slide { width: 190px; }
+    .vlv-best-slide.swiper-slide { width: 160px; }
+    .brz-card-vlv-best { --s: 0.64; }
+    .vlv-best-slide:nth-child(n) { margin-top: 0; }
+    .vlv-flash .vlv-flash-rail-narrow { padding-inline-start: 0; }
+}
+
+/* ---------- Phone (<= 767) ---------- */
+@media (max-width: 767px) {
+    .velvet-home .elo-hero-full .elo-hero-slide { height: 210px; }
+    .velvet-home .elo-hero-full .elo-hero-copy { width: 62.13%; padding-inline: 20px; }
+    .velvet-home .elo-hero-full picture { width: 37.87%; }
+    .velvet-home .elo-hero-badge { margin-bottom: 8px; padding: 2px 8px; border-radius: 4px; font-size: 12px; letter-spacing: 1px; line-height: 16px; }
+    .velvet-home .elo-hero-full .elo-hero-title { -webkit-line-clamp: 3; font-size: 26px; line-height: 28.6px; }
+    .velvet-home .elo-hero-full .elo-hero-sub { padding-top: 4px; font-size: 11px; line-height: 16.5px; }
+    .velvet-home .elo-hero-full .elo-hero-cta { height: 32px; margin-top: 16px; padding-inline: 20px; font-size: 12px; line-height: 16px; }
+
+    .vlv-trend .vlv-trend-rail-wide { display: none; }
+    .vlv-trend .vlv-trend-rail-narrow { display: block; }
+    .vlv-trend-page.swiper-slide { display: grid; gap: 10px; height: auto; }
+    .vlv-trend .noir-wc-bar,
+    .vlv-trend .noir-wc-progress { display: none; }
+    .vlv-shop .vlv-shop-rail-wide { display: none; }
+    .vlv-shop .vlv-shop-rail-narrow { display: block; }
+    .vlv-shop-page.swiper-slide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; height: auto; }
+    .vlv-best .vlv-best-rail-wide { display: none; }
+    .vlv-best .vlv-best-rail-narrow { display: block; }
+    .vlv-best-page.swiper-slide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); justify-items: center; gap: 14px 10px; height: auto; }
+    .vlv-best-page .brz-card { --s: 0.6656; transform: rotate(var(--tilt, 0deg)); }
+    .vlv-best-page .brz-card:nth-child(1) { --tilt: -2.5deg; }
+    .vlv-best-page .brz-card:nth-child(2) { --tilt: 3.2deg; margin-top: 26px; }
+    .vlv-best-page .brz-card:nth-child(3) { --tilt: 3.4deg; }
+    .vlv-best-page .brz-card:nth-child(4) { --tilt: -2.4deg; margin-top: 26px; }
+
+    .vlv-cats { --c: 0.515; }
+    .vlv-cats .vlv-heading { margin-bottom: 24px; }
+
+    .vlv-new-tall.swiper-slide { width: 126.08px; }
+    .vlv-new-tall .brz-card { --s: 0.5132; }
+    .vlv-new-pair.swiper-slide { width: 285.3px; }
+    .noir-wc-vlv-new { --s: 0.466; }
+    .brz-card-vlv-new .brz-card-line,
+    .brz-card-vlv-new .brz-card-summary { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vlv-cat, .vlv-cat-img, .vlv-pill, .vlv-shop-img, .vlv-shop-go, .vlv-heading-link, .vlv-best-slide .brz-card, .vlv-ftile-front { transition: none; }
+    .vlv-cat:is(:hover, :focus-visible) .vlv-cat-img, .vlv-shop-tile:hover .vlv-shop-img { transform: translateX(-50%); }
+    .vlv-shop-tile:hover .vlv-shop-img { transform: none; }
+}

@@ -32,6 +32,9 @@ const paymentImages = readdirSync('resources/images/payments')
     .filter((file) => file.endsWith('.png') || file.endsWith('.svg'))
     .map((file) => `resources/images/payments/${file}`);
 
+/** Elora Velvet "FLASH SALE" artwork (Figma 1:29078), used by <img> in elora/velvet/flash. */
+const velvetArt = ['resources/images/elora/bg-velvet/flash-logo.webp'];
+
 /** Store fonts a vendor can pick in Appearance (VEN-034b, StoreFont::cssEntry()), loaded only when chosen. */
 const storeFonts = readdirSync('resources/css/storefront/fonts')
     .filter((file) => file.endsWith('.css'))
@@ -40,7 +43,7 @@ const storeFonts = readdirSync('resources/css/storefront/fonts')
 export default defineConfig({
     plugins: [
         laravel({
-            input: [...surfaces.flatMap((surface) => [`resources/css/${surface}.css`, `resources/js/${surface}.js`]), ...demoImages, ...centralImages, ...vendorBrand, ...paymentImages, ...storeFonts, 'resources/js/storefront/custom-theme.js'],
+            input: [...surfaces.flatMap((surface) => [`resources/css/${surface}.css`, `resources/js/${surface}.js`]), ...demoImages, ...centralImages, ...vendorBrand, ...paymentImages, ...velvetArt, ...storeFonts, 'resources/js/storefront/custom-theme.js'],
             refresh: ['resources/views/**', 'app/Modules/**/resources/views/**', 'app/Modules/**/routes/**', 'lang/**'],
         }),
         tailwindcss(),

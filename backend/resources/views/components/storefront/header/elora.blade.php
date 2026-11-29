@@ -149,6 +149,39 @@
                     @endif
                 </div>
             </div>
+        @elseif ($home && $context->theme()->variant === 6)
+            {{-- Velvet phone (m 1:26029 / 1:26042 / 1:26433): greeting + delivery place + order-updates bell, the search pill with the round camera button, then the swipeable category tabs ("All" active, orange underline). --}}
+            @php($updates = Route::has($customer ? 'storefront.orders.index' : 'storefront.account.login') ? route($customer ? 'storefront.orders.index' : 'storefront.account.login') : null)
+            <div class="vlv-mhead">
+                <div class="vlv-mhead-row">
+                    <span class="v1-mhead-avatar vlv-mhead-avatar" aria-hidden="true"><x-ui::icon name="user" :size="22" /></span>
+                    <div class="min-w-0 flex-1">
+                        <p class="vlv-mhead-hi truncate">{{ $customer ? __st('elora.mobile.hi', ['name' => \Illuminate\Support\Str::of((string) $customer->name)->before(' ')]) : __st('shell.welcome') }} <span aria-hidden="true">&#128075;</span></p>
+                        <button type="button" data-sheet-open="sf-preferences" class="vlv-mhead-place" aria-haspopup="dialog">
+                            <span class="truncate">{{ $context->country()?->name ? __st('elora.mobile.deliver_to', ['place' => $context->country()->name]) : __st('shell.preferences.title') }}</span><span class="vlv-ico vlv-ico-chevron" aria-hidden="true"></span>
+                        </button>
+                    </div>
+                    @if ($updates)
+                        <a href="{{ $updates }}" class="vlv-mhead-bell mo-press" aria-label="{{ __st('elora.home.order_updates') }}"><span class="vlv-ico vlv-ico-bell" aria-hidden="true"></span></a>
+                    @endif
+                </div>
+                <div class="brz-mhead-bar vlv-mhead-bar">
+                    <x-sf::header.search variant="elora-mobile" class="brz-mhead-search" />
+                    @if (\App\Modules\Ai\Services\Tools\OpenAiTools::storefrontImageSearch())
+                        <button type="button" class="brz-mhead-cam mo-press" data-image-search-open aria-label="{{ __st('search.image.open') }}" title="{{ __st('search.image.open') }}"><span class="vlv-ico vlv-ico-camera" aria-hidden="true"></span></button>
+                    @endif
+                </div>
+                @if ($menu !== [])
+                    <nav class="swiper vlv-tabs" data-rail='{"spaceBetween":0}' aria-label="{{ __st('shell.nav.categories') }}">
+                        <div class="swiper-wrapper">
+                            <a href="{{ route('storefront.home') }}" class="swiper-slide vlv-tab is-active" aria-current="page">{{ __st('elora.home.all') }}</a>
+                            @foreach ($menu as $node)
+                                <a href="{{ route('storefront.category', $node['category']->slug) }}" class="swiper-slide vlv-tab" dir="auto">{{ $node['category']->name }}</a>
+                            @endforeach
+                        </div>
+                    </nav>
+                @endif
+            </div>
         @elseif ($home && $context->theme()->variant > 1)
             {{-- v2–v6 phone (m 1:24137 …): dark bar — menu (categories), store logo, white search pill. --}}
             <div class="bg-[#121212] px-4 pb-4 pt-4">

@@ -3,6 +3,7 @@
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\ProductBadge;
 use App\Modules\Storefront\Database\Seeders\ThemeCatalogSeeder;
+use App\Modules\Storefront\Models\Banner;
 use App\Modules\Storefront\Services\StoreThemeService;
 use App\Modules\Storefront\Support\EloraVariants;
 use Illuminate\Support\Facades\Notification;
@@ -41,6 +42,7 @@ it('renders every Elora home variant from the variant config', function (int $va
             3 => 'storefront::themes.elora.pages.home-v3',
             4 => 'storefront::themes.elora.pages.home-v4',
             5 => 'storefront::themes.elora.pages.home-v5',
+            6 => 'storefront::themes.elora.pages.home-v6',
             default => 'storefront::themes.elora.pages.home',
         })
         ->assertViewHas('variant', $variant)
@@ -48,9 +50,9 @@ it('renders every Elora home variant from the variant config', function (int $va
         ->assertSee('v1-card', false)
         ->assertSee('Desk Lamp')
         ->assertSee('data-rail', false)
-        ->assertSee($variant === 1 ? 'data-elo-tabs' : ($variant === 3 ? 'noir-features' : ($variant === 4 ? 'coral-features' : ($variant === 5 ? 'brz-features' : 'data-marquee'))), false)
+        ->assertSee($variant === 1 ? 'data-elo-tabs' : ($variant === 3 ? 'noir-features' : ($variant === 4 ? 'coral-features' : ($variant === 5 ? 'brz-features' : ($variant === 6 ? 'vlv-features' : 'data-marquee')))), false)
         ->assertSee('data-elo-menu-toggle', false)
-        ->assertSee($variant <= 5 ? 'v1-footer' : 'elo-footer', false)
+        ->assertSee('v1-footer', false)
         ->assertSee('v1-header-actions', false)
         ->assertSee($variant === 1 ? 'elo-mobile-nav' : 'elo-mobile-bar', false);
 })->with(range(1, EloraVariants::COUNT));
@@ -125,7 +127,7 @@ it('renders the Elora Coral home in the Figma section order with its phone heade
     expect($positions)->toBe(collect($positions)->sort()->values()->all());
 });
 
-it('pages the Recommended For You grid of Bloom and Noir on scroll (home.tab fragments)', function (int $variant): void {
+it('pages the Recommended For You grid of variants 2 to 6 on scroll (home.tab fragments)', function (int $variant): void {
     $this->shop->tenant->run(fn () => app(StoreThemeService::class)->activate('elora-'.$variant));
     tenancy()->end();
 
@@ -147,7 +149,7 @@ it('pages the Recommended For You grid of Bloom and Noir on scroll (home.tab fra
 
     /* Only this store's products (tenant scope): the fixture's own catalogue. */
     $this->withSession($this->sa)->getJson(($this->url)('/home/tab/no-such-tab'))->assertNotFound();
-})->with([2, 3, 4]);
+})->with([2, 3, 4, 5, 6]);
 
 it('draws no badge shelves on the Bloom home, only Best Seller then Recommended For You', function (): void {
     $badge = ProductBadge::factory()->create(['name' => ['en' => 'Hot Deal', 'ar' => 'عرض ساخن'], 'is_active' => true]);
@@ -162,6 +164,25 @@ it('draws no badge shelves on the Bloom home, only Best Seller then Recommended 
         ->assertViewIs('storefront::themes.elora.pages.home-v2')
         ->assertDontSee('aria-label="Hot Deal"', false)
         ->assertSee('bloom-rec-grid', false);
+});
+
+it('renders the Elora Velvet home with its split hero, phone header and footer and no badge shelves', function (): void {
+    Banner::factory()->create(['title' => ['en' => 'Velvet slide']]);
+    $this->shop->tenant->run(fn () => app(StoreThemeService::class)->activate('elora-6'));
+    tenancy()->end();
+
+    $this->withSession($this->sa)->get(($this->url)('/'))
+        ->assertOk()
+        ->assertViewIs('storefront::themes.elora.pages.home-v6')
+        ->assertSeeInOrder(['elo-hero', 'vlv-features', 'vlv-cats', 'bloom-rec-grid', 'v1-footer'], false)
+        ->assertSee('velvet-home', false)
+        ->assertSee('vlv-mhead', false)
+        ->assertSee('elo-hero-badge', false)
+        ->assertSee('elo-hero-cta', false)
+        ->assertSeeInOrder(['elo-hero-badge', 'Velvet slide', 'elo-hero-sub'], false)
+        ->assertViewHas('tiles')
+        ->assertDontSee('elo-badge-shelves', false)
+        ->assertDontSee('elo-footer', false);
 });
 
 it('keeps the Ecommet home for Ecommet stores', function (): void {
