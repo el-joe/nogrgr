@@ -20,6 +20,9 @@ final readonly class ProductPageData
      * @param  list<array{day: int, percentage: int, date: string}>  $deliveryDays
      * @param  array{average: float, count: int, distribution: array<int, int>}  $reviews
      * @param  list<ProductCardData>  $related
+     * @param  list<ProductCardData>  $alsoViewed
+     * @param  list<ProductCardData>  $recommended
+     * @param  list<ProductCardData>  $explore
      * @param  array{percentage: float, starts_at: string, ends_at: string}|null  $flash
      */
     public function __construct(
@@ -54,9 +57,12 @@ final readonly class ProductPageData
         public ?string $metaDescription,
         public array $media = [],
         public bool $relatedMore = false,
-        /** Elora base: second and third rail of the page (Shoppers also viewed, Recommended For You). */
+        /** Elora and Souqify: extra rails (Shoppers also viewed / Complete the Collection, Recommended For You). */
         public array $alsoViewed = [],
         public array $recommended = [],
+        /** Souqify: the "Explore Products" rail. */
+        public array $explore = [],
+        public int $weightGrams = 0,
     ) {}
 
     /**

@@ -45,10 +45,15 @@
     </div>
     <template data-review-template>
         <article class="grid gap-2 py-4">
-            <div class="flex items-center gap-2"><x-ui::icon name="user-circle" :size="22" class="text-sf-muted" /><span class="text-sm font-medium text-sq-ink" data-author></span><span class="rounded-full bg-sf-success-bg px-2 py-0.5 text-xs text-sq-green" data-verified>{{ __st('product.reviews.verified') }}</span><span class="ms-auto text-xs text-sf-muted" data-date></span></div>
-            <span class="eco-stars eco-stars-dark" data-stars></span>
-            <p class="text-sm font-medium text-sq-ink" data-review-title></p>
-            <p class="whitespace-pre-line text-base text-sq-ink" data-body></p>
+            <div class="flex items-center gap-3">
+                <span class="sqd-avatar" data-initials aria-hidden="true"></span>
+                <div class="grid min-w-0 gap-1">
+                    <p class="flex flex-wrap items-center gap-2"><span class="text-sm font-medium text-sq-ink" data-author></span><span class="sqd-verified" data-verified><x-ui::icon name="check" :size="10" />{{ __st('product.reviews.verified') }}</span></p>
+                    <p class="flex flex-wrap items-center gap-2"><span class="eco-stars eco-stars-dark" data-stars></span><span class="text-xs text-[#99a1af]" data-date></span></p>
+                </div>
+            </div>
+            <p class="text-sm font-semibold text-sq-ink" data-review-title></p>
+            <p class="whitespace-pre-line text-sm text-[#434655]" data-body></p>
         </article>
     </template>
 </x-sf::modal>

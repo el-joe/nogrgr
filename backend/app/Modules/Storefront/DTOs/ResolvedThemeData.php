@@ -39,6 +39,11 @@ final readonly class ResolvedThemeData
         return $this->family === ThemeFamily::Elora;
     }
 
+    public function isSouqify(): bool
+    {
+        return $this->family === ThemeFamily::Souqify;
+    }
+
     public function isCustom(): bool
     {
         return $this->customVersionId !== null;

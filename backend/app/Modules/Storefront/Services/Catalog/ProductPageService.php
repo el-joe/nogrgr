@@ -124,6 +124,8 @@ class ProductPageService
             relatedMore: $related['more'],
             alsoViewed: $extra['also_viewed'],
             recommended: $extra['recommended'],
+            explore: $extra['explore'],
+            weightGrams: $view->weightGrams,
         );
     }
 
@@ -301,16 +303,19 @@ class ProductPageService
     }
 
     /**
-     * Elora product page (every variant): "Shoppers also viewed" (best sellers) and "Recommended For You" (top rated, then
-     * newest), never repeating the product itself or a card of the rail above.
+     * Elora and Souqify product pages: "Shoppers also viewed" / "Complete the Collection" (best sellers) and
+     * "Recommended For You" (top rated, then newest), never repeating the product itself or a card of the rail above;
+     * Souqify adds "Explore Products" (newest of the rest).
      *
      * @param  list<ProductCardData>  $related
-     * @return array{also_viewed: list<ProductCardData>, recommended: list<ProductCardData>}
+     * @return array{also_viewed: list<ProductCardData>, recommended: list<ProductCardData>, explore: list<ProductCardData>}
      */
     private function extraRails(int $id, array $related): array
     {
-        if (! $this->context->theme()->isElora()) {
-            return ['also_viewed' => [], 'recommended' => []];
+        $souqify = $this->context->theme()->isSouqify();
+
+        if (! $souqify && ! $this->context->theme()->isElora()) {
+            return ['also_viewed' => [], 'recommended' => [], 'explore' => []];
         }
 
         $taken = [$id, ...array_map(static fn (ProductCardData $card): int => $card->id, $related)];
@@ -323,7 +328,10 @@ class ProductPageService
             $picked = [...$picked, ...$this->listing->rail(ListingKind::NewIn, self::RELATED - count($picked), null, $taken)];
         }
 
-        return ['also_viewed' => $this->cards->make($viewed), 'recommended' => $this->cards->make($picked)];
+        $taken = [...$taken, ...array_map(static fn (IndexEntry $entry): int => $entry->id, $picked)];
+        $explore = $souqify ? $this->listing->rail(ListingKind::NewIn, self::RELATED, null, $taken) : [];
+
+        return ['also_viewed' => $this->cards->make($viewed), 'recommended' => $this->cards->make($picked), 'explore' => $this->cards->make($explore)];
     }
 
     /**

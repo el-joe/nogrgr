@@ -17,6 +17,7 @@ import { applyDataVars } from '../catalog/ui';
 import { notify } from '../../core/notify';
 import { initSouqifyListing } from './pages/listing';
 import { initSouqifyMiniCart } from './pages/mini-cart';
+import { initSouqifyProduct } from './pages/product';
 
 function bindAutosubmit(root) {
     root.querySelectorAll('form[data-sq-autosubmit]:not([data-ready])').forEach((form) => {
@@ -176,6 +177,7 @@ function bindOrderTabs() {
 export function initSouqifyPages(root = document) {
     bindAutosubmit(root);
     initSouqifyListing(root);
+    initSouqifyProduct(root);
     bindSteppers();
     bindShare();
     watchFragments(root);

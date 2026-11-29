@@ -164,3 +164,6 @@ Extends #146 (client "fit not cover", #144/#145): every home banner (hero, promo
 
 ## #150 — Souqify Market hero is a static split from lg (2026-11-29)
 Client: no slider on desktop (souqify-1 "deck" only). Big slot = first `home.hero`; side slots = `home.side` (max 2), then further `home.hero` banners; 3 = 1:72836, 2 = 285:24066 (full-height side with button), 1 = 285:23975. Below lg the same DOM is a swiper of all hero banners (`data-sq-hero`, started by `souqify/home.js`, disabled from lg); filler tiles are `max-lg:hidden`, side tiles load a blank pixel on phones. Banners fill their boxes (#146, #149). Recommended uploads: 2606x1200 single, 1626x1200 big, side 932x576 stacked / 932x1200 alone.
+
+## #151 — Souqify product page = Figma 1:74583 / m 1:77427 with the Elora product page behaviour (2026-11-29)
+One template (`themes/souqify/pages/product`, `.sqd-*`, variant tokens only). Where Figma shows data the store does not have: the four spec tiles carry store commitments (open the privacy popup), VISA/tabby/tamara = the enabled gateway badges, review "Helpful / Comment", review photos and the "Day Salary" ribbon are omitted. Gallery follows the photo ratio (as Elora). Rails: Complete the Collection (tablet up, square photos), Related, Recommended, Explore (`ProductPageData::$explore`, Souqify only). The free-shipping meter follows the live cart weight.
