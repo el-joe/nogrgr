@@ -1751,3 +1751,23 @@ span.noir-cat-img,
 .elo-more-link[data-busy] {
     opacity: 0.6;
 }
+
+/* Wide cards: the photo column is a square as tall as the card, so the photo spans the full card height (no gap above / below), contain, no crop. */
+.noir-wc .noir-wc-media,
+.noir-wc-new .noir-wc-media,
+.noir-wc-flash .noir-wc-media {
+    flex: none;
+    width: auto;
+    max-width: none;
+    height: 100%;
+    aspect-ratio: 1 / 1;
+    padding: 0;
+    background: transparent;
+}
+
+.noir-wc .noir-wc-img {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    object-fit: contain;
+}
