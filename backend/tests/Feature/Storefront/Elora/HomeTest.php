@@ -88,7 +88,7 @@ it('renders the Elora Noir home in the Figma section order with its phone header
         ->getContent();
 
     /* Figma 1:26978 order: hero, features, categories, flash, New In, Trending, (Shop by Category), Best Seller, Recommended. */
-    $order = ['elo-hero-full', 'noir-features', 'noir-cats', 'noir-flash', 'noir-wide-new', 'noir-wide-trend', 'noir-best', 'noir-rec'];
+    $order = ['elo-hero-full', 'noir-features', 'noir-cats', 'noir-flash', 'noir-wide-new', 'noir-wide-trend', 'noir-best', 'v1-rec-rail'];
     $positions = array_values(array_filter(array_map(static fn (string $class): int|false => strpos($html, $class), $order), static fn ($position): bool => $position !== false));
 
     expect($positions)->toBe(collect($positions)->sort()->values()->all());
