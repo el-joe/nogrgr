@@ -360,6 +360,8 @@ class ProductListing
 
         return [
             'price' => $this->priceBuckets($entries),
+            /* Cheapest and dearest price (USD minor units) for range sliders. */
+            'price_bounds' => $entries === [] ? null : [min(array_column($entries, 'price')), max(array_column($entries, 'price'))],
             'rating' => $ratings,
             'options' => $optionFacet,
             'categories' => $categoryFacet,

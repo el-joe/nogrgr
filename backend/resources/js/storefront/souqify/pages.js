@@ -2,8 +2,8 @@
  * Souqify inner-page behaviour (listing, product, cart, checkout, account). Everything
  * else (cart API, fragments, reviews, variants, sheets, rails, gallery, swipe-remove)
  * comes from the shared catalog / commerce / core modules through their data-* hooks.
- *  - listing: the desktop filter sidebar applies on change ([data-sq-autosubmit]);
- *    long facet lists filter as you type ([data-sq-facet-search]);
+ *  - listing: the desktop filter sidebar applies on change ([data-sq-autosubmit]); the rest
+ *    of the listing behaviour is in souqify/pages/listing.js;
  *  - cart lines: − / + steppers ([data-sq-step]) drive the shared quantity input;
  *  - product: the − n + stepper drives the [data-qty] input read by the cart script; the
  *    "Add to cart – price" label follows the live variant price; share button (Web Share
@@ -15,6 +15,7 @@
  */
 import { applyDataVars } from '../catalog/ui';
 import { notify } from '../../core/notify';
+import { initSouqifyListing } from './pages/listing';
 import { initSouqifyMiniCart } from './pages/mini-cart';
 
 function bindAutosubmit(root) {
@@ -23,7 +24,7 @@ function bindAutosubmit(root) {
         let timer = null;
 
         form.addEventListener('change', (event) => {
-            if (event.target.matches('[data-sq-facet-search]')) {
+            if (event.target.matches('[data-sqp-search]')) {
                 return;
             }
 
@@ -33,34 +34,6 @@ function bindAutosubmit(root) {
                 document.getElementById('sq-listing-grid')?.setAttribute('aria-busy', 'true');
                 form.requestSubmit();
             }, 250);
-        });
-    });
-}
-
-function bindFacetSearch(root) {
-    root.querySelectorAll('[data-sq-facet-search]:not([data-ready])').forEach((input) => {
-        input.dataset.ready = '';
-        const facet = input.closest('[data-sq-facet]');
-        const empty = facet?.querySelector('[data-sq-facet-empty]');
-
-        input.addEventListener('input', () => {
-            const term = input.value.trim().toLowerCase();
-            let shown = 0;
-
-            facet.querySelectorAll('[data-sq-facet-value]').forEach((row) => {
-                const match = !term || row.dataset.sqFacetValue.includes(term);
-                row.hidden = !match;
-                shown += match ? 1 : 0;
-            });
-
-            if (empty) {
-                empty.hidden = shown > 0;
-            }
-        });
-        input.addEventListener('keydown', (event) => {
-            if (event.key === 'Enter') {
-                event.preventDefault();
-            }
         });
     });
 }
@@ -202,7 +175,7 @@ function bindOrderTabs() {
 
 export function initSouqifyPages(root = document) {
     bindAutosubmit(root);
-    bindFacetSearch(root);
+    initSouqifyListing(root);
     bindSteppers();
     bindShare();
     watchFragments(root);

@@ -7,6 +7,7 @@ use App\Modules\Shipping\Services\DeliveryEstimateService;
 use App\Modules\Storefront\DTOs\Catalog\ListingQuery;
 use App\Modules\Storefront\DTOs\Catalog\ListingResult;
 use App\Modules\Storefront\Enums\ListingKind;
+use App\Modules\Storefront\Enums\ThemeFamily;
 use App\Modules\Storefront\Services\Catalog\CategoryCatalog;
 use App\Modules\Storefront\Services\Catalog\CategoryTiles;
 use App\Modules\Storefront\Services\StorefrontContext;
@@ -30,11 +31,18 @@ trait RendersListings
         $next = $result->hasMore() ? $request->fullUrlWithQuery(['page' => $query->page + 1, 'fragment' => null]) : null;
         /* Every Elora variant shares the Essence listing and cards (decision #140). */
         $eloraBase = app(StorefrontContext::class)->theme()->isElora();
-        $deliveryBy = $eloraBase ? $this->deliveryBy() : null;
+        /* Souqify listings draw their own card (Figma 1:75532), also in the "load more" fragment. */
+        $souqify = app(StorefrontContext::class)->theme()->family === ThemeFamily::Souqify;
+        $deliveryBy = $eloraBase || $souqify ? $this->deliveryBy() : null;
+        $cards = match (true) {
+            $eloraBase => 'storefront::themes.elora.partials.listing-cards',
+            $souqify => 'storefront::themes.souqify.partials.listing-grid',
+            default => StorefrontView::resolve('partials.card-grid-items'),
+        };
 
         if ($request->boolean('fragment') || $request->ajax()) {
             return new JsonResponse([
-                'html' => view($eloraBase ? 'storefront::themes.elora.partials.listing-cards' : StorefrontView::resolve('partials.card-grid-items'), ['cards' => $result->cards, 'variant' => $data['cardVariant'] ?? 'grid', 'tag' => $request->boolean('ribbon') ? null : ($data['cardTag'] ?? null), 'ribbon' => $request->boolean('ribbon'), 'offset' => ($query->page - 1) * $query->perPage, 'deliveryBy' => $deliveryBy])->render(),
+                'html' => view($cards, ['cards' => $result->cards, 'variant' => $data['cardVariant'] ?? 'grid', 'tag' => $request->boolean('ribbon') ? null : ($data['cardTag'] ?? null), 'ribbon' => $request->boolean('ribbon'), 'offset' => ($query->page - 1) * $query->perPage, 'deliveryBy' => $deliveryBy])->render(),
                 'next_url' => $next,
                 'total' => $result->total,
                 'page' => $result->page,
@@ -47,6 +55,10 @@ trait RendersListings
                 ? ($data['subcategories'] ?? [])
                 : array_map(static fn (array $node): Category => $node['category'], app(CategoryCatalog::class)->tree());
             $data += ['tiles' => app(CategoryTiles::class)->make(array_values($circles)), 'deliveryBy' => $deliveryBy];
+        }
+
+        if ($souqify) {
+            $data += ['deliveryBy' => $deliveryBy];
         }
 
         return StorefrontView::make($view, $data + ['query' => $query, 'result' => $result, 'nextUrl' => $next]);
