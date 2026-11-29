@@ -459,7 +459,7 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    height: 436.11px;
+    height: 345.5px;
     border-radius: 0;
     background: #fff;
     color: #555;
@@ -474,7 +474,7 @@
 .brz-tile-media {
     position: relative;
     flex: none;
-    height: 362.47px;
+    aspect-ratio: 1 / 1;
     overflow: hidden;
     background: #fff;
 }
@@ -578,16 +578,17 @@
 /* ---------- Wide card (New In) at the Breeze size: all numbers = Figma px x --s ---------- */
 .noir-wc-brz-new {
     --s: 1;
-    height: calc(var(--s) * 129.25px);
+    height: 190px;
     border-radius: calc(var(--s) * 8.62px);
     box-shadow: none;
 }
 
-.noir-wc-brz-new .noir-wc-media { width: 100%; max-width: calc(var(--s) * 177.7px); }
+/* New In v2: the photo is a square as tall as the card (190 x 190 desktop), image fills 100% x 100%. */
+.noir-wc-brz-new .noir-wc-media { width: auto; max-width: none; height: 100%; aspect-ratio: 1 / 1; }
 .noir-wc-brz-new .noir-wc-heart { inset-block-start: calc(var(--s) * 5.4px); inset-inline-start: calc(var(--s) * 5.4px); width: calc(var(--s) * 28.9px); height: calc(var(--s) * 28.9px); }
 .noir-wc-brz-new .noir-wc-cart { inset-block-end: calc(var(--s) * 4.5px); inset-inline-end: calc(var(--s) * 5.4px); width: calc(var(--s) * 51.5px); height: calc(var(--s) * 40.6px); border-radius: calc(var(--s) * 14.4px); font-size: calc(var(--s) * 21.7px); }
 .noir-wc-brz-new .noir-wc-sold { padding: calc(var(--s) * 4.75px); border-radius: 0 calc(var(--s) * 6.33px) 0 calc(var(--s) * 6.33px); font-size: calc(var(--s) * 11.08px); letter-spacing: calc(var(--s) * 0.396px); }
-.noir-wc-brz-new .noir-wc-body { padding: calc(var(--s) * 5.75px); gap: calc(var(--s) * 5.75px); justify-content: flex-start; letter-spacing: calc(var(--s) * 0.45px); }
+.noir-wc-brz-new .noir-wc-body { padding: 14px; gap: calc(var(--s) * 5.75px); justify-content: space-between; letter-spacing: calc(var(--s) * 0.45px); }
 .noir-wc-brz-new .noir-wc-name { font-size: calc(var(--s) * 17.24px); }
 .noir-wc-brz-new .noir-wc-weight { font-size: calc(var(--s) * 14.37px); color: #cd0032; }
 .noir-wc-brz-new .noir-wc-summary { font-size: calc(var(--s) * 14.37px); }
@@ -649,11 +650,27 @@
 
 .brz-new-col.swiper-slide {
     display: grid;
-    gap: 14.37px;
-    align-content: start;
-    width: 492.77px;
+    width: 100%;
     height: auto;
 }
+
+/* A page = 2 columns of cards (3 per column desktop/tablet, 2 per column phone); the rail swipes page by page. */
+.brz-new-page.swiper-slide {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, auto);
+    gap: 14.37px 24px;
+    width: 100%;
+    height: auto;
+}
+
+.brz-new-rail { overflow: hidden; }
+.brz-new .brz-new-rail-narrow { display: none; }
+.brz-new-page > * { min-width: 0; }
+.noir-wc-brz-new .noir-wc-name,
+.noir-wc-brz-new .noir-wc-summary { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.noir-wc-brz-new .noir-wc-line { overflow: hidden; }
 
 /* ---------- Vertical card (Trending / Best Seller): Figma px x --s ---------- */
 .brz-card {
@@ -1355,8 +1372,9 @@
 
     .brz-new { margin-top: 16px; padding-block: 12px 11px; }
     .brz-new .brz-heading { min-height: 23px; margin-bottom: 12px; }
-    .brz-new-col.swiper-slide { gap: 10px; width: 100%; }
-    .noir-wc-brz-new { --s: 0.696; }
+    .brz-new-page.swiper-slide { gap: 12px 16px; }
+    .noir-wc-brz-new { --s: 0.895; height: 170px; }
+    .noir-wc-brz-new .noir-wc-body { padding: 12px; }
 
     .brz-trend { margin-top: 16px; padding-block: 16px; }
     .brz-trend .brz-heading { margin-bottom: 12px; }
@@ -1395,12 +1413,12 @@
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {
+    .brz-tile-slide.swiper-slide { width: 220px; }
+    .brz-tile { height: 293.6px; }
     .breeze-home .elo-hero-full .elo-hero-slide { height: 340px; }
     .breeze-home .elo-hero-full .elo-hero-title { font-size: 40px; line-height: 44px; }
     .breeze-home .elo-hero-full .elo-hero-sub { font-size: 18px; line-height: 26px; }
     .breeze-home .elo-hero-full .elo-hero-cta { height: 48px; padding-inline: 32px; font-size: 18px; line-height: 24px; }
-    .brz-new-col.swiper-slide { width: 460px; }
-    .noir-wc-brz-new { --s: 0.934; }
     .brz-trend-slide.swiper-slide { width: 220px; }
     .brz-card-trend { --s: 0.8955; --s-card: 0.8955; min-height: 330px; }
     .brz-shop-slide.swiper-slide { width: 200px; height: 318px; }
@@ -1411,13 +1429,18 @@
 }
 
 @media (max-width: 767px) {
+    .brz-new .brz-new-rail-wide { display: none; }
+    .brz-new .brz-new-rail-narrow { display: block; }
+    .brz-new-page.swiper-slide { grid-template-rows: repeat(2, auto); gap: 10px; }
+    .noir-wc-brz-new { --s: 0.696; flex-direction: column; height: auto; border-radius: 6px; }
+    .noir-wc-brz-new .noir-wc-media { width: 100%; height: auto; }
+    .noir-wc-brz-new .noir-wc-body { flex: none; padding: 8px; gap: 6px; }
     .brz-flash-railwrap { padding-inline: 16px; }
     .brz-flash-rail { overflow: hidden; border-radius: 0 0 16px 16px; background: #fff; }
     .brz-flash .brz-flash-rail-wide { display: none; }
     .brz-flash .brz-flash-rail-narrow { display: block; }
     .brz-flash-col.swiper-slide { display: grid; grid-template-rows: auto auto; gap: 1px; width: calc(50% - 0.5px); height: auto; background: #121212; }
     .brz-flash-col .brz-tile { height: auto; }
-    .brz-tile-media { height: auto; aspect-ratio: 171 / 228; }
     .brz-tile-off { inset-block-start: 10.4px; inset-inline-start: 5.2px; padding: 0 4.3px; font-size: 9px; line-height: 13.86px; border-radius: 2px; }
     .brz-tile-heart { inset-block-start: 5.2px; inset-inline-end: 5.2px; width: 20.79px; height: 20.79px; }
     .brz-tile-heart svg { width: 9.5px; height: 9.5px; }
