@@ -33,6 +33,15 @@ class HomeController extends Controller
         if ($theme->family === ThemeFamily::Elora && $theme->variant <= 3) {
             $extra += $this->home->eloraBase();
         }
+        /* Bloom (v2) and Noir (v3): "Recommended For You" is a grid whose next pages load on scroll (home.tab). */
+        if ($theme->family === ThemeFamily::Elora && in_array($theme->variant, [2, 3], true)) {
+            $page = $this->home->tab('recommended', 1, HomeService::RECOMMENDED_PAGE);
+            $extra += [
+                'recommendedPage' => $page?->cards ?? [],
+                /* Noir (v3) draws no corner badges (not in Figma): the paged fragments keep that (`badges=0`). */
+                'recommendedNext' => $page?->hasMore() ? route('storefront.home.tab', ['tab' => 'recommended', 'page' => 2] + ($theme->variant === 3 ? ['badges' => 0] : [])) : null,
+            ];
+        }
         /* Ecommet keeps the old Ecommet home's counts: 10 cards per grid page / "See More",
            5 lightning deals per live flash sale, newest products under "Explore your interests". */
         $sections = $theme->family === ThemeFamily::Ecommet
@@ -53,15 +62,19 @@ class HomeController extends Controller
     public function tab(Request $request, string $tab): JsonResponse
     {
         $page = max(1, min(100, $request->integer('page', 1)));
-        $ecommet = app(StorefrontContext::class)->theme()->family === ThemeFamily::Ecommet;
+        $family = app(StorefrontContext::class)->theme()->family;
+        $ecommet = $family === ThemeFamily::Ecommet;
+        $elora = $family === ThemeFamily::Elora;
         $result = $ecommet
             ? $this->home->tab($tab, $page, HomeService::ECOMMET_PAGE, ListingSort::Newest)
-            : $this->home->tab($tab, $page);
+            : $this->home->tab($tab, $page, $elora ? HomeService::RECOMMENDED_PAGE : HomeService::GRID);
         abort_if($result === null, 404);
 
         return new JsonResponse([
-            'html' => view(StorefrontView::resolve('partials.card-grid-items'), ['cards' => $result->cards, 'variant' => 'grid', 'tag' => null, 'ribbon' => false, 'offset' => ($page - 1) * $result->perPage])->render(),
-            'next_url' => $result->hasMore() ? route('storefront.home.tab', ['tab' => $tab, 'page' => $page + 1]) : null,
+            'html' => $elora
+                ? view('storefront::themes.elora.partials.listing-cards', ['cards' => $result->cards, 'deliveryBy' => $this->home->deliveryBy(), 'badges' => $request->query('badges') !== '0'])->render()
+                : view(StorefrontView::resolve('partials.card-grid-items'), ['cards' => $result->cards, 'variant' => 'grid', 'tag' => null, 'ribbon' => false, 'offset' => ($page - 1) * $result->perPage])->render(),
+            'next_url' => $result->hasMore() ? route('storefront.home.tab', ['tab' => $tab, 'page' => $page + 1] + ($request->query('badges') === '0' ? ['badges' => 0] : [])) : null,
             'total' => $result->total,
             'page' => $page,
         ]);

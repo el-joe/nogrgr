@@ -76,7 +76,7 @@
                     <x-sf::elora.section.promo-rail :cards="$rails['offers'] !== [] ? $rails['offers'] : $rails['topRated']" />
                     @break
                 @case('recommended')
-                    <x-sf::elora.bloom.recommended :rows="$recommended" />
+                    <x-sf::elora.bloom.recommended :cards="$recommendedPage ?? []" :next="$recommendedNext ?? null" :delivery="$deliveryBy ?? null" />
                     @break
             @endswitch
         @endforeach

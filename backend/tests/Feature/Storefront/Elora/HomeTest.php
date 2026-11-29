@@ -94,6 +94,30 @@ it('renders the Elora Noir home in the Figma section order with its phone header
     expect($positions)->toBe(collect($positions)->sort()->values()->all());
 });
 
+it('pages the Recommended For You grid of Bloom and Noir on scroll (home.tab fragments)', function (int $variant): void {
+    $this->shop->tenant->run(fn () => app(StoreThemeService::class)->activate('elora-'.$variant));
+    tenancy()->end();
+
+    $home = $this->withSession($this->sa)->get(($this->url)('/'))->assertOk()
+        ->assertSee($variant === 3 ? 'id="noir-rec-grid"' : 'id="bloom-rec-grid"', false)
+        ->assertViewHas('recommendedPage');
+    expect($home->viewData('recommendedPage'))->not->toBeEmpty();
+
+    $first = $this->withSession($this->sa)->getJson(($this->url)('/home/tab/recommended?page=1'.($variant === 3 ? '&badges=0' : '')))
+        ->assertOk()
+        ->assertJsonStructure(['html', 'next_url', 'total', 'page'])
+        ->assertJsonPath('page', 1);
+    expect($first->json('html'))->toContain('Desk Lamp')->toContain('data-product=')
+        ->and($first->json('total'))->toBeGreaterThan(0);
+
+    /* A page past the last one is empty and ends the paging. */
+    $last = $this->withSession($this->sa)->getJson(($this->url)('/home/tab/recommended?page=100'))->assertOk();
+    expect(trim($last->json('html')))->toBe('')->and($last->json('next_url'))->toBeNull();
+
+    /* Only this store's products (tenant scope): the fixture's own catalogue. */
+    $this->withSession($this->sa)->getJson(($this->url)('/home/tab/no-such-tab'))->assertNotFound();
+})->with([2, 3]);
+
 it('draws no badge shelves on the Bloom home, only Best Seller then Recommended For You', function (): void {
     $badge = ProductBadge::factory()->create(['name' => ['en' => 'Hot Deal', 'ar' => 'عرض ساخن'], 'is_active' => true]);
     $this->shop->tenant->run(function () use ($badge): void {

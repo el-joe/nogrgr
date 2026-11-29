@@ -39,6 +39,9 @@ class HomeService
 
     public const CATEGORIES = 22;
 
+    /** Cards per page of the Bloom / Noir "Recommended For You" grid (4 rows of 6; 12 rows of 2 on phones). */
+    public const RECOMMENDED_PAGE = 24;
+
     public const RECOMMENDED_ROWS = 4;
 
     public function __construct(
@@ -106,15 +109,25 @@ class HomeService
     {
         $countryId = $this->context->countryId();
         $threshold = $countryId !== null ? rescue(fn (): ?int => app(ShippingQuoteService::class)->freeShippingThreshold($countryId), null, false) : null;
-        $date = $countryId !== null ? rescue(fn () => app(DeliveryEstimateService::class)->estimateFor($countryId)->maxDate, null, false) : null;
 
         return [
             'tiles' => $this->categoryTiles(),
             'fast' => $this->cards->make(array_slice(array_values(array_filter($this->listing->rail(ListingKind::BestSelling, self::RAIL * 4), static fn (IndexEntry $entry): bool => $entry->inStock)), 0, self::RAIL)),
-            'deliveryBy' => $date?->locale(app()->getLocale())->translatedFormat('j F'),
+            'deliveryBy' => $this->deliveryBy(),
             'freeShippingWeight' => $threshold !== null && $threshold > 0 ? ProductCards::weight($threshold) : null,
             'freeShippingAlways' => $threshold === 0,
         ];
+    }
+
+    /**
+     * "Delivered by 24 March" line of the Elora cards: latest estimate of the shopping country.
+     */
+    public function deliveryBy(): ?string
+    {
+        $countryId = $this->context->countryId();
+        $date = $countryId !== null ? rescue(fn () => app(DeliveryEstimateService::class)->estimateFor($countryId)->maxDate, null, false) : null;
+
+        return $date?->locale(app()->getLocale())->translatedFormat('j F');
     }
 
     /**

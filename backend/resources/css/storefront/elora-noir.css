@@ -1661,17 +1661,93 @@ span.noir-cat-img,
     }
 }
 
-.noir-home > .noir-rec-wrap {
-    margin-top: 48px;
+/* ---------- Recommended For You (1:27200): hand title row + the Bloom grid, paged on scroll ---------- */
+.noir-rec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
 }
 
-@media (max-width: 1023px) {
-    .noir-home > .noir-rec-wrap {
-        margin-top: 16px;
+.noir-rec-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 32px;
+    font-weight: 500;
+    line-height: normal;
+    color: #000;
+}
+
+.noir-rec-title .v1-ico {
+    color: var(--nog-primary);
+}
+
+.noir-rec-head .elo-see-all {
+    font-size: 20px;
+    letter-spacing: 0.5px;
+    color: var(--elo-see-all);
+}
+
+.noir-rec-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 24px;
+    align-items: stretch;
+}
+
+.noir-rec-grid > * {
+    min-width: 0;
+}
+
+@media (max-width: 1279px) {
+    .noir-rec-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }
 
-/* The Essence Recommended section keeps its markup; its orange gradient becomes the Noir navy (palette token only). */
-.noir-rec-wrap {
-    --v1-grad: linear-gradient(89deg, #0d1670 0%, var(--nog-primary) 57.6%, #0a1050 100%);
+@media (max-width: 1023px) {
+    .noir-rec-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .noir-rec-head {
+        margin-bottom: 16px;
+    }
+
+    .noir-rec-title {
+        font-size: 18px;
+        line-height: 23px;
+    }
+
+    .noir-rec-head .elo-see-all {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 639px) {
+    .noir-rec-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px 15px;
+    }
+}
+
+/* "See more" under a paged grid (Bloom + Noir): auto-clicked on scroll, a real link without JS. */
+.elo-more {
+    display: flex;
+    justify-content: center;
+    padding-block: 24px 0;
+}
+
+.elo-more-link {
+    padding: 10px 28px;
+    border: 1px solid var(--nog-primary);
+    border-radius: 999px;
+    font-size: 14px;
+    color: var(--nog-primary);
+}
+
+.elo-more-link[data-busy] {
+    opacity: 0.6;
 }

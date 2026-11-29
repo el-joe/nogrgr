@@ -10,8 +10,6 @@
     $store = \App\Modules\Storefront\Support\StorefrontTheme::storeName();
     $variant = 3;
     $delivery = $deliveryBy ?? null;
-    $recommendedCards = $recommended[0] ?? [];
-    $gridCards = array_slice(array_merge(...($recommended ?: [[]])), 0, 20);
     $tiles = $tiles ?? [];
     /* Category tiles (1:26666) and the mosaic (1:26945) list sub-categories too, like Essence. */
     $rails = [
@@ -74,12 +72,7 @@
                     <x-sf::elora.section.promo-rail :cards="$rails['offers'] !== [] ? $rails['offers'] : $rails['topRated']" />
                     @break
                 @case('recommended')
-                    {{-- Recommended For You is the Essence section as is (client decision): desktop rail, phone band + grid; only the Noir palette tokens differ. --}}
-                    <div class="v1-home noir-rec-wrap">
-                        <x-sf::elora.v1.product-section :cards="$recommendedCards" :section="['more' => null, 'data' => 'recommended', 'title' => 'elora.home.recommended']" :delivery="$delivery" class="v1-rec-rail max-lg:hidden" />
-                        <x-sf::elora.v1.recommended-band :cards="array_slice($gridCards, 0, 10)" :title="__st('elora.home.recommended_band')" class="v1-m-band lg:hidden" />
-                        <x-sf::elora.v1.recommended-grid :cards="$gridCards" :title="__st('elora.home.recommended')" :more="route('storefront.new-in')" :delivery="$delivery" class="v1-m-grid lg:hidden" />
-                    </div>
+                    <x-sf::elora.noir.recommended :cards="$recommendedPage ?? []" :next="$recommendedNext ?? null" :delivery="$delivery" />
                     @break
             @endswitch
         @endforeach
