@@ -134,7 +134,7 @@ it('lets the page builder pick the hero side banners', function (): void {
     });
 });
 
-it('pages the Souqify Recommended For You grid on scroll (home.tab cards)', function (int $variant): void {
+it('pages the Souqify Recommended Products grid on scroll (home.tab cards)', function (int $variant): void {
     $this->shop->tenant->run(fn () => app(StoreThemeService::class)->activate('souqify-'.$variant));
     tenancy()->end();
 

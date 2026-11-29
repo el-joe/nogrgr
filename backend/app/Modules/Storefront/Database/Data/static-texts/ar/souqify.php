@@ -76,6 +76,6 @@ return [
         'special_offers' => 'عروض خاصة',
         'top_rated' => 'الأعلى تقييمًا',
         'best_seller' => 'الأكثر مبيعًا',
-        'recommended' => 'مقترحة لك',
+        'recommended' => 'منتجات موصى بها',
     ],
 ];

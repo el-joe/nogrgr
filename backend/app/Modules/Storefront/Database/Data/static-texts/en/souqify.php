@@ -76,6 +76,6 @@ return [
         'special_offers' => 'Special Offers',
         'top_rated' => 'Top Rated Products',
         'best_seller' => 'Best Seller',
-        'recommended' => 'Recommended For You',
+        'recommended' => 'Recommended Products',
     ],
 ];
