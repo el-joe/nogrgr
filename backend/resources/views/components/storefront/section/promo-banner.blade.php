@@ -11,7 +11,7 @@
 @endphp
 @if ($banners !== [])
     <section {{ $attributes->class(['eco-container']) }} aria-label="{{ __st('catalog.home.promo_label') }}" data-reveal="fade-up">
-        <div class="swiper" @if (count($banners) > 1) data-rail='{"spaceBetween":16,"slidesPerView":1}' @endif>
+        <div class="swiper" @if (count($banners) > 1) data-rail='{"spaceBetween":16,"slidesPerView":1,"freeMode":{"enabled":false}}' @endif>
             <div class="swiper-wrapper">
                 @foreach ($banners as $banner)
                     @php($tag = $banner->url ? 'a' : 'div')

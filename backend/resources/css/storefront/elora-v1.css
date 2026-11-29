@@ -204,14 +204,12 @@
         }
 
         .v1-hero-frame {
-            padding-inline-start: 16px;
-            overflow: hidden;
+            padding-inline: 16px;
         }
 
         .v1-hero-swiper {
             width: 100%;
-            overflow: visible;
-            border-radius: 0;
+            border-radius: 8px;
         }
 
         .v1-hero-link,
@@ -2003,12 +2001,6 @@
     }
 }
 
-@media (max-width: 1023px) {
-    .v1-hero-slide.swiper-slide {
-        width: calc(100% - 30px);
-    }
-}
-
 /* Room for the card hover lift: unlayered too (Swiper's `.swiper` resets the padding). */
 .v1-rail > .swiper,
 .v1-shop-rail > .swiper {
@@ -2199,8 +2191,7 @@
     .v1-mhead [data-image-search-open] { width: 44px; height: 32px; min-width: 44px; }
     .v1-mhead [data-image-search-open] .ui-icon { width: 28px; height: 28px; }
 
-    /* Banner strip (319 x 128, next slide peeks) */
-    .v1-hero-slide.swiper-slide { width: calc(100% - 40px); }
+    /* Banner strip (319 x 128 box, one whole banner per view) */
     .v1-hero-link, .v1-hero-swiper .v1-hero-link { aspect-ratio: 319 / 128; }
 
     /* Trust strip */

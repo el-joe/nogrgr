@@ -1,7 +1,7 @@
 {{--
     Hero banner slider (Ecommet 1:1004, 1440 × 279; m 375 × 73). Banners come from the
     merged BannerCatalog ('home.hero'); one banner = static, several = Swiper hero (fade,
-    Ken Burns, autoplay with progress + pause, swipe / drag, RTL). Without banners it shows the
+    no zoom, autoplay with progress + pause, swipe / drag, RTL). Without banners it shows the
     old Ecommet fallback: a red brand band with the store name (pass `fallback`), else nothing.
 --}}
 @props(['banners' => [], 'class' => '', 'fallback' => null])
@@ -23,7 +23,7 @@
                         <{{ $tag }} @if ($banner->url) href="{{ $banner->url }}" @endif class="block aspect-[375/73] w-full overflow-hidden bg-eco-img lg:aspect-auto lg:h-[279px]">
                             <picture>
                                 @if ($banner->mobileImageUrl)<source media="(max-width: 767px)" srcset="{{ $banner->mobileImageUrl }}">@endif
-                                <img src="{{ $banner->imageUrl ?: $banner->mobileImageUrl }}" alt="{{ $banner->alt ?? $banner->title ?? '' }}" width="{{ $banner->width ?? 1440 }}" height="{{ $banner->height ?? 279 }}" class="mo-kenburns size-full object-fill" @if ($index === 0) fetchpriority="high" loading="eager" @else loading="lazy" @endif decoding="async">
+                                <img src="{{ $banner->imageUrl ?: $banner->mobileImageUrl }}" alt="{{ $banner->alt ?? $banner->title ?? '' }}" width="{{ $banner->width ?? 1440 }}" height="{{ $banner->height ?? 279 }}" class="size-full object-fill" @if ($index === 0) fetchpriority="high" loading="eager" @else loading="lazy" @endif decoding="async">
                             </picture>
                             @if ($banner->title || $banner->ctaLabel)
                                 <span class="sr-only">{{ $banner->title }} {{ $banner->subtitle }} {{ $banner->ctaLabel }}</span>

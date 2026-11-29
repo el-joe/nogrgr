@@ -13,7 +13,7 @@
     <section {{ $attributes->class(['v1-flash']) }} aria-labelledby="v1-flash-title">
         <h2 id="v1-flash-title" class="sr-only">{{ __st('elora.flash.title') }}</h2>
         <a href="{{ $more }}" class="v1-flash-banner">
-            <img src="{{ $banner }}" alt="{{ __st('elora.flash.title') }} — {{ $title }}" width="2880" height="302" loading="lazy" decoding="async" class="h-full w-full object-contain">
+            <img src="{{ $banner }}" alt="{{ __st('elora.flash.title') }} — {{ $title }}" width="2880" height="302" loading="lazy" decoding="async" class="h-full w-full object-fill">
         </a>
         <div class="v1-flash-band">
             <div class="v1-flash-top">

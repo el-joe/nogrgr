@@ -23,7 +23,7 @@
                 <a href="{{ $banner->url ?? $more }}" class="block overflow-hidden" data-reveal="fade">
                     <picture>
                         @if ($banner->mobileImageUrl)<source media="(max-width: 767px)" srcset="{{ $banner->mobileImageUrl }}">@endif
-                        <img src="{{ $banner->imageUrl }}" alt="{{ $banner->alt ?? $banner->title ?? $title }}" width="1440" height="148" loading="lazy" decoding="async" class="mo-kenburns h-[148px] w-full object-contain bg-media max-lg:h-[48px]">
+                        <img src="{{ $banner->imageUrl }}" alt="{{ $banner->alt ?? $banner->title ?? $title }}" width="1440" height="148" loading="lazy" decoding="async" class="h-[148px] w-full object-fill max-lg:h-[48px]">
                     </picture>
                 </a>
             @endif
