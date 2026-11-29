@@ -1636,3 +1636,21 @@ span.noir-cat-img,
         --k: 0.66;
     }
 }
+
+@media (max-width: 1023px) {
+    .noir-flash-big .v1-card-row { line-height: 18px; }
+    .noir-flash-big .v1-card-summary { height: 14px; line-height: 14px; }
+    .noir-flash-big .v1-card-prices { line-height: 16px; }
+    .noir-flash-big .v1-card-line { height: 13px; min-height: 0; line-height: 13px; font-size: 9.58px; }
+    .noir-flash-big .v1-card-line .v1-ico { width: 13px; height: 13px; }
+}
+
+/* Category fallback photos: no multiply (it blackened them); a soft rounded crop leaves the blob visible. */
+.noir-cat-img-photo {
+    mix-blend-mode: normal;
+    border-radius: 22px;
+}
+
+@media (max-width: 1023px) {
+    .noir-flash-big .v1-card-name { height: 18px; }
+}
