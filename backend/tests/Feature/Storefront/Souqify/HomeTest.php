@@ -2,11 +2,13 @@
 
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\ProductBadge;
+use App\Modules\Storefront\Database\Seeders\SouqifyHomeDemoSeeder;
 use App\Modules\Storefront\Database\Seeders\ThemeCatalogSeeder;
 use App\Modules\Storefront\Enums\BannerPlacement;
 use App\Modules\Storefront\Enums\ThemeFamily;
 use App\Modules\Storefront\Models\StoreBanner;
 use App\Modules\Storefront\Models\Theme;
+use App\Modules\Storefront\Services\Banners\BannerCatalog;
 use App\Modules\Storefront\Services\Catalog\HomeService;
 use App\Modules\Storefront\Services\Layouts\HomeSectionHydrator;
 use App\Modules\Storefront\Services\StoreThemeService;
@@ -178,4 +180,26 @@ it('gives every variant a section list from the hero to the recommended grid, wi
     ]);
 
     expect(SouqifyVariants::sections(99))->toBe(SouqifyVariants::sections(1));
+});
+
+it('seeds one Souqify-shaped demo hero shown first, once', function (): void {
+    Storage::fake('public');
+    $this->shop->tenant->run(function (): void {
+        app(StoreThemeService::class)->activate('souqify-1');
+        souqifyStoreBanner(BannerPlacement::HomeHero, 1);
+    });
+    tenancy()->end();
+
+    foreach (range(1, 2) as $run) {
+        (new SouqifyHomeDemoSeeder)->setContainer(app())->forTenant($this->shop->tenant)->run();
+    }
+
+    $this->shop->tenant->run(function (): void {
+        $heroes = app(BannerCatalog::class)->forPlacement('home.hero', $this->shop->sa->id, 'en');
+
+        expect($heroes)->toHaveCount(2)
+            ->and($heroes[0]->title)->toBe('Unleash the Next Gen.')
+            ->and($heroes[0]->width)->toBe(1626)
+            ->and($heroes[0]->mobileImageUrl)->not->toBeNull();
+    });
 });

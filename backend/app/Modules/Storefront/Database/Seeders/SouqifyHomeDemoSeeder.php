@@ -5,9 +5,11 @@ namespace App\Modules\Storefront\Database\Seeders;
 use App\Modules\Platform\Enums\TenantStatus;
 use App\Modules\Platform\Models\Tenant;
 use App\Modules\Storefront\Enums\BannerPlacement;
+use App\Modules\Storefront\Enums\ThemeFamily;
 use App\Modules\Storefront\Models\StoreBanner;
 use App\Modules\Storefront\Services\Banners\BannerCatalog;
 use App\Modules\Storefront\Services\Banners\BannerImageStore;
+use App\Modules\Storefront\Services\StoreThemeService;
 use Illuminate\Database\Seeder;
 use RuntimeException;
 
@@ -15,7 +17,8 @@ use RuntimeException;
  * Demo banners of the Souqify home (Figma 1:72835) for one store: two beside the hero
  * (`home.side`, 932 × 576) and the promo pair (`home.promo`, 1340 × 618). Store (tenant) banners
  * only; a placement is only topped up to two (central + store banners count), so existing
- * banners are never changed or duplicated.
+ * banners are never changed or duplicated. A store on a Souqify theme also gets one hero shaped
+ * for its 813 × 600 slider (1626 × 1200 + phone crop), sorted before the other slides.
  *
  *   DEMO_STORE=vendor php artisan db:seed --class="App\Modules\Storefront\Database\Seeders\SouqifyHomeDemoSeeder"
  */
@@ -36,6 +39,8 @@ class SouqifyHomeDemoSeeder extends Seeder
             'souqify-promo-2' => ['Deals of the week', 'عروض الأسبوع', 'Save more today', 'وفّر أكثر اليوم', '/offers'],
         ],
     ];
+
+    private const HERO = 'souqify-hero';
 
     private ?Tenant $tenant = null;
 
@@ -60,10 +65,40 @@ class SouqifyHomeDemoSeeder extends Seeder
         }
 
         $tenant->run(function (): void {
+            $this->hero();
+
             foreach (self::BANNERS as $placement => $banners) {
                 $this->topUp(BannerPlacement::from($placement), $banners);
             }
         });
+    }
+
+    private function hero(): void
+    {
+        $path = BannerImageStore::DIRECTORY.'/'.self::HERO.'.webp';
+
+        if (app(StoreThemeService::class)->resolveTheme(null)?->family !== ThemeFamily::Souqify || StoreBanner::query()->where('image_path', $path)->exists()) {
+            return;
+        }
+
+        $images = app(BannerImageStore::class);
+        $image = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::HERO.'.webp'));
+        $mobile = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::HERO.'-mobile.webp'));
+
+        StoreBanner::query()->create([
+            'placement' => BannerPlacement::HomeHero,
+            'title' => ['en' => 'Unleash the Next Gen.', 'ar' => 'أطلق العنان للجيل القادم.'],
+            'subtitle' => ['en' => 'Experience the future of performance with our exclusive high-end tech curated for digital pioneers.', 'ar' => 'اختبر مستقبل الأداء مع تقنياتنا الحصرية الراقية المختارة لرواد العالم الرقمي.'],
+            'cta_label' => ['en' => 'Explore Collection', 'ar' => 'استكشف المجموعة'],
+            'image_path' => $image['path'],
+            'image_width' => $image['width'],
+            'image_height' => $image['height'],
+            'mobile_image_path' => $mobile['path'],
+            'link_url' => '/new-in',
+            // Before every other slide: central and store demo slides start at 1.
+            'sort_order' => 0,
+            'is_active' => true,
+        ]);
     }
 
     /**
