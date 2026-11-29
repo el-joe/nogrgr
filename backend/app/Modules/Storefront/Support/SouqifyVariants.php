@@ -15,10 +15,11 @@ namespace App\Modules\Storefront\Support;
  * Section types: hero (deck = slider + two side banners | split = full-width banner with the
  * copy at the start | center = dark banner, centred copy), features (icons | marquee),
  * categories (squares | arch | pinwheel | dots | outline), flash (deck | rail | stack | fan |
- * cards | spotlight), rail (data key, optional band), promos (two promo banners), side (deal
+ * cards | spotlight), rail (data key, optional band), promos (two `home.promo` banners; the
+ * hero's side banners are `home.side`), side (deal
  * side-card rows), featured (grid + deal panel), wide (wide-card rows), shop-categories
  * (mosaic | slanted | arch | dots | outline), best (groups | rail | spotlight | fan | stagger),
- * badges, recommended (rails | grid).
+ * recommended (grid, next pages loaded on scroll). No badge shelves (decision #147).
  */
 final class SouqifyVariants
 {
@@ -44,8 +45,7 @@ final class SouqifyVariants
                 ['type' => 'rail', 'data' => 'deals', 'title' => 'souqify.home.hot_deals', 'more' => 'storefront.offers'],
                 ['type' => 'rail', 'data' => 'offers', 'title' => 'souqify.home.special_offers', 'band' => 'offers', 'more' => 'storefront.offers'],
                 ['type' => 'rail', 'data' => 'topRated', 'title' => 'souqify.home.top_rated', 'more' => 'storefront.top-rated'],
-                ['type' => 'badges'],
-                ['type' => 'recommended', 'style' => 'rails'],
+                ['type' => 'recommended', 'style' => 'grid'],
             ];
         }
 
@@ -62,7 +62,6 @@ final class SouqifyVariants
                 : ['type' => 'wide', 'data' => 'trending', 'title' => 'souqify.home.trending_now', 'rows' => '2', 'progress' => $variant === 4 ? '1' : '', 'more' => 'storefront.best-sellers'],
             ['type' => 'shop-categories', 'style' => [2 => 'mosaic', 3 => 'slanted', 4 => 'arch', 5 => 'dots', 6 => 'outline'][$variant]],
             ['type' => 'best', 'style' => [2 => 'groups', 3 => 'rail', 4 => 'spotlight', 5 => 'fan', 6 => 'stagger'][$variant], 'data' => 'best', 'more' => 'storefront.best-sellers'],
-            ['type' => 'badges'],
             ['type' => 'recommended', 'style' => 'grid'],
         ];
     }

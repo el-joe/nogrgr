@@ -107,6 +107,10 @@ final class ThemeSectionLibrary
             $fields[] = ['name' => 'banners', 'type' => 'banners', 'placement' => self::BANNER_TYPES[$type]];
         }
 
+        if ($family === ThemeFamily::Souqify && $type === 'hero') {
+            $fields[] = ['name' => 'side_banners', 'type' => 'banners', 'placement' => 'home.side'];
+        }
+
         foreach (self::LAYOUT_OPTIONS as $option) {
             $values = self::optionValues($family, $section, $option);
 

@@ -12,6 +12,7 @@ use App\Modules\Storefront\DTOs\Catalog\IndexEntry;
 use App\Modules\Storefront\DTOs\Catalog\ListingQuery;
 use App\Modules\Storefront\DTOs\Catalog\ListingResult;
 use App\Modules\Storefront\DTOs\Catalog\ProductCardData;
+use App\Modules\Storefront\Enums\BannerPlacement;
 use App\Modules\Storefront\Enums\ListingKind;
 use App\Modules\Storefront\Enums\ListingSort;
 use App\Modules\Storefront\Enums\SalesPeriod;
@@ -43,6 +44,12 @@ class HomeService
     public const RECOMMENDED_PAGE = 24;
 
     public const RECOMMENDED_ROWS = 4;
+
+    /** Cards per page of the Souqify "Recommended For You" grid (4 rows of 5; 10 rows of 2 on phones). */
+    public const SOUQIFY_RECOMMENDED_PAGE = 20;
+
+    /** Banners beside the Souqify hero: none = single hero, one = double, two = triple. */
+    public const SIDE_BANNERS = 2;
 
     public function __construct(
         private readonly ProductListing $listing,
@@ -95,6 +102,34 @@ class HomeService
             'recommended' => array_values(array_filter(array_chunk($recommended->cards, self::RAIL))),
             'badges' => $this->badges->shelves(self::RAIL),
         ];
+    }
+
+    /**
+     * Banners of the Souqify home: the ones beside the hero (`home.side`, or the page builder's
+     * pick on the hero section; at most two) and the promo pair (`home.promo`).
+     *
+     * @param  list<array<string, mixed>>  $sections  hydrated home sections
+     * @param  list<BannerData>  $promo
+     * @return array{sideBanners: list<BannerData>, promoBanners: list<BannerData>}
+     */
+    public function souqifyBanners(array $sections, array $promo): array
+    {
+        $picked = collect($sections)->firstWhere('type', 'hero')['side_banners'] ?? null;
+
+        return [
+            'sideBanners' => array_slice($picked ?? $this->sideBanners(), 0, self::SIDE_BANNERS),
+            'promoBanners' => $promo,
+        ];
+    }
+
+    /**
+     * Live `home.side` banners of the shopping country, at most two.
+     *
+     * @return list<BannerData>
+     */
+    public function sideBanners(): array
+    {
+        return array_slice($this->banners(BannerPlacement::HomeSide->value), 0, self::SIDE_BANNERS);
     }
 
     /**

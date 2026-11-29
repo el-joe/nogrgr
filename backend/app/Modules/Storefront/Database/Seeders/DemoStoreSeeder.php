@@ -114,6 +114,9 @@ class DemoStoreSeeder extends Seeder
             $this->customersWithReviews($products);
         });
 
+        // The banners beside the Souqify hero and its promo pair (the hero slides are above).
+        (new SouqifyHomeDemoSeeder)->setContainer($this->container)->forTenant($tenant)->run();
+
         // Stores on the Elora base theme also get that home's own demo artwork (Figma 1:15432).
         if ($tenant->run(fn (): bool => $this->usesEloraBase())) {
             (new EloraHomeDemoSeeder)->setContainer($this->container)->forTenant($tenant)->run();

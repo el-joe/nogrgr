@@ -3,6 +3,7 @@
 return [
     'banner_placement' => [
         'home.hero' => 'واجهة الرئيسية',
+        'home.side' => 'جانب واجهة الرئيسية',
         'home.promo' => 'شريط العروض في الرئيسية',
     ],
     'banner_status' => [

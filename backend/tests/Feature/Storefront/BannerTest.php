@@ -248,3 +248,15 @@ it('names the banner in its drag handle label (RQA-ADM-009)', function (): void 
     expect($cell)->toContain('aria-label="'.e(__('engagement::banners.drag_named', ['name' => $banner->title])).'"')
         ->and($cell)->toContain('Winter drop');
 });
+
+it('offers the hero side placement in the admin banner pages and accepts it', function (): void {
+    Storage::fake('public');
+    Event::fake([BannersChanged::class]);
+    $this->actingAs(commerceAdmin(), 'admin');
+
+    $this->get($this->centralUrl('/admin/storefront/banners?placement=home.side'))->assertOk()->assertSee(BannerPlacement::HomeSide->label());
+    $this->postJson($this->centralUrl('/admin/storefront/banners'), bannerPayload(['placement' => 'home.side', 'image' => [UploadedFile::fake()->image('side.jpg', 932, 576)]]))->assertSuccessful();
+
+    expect(Banner::query()->sole()->placement)->toBe(BannerPlacement::HomeSide);
+    $this->getJson($this->centralUrl('/admin/storefront/banners/data?draw=1&start=0&length=100&placement=home.side'))->assertOk()->assertJsonPath('recordsTotal', 1);
+});

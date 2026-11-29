@@ -3,8 +3,15 @@
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\ProductBadge;
 use App\Modules\Storefront\Database\Seeders\ThemeCatalogSeeder;
+use App\Modules\Storefront\Enums\BannerPlacement;
+use App\Modules\Storefront\Enums\ThemeFamily;
+use App\Modules\Storefront\Models\StoreBanner;
+use App\Modules\Storefront\Models\Theme;
+use App\Modules\Storefront\Services\Catalog\HomeService;
+use App\Modules\Storefront\Services\Layouts\HomeSectionHydrator;
 use App\Modules\Storefront\Services\StoreThemeService;
 use App\Modules\Storefront\Support\SouqifyVariants;
+use App\Modules\Storefront\Support\ThemeSectionLibrary;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 
@@ -14,7 +21,7 @@ require_once __DIR__.'/../../Commerce/FulfilmentHelpers.php';
 | Souqify home variants (SF-SQF-001 … 006) and shell (SF-SQF-010 / 011): one home view drives
 | all six variants from SouqifyVariants; the page carries the variant for the tokens, the
 | Souqify navbar (category mega menu + scoped search with autocomplete), footer, phone tab
-| bar and product cards, plus the store's badge shelves.
+| bar and product cards; the hero side / promo banners and the scroll-paged recommended grid.
 */
 
 beforeEach(function (): void {
@@ -30,6 +37,11 @@ beforeEach(function (): void {
     $this->url = fn (string $path): string => $this->tenantUrl($this->shop->tenant, $path);
     $this->sa = ['storefront.country_id' => $this->shop->sa->id];
 });
+
+function souqifyStoreBanner(BannerPlacement $placement, int $sort = 1): StoreBanner
+{
+    return StoreBanner::query()->create(['placement' => $placement, 'title' => ['en' => 'Banner '.$sort], 'image_path' => 'storefront/banners/test-'.$sort.'.webp', 'sort_order' => $sort, 'is_active' => true]);
+}
 
 it('renders every Souqify home variant from the variant config', function (int $variant): void {
     $this->shop->tenant->run(fn () => app(StoreThemeService::class)->activate('souqify-'.$variant));
@@ -66,19 +78,78 @@ it('renders the Souqify home in Arabic', function (): void {
         ->assertSee('تسوق حسب القسم');
 });
 
-it('shows the store badge shelves on the Souqify home', function (): void {
+it('draws no badge shelves on any Souqify home, even from a saved layout', function (): void {
     $badge = ProductBadge::factory()->create(['name' => ['en' => 'Hot Deal', 'ar' => 'عرض ساخن'], 'is_active' => true]);
     $this->shop->tenant->run(function () use ($badge): void {
         $this->shop->own->forceFill(['badge_ids' => [$badge->id]])->save();
         app(StoreThemeService::class)->activate('souqify-2');
     });
     tenancy()->end();
+    Theme::query()->where('slug', 'souqify-2')->sole()->update(['home_sections' => [['key' => 'hero', 'enabled' => true], ['key' => 'badges', 'enabled' => true]]]);
 
     $this->withSession($this->sa)->get(($this->url)('/'))
         ->assertOk()
-        ->assertSee('aria-label="Hot Deal"', false)
-        ->assertSee('sq-pc-tag', false);
+        ->assertViewHas('homeSections', fn (array $sections): bool => ! in_array('badges', array_column($sections, 'type'), true))
+        ->assertDontSee('aria-label="Hot Deal"', false);
 });
+
+it('passes the hero side banners (at most two) and the promo banners to the view', function (int $count): void {
+    $this->shop->tenant->run(function () use ($count): void {
+        app(StoreThemeService::class)->activate('souqify-1');
+
+        foreach (range(1, 3) as $index) {
+            if ($index <= $count) {
+                souqifyStoreBanner(BannerPlacement::HomeSide, $index);
+            }
+        }
+
+        souqifyStoreBanner(BannerPlacement::HomePromo);
+    });
+    tenancy()->end();
+
+    $this->withSession($this->sa)->get(($this->url)('/'))
+        ->assertOk()
+        ->assertViewHas('sideBanners', fn (array $banners): bool => count($banners) === min($count, 2))
+        ->assertViewHas('promoBanners', fn (array $banners): bool => count($banners) === 1);
+})->with([0, 1, 2, 3]);
+
+it('lets the page builder pick the hero side banners', function (): void {
+    $picked = $this->shop->tenant->run(function (): int {
+        app(StoreThemeService::class)->activate('souqify-1');
+        souqifyStoreBanner(BannerPlacement::HomeSide, 1);
+
+        return souqifyStoreBanner(BannerPlacement::HomeSide, 2)->id;
+    });
+    tenancy()->end();
+
+    $hero = collect(SouqifyVariants::sections(1))->firstWhere('type', 'hero');
+    $field = collect(ThemeSectionLibrary::schema(ThemeFamily::Souqify, $hero))->firstWhere('name', 'side_banners');
+    expect($field['placement'])->toBe('home.side');
+
+    $this->shop->tenant->run(function () use ($picked): void {
+        $section = app(HomeSectionHydrator::class)->section(ThemeFamily::Souqify, ['type' => 'hero', 'style' => 'deck', 'settings' => ['side_banners' => ['vendor:'.$picked]]]);
+        $banners = app(HomeService::class)->souqifyBanners([$section], [])['sideBanners'];
+
+        expect($banners)->toHaveCount(1)->and($banners[0]->id)->toBe($picked);
+    });
+});
+
+it('pages the Souqify Recommended For You grid on scroll (home.tab cards)', function (int $variant): void {
+    $this->shop->tenant->run(fn () => app(StoreThemeService::class)->activate('souqify-'.$variant));
+    tenancy()->end();
+
+    $this->withSession($this->sa)->get(($this->url)('/'))
+        ->assertOk()
+        ->assertViewHas('recommendedPage', fn (array $cards): bool => $cards !== [] && count($cards) <= HomeService::SOUQIFY_RECOMMENDED_PAGE)
+        ->assertViewHas('recommendedNext', null);
+
+    $response = $this->withSession($this->sa)->getJson(($this->url)('/home/tab/recommended?page=1'))
+        ->assertOk()
+        ->assertJsonStructure(['html', 'next_url']);
+
+    expect($response->json('html'))->toContain('<li class="min-w-0" data-reveal="fade-up">', 'sq-pc', 'Desk Lamp')
+        ->not->toContain('elo-card', 'eco-card');
+})->with([1, 4]);
 
 it('uses the Souqify card on the shared inner listings', function (): void {
     $this->shop->tenant->run(fn () => app(StoreThemeService::class)->activate('souqify-5'));
@@ -91,13 +162,20 @@ it('uses the Souqify card on the shared inner listings', function (): void {
         ->assertSee('Desk Lamp');
 });
 
-it('gives every variant a section list that starts with the hero and keeps the badge shelves', function (): void {
+it('gives every variant a section list from the hero to the recommended grid, without badge shelves', function (): void {
     foreach (range(1, SouqifyVariants::COUNT) as $variant) {
         $sections = SouqifyVariants::sections($variant);
 
         expect($sections[0]['type'])->toBe('hero')
-            ->and(array_column($sections, 'type'))->toContain('features', 'categories', 'flash', 'badges', 'recommended');
+            ->and(array_column($sections, 'type'))->toContain('features', 'categories', 'flash', 'recommended')
+            ->not->toContain('badges')
+            ->and(collect($sections)->firstWhere('type', 'recommended')['style'])->toBe('grid');
     }
+
+    expect(ThemeSectionLibrary::keys(ThemeFamily::Souqify, 1))->toBe([
+        'hero', 'features', 'rail.trending', 'categories', 'flash', 'rail.best', 'promos', 'rail.newRail',
+        'side.offers', 'featured.topRated', 'rail.deals', 'rail.offers', 'rail.topRated', 'recommended',
+    ]);
 
     expect(SouqifyVariants::sections(99))->toBe(SouqifyVariants::sections(1));
 });

@@ -90,6 +90,7 @@ class PageBuilderPageService extends BaseService
         };
 
         $hero = $this->banners->all(BannerPlacement::HomeHero);
+        $side = $this->banners->all(BannerPlacement::HomeSide);
         $promo = $this->banners->all(BannerPlacement::HomePromo);
 
         return [
@@ -97,8 +98,9 @@ class PageBuilderPageService extends BaseService
             'badges' => $this->badges->allOrdered()->filter(static fn (ProductBadge $badge): bool => $badge->is_active)->mapWithKeys(static fn (ProductBadge $badge): array => [(string) $badge->id => (string) $badge->name])->all(),
             'banners' => [
                 'home.hero' => $bannerOptions($hero),
+                'home.side' => $bannerOptions($side),
                 'home.promo' => $bannerOptions($promo),
-                '*' => $bannerOptions([...$hero, ...$promo]),
+                '*' => $bannerOptions([...$hero, ...$side, ...$promo]),
             ],
             'products' => $this->productLabels(array_values(array_unique($picked))),
         ];

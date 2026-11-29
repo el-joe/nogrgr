@@ -41,6 +41,7 @@ class HomeSectionPayloads
                 'rows' => isset($section['rows']) && is_string($section['rows']) ? $section['rows'] : null,
                 'products' => isset($section['cards']) ? CatalogCards::present($section['cards'], $request) : null,
                 'banners' => isset($section['banners']) ? array_map(static fn (BannerData $banner): array => $banner->toArray(), $section['banners']) : null,
+                'side_banners' => isset($section['side_banners']) ? array_map(static fn (BannerData $banner): array => $banner->toArray(), $section['side_banners']) : null,
                 'settings' => $section['settings'] ?? [],
             ], $sections),
         ];

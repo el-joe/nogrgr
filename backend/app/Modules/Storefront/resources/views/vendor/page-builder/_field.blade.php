@@ -67,7 +67,7 @@
         @if ($bannerOptions === [])
             <p class="flex items-center gap-2 text-xs text-ink-muted"><x-ui::icon name="info" :size="14" />{{ __('content::page_builder.no_banners') }} <a href="{{ vendor_route('store.banners.index') }}" class="text-brand underline">{{ __('content::page_builder.manage_banners') }}</a></p>
         @else
-            <x-ui::select :name="$prefix.'[banners]'" :id="$fieldId" multiple :label="$label" :options="$bannerOptions" :selected="(array) ($value ?? [])" :placeholder="__('content::page_builder.all_banners')" :helper="__('content::page_builder.banners_help')" :disabled="! $canManage" />
+            <x-ui::select :name="$prefix.'['.$name.']'" :id="$fieldId" multiple :label="$label" :options="$bannerOptions" :selected="(array) ($value ?? [])" :placeholder="__('content::page_builder.all_banners')" :helper="__('content::page_builder.banners_help')" :disabled="! $canManage" />
         @endif
         @break
     @case('categories')

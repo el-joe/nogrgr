@@ -3,6 +3,7 @@
 namespace App\Modules\Storefront\Services\Layouts;
 
 use App\Modules\Storefront\DTOs\BannerData;
+use App\Modules\Storefront\Enums\BannerPlacement;
 use App\Modules\Storefront\Enums\ThemeFamily;
 use App\Modules\Storefront\Services\Banners\BannerCatalog;
 use App\Modules\Storefront\Services\StorefrontContext;
@@ -12,7 +13,8 @@ use App\Modules\Storefront\Support\ThemeSectionLibrary;
  * Applies page-builder settings to the home sections a theme renders (VEN-032): title /
  * subtitle in the shopper's language (`title_text` / `subtitle_text`, theme text when the
  * store wrote none in that language), layout options (style / rows / heading), the product
- * source (`cards`) and picked banners (`banners`, in the vendor's order). Sections without
+ * source (`cards`) and picked banners (`banners`, Souqify hero also `side_banners`, in the
+ * vendor's order). Sections without
  * settings are returned unchanged, so the theme design stays the default.
  */
 class HomeSectionHydrator
@@ -62,7 +64,7 @@ class HomeSectionHydrator
             }
 
             if ($field['type'] === 'banners' && isset($settings[$name])) {
-                $section['banners'] = $this->pick((string) $field['placement'], (array) $settings[$name]);
+                $section[$name] = $this->pick((string) $field['placement'], (array) $settings[$name]);
             }
         }
 
@@ -84,7 +86,7 @@ class HomeSectionHydrator
         $cacheKey = $placement ?? '*';
         $this->banners[$cacheKey] ??= $placement !== null
             ? app(BannerCatalog::class)->forPlacement($placement, $this->context->countryId(), app()->getLocale())
-            : [...app(BannerCatalog::class)->forPlacement('home.hero', $this->context->countryId(), app()->getLocale()), ...app(BannerCatalog::class)->forPlacement('home.promo', $this->context->countryId(), app()->getLocale())];
+            : array_merge(...array_map(fn (BannerPlacement $case): array => app(BannerCatalog::class)->forPlacement($case->value, $this->context->countryId(), app()->getLocale()), BannerPlacement::cases()));
         $byKey = [];
 
         foreach ($this->banners[$cacheKey] as $banner) {

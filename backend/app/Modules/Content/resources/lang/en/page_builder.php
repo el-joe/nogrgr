@@ -81,6 +81,7 @@ return [
         'products' => 'Products',
         'limit' => 'Number of items',
         'banners' => 'Banners',
+        'side_banners' => 'Side banners (beside the hero, up to two)',
         'style' => 'Layout',
         'rows' => 'Rows',
         'heading' => 'Heading style',

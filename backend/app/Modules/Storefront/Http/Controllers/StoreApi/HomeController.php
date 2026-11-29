@@ -67,6 +67,11 @@ class HomeController extends Controller
 
         if (in_array($theme->family, [ThemeFamily::Elora, ThemeFamily::Souqify], true)) {
             $extra = $this->home->elora();
+
+            if ($theme->family === ThemeFamily::Souqify) {
+                $data['sections']['side'] = array_map(static fn (BannerData $banner): array => $banner->toArray(), $this->home->sideBanners());
+            }
+
             $data['sections'] += [
                 'categories' => array_map(static fn (Category $category): array => (new CategoryResource($category))->toArray($request), $extra['categories']),
                 'trending' => CatalogCards::present($extra['trending'], $request),

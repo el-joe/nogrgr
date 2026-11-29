@@ -42,17 +42,31 @@ class HomeController extends Controller
                 'recommendedNext' => $page?->hasMore() ? route('storefront.home.tab', ['tab' => 'recommended', 'page' => 2] + (in_array($theme->variant, [3, 4, 5, 6], true) ? ['badges' => 0] : [])) : null,
             ];
         }
+        /* Souqify (all variants): the same scroll-paged "Recommended For You" grid as Bloom. */
+        if ($theme->family === ThemeFamily::Souqify) {
+            $page = $this->home->tab('recommended', 1, HomeService::SOUQIFY_RECOMMENDED_PAGE);
+            $extra += [
+                'recommendedPage' => $page?->cards ?? [],
+                'recommendedNext' => $page?->hasMore() ? route('storefront.home.tab', ['tab' => 'recommended', 'page' => 2]) : null,
+            ];
+        }
         /* Ecommet keeps the old Ecommet home's counts: 10 cards per grid page / "See More",
            5 lightning deals per live flash sale, newest products under "Explore your interests". */
         $sections = $theme->family === ThemeFamily::Ecommet
             ? $this->home->sections(HomeService::ECOMMET_PAGE, HomeService::ECOMMET_DEALS_PER_SALE, ListingSort::Newest)
             : $this->home->sections();
 
+        // Home sections: the store's published page-builder layout (VEN-032) or the theme's admin
+        // order (ADM-087, decision #120), disabled / hidden-in-country ones removed, settings applied.
+        $homeSections = app(HomeSectionHydrator::class)->hydrate($theme->family, app(HomeLayoutService::class)->sections($theme));
+
+        if ($theme->family === ThemeFamily::Souqify) {
+            $extra += $this->home->souqifyBanners($homeSections, $sections['promo']);
+        }
+
         return StorefrontView::make('pages.home', $sections + $extra + [
             'seo' => $this->seo->home(),
-            // Home sections: the store's published page-builder layout (VEN-032) or the theme's admin
-            // order (ADM-087, decision #120), disabled / hidden-in-country ones removed, settings applied.
-            'homeSections' => app(HomeSectionHydrator::class)->hydrate($theme->family, app(HomeLayoutService::class)->sections($theme)),
+            'homeSections' => $homeSections,
         ]);
     }
 
@@ -64,16 +78,21 @@ class HomeController extends Controller
         $page = max(1, min(100, $request->integer('page', 1)));
         $family = app(StorefrontContext::class)->theme()->family;
         $ecommet = $family === ThemeFamily::Ecommet;
-        $elora = $family === ThemeFamily::Elora;
         $result = $ecommet
             ? $this->home->tab($tab, $page, HomeService::ECOMMET_PAGE, ListingSort::Newest)
-            : $this->home->tab($tab, $page, $elora ? HomeService::RECOMMENDED_PAGE : HomeService::GRID);
+            : $this->home->tab($tab, $page, match ($family) {
+                ThemeFamily::Elora => HomeService::RECOMMENDED_PAGE,
+                ThemeFamily::Souqify => HomeService::SOUQIFY_RECOMMENDED_PAGE,
+                default => HomeService::GRID,
+            });
         abort_if($result === null, 404);
 
         return new JsonResponse([
-            'html' => $elora
-                ? view('storefront::themes.elora.partials.listing-cards', ['cards' => $result->cards, 'deliveryBy' => $this->home->deliveryBy(), 'badges' => $request->query('badges') !== '0'])->render()
-                : view(StorefrontView::resolve('partials.card-grid-items'), ['cards' => $result->cards, 'variant' => 'grid', 'tag' => null, 'ribbon' => false, 'offset' => ($page - 1) * $result->perPage])->render(),
+            'html' => match ($family) {
+                ThemeFamily::Elora => view('storefront::themes.elora.partials.listing-cards', ['cards' => $result->cards, 'deliveryBy' => $this->home->deliveryBy(), 'badges' => $request->query('badges') !== '0'])->render(),
+                ThemeFamily::Souqify => view('storefront::themes.souqify.partials.listing-cards', ['cards' => $result->cards])->render(),
+                default => view(StorefrontView::resolve('partials.card-grid-items'), ['cards' => $result->cards, 'variant' => 'grid', 'tag' => null, 'ribbon' => false, 'offset' => ($page - 1) * $result->perPage])->render(),
+            },
             'next_url' => $result->hasMore() ? route('storefront.home.tab', ['tab' => $tab, 'page' => $page + 1] + ($request->query('badges') === '0' ? ['badges' => 0] : [])) : null,
             'total' => $result->total,
             'page' => $page,

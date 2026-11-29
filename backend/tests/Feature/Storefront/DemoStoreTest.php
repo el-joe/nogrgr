@@ -42,5 +42,10 @@ it('fills a store with the demo catalog once', function (): void {
         $banners = app(BannerCatalog::class)->forPlacement('home.hero', $sa->id, 'en');
         expect(array_column(array_map(static fn ($banner): array => $banner->toArray(), $banners), 'source'))->toBe(['central', 'central', 'vendor'])
             ->and($banners[0]->width)->toBe(1440);
+
+        foreach (['home.side' => 932, 'home.promo' => 1340] as $placement => $width) {
+            $extra = app(BannerCatalog::class)->forPlacement($placement, $sa->id, 'en');
+            expect($extra)->toHaveCount(2)->and($extra[0]->width)->toBe($width);
+        }
     });
 });

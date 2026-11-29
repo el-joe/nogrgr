@@ -3,6 +3,7 @@
 return [
     'banner_placement' => [
         'home.hero' => 'Home hero',
+        'home.side' => 'Home hero side',
         'home.promo' => 'Home promo strip',
     ],
     'banner_status' => [
