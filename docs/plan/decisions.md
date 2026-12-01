@@ -179,4 +179,4 @@ One template for all six variants (`souqify/inner/cart/*`, `.sqk-*` in souqify-p
 
 
 ## #155 — Souqify account pages = Figma 1:75718 / 1:75734 / 1:75862 / 1:75976 / 1:76132 with the Elora account behaviour (2026-12-01)
-One template per page for all six variants (`.sqa-*` in souqify-account.css, `souqify/inner/account/*`, `souqify/account.js`). Favorites use the listing card (filled heart removes) and keep the in-place search that Figma does not draw.
+One template per page for all six variants (`.sqa-*` / `.sqt-*` in souqify-account.css, `souqify/inner/account/*`, `souqify/account.js`). Favorites use the listing card (filled heart removes) and keep the in-place search that Figma does not draw. Order pages keep every Elora action and state (plus the account "Settings" side box); phone details / tracking draw their own app bar instead of the family header. Tracking has no courier or map data, so the carrier card stands where Figma draws them. Order list rows carry `payment_label`.

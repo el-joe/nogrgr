@@ -6,8 +6,8 @@
 <div {{ $attributes->class(['sqa-appbar']) }}>
     <a href="{{ $back }}" class="sqa-round mo-press" aria-label="{{ __st('shell.back') }}"><x-ui::icon name="chevron-left" :size="20" class="rtl:-scale-x-100" /></a>
     <div class="min-w-0 flex-1">
-        <p class="sqa-appbar-title" dir="auto">{{ $title }}</p>
-        @if ($sub)<p class="sqa-appbar-sub" dir="auto">{{ $sub }}</p>@endif
+        <p class="sqa-appbar-title"><bdi>{{ $title }}</bdi></p>
+        @if ($sub)<p class="sqa-appbar-sub"><bdi>{{ $sub }}</bdi></p>@endif
     </div>
     {{ $slot }}
 </div>
