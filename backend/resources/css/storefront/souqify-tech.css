@@ -855,7 +855,9 @@
 
         [data-theme-variant='3'] .sq-fstack-title,
         [data-theme-variant='3'] .sq-fstack-title-long,
-        [data-theme-variant='3'] .sq-fstack-title-longer {
+        [data-theme-variant='3'] .sq-fstack-title-longer,
+        [dir='rtl'] [data-theme-variant='3'] .sq-fstack-title-long,
+        [dir='rtl'] [data-theme-variant='3'] .sq-fstack-title-longer {
             max-width: calc(100vw - 32px);
             font-size: 38.1px;
         }

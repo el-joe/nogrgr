@@ -75,6 +75,7 @@ class SouqifyHomeDemoSeeder extends Seeder
             $this->hero();
             $this->freshHero();
             $this->techHero();
+            $this->variantHeroOnly();
             $this->refreshSideArt();
 
             foreach (self::BANNERS as $placement => $banners) {
@@ -174,6 +175,26 @@ class SouqifyHomeDemoSeeder extends Seeder
             'sort_order' => 0,
             'is_active' => true,
         ]);
+    }
+
+    /**
+     * The Fresh / Tech demo heroes are variant art: only the store's own variant shows its one
+     * (a Tech store never shows the purple Fresh slide and the other way round); switching
+     * back re-activates it.
+     */
+    private function variantHeroOnly(): void
+    {
+        $theme = app(StoreThemeService::class)->resolveTheme(null);
+
+        if ($theme?->family !== ThemeFamily::Souqify) {
+            return;
+        }
+
+        foreach ([2 => self::FRESH_HERO, 3 => self::TECH_HERO] as $variant => $file) {
+            StoreBanner::query()
+                ->where('image_path', BannerImageStore::DIRECTORY.'/'.$file.'.webp')
+                ->update(['is_active' => (int) $theme->variant === $variant]);
+        }
     }
 
     /**
