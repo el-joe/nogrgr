@@ -13,7 +13,10 @@ use Illuminate\Support\Str;
  *  - items whose route is not registered are dropped (no dead links while modules
  *    are still being built), as are items whose permission the user lacks;
  *  - groups without visible children and sections without items disappear;
- *  - active / open flags come from the current route name.
+ *  - active / open flags come from the current route name (and, for items with a
+ *    `query`, the matching query string; `query_default` = also active without it);
+ *  - a `type` => 'group' item with a single visible child renders as that child, with
+ *    the group's icon and label (a leaf: no one-entry dropdown).
  *
  * @phpstan-type NavItem array{key: string, label: string, icon: ?string, url: ?string, route: ?string, badge: ?string, active: bool, open: bool, children: list<array<string, mixed>>}
  * @phpstan-type NavSection array{key: string, label: ?string, items: list<NavItem>}
@@ -123,22 +126,57 @@ final class NavigationBuilder
             return null;
         }
 
+        if ($hasChildren && ($item['type'] ?? null) === 'group' && count($children) === 1) {
+            return [
+                ...$children[0],
+                'key' => (string) ($item['key'] ?? $children[0]['key']),
+                'label' => (string) __((string) ($item['label'] ?? '')),
+                'icon' => isset($item['icon']) ? (string) $item['icon'] : $children[0]['icon'],
+                'badge' => $children[0]['badge'] ?? (isset($item['badge']) ? (string) $item['badge'] : null),
+            ];
+        }
+
         $route = isset($item['route']) ? (string) $item['route'] : null;
+        /** @var array<string, scalar> $query */
+        $query = isset($item['query']) ? (array) $item['query'] : [];
         $active = $hasChildren
             ? in_array(true, array_column($children, 'active'), true)
-            : $this->isActive($route, isset($item['active']) ? (is_array($item['active']) ? array_map('strval', $item['active']) : (string) $item['active']) : null);
+            : $this->isActive($route, isset($item['active']) ? (is_array($item['active']) ? array_map('strval', $item['active']) : (string) $item['active']) : null)
+                && $this->queryMatches($query, (bool) ($item['query_default'] ?? false));
 
         return [
             'key' => (string) ($item['key'] ?? $route ?? Str::random(6)),
             'label' => (string) __((string) ($item['label'] ?? '')),
             'icon' => isset($item['icon']) ? (string) $item['icon'] : null,
-            'url' => $hasChildren ? null : $this->url((string) $route),
+            'url' => $hasChildren ? null : $this->url((string) $route).($query !== [] ? '?'.http_build_query($query) : ''),
             'route' => $route,
             'badge' => isset($item['badge']) ? (string) $item['badge'] : null,
             'active' => $active,
             'open' => $hasChildren && $active,
             'children' => $children,
         ];
+    }
+
+    /**
+     * @param  array<string, scalar>  $query
+     */
+    private function queryMatches(array $query, bool $isDefault): bool
+    {
+        foreach ($query as $key => $value) {
+            $current = $this->request->query((string) $key);
+
+            if ($current === (string) $value) {
+                continue;
+            }
+
+            if ($isDefault && ($current === null || $current === '')) {
+                continue;
+            }
+
+            return false;
+        }
+
+        return true;
     }
 
     /**

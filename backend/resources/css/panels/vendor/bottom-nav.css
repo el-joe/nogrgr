@@ -1,0 +1,135 @@
+/*
+ * Vendor phone bottom nav — client "Nav bar mobile" 12:11131 (instance 12:23812):
+ * 16 px gutter, gap 12, white pill r80 × 72 (4 items: 24 icon + 10 px label, active =
+ * #FD6F04 blob 70 × 64 r102) + black 72 px "Store" button. < 1024 only; the page gets
+ * bottom room so nothing hides behind it. Fluid content (decision #158) lives here too.
+ */
+
+/* Fluid content beside the sidebar: 24 px gutters (16 under 640, set on <main>),
+   a 1680 safety cap only above 2000 px viewports. */
+.vnd-content {
+    width: 100%;
+}
+
+@media (min-width: 2000px) {
+    .vnd-content {
+        max-width: var(--vnd-content-cap);
+        margin-inline: auto;
+    }
+}
+
+@media (max-width: 1023.98px) {
+    .vnd-bnav {
+        position: fixed;
+        inset-inline: 0;
+        bottom: 0;
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 16px calc(9px + env(safe-area-inset-bottom, 0px));
+        pointer-events: none;
+    }
+
+    .vnd-bnav > * {
+        pointer-events: auto;
+    }
+
+    .vnd-shell .vnd-main {
+        padding-bottom: calc(24px + 90px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .vnd-bnav-pill {
+        display: flex;
+        min-width: 0;
+        height: 72px;
+        flex: 1 1 auto;
+        align-items: center;
+        gap: 2px;
+        padding: 4px 6px;
+        border-radius: 80px;
+        background-color: var(--vnd-bnav-surface);
+        box-shadow: var(--vnd-bnav-shadow);
+    }
+
+    .vnd-bnav-pill > li:has(.is-active) {
+        flex: 0 0 70px;
+    }
+
+    .vnd-bnav-item {
+        display: flex;
+        height: 64px;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        border-radius: 102px;
+        color: var(--vnd-bnav-idle);
+        outline: none;
+        -webkit-tap-highlight-color: transparent;
+        transition: background-color 220ms var(--ease-out-soft, ease-out), color 220ms var(--ease-out-soft, ease-out), transform 160ms ease-out;
+    }
+
+    .vnd-bnav-item:active,
+    .vnd-bnav-store:active {
+        transform: scale(0.94);
+    }
+
+    .vnd-bnav-item:focus-visible,
+    .vnd-bnav-store:focus-visible {
+        box-shadow: var(--shadow-focus);
+    }
+
+    .vnd-bnav-item.is-active {
+        background-color: var(--color-primary);
+        color: var(--vnd-on-brand);
+    }
+
+    .vnd-bnav-label {
+        max-width: 100%;
+        overflow: hidden;
+        font-size: 10px;
+        line-height: 1.5;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .vnd-bnav-store {
+        display: flex;
+        width: 72px;
+        height: 72px;
+        flex-shrink: 0;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        border-radius: 80px;
+        background-color: var(--vnd-bnav-store);
+        box-shadow: var(--vnd-bnav-shadow);
+        color: var(--color-primary);
+        outline: none;
+        transition: transform 160ms ease-out;
+    }
+
+    .vnd-bnav-store > span {
+        color: var(--vnd-on-brand);
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .dark .vnd-bnav-store {
+        outline: 1px solid #2a2a2a;
+    }
+}
+
+@media (max-width: 1023.98px) and (prefers-reduced-motion: reduce) {
+    .vnd-bnav-item,
+    .vnd-bnav-store {
+        transition: none;
+    }
+
+    .vnd-bnav-item:active,
+    .vnd-bnav-store:active {
+        transform: none;
+    }
+}

@@ -97,6 +97,23 @@
     --vnd-state-pending: #c9a800;
     --vnd-state-shipped-bg: #e6e7fe;
     --vnd-state-shipped: #424aff;
+    /* Grouped side nav + phone bottom nav (decision #158, Figma 292:39379 / 292:39404 / 294:39296 / 12:11131) */
+    --vnd-sidebar-width: 236px;
+    --vnd-rail-width: 80px;
+    --vnd-drawer-width: 304px;
+    --vnd-gutter: 24px;
+    --vnd-gutter-sm: 16px;
+    --vnd-content-cap: 1680px;
+    --vnd-nav-guide: #f0f0f0;
+    --vnd-nav-dot: #c1c1c1;
+    --vnd-on-brand: #f5f5f5;
+    --vnd-flyout-line: #f0f0f0;
+    --vnd-flyout-shadow: 0 8px 24px rgb(0 0 0 / 0.08);
+    --vnd-scrim: rgb(10 10 10 / 0.5);
+    --vnd-bnav-surface: #ffffff;
+    --vnd-bnav-idle: #787878;
+    --vnd-bnav-shadow: 0 0 18.4px rgb(0 0 0 / 0.25);
+    --vnd-bnav-store: #000000;
 }
 
 .dark {
@@ -168,6 +185,13 @@
     --vnd-state-pending: #f0c800;
     --vnd-state-shipped-bg: #16183d;
     --vnd-state-shipped: #8b90ff;
+    --vnd-nav-guide: #2a2a2a;
+    --vnd-nav-dot: #6b6b6b;
+    --vnd-flyout-line: #2a2a2a;
+    --vnd-flyout-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
+    --vnd-bnav-surface: #161616;
+    --vnd-bnav-idle: #a3a3a3;
+    --vnd-bnav-shadow: 0 0 18.4px rgb(0 0 0 / 0.6);
 }
 
 /* Fonts (Figma "Tenant Panel Layout" 12:10147 + "Vendor Panel (new screens)" 60:10147:

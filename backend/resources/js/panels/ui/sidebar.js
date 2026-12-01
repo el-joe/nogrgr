@@ -10,7 +10,11 @@
  * While the drawer / overlay is open the content behind it is inert, so focus stays in
  * the sidebar (Esc, the scrim or the close button close it and focus returns to the toggle).
  * A sidebar with data-sidebar-pinned stays expanded at ≥ 1280 (no remembered collapse).
- * Groups: one open at a time. Keyboard: ↑ ↓ move between items, → / ← open / close a
+ * Groups: one open at a time, unless the sidebar has data-nav-multi="<storage key>"
+ * (vendor grouped nav, decision #158): then several may be open and the open set is
+ * remembered under that key; the group of the current page is always open on load.
+ * Collapsed flyouts open on hover / focus, a click pins them, Esc or a 200 ms
+ * pointer-leave closes them. Keyboard: ↑ ↓ move between items, → / ← open / close a
  * group (mirrored in RTL). Collapsed mode: hovering or focusing a group shows a flyout.
  */
 const COLLAPSED_KEY = 'nog.sidebar.collapsed';
@@ -67,6 +71,13 @@ function setMode(mode) {
 
     document.querySelectorAll('[data-sidebar-toggle]').forEach((toggle) => toggle.setAttribute('aria-expanded', String(visible)));
 
+    /* Rail toggles with data-label-expand / data-label-collapse name the action they do next. */
+    document.querySelectorAll('[data-sidebar-toggle][data-label-expand]').forEach((toggle) => {
+        const label = mode === 'collapsed' ? toggle.dataset.labelExpand : toggle.dataset.labelCollapse;
+        toggle.setAttribute('aria-label', label);
+        toggle.setAttribute('title', label);
+    });
+
     /* Only the off-canvas sidebar is inert when hidden; only the content behind is inert while it is open. */
     sidebar?.toggleAttribute('inert', mode === 'drawer');
     contentBehind()?.toggleAttribute('inert', modal);
@@ -120,11 +131,27 @@ function closeTransient() {
 
 /* ---------- groups ---------- */
 
+const multiKey = () => sidebarElement()?.dataset.navMulti || null;
+
+function rememberedGroups(key) {
+    try {
+        const value = JSON.parse(storage.get(key) ?? '[]');
+
+        return Array.isArray(value) ? value.filter((entry) => typeof entry === 'string') : [];
+    } catch {
+        return [];
+    }
+}
+
 function setGroup(group, open, remember = true) {
     const button = group.querySelector(':scope > [data-nav-group-toggle]');
+    const multi = multiKey();
 
     if (open) {
-        group.parentElement.querySelectorAll(':scope > [data-nav-group][data-open]').forEach((other) => other !== group && setGroup(other, false, false));
+        if (!multi) {
+            group.parentElement.querySelectorAll(':scope > [data-nav-group][data-open]').forEach((other) => other !== group && setGroup(other, false, false));
+        }
+
         group.dataset.open = '';
     } else {
         delete group.dataset.open;
@@ -132,14 +159,37 @@ function setGroup(group, open, remember = true) {
 
     button?.setAttribute('aria-expanded', String(open));
 
-    if (remember) {
+    if (!remember) {
+        return;
+    }
+
+    if (multi) {
+        const set = new Set(rememberedGroups(multi));
+        open ? set.add(group.dataset.navGroup) : set.delete(group.dataset.navGroup);
+        storage.set(multi, set.size ? JSON.stringify([...set]) : null);
+    } else {
         storage.set(GROUP_KEY, open ? group.dataset.navGroup : null);
     }
 }
 
 /* ---------- flyouts (collapsed mode) ---------- */
 
+let flyoutTimer = null;
+let pinnedFlyout = null;
+
+function scheduleCloseFlyouts() {
+    window.clearTimeout(flyoutTimer);
+
+    if (pinnedFlyout) {
+        return;
+    }
+
+    flyoutTimer = window.setTimeout(closeFlyouts, 200);
+}
+
 function closeFlyouts() {
+    window.clearTimeout(flyoutTimer);
+    pinnedFlyout = null;
     document.querySelectorAll('.ui-nav-children[data-flyout]').forEach((list) => {
         delete list.dataset.flyout;
         list.style.removeProperty('top');
@@ -152,8 +202,14 @@ function openFlyout(group) {
         return;
     }
 
-    closeFlyouts();
+    window.clearTimeout(flyoutTimer);
     const list = group.querySelector(':scope > .ui-nav-children');
+
+    if (list?.hasAttribute('data-flyout')) {
+        return;
+    }
+
+    closeFlyouts();
     const anchor = group.querySelector(':scope > .ui-nav-link');
 
     if (!list || !anchor) {
@@ -170,7 +226,7 @@ function openFlyout(group) {
 /* ---------- keyboard ---------- */
 
 function visibleLinks(sidebar) {
-    return [...sidebar.querySelectorAll('.ui-nav-link')].filter((link) => link.offsetParent !== null);
+    return [...sidebar.querySelectorAll('.ui-nav-link')].filter((link) => link.offsetParent !== null && (link.checkVisibility?.({ visibilityProperty: true }) ?? true));
 }
 
 function onKeydown(event, sidebar) {
@@ -220,7 +276,17 @@ export function initSidebar() {
     /* Restore the remembered group unless the active item already opened one. */
     const remembered = storage.get(GROUP_KEY);
 
-    if (!sidebar.querySelector('[data-nav-group][data-open]') && remembered) {
+    const multi = multiKey();
+
+    if (multi) {
+        rememberedGroups(multi).forEach((key) => {
+            const group = sidebar.querySelector(`[data-nav-group="${CSS.escape(key)}"]`);
+
+            if (group) {
+                setGroup(group, true, false);
+            }
+        });
+    } else if (!sidebar.querySelector('[data-nav-group][data-open]') && remembered) {
         const group = sidebar.querySelector(`[data-nav-group="${CSS.escape(remembered)}"]`);
 
         if (group) {
@@ -253,7 +319,15 @@ export function initSidebar() {
             const group = toggle.closest('[data-nav-group]');
 
             if (html.dataset.sidebarMode === 'collapsed') {
-                openFlyout(group);
+                const list = group.querySelector(':scope > .ui-nav-children');
+
+                if (list?.hasAttribute('data-flyout') && pinnedFlyout === list) {
+                    closeFlyouts();
+                } else {
+                    openFlyout(group);
+                    pinnedFlyout = group.querySelector(':scope > .ui-nav-children[data-flyout]');
+                }
+
                 return;
             }
 
@@ -276,7 +350,7 @@ export function initSidebar() {
 
     sidebar.addEventListener('mouseleave', (event) => {
         if (!event.relatedTarget?.closest?.('.ui-nav-children[data-flyout]')) {
-            closeFlyouts();
+            scheduleCloseFlyouts();
         }
     });
 
@@ -284,7 +358,16 @@ export function initSidebar() {
         const flyout = event.target.closest?.('.ui-nav-children[data-flyout]');
 
         if (flyout && !flyout.contains(event.relatedTarget) && !sidebar.contains(event.relatedTarget)) {
-            closeFlyouts();
+            scheduleCloseFlyouts();
+        }
+    });
+
+    /* Keyboard users get the flyout on focus as well. */
+    sidebar.addEventListener('focusin', (event) => {
+        const toggle = event.target.closest?.('[data-nav-group-toggle]');
+
+        if (toggle && html.dataset.sidebarMode === 'collapsed') {
+            openFlyout(toggle.closest('[data-nav-group]'));
         }
     });
 

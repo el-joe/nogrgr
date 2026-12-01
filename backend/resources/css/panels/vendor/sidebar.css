@@ -1,0 +1,545 @@
+/*
+ * Vendor side nav — grouped collapsible dropdowns (decision #158).
+ * Figma 292:53124 (light) / 292:53355 (dark) / 294:39296 (collapsed rail + flyout) /
+ * 294:39494 (phone drawer); components VNav/Item 292:39379, VNav/Child 292:39404,
+ * VNav/Rail item 292:39437. Behaviour: resources/js/panels/ui/sidebar.js (data-nav-multi).
+ * Unlayered on purpose: it must beat the shared .ui-sidebar rules of panels/base.css.
+ * Elements styled here never carry Tailwind display utilities.
+ */
+
+/* ---------- Frame ---------- */
+.vnd-sidebar {
+    background-color: var(--color-surface);
+}
+
+.vnd-sidebar-head {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 24px 20px 0;
+}
+
+.vnd-sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    padding-block: 32px;
+    scrollbar-width: none;
+}
+
+.vnd-sidebar-nav::-webkit-scrollbar {
+    display: none;
+}
+
+.vnd-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 8px;
+}
+
+.vnd-logo-mark {
+    width: 39px;
+    height: 40px;
+    object-fit: contain;
+}
+
+.vnd-logo-word {
+    width: 105px;
+    height: 24px;
+    object-fit: contain;
+}
+
+.vnd-nav-list {
+    display: grid;
+    gap: 2px;
+}
+
+/* ---------- VNav/Item (236 × 48): 8 px marker + start-rounded pill r24 ---------- */
+.vnd-nav-link {
+    position: relative;
+    display: flex;
+    width: 100%;
+    height: 48px;
+    align-items: stretch;
+    gap: 12px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--vnd-text-side);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    outline: none;
+}
+
+.vnd-nav-rail {
+    width: 8px;
+    flex-shrink: 0;
+    border-start-end-radius: 8px;
+    border-end-end-radius: 8px;
+    background-color: var(--color-primary-subtle);
+    transition: background-color 200ms var(--ease-out-soft, ease-out), transform 200ms var(--ease-out-soft, ease-out);
+    transform-origin: left;
+}
+
+[dir='rtl'] .vnd-nav-rail {
+    transform-origin: right;
+}
+
+.vnd-nav-pill {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 8px;
+    padding-inline: 16px;
+    border-start-start-radius: 24px;
+    border-end-start-radius: 24px;
+    font-size: 16px;
+    line-height: 24px;
+    transition: background-color 200ms var(--ease-out-soft, ease-out), color 200ms var(--ease-out-soft, ease-out);
+}
+
+.vnd-nav-link:hover .vnd-nav-pill,
+.vnd-nav-link:focus-visible .vnd-nav-pill {
+    background-color: var(--color-primary-subtle);
+    color: var(--color-ink);
+}
+
+.vnd-nav-link:hover .vnd-nav-rail {
+    transform: scaleX(1.25);
+}
+
+.vnd-nav-link:focus-visible {
+    box-shadow: none !important;
+}
+
+.vnd-nav-link:focus-visible .vnd-nav-pill {
+    box-shadow: var(--shadow-focus);
+}
+
+.vnd-nav-chevron {
+    flex-shrink: 0;
+    transition: transform 200ms var(--ease-out-soft, ease-out);
+}
+
+.vnd-nav-group[data-open] > .vnd-nav-parent .vnd-nav-chevron {
+    transform: rotate(180deg);
+}
+
+/* Leaf active: orange marker + orange pill. */
+.vnd-nav-link.is-active .vnd-nav-rail,
+.vnd-nav-parent.is-group-active .vnd-nav-rail {
+    background-color: var(--color-primary);
+}
+
+.vnd-nav-link.is-active .vnd-nav-pill {
+    background-color: var(--color-primary);
+    color: var(--vnd-on-brand);
+    font-weight: 500;
+}
+
+/* Group active (contains the current page): soft pill, brand label / icon / chevron. */
+.vnd-nav-parent.is-group-active .vnd-nav-pill {
+    background-color: var(--color-primary-subtle);
+    color: var(--color-ink-brand);
+    font-weight: 500;
+}
+
+.vnd-nav-count {
+    display: inline-flex;
+    min-width: 20px;
+    height: 20px;
+    align-items: center;
+    justify-content: center;
+    padding-inline: 6px;
+    border-radius: 999px;
+    background-color: var(--color-primary);
+    color: var(--vnd-on-brand);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.vnd-nav-link.is-active .vnd-nav-count {
+    background-color: var(--color-surface);
+    color: var(--color-ink-brand);
+}
+
+/* An open group shows the counts on its children instead. */
+.vnd-nav-group[data-open] > .vnd-nav-parent .vnd-nav-count {
+    display: none;
+}
+
+/* ---------- Children: height animation (grid 0fr → 1fr, 200 ms ease-out) ---------- */
+.vnd-nav-children {
+    display: grid;
+    grid-template-rows: 0fr;
+    gap: 0;
+    visibility: hidden;
+    transition: grid-template-rows 200ms var(--ease-out-soft, ease-out), visibility 0s linear 200ms;
+}
+
+.vnd-nav-group[data-open] > .vnd-nav-children {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition: grid-template-rows 200ms var(--ease-out-soft, ease-out), visibility 0s;
+}
+
+.vnd-nav-children-inner {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.vnd-flyout-title {
+    display: none;
+}
+
+/* ---------- VNav/Child (236 × 40): 44 indent + 1 px guide at 31, dot 6 + label 14 ---------- */
+.vnd-nav-child {
+    display: flex;
+    height: 40px;
+    align-items: stretch;
+    color: var(--vnd-text-side);
+    font-size: 14px;
+    line-height: 21px;
+    outline: none;
+}
+
+.vnd-nav-guide {
+    position: relative;
+    width: 44px;
+    flex-shrink: 0;
+}
+
+.vnd-nav-guide::before {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 31px;
+    width: 1px;
+    background-color: var(--vnd-nav-guide);
+    content: '';
+}
+
+.vnd-nav-child-pill {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 10px;
+    padding-inline: 16px;
+    border-start-start-radius: 20px;
+    border-end-start-radius: 20px;
+    transition: background-color 180ms ease-out, color 180ms ease-out;
+}
+
+.vnd-nav-dot {
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background-color: var(--vnd-nav-dot);
+    transition: background-color 180ms ease-out, transform 180ms ease-out;
+}
+
+.vnd-nav-child:hover .vnd-nav-child-pill,
+.vnd-nav-child:focus-visible .vnd-nav-child-pill {
+    background-color: var(--color-primary-subtle);
+    color: var(--color-ink);
+}
+
+.vnd-nav-child:hover .vnd-nav-dot {
+    background-color: var(--color-primary);
+    transform: scale(1.2);
+}
+
+.vnd-nav-child:focus-visible .vnd-nav-child-pill {
+    box-shadow: var(--shadow-focus);
+}
+
+.vnd-nav-child.is-active .vnd-nav-child-pill {
+    background-color: var(--color-primary);
+    color: var(--vnd-on-brand);
+    font-weight: 500;
+}
+
+.vnd-nav-child.is-active .vnd-nav-dot {
+    background-color: var(--vnd-on-brand);
+    transform: none;
+}
+
+.vnd-nav-child-count {
+    display: inline-flex;
+    min-width: 24px;
+    height: 18px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    padding-inline: 6px;
+    border-radius: 38px;
+    background-color: var(--color-primary);
+    color: var(--vnd-on-brand);
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.vnd-nav-child.is-active .vnd-nav-child-count {
+    background-color: var(--color-surface);
+    color: var(--color-primary);
+}
+
+/* ---------- Store card (220 × 80, #F5F5F5) + rail toggle ---------- */
+.vnd-store-card-wrap {
+    flex-shrink: 0;
+    padding: 0 8px 24px;
+}
+
+.vnd-store-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 16px 12px;
+    background-color: var(--vnd-box);
+}
+
+.vnd-store-avatar {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 999px;
+    background-color: #080808;
+    color: #f5f5f5;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* Expanded (≥ 1024): an edge tab on the sidebar's inline-end border, shown on hover / focus. */
+.vnd-rail-toggle {
+    position: absolute;
+    top: 32px;
+    inset-inline-end: -12px;
+    z-index: 2;
+    display: none;
+    width: 24px;
+    height: 24px;
+    place-items: center;
+    border: 1px solid var(--vnd-flyout-line);
+    border-radius: 999px;
+    background-color: var(--color-surface);
+    color: var(--vnd-text-side);
+    opacity: 0;
+    transition: opacity 160ms ease-out, background-color 160ms ease-out, color 160ms ease-out;
+}
+
+.vnd-rail-toggle-icons {
+    display: inline-flex;
+    transition: transform 200ms var(--ease-out-soft, ease-out);
+}
+
+.vnd-rail-toggle-icons > * + * {
+    margin-inline-start: -10px;
+}
+
+.vnd-sidebar:hover .vnd-rail-toggle,
+.vnd-rail-toggle:focus-visible {
+    opacity: 1;
+}
+
+.vnd-rail-toggle:hover {
+    background-color: var(--color-primary-subtle);
+    color: var(--color-primary);
+}
+
+@media (min-width: 1024px) {
+    .vnd-rail-toggle {
+        display: grid;
+    }
+}
+
+/* ---------- Collapsed rail (80): icons only, children as a flyout ---------- */
+html[data-sidebar-mode='collapsed'] .vnd-shell .ui-sidebar {
+    width: var(--vnd-rail-width);
+}
+
+html[data-sidebar-mode='collapsed'] .vnd-shell .ui-shell-main,
+html[data-sidebar-mode='overlay'] .vnd-shell .ui-shell-main {
+    margin-inline-start: var(--vnd-rail-width);
+}
+
+html[data-sidebar-mode='collapsed'] .vnd-sidebar .vnd-sidebar-head {
+    padding-inline: 0;
+}
+
+html[data-sidebar-mode='collapsed'] .vnd-sidebar .vnd-nav-link:not(.ui-nav-children *) {
+    width: 100%;
+    gap: 8px;
+    justify-content: flex-start;
+    margin-inline: 0;
+    padding-inline: 0;
+}
+
+html[data-sidebar-mode='collapsed'] .vnd-sidebar .vnd-nav-pill {
+    justify-content: center;
+    margin-inline-end: 0;
+    padding-inline: 0;
+}
+
+html[data-sidebar-mode='collapsed'] .vnd-sidebar .vnd-nav-group[data-open] > .vnd-nav-children:not([data-flyout]) {
+    display: none;
+}
+
+html[data-sidebar-mode='collapsed'] .vnd-sidebar .vnd-store-card {
+    display: none;
+}
+
+html[data-sidebar-mode='collapsed'] .vnd-sidebar .vnd-store-card-wrap {
+    display: flex;
+    justify-content: center;
+}
+
+html[data-sidebar-mode='collapsed'] .vnd-sidebar .vnd-rail-toggle {
+    position: static;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 8px;
+    background-color: var(--vnd-box);
+    opacity: 1;
+}
+
+html[data-sidebar-mode='collapsed'] .vnd-sidebar .vnd-rail-toggle:hover {
+    background-color: var(--color-primary-subtle);
+}
+
+html[data-sidebar-mode='collapsed'] .vnd-rail-toggle-icons {
+    transform: scaleX(-1);
+}
+
+/* Flyout (260, r12, 1 px row border, 0 8 24 @8 %): title SemiBold 14 + the children. */
+.vnd-nav-children[data-flyout] {
+    display: block;
+    width: 260px;
+    padding: 16px 0 12px;
+    overflow: hidden;
+    border: 1px solid var(--vnd-flyout-line);
+    border-radius: 12px;
+    background-color: var(--color-surface);
+    box-shadow: var(--vnd-flyout-shadow);
+    visibility: visible;
+    animation: vnd-flyout-in 180ms var(--ease-out-soft, ease-out) both;
+}
+
+.vnd-nav-children[data-flyout] .vnd-nav-children-inner {
+    overflow: visible;
+}
+
+.vnd-nav-children[data-flyout] .vnd-flyout-title {
+    display: block;
+    padding: 0 16px 8px;
+    color: var(--color-ink);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.vnd-nav-children[data-flyout] .ui-nav-link {
+    padding-inline-start: 0;
+}
+
+.vnd-nav-children[data-flyout] .vnd-nav-guide {
+    width: 32px;
+}
+
+.vnd-nav-children[data-flyout] .vnd-nav-guide::before {
+    inset-inline-start: 31px;
+}
+
+@keyframes vnd-flyout-in {
+    from {
+        opacity: 0;
+        transform: translateX(-6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+[dir='rtl'] .vnd-nav-children[data-flyout] {
+    animation-name: vnd-flyout-in-rtl;
+}
+
+@keyframes vnd-flyout-in-rtl {
+    from {
+        opacity: 0;
+        transform: translateX(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* ---------- Phone drawer (< 1024): 304 wide, r 0/24/24/0, scrim @50 % ---------- */
+@media (max-width: 1023.98px) {
+    .vnd-shell .ui-sidebar {
+        width: var(--vnd-drawer-width);
+        max-width: calc(100vw - 48px);
+        overflow: hidden;
+        border-inline-end: 0;
+        border-start-end-radius: 24px;
+        border-end-end-radius: 24px;
+    }
+
+    .vnd-shell .ui-sidebar-scrim {
+        background-color: var(--vnd-scrim);
+    }
+
+    .vnd-sidebar-head {
+        justify-content: flex-start;
+        padding: 52px 16px 0 20px;
+    }
+
+    .vnd-drawer-close {
+        background-color: var(--vnd-box);
+        color: var(--color-ink);
+    }
+
+    .vnd-sidebar-nav {
+        padding-block: 24px;
+    }
+
+    .vnd-store-card-wrap {
+        padding: 0 0 16px;
+    }
+
+    .vnd-store-card {
+        border-start-end-radius: 12px;
+        border-end-end-radius: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vnd-nav-rail,
+    .vnd-nav-pill,
+    .vnd-nav-chevron,
+    .vnd-nav-children,
+    .vnd-nav-group[data-open] > .vnd-nav-children,
+    .vnd-nav-child-pill,
+    .vnd-nav-dot,
+    .vnd-rail-toggle-icons {
+        transition: none;
+    }
+
+    .vnd-nav-children[data-flyout] {
+        animation: none;
+    }
+
+    .vnd-nav-link:hover .vnd-nav-rail {
+        transform: none;
+    }
+}

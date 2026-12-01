@@ -107,6 +107,19 @@ return [
         'ui_kit' => 'Component library',
     ],
     'vendor' => [
+        // Grouped side nav (decision #158, Figma 292:53124)
+        'dashboard' => 'Dashboard',
+        'catalog' => 'Catalog',
+        'sales' => 'Sales',
+        'finance' => 'Finance',
+        'settings' => 'Settings',
+        'store_design_group' => 'Store design',
+        'marketing_group' => 'Marketing',
+        'appearance_short' => 'Appearance',
+        'store_short' => 'Store',
+        'bottom_nav' => 'Quick navigation',
+        'expand_sidebar' => 'Expand the side menu',
+        'collapse_sidebar' => 'Collapse the side menu',
         // Tenant Panel side menu 12:15498 (decision #101)
         'overview' => 'Overview',
         'customers' => 'Customers',

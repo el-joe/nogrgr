@@ -107,6 +107,19 @@ return [
         'ui_kit' => 'مكتبة المكونات',
     ],
     'vendor' => [
+        // Grouped side nav (decision #158, Figma 292:53124)
+        'dashboard' => 'لوحة التحكم',
+        'catalog' => 'الكتالوج',
+        'sales' => 'المبيعات',
+        'finance' => 'المالية',
+        'settings' => 'الإعدادات',
+        'store_design_group' => 'تصميم المتجر',
+        'marketing_group' => 'التسويق',
+        'appearance_short' => 'المظهر',
+        'store_short' => 'المتجر',
+        'bottom_nav' => 'تنقل سريع',
+        'expand_sidebar' => 'توسيع القائمة الجانبية',
+        'collapse_sidebar' => 'طي القائمة الجانبية',
         // Tenant Panel side menu 12:15498 (decision #101)
         'overview' => 'نظرة عامة',
         'customers' => 'العملاء',
