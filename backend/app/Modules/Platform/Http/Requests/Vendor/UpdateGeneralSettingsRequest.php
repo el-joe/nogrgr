@@ -3,6 +3,7 @@
 namespace App\Modules\Platform\Http\Requests\Vendor;
 
 use App\Modules\Platform\DTOs\StoreGeneralSettingsData;
+use App\Modules\Platform\Http\Requests\Central\CompleteRegistrationStoreRequest;
 use DateTimeZone;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -25,7 +26,7 @@ class UpdateGeneralSettingsRequest extends FormRequest
         return [
             'store_name' => ['required', 'string', 'min:2', 'max:120'],
             'support_email' => ['nullable', 'string', 'email:rfc', 'max:191'],
-            'profit_percent' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:100'],
+            'profit_percent' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:'.CompleteRegistrationStoreRequest::MAX_PROFIT_PERCENT],
             'timezone' => ['required', 'string', Rule::in(DateTimeZone::listIdentifiers())],
         ];
     }

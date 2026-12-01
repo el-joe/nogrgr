@@ -22,7 +22,7 @@
                     <fieldset class="grid gap-5" @disabled(! $canManage)>
                         <x-ui::input name="store_name" :label="__('platform::vendor_general.fields.store_name')" :value="$settings['store_name']" required maxlength="120" />
                         <x-ui::input name="support_email" type="email" :label="__('platform::vendor_general.fields.support_email')" :value="$settings['support_email']" maxlength="191" dir="ltr" autocomplete="email" :helper="__('platform::vendor_general.fields.support_email_help')" />
-                        <x-ui::input name="profit_percent" type="number" :label="__('platform::vendor_general.fields.profit_percent')" :value="$settings['profit_percent']" min="0" max="100" step="0.01" dir="ltr" required :helper="__('platform::vendor_general.fields.profit_percent_help')" />
+                        <x-ui::input name="profit_percent" type="number" :label="__('platform::vendor_general.fields.profit_percent')" :value="$settings['profit_percent']" min="0" max="1000" step="0.01" dir="ltr" required :helper="__('platform::vendor_general.fields.profit_percent_help')" />
                         <x-ui::select name="timezone" :label="__('platform::vendor_general.fields.timezone')" :options="$timezones" :selected="$settings['timezone']" required />
                     </fieldset>
                 </form>

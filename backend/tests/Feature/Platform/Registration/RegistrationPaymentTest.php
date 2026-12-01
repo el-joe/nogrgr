@@ -95,7 +95,8 @@ describe('payment step', function (): void {
             ->assertSee('$99.00')
             ->assertSee('$14.85')
             ->assertSee('$113.85')
-            ->assertDontSee('coupon');
+            ->assertSee('name="coupon"', false)
+            ->assertDontSee('data-coupon-line', false);
     });
 
     it('shows the empty state when no gateway can take the payment', function (): void {

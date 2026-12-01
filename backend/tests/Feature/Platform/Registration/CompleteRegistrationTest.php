@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Catalog\Models\Category;
+use App\Modules\Catalog\Models\Product;
 use App\Modules\Platform\Enums\RegistrationStatus;
 use App\Modules\Platform\Enums\TenantStatus;
 use App\Modules\Platform\Jobs\ProvisionTenant;
@@ -222,7 +223,7 @@ describe('store step', function (): void {
         $this->post(route('central.register.complete.store'), ['token' => $token, 'domain_type' => 'subdomain'])
             ->assertSessionHasErrors(['store_name', 'slug', 'profit_percent']);
 
-        foreach (['100.5', '-1', '12.345', 'abc'] as $profit) {
+        foreach (['1000.5', '-1', '12.345', 'abc'] as $profit) {
             $this->post(route('central.register.complete.store'), storePayload($token, ['profit_percent' => $profit]))
                 ->assertSessionHasErrors('profit_percent');
         }
@@ -291,7 +292,8 @@ describe('store step', function (): void {
 
     it('offers the active top-level categories in ar / en with search (QA-P2-005)', function (): void {
         $kids = Category::factory()->create(['name' => ['en' => 'Kids & baby', 'ar' => 'الأطفال والرضع']]);
-        Category::factory()->childOf($kids)->create(['name' => ['en' => 'Strollers', 'ar' => 'عربات']]);
+        $strollers = Category::factory()->childOf($kids)->create(['name' => ['en' => 'Strollers', 'ar' => 'عربات']]);
+        Product::factory()->inCategory($strollers)->create();
         Category::factory()->inactive()->create(['name' => ['en' => 'Archived', 'ar' => 'مؤرشف']]);
         [, $token] = accountReadyRegistration();
 
@@ -312,6 +314,9 @@ describe('store step', function (): void {
         $toys = Category::factory()->create();
         $child = Category::factory()->childOf($kids)->create();
         $inactive = Category::factory()->inactive()->create();
+        foreach ([$kids, $toys, $child, $inactive] as $category) {
+            Product::factory()->inCategory($category)->create();
+        }
         [$registration, $token] = accountReadyRegistration();
 
         $this->post(route('central.register.complete.store'), storePayload($token))->assertSessionHasErrors('category_ids');

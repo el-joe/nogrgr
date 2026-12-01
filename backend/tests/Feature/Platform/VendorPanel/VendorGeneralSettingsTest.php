@@ -63,7 +63,7 @@ it('guards every endpoint by login and the settings.general permissions', functi
 it('validates and saves the store card', function (): void {
     $this->actingAsVendor($this->owner, $this->tenant);
 
-    $this->putJson(($this->url)(), ['store_name' => '', 'support_email' => 'nope', 'profit_percent' => 150, 'timezone' => 'Mars/Base'])
+    $this->putJson(($this->url)(), ['store_name' => '', 'support_email' => 'nope', 'profit_percent' => 1500, 'timezone' => 'Mars/Base'])
         ->assertUnprocessable()->assertJsonValidationErrors(['store_name', 'support_email', 'profit_percent', 'timezone']);
 
     $this->putJson(($this->url)(), generalPayload())->assertOk();
