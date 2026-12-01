@@ -105,6 +105,12 @@ return [
         'tile_damaged' => 'If damaged',
     ],
     'cart' => [
+        'check_out' => 'Check out',
+        'hot_deals' => 'Hot Deals',
+        'shipping_for_cart' => 'Shipping for this cart: :amount',
+        'shipping_later' => 'Shipping is calculated at checkout',
+        'remove_selected_title' => 'Remove selected items?',
+        'remove_selected_body' => 'They will be removed from your cart.',
         'my_cart' => 'My Cart',
         'your_cart' => 'Your cart',
         'free_label' => 'Free Shipping!',

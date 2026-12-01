@@ -16,6 +16,7 @@ use App\Modules\Storefront\Enums\BannerPlacement;
 use App\Modules\Storefront\Enums\ListingKind;
 use App\Modules\Storefront\Enums\ListingSort;
 use App\Modules\Storefront\Enums\SalesPeriod;
+use App\Modules\Storefront\Enums\ThemeFamily;
 use App\Modules\Storefront\Services\Banners\BannerCatalog;
 use App\Modules\Storefront\Services\StorefrontContext;
 use Illuminate\Support\Collection;
@@ -168,13 +169,16 @@ class HomeService
     /**
      * Elora cart rails (Figma 1:17541 / m 1:22029): the "people buy with" pair plus three distinct
      * product rails (best selling, top rated, newest) that skip what is already in the cart.
+     * Souqify (1:75039) also draws "Hot Deals" and "Explore Products": they only skip the cart,
+     * so a young store still fills them.
      *
      * @param  list<int>  $exclude
-     * @return array{together: list<ProductCardData>, similar: list<ProductCardData>, viewed: list<ProductCardData>, recommended: list<ProductCardData>}
+     * @return array{together: list<ProductCardData>, similar: list<ProductCardData>, viewed: list<ProductCardData>, recommended: list<ProductCardData>, hot?: list<ProductCardData>, explore?: list<ProductCardData>}
      */
     public function cartRails(array $exclude = []): array
     {
         $rails = [];
+        $inCart = $exclude;
 
         foreach (['together' => [ListingKind::BestSelling, 2], 'similar' => [ListingKind::BestSelling, self::RAIL], 'viewed' => [ListingKind::TopRated, self::RAIL], 'recommended' => [ListingKind::NewIn, self::RAIL]] as $key => [$kind, $limit]) {
             $entries = $this->listing->rail($kind, $limit, null, $exclude);
@@ -187,6 +191,11 @@ class HomeService
 
             $exclude = [...$exclude, ...array_map(static fn (IndexEntry $entry): int => $entry->id, $entries)];
             $rails[$key] = $this->cards->make($entries);
+        }
+
+        if ($this->context->theme()->family === ThemeFamily::Souqify) {
+            $rails['hot'] = $this->cards->make($this->listing->rail(ListingKind::Offers, self::RAIL, null, $inCart));
+            $rails['explore'] = $this->cards->make($this->listing->rail(ListingKind::BestSelling, self::RAIL, null, $inCart));
         }
 
         return $rails;

@@ -105,6 +105,12 @@ return [
         'tile_damaged' => 'في حال التلف',
     ],
     'cart' => [
+        'check_out' => 'إتمام الشراء',
+        'hot_deals' => 'عروض ساخنة',
+        'shipping_for_cart' => 'تكلفة شحن هذه السلة: :amount',
+        'shipping_later' => 'يُحسب الشحن عند الدفع',
+        'remove_selected_title' => 'إزالة العناصر المحددة؟',
+        'remove_selected_body' => 'ستُزال من سلتك.',
         'my_cart' => 'سلتي',
         'your_cart' => 'سلتك',
         'free_label' => 'شحن مجاني!',
