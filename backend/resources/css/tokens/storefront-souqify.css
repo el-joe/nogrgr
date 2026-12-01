@@ -61,6 +61,11 @@
  *   --sq-new-bg        "New In / New Arrivals"  --sq-best-bg        "Best Seller" band
  *   --sq-offers-bg     "Special Offers" (v1)    --sq-featured-bg    "Featured Products" (v1)
  *   --sq-mhead         phone home header        --sq-shape          category shapes
+ * Inner-page sale accents (decision #164; v1 = the Market colours, v2–v6 from each home palette,
+ * every pair AA or better; the home keeps the Figma orange chips, see .sq-home in souqify.css):
+ *   --sq-sale / --sq-sale-ink    "% off" chip, flash tag, cart flash / save chips
+ *   --sq-timer                   countdown text + tint (product page)
+ *   --sq-offer-1/2/3 (+ -ink)    offers-hub countdown strips (violet / amber / navy slots)
  */
 :root {
     --sq-page: #f1f1f1;
@@ -87,6 +92,15 @@
     --sq-footer: #000c20;
     --sq-footer-bar: #0047cc;
     --sq-footer-bottom: #000c20;
+    --sq-sale: #ff570f;
+    --sq-sale-ink: #fdfdfd;
+    --sq-timer: #ff570f;
+    --sq-offer-1: #712ae2;
+    --sq-offer-1-ink: #ffb00a;
+    --sq-offer-2: #ffb00a;
+    --sq-offer-2-ink: #fdfdfd;
+    --sq-offer-3: linear-gradient(106deg, #002460 14%, #003a9a 40%, #002e7b 58%, #004ac6 78%, #002460 91%);
+    --sq-offer-3-ink: #ffb00a;
 }
 
 [data-theme-variant='2'] {
@@ -115,6 +129,15 @@
     --sf-footer: #3b3b3b;
     --sf-footer-bar: #5a5a5a;
     --sf-footer-bottom: #2b2b2b;
+    --sq-sale: #8b03bd;
+    --sq-sale-ink: #fdfdfd;
+    --sq-timer: #8b03bd;
+    --sq-offer-1: #8b03bd;
+    --sq-offer-1-ink: #ffd428;
+    --sq-offer-2: #ffd428;
+    --sq-offer-2-ink: #242424;
+    --sq-offer-3: linear-gradient(106deg, #3a0152 14%, #6a0396 40%, #4d0270 58%, #8b03bd 78%, #3a0152 91%);
+    --sq-offer-3-ink: #ffd428;
 }
 
 [data-theme-variant='3'] {
@@ -146,6 +169,15 @@
     --sf-footer: #3b3b3b;
     --sf-footer-bar: #5a5a5a;
     --sf-footer-bottom: #2b2b2b;
+    --sq-sale: #137a70;
+    --sq-sale-ink: #fdfdfd;
+    --sq-timer: #0d6b62;
+    --sq-offer-1: #0b5f57;
+    --sq-offer-1-ink: #ffd428;
+    --sq-offer-2: #ffd428;
+    --sq-offer-2-ink: #1c1c1c;
+    --sq-offer-3: linear-gradient(106deg, #003d33 14%, #0b5f57 40%, #08483f 58%, #0d6b62 78%, #003d33 91%);
+    --sq-offer-3-ink: #fdfdfd;
 }
 
 [data-theme-variant='4'] {
@@ -177,6 +209,15 @@
     --sf-footer: #3b3b3b;
     --sf-footer-bar: #5a5a5a;
     --sf-footer-bottom: #2b2b2b;
+    --sq-sale: #477a00;
+    --sq-sale-ink: #fdfdfd;
+    --sq-timer: #3d6900;
+    --sq-offer-1: #355e00;
+    --sq-offer-1-ink: #ffd428;
+    --sq-offer-2: #ffd428;
+    --sq-offer-2-ink: #242424;
+    --sq-offer-3: linear-gradient(106deg, #1f3600 14%, #2f5200 40%, #264400 58%, #3d6900 78%, #1f3600 91%);
+    --sq-offer-3-ink: #fdfdfd;
 }
 
 [data-theme-variant='5'] {
@@ -207,6 +248,15 @@
     --sf-footer: #3b3b3b;
     --sf-footer-bar: #5a5a5a;
     --sf-footer-bottom: #2b2b2b;
+    --sq-sale: #9a5500;
+    --sq-sale-ink: #fdfdfd;
+    --sq-timer: #9a5500;
+    --sq-offer-1: #7a3d00;
+    --sq-offer-1-ink: #ffd428;
+    --sq-offer-2: #ec910a;
+    --sq-offer-2-ink: #1b1b1b;
+    --sq-offer-3: linear-gradient(106deg, #4a2500 14%, #7a3d00 40%, #5e2f00 58%, #9a5500 78%, #4a2500 91%);
+    --sq-offer-3-ink: #fdfdfd;
 }
 
 [data-theme-variant='6'] {
@@ -237,6 +287,15 @@
     --sf-footer: #3b3b3b;
     --sf-footer-bar: #5a5a5a;
     --sf-footer-bottom: #2b2b2b;
+    --sq-sale: #c8006e;
+    --sq-sale-ink: #fdfdfd;
+    --sq-timer: #c8006e;
+    --sq-offer-1: #8f004c;
+    --sq-offer-1-ink: #ffd428;
+    --sq-offer-2: #ffd428;
+    --sq-offer-2-ink: #242424;
+    --sq-offer-3: linear-gradient(106deg, #4d0028 14%, #6d0039 40%, #5a0030 58%, #b3005f 78%, #4d0028 91%);
+    --sq-offer-3-ink: #fdfdfd;
 }
 
 /* Fonts (Figma "Souqify Variants" 1:71119: Outfit in all six variants; SideProductCard

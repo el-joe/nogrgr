@@ -809,8 +809,15 @@
         letter-spacing: 0.5px;
     }
 
+    /* The "% off" chip follows the variant's sale colour on inner pages (#164); the home
+       keeps the Figma orange chip in every variant. */
     .sq-chip-orange {
-        background: #ff570f;
+        background: var(--sq-sale);
+    }
+
+    .sq-home {
+        --sq-sale: #ff570f;
+        --sq-sale-ink: #fdfdfd;
     }
 
     .sq-chip-red {

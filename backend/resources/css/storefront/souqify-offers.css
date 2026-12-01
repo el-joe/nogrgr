@@ -285,21 +285,22 @@
         }
     }
 
+    /* Strip colours follow the store's variant (tokens/storefront-souqify.css, #164). */
     .sqo-strip-violet {
-        background: #712ae2;
-        color: #ffb00a;
+        background: var(--sq-offer-1);
+        color: var(--sq-offer-1-ink);
     }
 
     .sqo-strip-amber {
-        background: #ffb00a;
-        color: #fdfdfd;
+        background: var(--sq-offer-2);
+        color: var(--sq-offer-2-ink);
     }
 
     .sqo-strip-navy {
         position: relative;
         isolation: isolate;
-        background: linear-gradient(106deg, #002460 14%, #003a9a 40%, #002e7b 58%, #004ac6 78%, #002460 91%);
-        color: #ffb00a;
+        background: var(--sq-offer-3);
+        color: var(--sq-offer-3-ink);
     }
 
     .sqo-strip-navy::before {

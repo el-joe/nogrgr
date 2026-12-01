@@ -743,7 +743,7 @@
     .sqp-off {
         margin-inline-start: auto;
         padding: 3px 2px;
-        color: #fdfdfd;
+        color: var(--sq-sale-ink);
         font-size: 9px;
         white-space: nowrap;
     }
@@ -892,7 +892,7 @@
             margin-inline-start: 0;
             padding: 0;
             background: none;
-            color: #ff570f;
+            color: var(--sq-sale);
             font-size: 12px;
             letter-spacing: 0.5px;
         }
@@ -1592,7 +1592,7 @@
 
     /* Title, price, stock */
     .sqd-titlebox { display: grid; justify-items: start; gap: 8px; }
-    .sqd-tag { display: inline-flex; align-items: center; height: 24px; padding-inline: 12px; border-radius: 999px; background: var(--sq-orange); color: #fff; font-size: 12px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; }
+    .sqd-tag { display: inline-flex; align-items: center; height: 24px; padding-inline: 12px; border-radius: 999px; background: var(--sq-sale); color: #fff; font-size: 12px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; }
     .sqd h1 { color: #191b23; font-size: 24px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
     .sqd-ratingrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: #434655; font-size: 14px; font-weight: 500; letter-spacing: 0.5px; }
     .sqd-ratingrow button { display: inline-flex; align-items: center; gap: 8px; }
@@ -1600,8 +1600,8 @@
     .sqd-price { color: var(--sf-accent); font-size: 32px; font-weight: 700; line-height: 1; }
     .sqd-compare { color: #99a1af; font-size: 18px; line-height: 28px; text-decoration: line-through; }
     .sqd-save { display: inline-flex; align-items: center; height: 28px; padding-inline: 10px; border-radius: 10px; background: var(--sf-accent); color: #fff; font-size: 14px; text-transform: uppercase; }
-    .sqd-flash { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--sq-orange); font-size: 12px; font-weight: 600; }
-    .sqd-clock { padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--sq-orange) 12%, #fff); font-variant-numeric: tabular-nums; }
+    .sqd-flash { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--sq-timer); font-size: 12px; font-weight: 600; }
+    .sqd-clock { padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--sq-timer) 12%, #fff); font-variant-numeric: tabular-nums; }
 
     .sqd-stock { display: flex; flex-wrap: wrap; align-items: center; row-gap: 8px; padding-block: 8px; }
     .sqd-cell { display: inline-flex; align-items: center; gap: 8px; padding-inline: 20px; font-size: 16px; font-weight: 600; line-height: 28px; }
@@ -1979,7 +1979,7 @@
     .sqk-line > .sqk-check { align-self: center; }
     .sqk-photo { position: relative; display: grid; width: 88px; height: 88px; flex-shrink: 0; place-items: center; overflow: hidden; border-radius: 8px; background: #f3f3fe; }
     .sqk-photo img { width: 100%; height: 100%; object-fit: fill; }
-    .sqk-flash { position: absolute; inset-inline-start: 0; top: 0; padding: 2px 6px; border-end-end-radius: 6px; background: var(--sq-orange, #ff570f); color: #fff; font-size: 10px; }
+    .sqk-flash { position: absolute; inset-inline-start: 0; top: 0; padding: 2px 6px; border-end-end-radius: 6px; background: var(--sq-sale); color: #fff; font-size: 10px; }
     .sqk-main { display: flex; min-width: 0; flex: 1; flex-direction: column; justify-content: space-between; gap: 4px; }
     .sqk-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
     .sqk-info { display: grid; min-width: 0; gap: 2px; }
@@ -2026,7 +2026,7 @@
     .sqk-bar { position: fixed; inset-inline: 0; bottom: 0; z-index: 45; display: flex; gap: 12px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); background: #fff; box-shadow: 0 -4px 12px rgb(0 0 0 / 0.06); }
     .sqk-bar-go { display: flex; min-width: 0; height: 56px; flex: 1; align-items: center; justify-content: center; gap: 10px; border-radius: 12px; background: var(--sf-accent); color: #fdfdfd; font-size: 16px; font-weight: 500; }
     .sqk-bar-total { opacity: 0.85; font-weight: 400; }
-    .sqk-save { position: absolute; inset-inline-start: 16px; bottom: 100%; display: inline-flex; height: 22px; align-items: center; padding-inline: 10px; border-radius: 8px 8px 0 0; background: var(--sq-orange, #ff570f); color: #fff; font-size: 12px; }
+    .sqk-save { position: absolute; inset-inline-start: 16px; bottom: 100%; display: inline-flex; height: 22px; align-items: center; padding-inline: 10px; border-radius: 8px 8px 0 0; background: var(--sq-sale); color: #fff; font-size: 12px; }
     .sqk-bar .sqk-ico { width: 18px; height: 18px; }
 
     /* "Add some items to Get Free Shipping" band (1:75288): only while the threshold is open. */
