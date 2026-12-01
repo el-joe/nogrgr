@@ -171,24 +171,26 @@
     </div>
 
     @if ($canUploadLogo)
-        <x-ui::modal id="logo-modal" :title="__('platform::onboarding.logo.title')" :subtitle="__('platform::onboarding.logo.hint')" size="sm" close-on-success>
+        <x-ui::modal id="logo-modal" :title="__('platform::onboarding.logo.title')" :subtitle="__('platform::onboarding.logo.hint')" size="lg" close-on-success>
             <form method="POST" action="{{ vendor_route('onboarding.logo') }}" enctype="multipart/form-data" class="grid gap-4" data-ajax data-logo-form novalidate>
                 @csrf
-                <div class="flex items-center gap-4">
-                    <span class="grid size-16 shrink-0 place-items-center overflow-hidden rounded-full bg-subtle text-ink-muted" data-logo-preview>
-                        @if ($logoUrl)
-                            <img src="{{ $logoUrl }}" alt="{{ __('platform::onboarding.logo.current') }}" class="size-full object-contain bg-media" width="64" height="64">
-                        @else
-                            <x-ui::icon name="image" :size="24" />
-                        @endif
-                    </span>
-                    <label class="grid min-w-0 flex-1 gap-1.5">
-                        <span class="text-[13px] font-medium text-ink">{{ __('platform::onboarding.logo.field') }}</span>
-                        <input type="file" name="logo" accept="image/png,image/jpeg,image/webp" required class="block w-full text-sm text-ink-secondary file:me-3 file:rounded-control file:border-0 file:bg-primary-subtle file:px-3 file:py-2 file:text-[13px] file:font-medium file:text-ink-brand" data-logo-input>
-                        <span class="text-xs text-ink-muted">{{ __('platform::onboarding.logo.rules') }}</span>
-                        <span class="text-xs text-danger" data-error-for="logo" hidden></span>
-                    </label>
-                </div>
+                <x-vendor::logo-builder id="onboarding-logo" :style="$logoStyle" :store-name="$tenant->name">
+                    <div class="flex items-center gap-4">
+                        <span class="ui-checker flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-control border border-line text-ink-muted" data-logo-preview>
+                            @if ($logoUrl)
+                                <img src="{{ $logoUrl }}" alt="{{ __('platform::onboarding.logo.current') }}" class="block size-full object-contain" width="64" height="64">
+                            @else
+                                <x-ui::icon name="image" :size="24" />
+                            @endif
+                        </span>
+                        <label class="grid min-w-0 flex-1 gap-1.5">
+                            <span class="text-[13px] font-medium text-ink">{{ __('platform::onboarding.logo.field') }}</span>
+                            <input type="file" name="logo" accept="image/png,image/jpeg,image/webp" @unless ($logoUrl) required @endunless class="block w-full text-sm text-ink-secondary file:me-3 file:rounded-control file:border-0 file:bg-primary-subtle file:px-3 file:py-2 file:text-[13px] file:font-medium file:text-ink-brand" data-logo-input>
+                            <span class="text-xs text-ink-muted">{{ __('platform::onboarding.logo.rules') }}</span>
+                            <span class="text-xs text-danger" data-error-for="logo" hidden></span>
+                        </label>
+                    </div>
+                </x-vendor::logo-builder>
                 <div class="flex justify-end gap-2">
                     <x-ui::button variant="secondary" data-overlay-close>{{ __('ui.cancel') }}</x-ui::button>
                     <x-ui::button type="submit" :loading-text="__('ui.saving')">{{ __('platform::onboarding.logo.save') }}</x-ui::button>

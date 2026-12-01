@@ -21,7 +21,7 @@ return [
         'help' => 'Upload a PNG, JPG, WebP or SVG (up to 2 MB). It shows in your store header, footer and e-mails.',
         'file' => 'Logo',
         'empty' => 'No logo yet: your store name is shown instead.',
-        'upload' => 'Upload logo',
+        'upload' => 'Your logo',
         'saved' => 'Logo updated.',
         'removed' => 'Logo removed: your store name is shown instead.',
         'upload_help' => 'Remove the current logo to replace it with a new file, or remove it and save to show your store name.',
