@@ -98,7 +98,7 @@
                     <h2 id="vendor-theme-list-title" class="text-base font-semibold text-ink">{{ __('content::vendor_themes.all_themes') }}</h2>
                     <span class="text-sm text-ink-secondary">{{ trans_choice('content::vendor_themes.themes_count', $themes->count(), ['count' => $themes->count()]) }}</span>
                 </div>
-                <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" data-theme-grid>
+                <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3 min-[1800px]:grid-cols-4" data-theme-grid>
                     @foreach ($themes as $theme)
                         @include('storefront::vendor.themes._theme-card', [
                             'theme' => $theme,

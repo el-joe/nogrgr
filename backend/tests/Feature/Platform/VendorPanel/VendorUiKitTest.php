@@ -49,7 +49,13 @@ it('opens for an impersonating platform admin with every section', function (): 
         ->assertSee(__('platform::vendor_ui_kit.sections.table'))
         ->assertSee(__('platform::vendor_ui_kit.sections.overlays'))
         ->assertSee(__('platform::vendor_ui_kit.sections.components'))
-        ->assertSee('id="vendor-ui-kit-products"', false);
+        ->assertSee(__('platform::vendor_ui_kit.sections.cards'))
+        ->assertSee('id="vendor-ui-kit-products"', false)
+        ->assertSee('ui-product-card', false)
+        ->assertSee('data-theme-scroll', false)
+        ->assertSee('id="vendor-kit-large"', false)
+        ->assertSee('data-retry', false)
+        ->assertSee('data-validate-blur', false);
 });
 
 it('opens for a member given the internal permission, with table JSON and the 422 contract', function (): void {

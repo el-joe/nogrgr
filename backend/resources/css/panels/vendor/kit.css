@@ -432,12 +432,9 @@
     line-height: 1.5;
 }
 
-.ui-theme-card-actions > :is(.ui-btn, form) {
+.ui-theme-card-actions .ui-btn:not(.ui-btn-square) {
     flex: 1 1 0;
-}
-
-.ui-theme-card-actions > form > .ui-btn {
-    width: 100%;
+    min-width: max-content;
 }
 
 @media (prefers-reduced-motion: reduce) {

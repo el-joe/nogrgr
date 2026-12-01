@@ -17,6 +17,12 @@
         'overlays' => __('platform::vendor_ui_kit.sections.overlays'),
         'headers' => __('platform::vendor_ui_kit.sections.headers'),
         'components' => __('platform::vendor_ui_kit.sections.components'),
+        'cards' => __('platform::vendor_ui_kit.sections.cards'),
+    ];
+    $themeShots = [
+        'Ecommet' => \Illuminate\Support\Facades\Vite::asset('resources/images/central/themes/ecommet.webp'),
+        'Elora' => \Illuminate\Support\Facades\Vite::asset('resources/images/central/themes/elora-1.webp'),
+        'Souqify' => \Illuminate\Support\Facades\Vite::asset('resources/images/central/themes/souqify-1.webp'),
     ];
     // Literal utility classes so Tailwind compiles every swatch (no inline styles).
     $swatches = [
@@ -264,4 +270,91 @@
             </div>
         </div>
     </x-ui::card>
+    {{-- B2 kit: product card (296:39553 / 296:39579), theme card (296:39634), large modal (297:39624), form layout, error state --}}
+    <x-ui::card id="cards" :title="$sections['cards']" :subtitle="__('platform::vendor_ui_kit.cards.hint')">
+        <div class="grid gap-8">
+            <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                <x-ui::product-card
+                    :image="\Illuminate\Support\Facades\Vite::asset('resources/images/demo/headphones.webp')"
+                    :name="__('platform::vendor_ui_kit.cards.product_name')"
+                    :summary="__('platform::vendor_ui_kit.cards.product_summary')"
+                    :badge="__('platform::vendor_ui_kit.cards.already_added')"
+                    :chip-label="__('platform::vendor_ui_kit.cards.cheaper')"
+                    chip-value="24% - 34%"
+                    :price-label="__('platform::vendor_ui_kit.cards.door_cost')"
+                    price="$ 94.00"
+                    :price-hint="__('platform::vendor_ui_kit.cards.door_hint')"
+                    :side-label="__('platform::vendor_ui_kit.cards.below_market')"
+                    side-value="24% - 34%"
+                    :side-hint="__('platform::vendor_ui_kit.cards.global_stores')"
+                >
+                    <x-slot:actions>
+                        <button type="button" class="vnd-card-cta" data-added data-ui-kit-toast="success">{{ __('platform::vendor_ui_kit.cards.create_ad') }}</button>
+                    </x-slot:actions>
+                </x-ui::product-card>
+                <div class="grid content-start gap-4">
+                    <x-ui::product-card
+                        layout="row"
+                        :image="\Illuminate\Support\Facades\Vite::asset('resources/images/demo/headphones-alt.webp')"
+                        :name="__('platform::vendor_ui_kit.cards.row_product')"
+                        price="$ 94.00"
+                        :side-label="__('platform::vendor_ui_kit.cards.below_market')"
+                        side-value="24% - 34%"
+                    >
+                        <x-slot:actions>
+                            <button type="button" class="vnd-card-cta" data-ui-kit-toast="success">{{ __('platform::vendor_ui_kit.cards.add_to_store') }}</button>
+                        </x-slot:actions>
+                    </x-ui::product-card>
+                    <x-ui::error-state compact :description="__('platform::vendor_ui_kit.cards.error_description')" retry-event="ui-kit:retry" />
+                </div>
+                <x-ui::theme-card :image="$themeShots['Ecommet']" name="Ecommet" :description="__('platform::vendor_ui_kit.cards.theme_desc')" active>
+                    <x-slot:actions>
+                        <x-ui::button size="lg" variant="secondary" data-overlay-open="vendor-kit-large">{{ __('platform::vendor_ui_kit.cards.preview') }}</x-ui::button>
+                        <x-ui::button size="lg" data-ui-kit-toast="success">{{ __('platform::vendor_ui_kit.cards.apply_theme') }}</x-ui::button>
+                    </x-slot:actions>
+                </x-ui::theme-card>
+            </div>
+            <div class="flex flex-wrap gap-3">
+                <x-ui::button size="xl" icon="eye" data-overlay-open="vendor-kit-large">{{ __('platform::vendor_ui_kit.cards.open_large') }}</x-ui::button>
+            </div>
+            <x-ui::form :action="vendor_route('ui-kit.form')" class="ui-kit-form-demo">
+                <x-ui::form-section :title="__('platform::vendor_ui_kit.cards.form_title')" :description="__('platform::vendor_ui_kit.cards.form_description')" class="border border-line">
+                    <x-ui::input name="product_name" id="kit-form-store" :label="__('platform::vendor_ui_kit.cards.store_name')" required />
+                    <x-ui::input name="support_email" id="kit-form-email" type="email" :label="__('platform::vendor_ui_kit.cards.support_email')" />
+                    <x-ui::phone name="support_phone" id="kit-form-phone" :label="__('platform::ui-kit.fields.phone')" />
+                    <x-ui::select name="market" id="kit-form-market" :label="__('platform::vendor_ui_kit.fields.market')" :options="$markets" :placeholder="__('platform::vendor_ui_kit.fields.select_market')" required />
+                    <x-ui::textarea name="note" id="kit-form-note" :label="__('platform::vendor_ui_kit.fields.note')" :maxlength="500" class="md:col-span-2" />
+                </x-ui::form-section>
+                <x-ui::form-actions>
+                    <x-ui::button type="reset" size="xl" variant="secondary">{{ __('platform::ui-kit.reset') }}</x-ui::button>
+                    <x-ui::button type="submit" size="xl" icon="check">{{ __('ui.save') }}</x-ui::button>
+                </x-ui::form-actions>
+            </x-ui::form>
+        </div>
+    </x-ui::card>
+
+    <x-ui::modal id="vendor-kit-large" size="xl" :title="__('platform::vendor_ui_kit.cards.large_title')" :subtitle="__('platform::vendor_ui_kit.cards.large_subtitle')">
+        <x-slot:filters>
+            <div class="flex gap-2" data-pill-group role="group" aria-label="{{ __('ui.filters.title') }}">
+                @foreach (['all_themes', 'marketplace', 'fashion', 'grocery'] as $pill)
+                    <button type="button" class="ui-filter-pill" data-pill="{{ $pill }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">{{ __('platform::vendor_ui_kit.cards.'.$pill) }}</button>
+                @endforeach
+            </div>
+        </x-slot:filters>
+        <div class="ui-modal-grid grid gap-6 sm:grid-cols-3">
+            @foreach ($themeShots as $themeName => $shot)
+                <x-ui::theme-card :image="$shot" :name="$themeName" :description="__('platform::vendor_ui_kit.cards.theme_desc')" :active="$loop->first" class="border border-line">
+                    <x-slot:actions>
+                        <x-ui::button size="lg" variant="secondary">{{ __('platform::vendor_ui_kit.cards.preview') }}</x-ui::button>
+                        <x-ui::button size="lg" data-ui-kit-toast="success">{{ __('platform::vendor_ui_kit.cards.apply_theme') }}</x-ui::button>
+                    </x-slot:actions>
+                </x-ui::theme-card>
+            @endforeach
+        </div>
+        <x-slot:note>{{ __('platform::vendor_ui_kit.cards.large_note') }}</x-slot:note>
+        <x-slot:footer>
+            <x-ui::button variant="secondary" data-overlay-close>{{ __('ui.cancel') }}</x-ui::button>
+            <x-ui::button data-overlay-close data-ui-kit-toast="success">{{ __('platform::vendor_ui_kit.cards.apply_variant') }}</x-ui::button>
+        </x-slot:footer>
+    </x-ui::modal>
 </x-vendor::layout>
