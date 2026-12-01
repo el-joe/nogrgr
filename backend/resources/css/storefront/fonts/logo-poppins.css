@@ -1,0 +1,6 @@
+/*
+ * Text-logo font "Poppins" (Appearance › Logo, LogoFont::cssEntry(), decision #170): self-hosted
+ * @fontsource faces, its own Vite input loaded on the storefront only when the store's text
+ * logo uses it. Same font list as the old project's logo builder.
+ */
+@import '@fontsource/poppins/latin-700.css';

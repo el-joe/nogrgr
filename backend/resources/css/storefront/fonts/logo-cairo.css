@@ -1,0 +1,7 @@
+/*
+ * Text-logo font "Cairo" (Appearance › Logo, LogoFont::cssEntry(), decision #170): self-hosted
+ * @fontsource faces, its own Vite input loaded on the storefront only when the store's text
+ * logo uses it. Same font list as the old project's logo builder.
+ */
+@import '@fontsource/cairo/arabic-700.css';
+@import '@fontsource/cairo/latin-700.css';

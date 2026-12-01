@@ -47,6 +47,11 @@ export function initVendor() {
         pages[element.dataset.page]?.().then((module) => module.default?.(element));
     });
 
+    // Store text logo in the shell (store card / top bar avatar): its font + colours.
+    if (document.querySelector('[data-logo-current]')) {
+        import('./logo-builder.js').then((module) => module.default(document));
+    }
+
     // AI Advertising Studio modal / ad previews (dashboard, product pages, studio page).
     if (document.querySelector('[data-ad-studio], [data-ad-preview], [data-ads-widget]')) {
         import('./ad-studio.js').then((module) => module.initAdStudio(document));

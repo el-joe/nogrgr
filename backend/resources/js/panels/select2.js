@@ -6,6 +6,8 @@
  * <select data-select data-icon-picker> (<x-ui::icon-picker>): each option carries its
  * server-rendered icon in data-icon-svg; the list and the selected value show icon +
  * title, and search matches the title or the icon name.
+ * <select data-select data-font-preview> (text-logo fonts): each option carries
+ * data-font-family / data-font-weight and is listed and shown in its own font.
  */
 import { $ } from '../core/select2-lib.js';
 import { t } from '../core/i18n';
@@ -40,6 +42,24 @@ function iconMatcher(params, data) {
     return `${data.text || ''} ${data.id || ''}`.toLowerCase().includes(term) ? data : null;
 }
 
+function fontTemplate(state) {
+    const family = state.element?.dataset?.fontFamily;
+
+    if (!state.id || !family) {
+        return state.text;
+    }
+
+    const option = document.createElement('span');
+    option.className = 'ui-font-option';
+    option.style.fontFamily = family;
+    option.style.fontWeight = state.element.dataset.fontWeight || '700';
+    option.textContent = state.text;
+
+    return $(option);
+}
+
+const fontPreviewOptions = { templateResult: fontTemplate, templateSelection: fontTemplate };
+
 const iconPickerOptions = { templateResult: iconTemplate, templateSelection: iconTemplate, matcher: iconMatcher };
 
 export function initSelect2(root = document) {
@@ -68,6 +88,7 @@ export function initSelect2(root = document) {
                       }
                     : undefined,
                 ...(element.dataset.iconPicker !== undefined ? iconPickerOptions : {}),
+                ...(element.dataset.fontPreview !== undefined ? fontPreviewOptions : {}),
             });
 
             /* jQuery's trigger('change') skips native listeners (filters bar, forms): bridge it. */

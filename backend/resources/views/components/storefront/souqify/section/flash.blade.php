@@ -105,7 +105,7 @@
         @else
             <div class="sq-hwrap">
                 @if ($style === 'fan')
-                    <h2 id="sq-flash-title" class="sq-flash-center" data-reveal="fade-up"><x-ui::icon name="zap" :size="56" class="text-[#ffd428] max-lg:size-8" />{{ $title }}</h2>
+                    <h2 id="sq-flash-title" class="sq-flash-center" data-reveal="fade-up"><span class="sq-flash-bolt" aria-hidden="true"></span>{{ $title }}</h2>
                 @else
                     <div class="sq-flash-pill" data-reveal="slide-start">
                         <h2 id="sq-flash-title">{{ $title }}</h2>
@@ -120,7 +120,8 @@
                             <x-sf::souqify.countdown :ends-at="$sale->endsAt" vertical />
                         </div>
                     @endif
-                    <x-sf::souqify.spotlight :cards="$deals" :layout="$style === 'fan' ? 'fan' : 'left'" />
+                    {{-- v4 1:82955: near full-size Deal Cards leaning about 10° each way across the band. --}}
+                    <x-sf::souqify.spotlight :cards="$deals" :layout="$style === 'fan' ? 'fan' : 'left'" :tune="$style === 'fan' ? ['step' => 0.04, 'minScale' => 0.84, 'overlap' => 0.1, 'tilt' => 10] : []" />
                     @if ($more)<div @class(['flex justify-center', 'lg:col-span-2' => $style === 'fan'])><a href="{{ $more }}" @class(['sq-pill-btn sq-pill-btn-sm mo-press', 'sq-pill-outline' => $style === 'spotlight'])>{{ __st('souqify.home.shop_now') }}</a></div>@endif
                 </div>
             </div>

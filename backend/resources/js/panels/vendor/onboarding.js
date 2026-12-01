@@ -1,7 +1,10 @@
 /**
  * Vendor onboarding (VEN-007): product tour stepper (Back / Next buttons, arrow keys,
- * swipe by touch or mouse drag on the tour card) and the logo file preview.
+ * swipe by touch or mouse drag on the tour card), the logo file preview and the logo
+ * builder (image / text logo) of the logo modal.
  */
+import initLogoBuilder from './logo-builder.js';
+
 const SWIPE_THRESHOLD = 48;
 
 function initTour(page) {
@@ -99,7 +102,7 @@ function initLogoPreview(page) {
         const image = document.createElement('img');
         image.src = url;
         image.alt = '';
-        image.className = 'size-full object-contain bg-media';
+        image.className = 'block size-full object-contain';
         preview.replaceChildren(image);
     });
 }
@@ -107,4 +110,5 @@ function initLogoPreview(page) {
 export default function initOnboarding(page) {
     initTour(page);
     initLogoPreview(page);
+    initLogoBuilder(page);
 }

@@ -67,6 +67,53 @@
         background-size: 16px 16px;
     }
 
+    /* Text-logo previews (x-vendor::logo-builder, Appearance › Logo): font, colours and
+       shape come from custom properties set by panels/vendor/logo-builder.js. The stages
+       stand for a light and a dark storefront header, so they keep fixed colours. */
+    .ui-logo-text {
+        display: inline-block;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-family: var(--logo-font, var(--logo-font-ltr, inherit));
+        font-weight: var(--logo-weight, var(--logo-weight-ltr, 700));
+        font-size: 1.35rem;
+        line-height: 1.2;
+        color: var(--logo-color, #111827);
+        background-color: var(--logo-bg, transparent);
+        border-radius: var(--logo-radius, 8px);
+        padding: var(--logo-pad, 0.35em 0.85em);
+    }
+
+    .ui-logo-text[dir='rtl'] {
+        font-family: var(--logo-font, var(--logo-font-rtl, inherit));
+        font-weight: var(--logo-weight, var(--logo-weight-rtl, 700));
+    }
+
+    .ui-logo-mark {
+        display: grid;
+        place-items: center;
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        font-size: inherit;
+        line-height: 1;
+        border-radius: 0;
+    }
+
+    .ui-logo-stage-light {
+        background-color: #ffffff;
+    }
+
+    .ui-logo-stage-dark {
+        background-color: #121212;
+    }
+
+    .ui-font-option {
+        font-size: 15px;
+    }
+
     /* ---------- Form controls (Input / Textarea / Select / Phone / Date) ---------- */
     .ui-control {
         display: flex;
