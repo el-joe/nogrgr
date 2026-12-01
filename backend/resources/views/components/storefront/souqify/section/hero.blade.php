@@ -19,7 +19,9 @@
                      first word in the accent, big accent pill.
               kids   v5 1:83159 / m 1:79318: 627 (phone 200 under the category tabs), copy at the
                      start, first word in the accent, 356 x 74 accent pill.
-      split   v5 / v6: full-width banner, copy at the start — the title's first word in
+              style  v6 1:83938 / m 1:79692: 636 (phone 220 under the search pill), copy at the
+                     start, first word in the accent, 356 x 74 accent pill.
+      split   page-builder option: full-width banner, copy at the start — the title's first word in
               the variant accent, big pill "Shop Now".
       center  full-width dark banner, centred copy (page-builder option).
     Photos fill their box (object-fit: fill, whole banner, #146). Swiper hero: autoplay + progress
@@ -31,7 +33,7 @@
     @php
         $banners = array_values($banners);
         /* Fresh / Tech / Home: one full-width swiper; the side banners are further slides. */
-        $slider = in_array($style, ['fresh', 'tech', 'home', 'kids'], true);
+        $slider = in_array($style, ['fresh', 'tech', 'home', 'kids', 'style'], true);
         if ($slider) {
             $banners = [...$banners, ...array_values($side)];
         }
@@ -68,12 +70,12 @@
                                     @if ($backdrop)
                                         <picture aria-hidden="true">
                                             @if ($banner->mobileImageUrl)<source media="(max-width: 767px)" srcset="{{ $banner->mobileImageUrl }}">@endif
-                                            <img src="{{ $banner->imageUrl }}" alt="" width="1440" height="{{ ['fresh' => 623, 'tech' => 581, 'home' => 629, 'kids' => 627][$style] }}" class="sq-banner-backdrop" loading="lazy" decoding="async">
+                                            <img src="{{ $banner->imageUrl }}" alt="" width="1440" height="{{ ['fresh' => 623, 'tech' => 581, 'home' => 629, 'kids' => 627, 'style' => 636][$style] }}" class="sq-banner-backdrop" loading="lazy" decoding="async">
                                         </picture>
                                     @endif
                                     <picture class="block size-full">
                                         @if ($banner->mobileImageUrl)<source media="(max-width: 767px)" srcset="{{ $banner->mobileImageUrl }}">@endif
-                                        <img src="{{ $banner->imageUrl }}" alt="{{ $banner->alt ?? $banner->title ?? '' }}" width="{{ $banner->width ?? ($style === 'deck' ? 813 : 1440) }}" height="{{ $banner->height ?? (['fresh' => 623, 'tech' => 581, 'home' => 629, 'kids' => 627][$style] ?? 600) }}" class="sq-fill" @if ($index === 0) fetchpriority="high" loading="eager" @else loading="lazy" @endif decoding="async">
+                                        <img src="{{ $banner->imageUrl }}" alt="{{ $banner->alt ?? $banner->title ?? '' }}" width="{{ $banner->width ?? ($style === 'deck' ? 813 : 1440) }}" height="{{ $banner->height ?? (['fresh' => 623, 'tech' => 581, 'home' => 629, 'kids' => 627, 'style' => 636][$style] ?? 600) }}" class="sq-fill" @if ($index === 0) fetchpriority="high" loading="eager" @else loading="lazy" @endif decoding="async">
                                     </picture>
                                     @if ($banner->title || $banner->ctaLabel)
                                         <span class="sq-hero-copy">

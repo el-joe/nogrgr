@@ -6,7 +6,10 @@
       fan        v5 (Kids 1:83907 / m 1:79643): the Figma scalloped orange band (local SVG), the
                  Figma groups of three tilted Deal Cards placed by spotlight slots (swipe / drag,
                  no dots or arrows: the frame draws none)
-      stagger    v6: pink scalloped band — rail with alternating card offsets
+      stagger    v6 (Style 1:84349 / m 1:79997): the Figma scalloped band with its 20% water caustic
+                 (baked webp), a rail of Deal Cards at the Figma offsets (5-card rhythm 0 / 43 / 12 /
+                 43 / 0, 235 wide, 38 apart); phones: a rail of two-card columns, every other
+                 column 36 lower (1:80011 / 1:80014)
     Hidden when there are no best sellers.
 --}}
 @props(['cards' => [], 'section' => []])
@@ -71,7 +74,12 @@
                 @endphp
                 <x-sf::souqify.spotlight :cards="$cards" :layout="$style === 'fan' ? 'fan' : 'left'" :tune="$fan" :dots="$style === 'spotlight'" />
             @else
-                <x-sf::souqify.rail :cards="$cards" :label="$title" :class="$style === 'stagger' ? 'sq-rail-stagger' : ''" />
+                @if ($style === 'stagger')
+                    <x-sf::souqify.rail :cards="$cards" :label="$title" :desktop-space="38" class="sq-rail-stagger max-lg:hidden" />
+                    <x-sf::souqify.rail :cards="$cards" :rows="2" :label="$title" :space="22" class="sq-rail-stagger-m lg:hidden" />
+                @else
+                    <x-sf::souqify.rail :cards="$cards" :label="$title" />
+                @endif
                 @if ($style === 'rail' && $more)
                     <div class="mt-6 flex justify-center"><a href="{{ $more }}" class="sq-outline-btn sq-outline-light mo-press">{{ __st('souqify.home.explore_all') }}</a></div>
                 @endif

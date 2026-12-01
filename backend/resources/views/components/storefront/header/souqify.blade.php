@@ -7,7 +7,8 @@
     Cart (count pill, mini cart) and ACCOUNT.
     Phone home (m 1:77852 …): accent gradient header — categories menu, logo, round cart,
     white search pill. Fresh (v2, m 1:78208): logo at the start, menu at the end (the cart is in
-    the tab bar), the pill overlapping the hero below. Kids (v5, m 1:79267): avatar + greeting,
+    the tab bar), the pill overlapping the hero below. Style (v6, m 1:79693): the same on white —
+    accent logo, the Figma accent menu lines, the bordered pill overlapping the hero. Kids (v5, m 1:79267): avatar + greeting,
     accent search / cart icons, category tabs. Other phone pages: compact logo + search + cart bar, or the "‹ Title"
     app bar when $mobileTitle is set.
 --}}
@@ -26,6 +27,8 @@
     $greet = $context->theme()->variant === 4;
     /* Souqify Kids phone head (m 1:79289): avatar, greeting + delivery place, the accent search + cart line icons, then the category tabs (1:79300). */
     $kids = $context->theme()->variant === 5;
+    /* Souqify Style phone head (m 1:79693): white, accent logo at the start, the Figma menu lines at the end, the pill overlapping the hero. */
+    $style = $context->theme()->variant === 6;
 @endphp
 <header data-sticky-header class="sq-header sticky top-0 z-40 bg-white max-lg:static">
     <div class="hidden lg:block">
@@ -140,18 +143,20 @@
                 </nav>
             @endif
         @elseif ($home)
-            <div @class(['sq-mobile-head px-4 pb-5 pt-4', 'sq-mobile-head-fresh' => $fresh, 'sq-mobile-head-tech' => $tech])>
+            <div @class(['sq-mobile-head px-4 pb-5 pt-4', 'sq-mobile-head-fresh' => $fresh, 'sq-mobile-head-tech' => $tech, 'sq-mobile-head-style' => $style])>
                 <div class="mb-4 flex items-center gap-3 text-white">
                     @if ($fresh)
                         <x-sf::logo tone="light" size="md" />
+                    @elseif ($style)
+                        <x-sf::logo tone="accent" size="md" />
                     @endif
                     @if ($tech)
                         <x-sf::logo tone="light" size="md" />
                         <x-sf::header.cart compact tone="light" class="ms-auto size-10 justify-center !gap-0 rounded-full bg-[#fdfdfd] !text-sf-accent" />
                     @elseif (Route::has('storefront.categories.index'))
-                        <a href="{{ route('storefront.categories.index') }}" data-sheet-open="sq-cat-drawer" aria-haspopup="dialog" @class(['grid size-9 place-items-center', 'ms-auto' => $fresh]) aria-label="{{ __st('shell.nav.categories') }}"><span class="sq-ico sq-ico-h-menu-mobile" aria-hidden="true"></span></a>
+                        <a href="{{ route('storefront.categories.index') }}" data-sheet-open="sq-cat-drawer" aria-haspopup="dialog" @class(['grid size-9 place-items-center', 'ms-auto' => $fresh || $style]) aria-label="{{ __st('shell.nav.categories') }}"><span @class(['sq-ico', 'sq-ico-h-menu-mobile' => ! $style, 'sq-ico-style-menu' => $style]) aria-hidden="true"></span></a>
                     @endif
-                    @unless ($fresh || $tech)
+                    @unless ($fresh || $tech || $style)
                         <x-sf::logo tone="light" size="md" />
                         <x-sf::header.cart compact tone="light" class="ms-auto size-10 justify-center !gap-0 rounded-full bg-white !text-sf-accent" />
                     @endunless

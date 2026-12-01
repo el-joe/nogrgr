@@ -141,14 +141,14 @@ const COMPARE_FLOOR = 0.6;
 const GAP_FLOOR = 0.25;
 
 /**
- * Souqify Home (v4) Best Seller fan (1:83141) and every Kids (v5) deal card: price, struck price and "% off" chip stay on one
+ * Souqify Home (v4) Best Seller fan (1:83141) and every Kids (v5) / Style (v6) deal card: price, struck price and "% off" chip stay on one
  * row at the Figma sizes. A local price longer than "$149.00" shrinks only the struck price,
  * step by step down to 60 %, then the row's gaps, before the struck price is ellipsed; the chip
  * never moves under the price.
  */
 function fitPriceRows(root) {
-    /* v4: the Best Seller fan; v5 (Kids): every deal card of the home (Figma price row on all of them). */
-    const section = root.querySelector('[data-theme-variant="4"] .sq-home .sq-best-spotlight, [data-theme-variant="5"] .sq-home');
+    /* v4: the Best Seller fan; v5 (Kids) / v6 (Style): every deal card of the home (Figma price row on all of them). */
+    const section = root.querySelector('[data-theme-variant="4"] .sq-home .sq-best-spotlight, [data-theme-variant="5"] .sq-home, [data-theme-variant="6"] .sq-home');
 
     if (!section) {
         return;
