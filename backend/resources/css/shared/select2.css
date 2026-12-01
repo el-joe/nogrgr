@@ -8,6 +8,12 @@
     font-size: 14px;
 }
 
+/* The open dropdown's own container (appended to <body>, no `.select2` class) must not take
+   100 % width: from its left offset it ran past the viewport and added a horizontal scrollbar. */
+:root .select2-container:not(.select2) {
+    width: auto !important;
+}
+
 :root .select2-container .select2-selection--single,
 :root .select2-container .select2-selection--multiple {
     display: flex;
@@ -138,6 +144,15 @@
     height: 24px;
     font-family: inherit;
     color: var(--color-ink);
+}
+
+/* Empty multi-select: Select2 sizes the inline field from the placeholder (~0.75em per
+   character), which wrapped and clipped longer placeholders ("Search and choose what you sell"). */
+:root .select2-container .select2-search--inline .select2-search__field:placeholder-shown {
+    width: 100% !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 :root .select2-dropdown {
