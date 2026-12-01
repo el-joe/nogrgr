@@ -11,13 +11,13 @@
     @include('platform::vendor.dashboard._widget-error')
 @elseif ($products !== null)
     <section class="grid gap-5" aria-labelledby="new-in-title" data-reveal="fade-up" data-dashboard-widget="new_in" data-added-label="{{ __('platform::dashboard_vendor.widgets.added') }}">
-        <div class="flex flex-wrap items-end justify-between gap-3">
-            <div class="grid gap-1">
-                <h2 id="new-in-title" class="text-[22px] font-bold leading-[1.4] text-ink sm:text-[26px]">{{ __('platform::dashboard_vendor.new_in.title') }}</h2>
-                <p class="text-sm leading-[1.5] text-ink-muted">{{ __('platform::dashboard_vendor.new_in.subtitle') }}</p>
+        <div class="flex items-end justify-between gap-3">
+            <div class="grid min-w-0 max-w-[700px] gap-1">
+                <h2 id="new-in-title" class="text-[22px] font-bold leading-[1.4] text-ink sm:text-[32px]">{{ __('platform::dashboard_vendor.new_in.title') }}</h2>
+                <p class="text-sm leading-[1.5] text-ink-muted max-sm:hidden">{{ __('platform::dashboard_vendor.new_in.subtitle') }}</p>
             </div>
             @if (auth('vendor')->user()?->can('catalog.products.manage'))
-                <a href="{{ vendor_route('catalog.products.new') }}" class="inline-flex items-center gap-1 text-base text-ink-secondary hover:text-ink">{{ __('platform::dashboard_vendor.widgets.see_all') }}<x-ui::icon name="chevron-right" :size="20" data-flip /></a>
+                <a href="{{ vendor_route('catalog.products.new') }}" class="inline-flex shrink-0 items-center gap-1 text-sm text-ink-secondary hover:text-ink sm:text-xl">{{ __('platform::dashboard_vendor.widgets.see_all') }}<x-ui::icon name="chevron-right" :size="20" data-flip /></a>
             @endif
         </div>
 
@@ -28,7 +28,7 @@
         @else
             <div class="vnd-rail" tabindex="0" aria-label="{{ __('platform::dashboard_vendor.new_in.title') }}">
                 @foreach ($products as $product)
-                    <div class="vnd-rail-item" data-dashboard-card>
+                    <div class="vnd-rail-item h-full" data-dashboard-card>
                         @include('catalog::vendor.products._new-card', ['product' => $product])
                     </div>
                 @endforeach

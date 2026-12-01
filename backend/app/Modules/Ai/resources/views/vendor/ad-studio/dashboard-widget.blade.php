@@ -37,7 +37,7 @@
                     <x-ui::select name="ads_country" id="ads-widget-country" :label="__('ai::ad_studio.widget.select_country')" label-hidden :options="['' => __('ai::ad_studio.widget.all_countries')] + $countries" selected="" :search="false" data-ads-country />
                 </div>
             @endif
-            <div class="vnd-rail" tabindex="0" aria-label="{{ __('ai::ad_studio.widget.title') }}" data-ads-rail>
+            <div class="vnd-rail" tabindex="0" aria-label="{{ __('ai::ad_studio.widget.title') }}" data-ads-rail data-rail-wide>
                 @foreach ($ads as $ad)
                     <article class="ads-card vnd-rail-item" data-ads-card data-country="{{ $ad['country']['name'] ?? '' }}">
                         <div class="ads-card-media">
