@@ -205,3 +205,6 @@ Client answers: the default profit % at registration accepts **0–1000** (old r
 - **Category change** from Vendor › Categories is a tenant change request (`catalog.categories.manage`), not a direct edit; one pending categories request per store.
 - **Orders "vendor owes platform"** column and CSV use the settlement figures (`OrderSettlement::figures`, refunds/void applied); the old raw `platform_profit` export column is replaced by the same figures as the detail page.
 - **Requests "Admin Notes" column** = the latest platform reply in the thread; `admin_notes` stays internal (admin only). Every kind gets "download report". Store change requests are listed in the hub (`requests.tenant-changes.view`); asking stays in Settings › General / Categories.
+
+## #162 — Vendor "profit %" is a markup on price, 0–1000 % (2026-12-01)
+Client answer: the vendor profit % (registration default, vendor General settings, admin vendor create and the admin vendor Commission tab) is the vendor's **markup on the product price**, range **0–1000 %**. It is not a profit split, so admin screens must not show the platform share as `100 − profit`. All validation caps are 1000. | client | platform | queued (admin screens)
