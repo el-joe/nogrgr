@@ -3,8 +3,9 @@
     (customer card with "edit", "My Orders" statuses, "Settings" links and log out, as the Elora
     account) beside breadcrumbs + title; phones and tablets show the "‹ Title" app bar instead.
     $trail: [label, url] pairs between Home and the current page; $orderTab marks a status.
+    $appbar: the page draws its own heading and phone app bar (order details).
 --}}
-@props(['title', 'current' => null, 'trail' => [], 'page' => null, 'seo' => null, 'back' => null, 'orderTab' => null])
+@props(['title', 'current' => null, 'trail' => [], 'page' => null, 'seo' => null, 'back' => null, 'orderTab' => null, 'appbar' => false])
 @php
     $customer = auth('customer')->user();
     $has = static fn (string $route): bool => \Illuminate\Support\Facades\Route::has($route);
@@ -18,7 +19,7 @@
     ])->filter(static fn (string $label, string $route): bool => $has($route));
     $profile = $has('storefront.account.profile') ? route('storefront.account.profile') : null;
 @endphp
-<x-sf::layout :title="$title" :mobile-title="$title" :back="$back" nav="orders" :page="$page" :seo="$seo">
+<x-sf::layout :title="$title" :mobile-title="$appbar ? null : $title" :back="$back" nav="orders" :page="$page" :seo="$seo">
     <div class="sqa-shell" data-sf-account>
         <aside class="sqa-side" aria-label="{{ __('identity::account.nav.label') }}">
             @if ($customer)
@@ -53,9 +54,11 @@
         </aside>
 
         <div class="sqa-main">
-            <x-sf::souqify.inner.account.head :title="$title" :current="$current ?? $title" :trail="$trail">
-                {{ $actions ?? '' }}
-            </x-sf::souqify.inner.account.head>
+            @unless ($appbar)
+                <x-sf::souqify.inner.account.head :title="$title" :current="$current ?? $title" :trail="$trail">
+                    {{ $actions ?? '' }}
+                </x-sf::souqify.inner.account.head>
+            @endunless
             @if (session('status'))
                 <x-sf::alert tone="success">{{ session('status') }}</x-sf::alert>
             @endif
