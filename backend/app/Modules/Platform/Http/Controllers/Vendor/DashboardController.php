@@ -37,13 +37,24 @@ class DashboardController extends Controller
         return redirect()->to(vendor_route('dashboard'));
     }
 
-    public function show(Request $request): View
+    /**
+     * First visit of a registered, not yet launched store lands on the setup wizard
+     * (decision #159 / #160); once per session, so the dashboard stays reachable.
+     */
+    public function show(Request $request): View|RedirectResponse
     {
         $tenant = tenant();
         abort_unless($tenant instanceof Tenant, 404);
 
         /** @var VendorStaff $staff */
         $staff = $request->user('vendor');
+        $wizardSeen = 'vendor.setup_wizard_seen.'.$tenant->getTenantKey();
+
+        if ($tenant->isLaunchPending() && $staff->can('onboarding.manage') && ! $request->session()->has($wizardSeen)) {
+            $request->session()->put($wizardSeen, true);
+
+            return redirect()->to(vendor_route('onboarding.setup'));
+        }
         $country = $request->query('country');
         $countryId = filter_var($country, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;
         $canOpenOrders = $staff->can('orders.view');

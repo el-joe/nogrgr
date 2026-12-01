@@ -41,7 +41,8 @@ use Illuminate\Support\Collection;
  *    (AddonPurchaseService::purchaseLanguage, decision #45) and its invoice paid through
  *    the hosted checkout (InvoiceCheckoutService).
  *  - Theme: chosen on the themes page (VEN-030); the step shows the theme name (#119).
- *  - Launch: stamps `launched_at` in the store settings.
+ *  - Launch: stamps `launched_at` in the store settings and opens the public storefront
+ *    of a freshly registered store (clears Tenant::LAUNCH_PENDING).
  */
 class SetupWizardService extends BaseService
 {
@@ -294,6 +295,11 @@ class SetupWizardService extends BaseService
 
         if ($this->launchedAt() === null) {
             $this->settings->stamp(StoreSettingKey::LaunchedAt);
+        }
+
+        if ($tenant->isLaunchPending()) {
+            // The public storefront opens now (decision #160, old StoreLaunchGate).
+            $this->tenants->update($tenant, [Tenant::LAUNCH_PENDING => null]);
         }
     }
 }
