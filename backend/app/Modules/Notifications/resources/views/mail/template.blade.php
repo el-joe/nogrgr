@@ -50,7 +50,9 @@
                                 <tr>
                                     <td style="text-align:{{ $align }};">
                                         @if ($layout->homeUrl)<a href="{{ $layout->homeUrl }}" style="text-decoration:none;">@endif
-                                        @if ($layout->logoUrl)
+                                        @if ($layout->logoText !== null && $layout->logoText !== '')
+                                            <span class="mail-logo-text" style="{{ $layout->logoTextStyle }}vertical-align:middle;">{{ $layout->logoText }}</span>
+                                        @elseif ($layout->logoUrl)
                                             <img src="{{ $layout->logoUrl }}" alt="{{ $layout->brandName }}" height="36" style="height:36px;width:auto;max-width:200px;border:0;vertical-align:middle;">
                                         @else
                                             <span style="display:inline-block;width:36px;height:36px;line-height:36px;border-radius:8px;background:{{ $layout->primaryColor }};color:#ffffff;font-family:{{ $font }};font-weight:700;font-size:18px;text-align:center;vertical-align:middle;">{{ $initial }}</span>

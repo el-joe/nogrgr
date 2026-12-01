@@ -2,6 +2,9 @@
 
 namespace App\Modules\Storefront\Services\Appearance;
 
+use App\Modules\Platform\DTOs\Logo\LogoSettingsData;
+use App\Modules\Platform\DTOs\Logo\StoreLogoView;
+use App\Modules\Platform\Services\StoreSettingsService;
 use App\Modules\Storefront\DTOs\Appearance\AppearanceColorsData;
 use App\Modules\Storefront\DTOs\Appearance\FooterSettingsData;
 use App\Modules\Storefront\DTOs\Appearance\PromoBarData;
@@ -11,6 +14,7 @@ use App\Modules\Storefront\Models\StoreMenuLink;
 use App\Modules\Storefront\Models\StoreSocialLink;
 use App\Modules\Storefront\Repositories\Contracts\StoreMenuLinkRepositoryContract;
 use App\Modules\Storefront\Repositories\Contracts\StoreSocialLinkRepositoryContract;
+use App\Modules\Storefront\Support\StorefrontTheme;
 use App\Shared\Support\Locale;
 use Illuminate\Support\Facades\Route;
 use Throwable;
@@ -30,6 +34,11 @@ class StorefrontAppearance
     private ?PromoBarData $promo = null;
 
     private ?FooterSettingsData $footer = null;
+
+    private ?LogoSettingsData $logoStyle = null;
+
+    /** @var array<string, StoreLogoView> locale => view */
+    private array $logoViews = [];
 
     /**
      * @var array<string, list<array{title: string, url: string, external: bool}>>|null
@@ -60,6 +69,26 @@ class StorefrontAppearance
         $this->refreshScope();
 
         return $this->promo ??= $this->safely(fn (): PromoBarData => $this->appearance->promo(), new PromoBarData);
+    }
+
+    public function logoStyle(): LogoSettingsData
+    {
+        $this->refreshScope();
+
+        return $this->logoStyle ??= $this->safely(fn (): LogoSettingsData => app(StoreSettingsService::class)->logoSettings(), new LogoSettingsData);
+    }
+
+    /**
+     * What the logo slots show for the current language (text wordmark, image or the
+     * store name).
+     */
+    public function logo(): StoreLogoView
+    {
+        $this->refreshScope();
+        $locale = app()->getLocale();
+        $name = StorefrontTheme::storeName();
+
+        return $this->logoViews[$locale] ??= $this->safely(fn (): StoreLogoView => app(StoreSettingsService::class)->logoView($name, $locale), new StoreLogoView(StoreLogoView::NAME, $name));
     }
 
     public function footer(): FooterSettingsData
@@ -150,13 +179,19 @@ class StorefrontAppearance
     public function fontEntries(): array
     {
         $font = Locale::direction() === 'rtl' ? $this->colors()->fontRtl : $this->colors()->fontLtr;
+        $entries = $font !== null ? [$font->cssEntry()] : [];
+        $logo = $this->logo();
 
-        return $font !== null ? [$font->cssEntry()] : [];
+        if ($logo->isText() && $logo->font !== null) {
+            $entries[] = $logo->font->cssEntry();
+        }
+
+        return $entries;
     }
 
     public function css(string $family): string
     {
-        return $this->stylesheet->build($family, $this->colors(), $this->promo());
+        return $this->stylesheet->build($family, $this->colors(), $this->promo(), $this->logo()->isText() ? $this->logoStyle() : null);
     }
 
     /**
@@ -167,7 +202,7 @@ class StorefrontAppearance
     {
         $colors = $this->colors();
 
-        if (($colors->isDefault() && ! $this->promo()->isVisible()) || ! Route::has('storefront.appearance.css')) {
+        if (($colors->isDefault() && ! $this->promo()->isVisible() && ! $this->logo()->isText()) || ! Route::has('storefront.appearance.css')) {
             return null;
         }
 
@@ -209,7 +244,8 @@ class StorefrontAppearance
 
         if ($scope !== $this->scope) {
             $this->scope = $scope;
-            $this->colors = $this->promo = $this->footer = null;
+            $this->colors = $this->promo = $this->footer = $this->logoStyle = null;
+            $this->logoViews = [];
             $this->menu = $this->social = null;
         }
     }

@@ -16,7 +16,9 @@
     $tenant = tenant();
     $store = $tenant instanceof \App\Modules\Platform\Models\Tenant ? $tenant : null;
     $storeUrl = $store ? \App\Modules\Platform\Services\StoreSettingsService::storeUrl($store) : null;
-    $logoUrl = $store ? app(\App\Modules\Platform\Services\StoreSettingsService::class)->logoUrl() : null;
+    $logoView = $store ? app(\App\Modules\Platform\Services\StoreSettingsService::class)->logoView((string) $store->name) : null;
+    $logoUrl = $logoView?->isImage() ? $logoView->imageUrl : null;
+    $logoText = $logoView?->isText() ? $logoView : null;
     $impersonation = app(\App\Modules\Identity\Services\VendorImpersonationService::class)->current(request());
 @endphp
 <x-layouts.document
@@ -33,10 +35,11 @@
         :home-url="$shell['homeUrl']"
         :store-name="$store?->name"
         :logo-url="$logoUrl"
+        :logo-text="$logoText"
     />
 
     <div class="ui-shell-main flex min-h-screen flex-col">
-        <x-vendor::topbar :shell="$shell" :store-url="$storeUrl" :store-name="$store?->name" :logo-url="$logoUrl" />
+        <x-vendor::topbar :shell="$shell" :store-url="$storeUrl" :store-name="$store?->name" :logo-url="$logoUrl" :logo-text="$logoText" />
 
         @if ($heading)
             <div class="vnd-mobile-head" data-mobile-head>

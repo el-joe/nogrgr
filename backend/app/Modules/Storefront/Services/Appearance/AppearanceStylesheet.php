@@ -2,6 +2,7 @@
 
 namespace App\Modules\Storefront\Services\Appearance;
 
+use App\Modules\Platform\DTOs\Logo\LogoSettingsData;
 use App\Modules\Storefront\DTOs\Appearance\AppearanceColorsData;
 use App\Modules\Storefront\DTOs\Appearance\PromoBarData;
 use App\Modules\Storefront\Support\HexColor;
@@ -25,7 +26,7 @@ class AppearanceStylesheet
         'souqify' => ['--sf-cta', '--sf-info', '--sq-tag', '--sq-shape', '--sq-see-all'],
     ];
 
-    public function build(string $family, AppearanceColorsData $colors, PromoBarData $promo): string
+    public function build(string $family, AppearanceColorsData $colors, PromoBarData $promo, ?LogoSettingsData $logo = null): string
     {
         $root = [];
         $variant = [];
@@ -92,7 +93,30 @@ class AppearanceStylesheet
             $css .= $this->block('html .sf-page[data-theme-variant]', $variant);
         }
 
+        if ($logo !== null) {
+            $css .= $this->logoBlocks($logo);
+        }
+
         return $css;
+    }
+
+    /**
+     * Text logo (x-sf::logo .sf-logo-text): font per direction, colour, background and
+     * shape; the slot keeps the theme's size (old project's text-logo look).
+     */
+    private function logoBlocks(LogoSettingsData $logo): string
+    {
+        $base = [
+            'font-family' => $logo->fontLatin->stack(),
+            'font-weight' => (string) $logo->fontLatin->weight(),
+            'color' => $logo->color,
+            'background-color' => $logo->hasBackground() ? $logo->background : 'transparent',
+            'border-radius' => $logo->shape->radius(),
+            'padding' => $logo->hasBackground() ? '0.3em 0.8em' : '0',
+        ];
+
+        return $this->block('html .sf-logo-text', $base)
+            .$this->block("html[dir='rtl'] .sf-logo-text", ['font-family' => $logo->fontArabic->stack(), 'font-weight' => (string) $logo->fontArabic->weight()]);
     }
 
     /**
@@ -103,7 +127,7 @@ class AppearanceStylesheet
         $lines = [];
 
         foreach ($properties as $name => $value) {
-            // Values come from validated hex colours and the StoreFont enum only.
+            // Values come from validated hex colours and the StoreFont / LogoFont enums only.
             $lines[] = '    '.$name.': '.str_replace(['<', '>', '{', '}', ';'], '', $value).';';
         }
 

@@ -10,7 +10,7 @@
     The store menu holds My account, Notifications, Support, Help center, Language and
     Sign out (each only with its route + permission).
 --}}
-@props(['shell', 'storeUrl' => null, 'storeName' => null, 'logoUrl' => null])
+@props(['shell', 'storeUrl' => null, 'storeName' => null, 'logoUrl' => null, 'logoText' => null])
 @php
     $locales = \App\Shared\Support\Locale::enabled();
     $current = app()->getLocale();
@@ -141,6 +141,8 @@
                         <span class="vnd-store-avatar size-[34px] text-xs">
                             @if ($logoUrl)
                                 <img src="{{ $logoUrl }}" alt="" class="size-full bg-media object-contain" width="34" height="34">
+                            @elseif ($logoText)
+                                <x-vendor::logo-mark :logo="$logoText" />
                             @else
                                 {{ $initials }}
                             @endif

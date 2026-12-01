@@ -2,6 +2,7 @@
 
 namespace App\Modules\Storefront\Support;
 
+use App\Modules\Storefront\Services\Appearance\StorefrontAppearance;
 use App\Modules\Storefront\Services\StorefrontContext;
 
 /**
@@ -38,10 +39,18 @@ final class StorefrontTheme
         return is_string($name) && $name !== '' ? $name : (string) config('app.name');
     }
 
+    /**
+     * The store's uploaded logo image (store settings), or null. A text logo is rendered
+     * by x-sf::logo; this URL is for image-only uses (SEO, structured data).
+     */
     public static function logoUrl(): ?string
     {
-        $logo = tenancy()->initialized ? tenant('logo_url') : null;
+        if (! tenancy()->initialized) {
+            return null;
+        }
 
-        return is_string($logo) && $logo !== '' ? $logo : null;
+        $logo = app(StorefrontAppearance::class)->logo();
+
+        return $logo->isImage() ? $logo->imageUrl : null;
     }
 }

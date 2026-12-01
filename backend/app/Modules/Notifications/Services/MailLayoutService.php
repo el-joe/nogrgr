@@ -6,6 +6,7 @@ use App\Modules\Integrations\Repositories\Contracts\SettingsRepositoryContract;
 use App\Modules\Integrations\Services\GeneralSettingsService;
 use App\Modules\Notifications\DTOs\MailLayoutData;
 use App\Modules\Notifications\DTOs\MailLayoutSettingsData;
+use App\Modules\Platform\DTOs\Logo\StoreLogoView;
 use App\Modules\Platform\Models\Tenant;
 use App\Modules\Platform\Services\Auditor;
 use App\Modules\Platform\Services\StoreSettingsService;
@@ -119,7 +120,7 @@ class MailLayoutService extends BaseService
             return new MailLayoutData($platform, $central['logo_url'], $this->centralUrl(), $central['primary_color'], $central['background_color'], $footer, $socials, false, $address, $links);
         }
 
-        $store = $this->storeBranding();
+        $store = $this->storeBranding((string) $tenant->name, $locale);
 
         return new MailLayoutData(
             brandName: (string) $tenant->name,
@@ -132,24 +133,28 @@ class MailLayoutService extends BaseService
             isStore: true,
             links: $links,
             poweredBy: (string) __('notifications::mail_layout.powered_by', ['platform' => $platform], $locale),
+            logoText: $store['text_logo']?->text,
+            logoTextStyle: $store['text_logo']?->inlineStyle() ?? '',
         );
     }
 
     /**
-     * @return array{logo: string|null, primary: string|null, socials: list<array{label: string, url: string}>}
+     * @return array{logo: string|null, text_logo: StoreLogoView|null, primary: string|null, socials: list<array{label: string, url: string}>}
      */
-    private function storeBranding(): array
+    private function storeBranding(string $storeName, string $locale): array
     {
         try {
             $appearance = app(StorefrontAppearance::class);
+            $view = app(StoreSettingsService::class)->logoView($storeName, $locale);
 
             return [
-                'logo' => app(StoreAppearanceService::class)->logoUrl(),
+                'logo' => $view->isText() ? null : app(StoreAppearanceService::class)->logoUrl(),
+                'text_logo' => $view->isText() ? $view : null,
                 'primary' => $appearance->colors()->primary,
                 'socials' => array_map(static fn (array $link): array => ['label' => $link['label'], 'url' => $link['url']], $appearance->socialLinks()),
             ];
         } catch (Throwable) {
-            return ['logo' => null, 'primary' => null, 'socials' => []];
+            return ['logo' => null, 'text_logo' => null, 'primary' => null, 'socials' => []];
         }
     }
 

@@ -12,7 +12,7 @@
     Collapsed rail (80, 1024–1279 or the bottom toggle): icons only, the children list
     becomes a flyout with the group title. < 1024: 304 px drawer with scrim.
 --}}
-@props(['sections' => [], 'counts' => [], 'homeUrl' => null, 'storeName' => null, 'logoUrl' => null])
+@props(['sections' => [], 'counts' => [], 'homeUrl' => null, 'storeName' => null, 'logoUrl' => null, 'logoText' => null])
 @php
     $count = fn (?string $key) => $key !== null ? (int) ($counts[$key] ?? 0) : 0;
     $display = fn (int $value) => $value > 99 ? '99+' : (string) $value;
@@ -101,6 +101,8 @@
                 <span class="vnd-store-avatar size-12">
                     @if ($logoUrl)
                         <img src="{{ $logoUrl }}" alt="" class="size-full bg-media object-contain" loading="lazy" width="48" height="48">
+                    @elseif ($logoText)
+                        <x-vendor::logo-mark :logo="$logoText" />
                     @else
                         {{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr((string) $storeName, 0, 2)) }}
                     @endif
