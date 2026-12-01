@@ -90,8 +90,9 @@
             @if ($endsAt)
                 <div class="flex items-center justify-between gap-2">
                     <span @class(['sq-side-ends', 'sr-only' => $kidsSide])>{{ __st('souqify.card.deal_ends') }}</span>
-                    <p class="sq-side-clock" dir="ltr" data-countdown="{{ $endsAt }}" data-countdown-label="{{ __st('catalog.card.ends_in') }}">
-                        <span><span data-unit="hours">00</span> :</span><span><span data-unit="minutes">00</span> :</span><span data-unit="seconds">00</span>
+                    {{-- Kids (QA-SQK-008): the Figma card has no days box, so its hours carry the whole time left (the band shows days). --}}
+                    <p class="sq-side-clock" dir="ltr" data-countdown="{{ $endsAt }}" @if ($kidsSide) data-countdown-total @endif data-countdown-label="{{ __st('catalog.card.ends_in') }}">
+                        <span><span data-unit="hours">00</span> :</span><span><span data-unit="minutes">00</span> :</span>@if ($kidsSide)<span><span data-unit="seconds">00</span></span>@else<span data-unit="seconds">00</span>@endif
                     </p>
                 </div>
             @endif

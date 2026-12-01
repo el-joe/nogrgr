@@ -1435,6 +1435,20 @@
         }
     }
 
+    /* QA-SQK-006: the five Figma columns stay below 1280, so the Deal Card scales with its column
+       (167 wide at 1024 = the phone card k, 193 at 1152) instead of pushing the "% off" chip out. */
+    @media (min-width: 1024px) and (max-width: 1151.98px) {
+        [data-theme-variant='5'] .sq-home .sq-recommended .sq-pc {
+            --sqt-k: 1.033;
+        }
+    }
+
+    @media (min-width: 1152px) and (max-width: 1279.98px) {
+        [data-theme-variant='5'] .sq-home .sq-recommended .sq-pc {
+            --sqt-k: 1.2;
+        }
+    }
+
     @media (max-width: 1023px) {
         [data-theme-variant='5'] .sq-home .sq-recommended {
             margin-top: 16px;
@@ -1509,12 +1523,14 @@
         /* Three 220 columns over 802, the first at 640 and the last flush with the frame end (1:72776). */
         .sf-page[data-theme-variant='5'] .sq-footer-main > :nth-child(2) {
             grid-row: 1 / span 2;
-            grid-template-columns: repeat(3, 220px) !important;
+            /* QA-SQK-007: 220 at the Figma 1440 (802 track), narrower below it instead of spilling out (1024). */
+            grid-template-columns: repeat(3, minmax(0, 220px)) !important;
             justify-content: space-between;
         }
 
         .sf-page[data-theme-variant='5'] .sq-footer-main > :nth-child(2) > div {
-            width: 220px;
+            width: auto;
+            max-width: 220px;
             gap: 26px;
         }
 
