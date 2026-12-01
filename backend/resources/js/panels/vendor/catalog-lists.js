@@ -189,7 +189,7 @@ function renderMetaTable(toggle) {
         host = document.createElement('div');
         host.dataset.metaTable = '';
         host.className = 'vnd-meta-table overflow-x-auto';
-        table.parentElement.after(host);
+        (table.closest('.dt-container') ?? table).after(host);
     }
 
     const body = rows
@@ -203,7 +203,7 @@ function renderMetaTable(toggle) {
             const image = meta.image ? `<img src="${escapeHtml(meta.image)}" alt="" loading="lazy" class="size-12 shrink-0 rounded-lg bg-subtle object-contain">` : '<span class="size-12 shrink-0 rounded-lg bg-subtle"></span>';
 
             return `<tr>
-                <td><div class="flex items-center gap-3">${image}<div class="grid min-w-0"><a href="${escapeHtml(meta.edit_url)}" class="truncate font-medium text-ink hover:text-ink-brand">${escapeHtml(meta.name)}</a><span class="text-xs text-ink-muted" dir="ltr">${escapeHtml(meta.sku ?? '')}</span></div></div></td>
+                <td><div class="flex items-center gap-3">${image}<div class="grid min-w-[180px] max-w-[340px] whitespace-normal"><a href="${escapeHtml(meta.edit_url)}" class="line-clamp-2 font-medium text-ink hover:text-ink-brand">${escapeHtml(meta.name)}</a><span class="text-xs text-ink-muted" dir="ltr">${escapeHtml(meta.sku ?? '')}</span></div></div></td>
                 <td class="font-semibold text-ink" dir="ltr">${escapeHtml(meta.price ?? meta.door_price ?? '—')}</td>
                 <td dir="ltr">${stock}</td>
                 <td><div class="flex flex-wrap gap-1">${chips}</div></td>

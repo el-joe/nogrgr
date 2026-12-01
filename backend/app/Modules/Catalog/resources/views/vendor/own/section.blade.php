@@ -26,4 +26,6 @@
             </x-ui::filters-bar>
         </x-slot:filters>
     </x-ui::datatable>
+
+    @include('ai::vendor.ad-studio.modal')
 </x-vendor::layout>

@@ -1,45 +1,57 @@
 {{--
-    Vendor › Own products (VEN-016, Tenant Panel Layout 12:13462): welcome header, pill tabs,
-    Add product, then sections (New in, Featured, Best sellers) of three cards with
-    "See all" (VEN-016a). Empty store → empty state with Add product.
-    Data: $sections (section value => Collection<StoreProduct>), $total, $pricing.
+    Vendor › Own products (VEN-016, Tenant Panel Layout 12:13819 "New in products" grid,
+    mobile 12:21874): welcome header with search, pill tabs + Add product, count chips
+    (quick filters), filters bar (status, stock, section, sort) with the cards / table view
+    toggle, then the server-side grid of every own product (12 per page). The table view is
+    drawn from the rows' `meta` (name, sku, price, stock, status, sold). Section "See all"
+    pages (VEN-016a) stay reachable from the section filter.
+    Data: $total, $counts, $statusOptions, $stockOptions, $sortOptions, $dataUrl.
 --}}
 @php
     $canManage = (bool) auth('vendor')->user()?->can('catalog.own-products.manage');
-    $actions = $canManage ? view('catalog::vendor.partials._button', ['href' => vendor_route('catalog.own-products.create'), 'icon' => 'plus', 'label' => __('catalog::vendor.own.add'), 'variant' => 'primary'])->render() : null;
 @endphp
 <x-vendor::layout :title="__('catalog::vendor.own.title')" page="vendor-catalog">
-    @include('catalog::vendor.partials._welcome', $actions ? ['actions' => $actions] : [])
-    @include('catalog::vendor.partials._tabs', ['active' => 'own'])
+    @include('catalog::vendor.partials._welcome', ['search' => 'own-products', 'searchPlaceholder' => __('catalog::vendor.products.search')])
 
-    @if ($total === 0)
-        <x-ui::card>
-            <x-ui::empty-state icon="box" :title="__('catalog::vendor.own.empty_title')" :description="__('catalog::vendor.own.empty_description')">
-                @if ($canManage)
-                    <x-ui::button icon="plus" :href="vendor_route('catalog.own-products.create')">{{ __('catalog::vendor.own.add') }}</x-ui::button>
-                @endif
-            </x-ui::empty-state>
-        </x-ui::card>
-    @else
-        @foreach ($sections as $key => $products)
-            @php($section = \App\Modules\Catalog\Enums\OwnProductSection::from($key))
-            <section class="grid gap-4" aria-labelledby="section-{{ $key }}" data-reveal="fade-up">
-                <header class="flex items-center justify-between gap-3">
-                    <h2 id="section-{{ $key }}" class="text-xl font-bold text-ink sm:text-2xl">{{ $section->label() }}</h2>
-                    @if ($products->isNotEmpty())
-                        <a href="{{ vendor_route('catalog.own-products.show', ['section' => $key]) }}" class="inline-flex items-center gap-1 text-sm text-ink-secondary hover:text-ink-brand">{{ __('catalog::vendor.own.see_all') }}<x-ui::icon name="chevron-right" :size="16" data-flip /></a>
-                    @endif
-                </header>
-                @if ($products->isEmpty())
-                    <p class="rounded-card bg-surface p-5 text-sm text-ink-muted">{{ __('catalog::vendor.own.section_empty.'.$key) }}</p>
-                @else
-                    <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-6" data-reveal-stagger>
-                        @foreach ($products as $product)
-                            @include('catalog::vendor.own._card', ['product' => $product, 'price' => $pricing->ownPrice($product)])
-                        @endforeach
-                    </div>
-                @endif
-            </section>
-        @endforeach
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        @include('catalog::vendor.partials._tabs', ['active' => 'own'])
+        @if ($canManage)
+            <a href="{{ vendor_route('catalog.own-products.create') }}" class="vnd-cta vnd-cta-primary w-full sm:w-[222px]" data-reveal="fade-up"><x-ui::icon name="plus" :size="22" />{{ __('catalog::vendor.own.add') }}</a>
+        @endif
+    </div>
+
+    @if ($total > 0)
+        @include('catalog::vendor.partials._counts', ['target' => 'own-products', 'counts' => $counts])
     @endif
+
+    <x-ui::datatable
+        id="own-products"
+        class="vnd-card-grid"
+        :url="$dataUrl"
+        :stack="false"
+        :page-length="12"
+        :per-page="[12, 24, 48]"
+        :columns="[['data' => 'card', 'title' => __('catalog::vendor.own.title'), 'orderable' => false, 'searchable' => false]]"
+        :empty-title="__('catalog::vendor.own.empty_title')"
+        :empty-description="__('catalog::vendor.own.empty_description')"
+    >
+        <x-slot:filters>
+            <x-ui::filters-bar target="own-products" :search="false">
+                <x-ui::select name="status" :label="__('catalog::vendor.filters.status')" label-hidden :options="$statusOptions" :placeholder="__('catalog::vendor.filters.status')" :search="false" allow-clear data-filter :data-filter-label="__('catalog::vendor.filters.status')" class="w-44" />
+                <x-ui::select name="stock" :label="__('catalog::vendor.filters.stock')" label-hidden :options="$stockOptions" :placeholder="__('catalog::vendor.filters.stock')" :search="false" allow-clear data-filter :data-filter-label="__('catalog::vendor.filters.stock')" class="w-44" />
+                <x-ui::select name="section" :label="__('catalog::vendor.filters.section')" label-hidden :options="\App\Modules\Catalog\Enums\OwnProductSection::options()" :placeholder="__('catalog::vendor.filters.section')" :search="false" allow-clear data-filter :data-filter-label="__('catalog::vendor.filters.section')" class="w-44" />
+                <x-ui::select name="sort" :label="__('catalog::vendor.filters.sort')" label-hidden :options="$sortOptions" :placeholder="__('catalog::vendor.filters.sort')" :search="false" allow-clear data-filter :data-filter-label="__('catalog::vendor.filters.sort')" class="w-48" />
+                <x-slot:end>
+                    @include('catalog::vendor.own._view-toggle', ['target' => 'own-products'])
+                </x-slot:end>
+            </x-ui::filters-bar>
+        </x-slot:filters>
+        @if ($canManage)
+            <x-slot:empty>
+                <x-ui::button icon="plus" :href="vendor_route('catalog.own-products.create')">{{ __('catalog::vendor.own.add') }}</x-ui::button>
+            </x-slot:empty>
+        @endif
+    </x-ui::datatable>
+
+    @include('ai::vendor.ad-studio.modal')
 </x-vendor::layout>
