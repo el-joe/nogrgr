@@ -1,32 +1,33 @@
 {{--
-    One inbox row (Figma 12:17282): title + "new" pill, body, time and, while unread, a
-    "Mark as read" button; the row links to the notification target (open = mark read).
+    One inbox row (Figma 12:17282 row 1108 × 107–113 / mobile 311 × 150): title Medium 16 +
+    "new" pill, body 16 #888580, meta line ("product id: 969", else the category), time and,
+    while unread, the outline "Mark as read"; unread rows sit on #F5F5F5 r12. The row links
+    to the notification target (open = mark read). Data from
+    VendorNotificationInboxService::item().
 --}}
 @php
     /** @var \App\Modules\Notifications\Models\PanelNotificationRecord $notification */
-    $unread = $notification->read_at === null;
-    $category = $notification->category();
-    $created = $notification->created_at?->locale(app()->getLocale());
+    $item = app(\App\Modules\Notifications\Services\VendorNotificationInboxService::class)->item($notification);
 @endphp
-<div @class(['flex flex-wrap items-center gap-3 rounded-card px-4 py-3 sm:flex-nowrap', 'bg-subtle' => $unread])>
-    <a href="{{ vendor_route('notifications.open', ['notification' => $notification->getKey()]) }}" class="group grid min-w-0 flex-1 gap-1">
-        <span class="flex flex-wrap items-center gap-2">
-            <span @class(['text-[15px] text-ink group-hover:underline', 'font-semibold' => $unread, 'font-medium' => ! $unread])>{{ $notification->title() }}</span>
-            @if ($unread)
-                <x-ui::badge tone="warning">{{ __('notifications::panel.inbox.new') }}</x-ui::badge>
+<article class="vnd-inbox-row" @if ($item['unread']) data-unread @endif data-notification-id="{{ $item['id'] }}" data-category="{{ $item['category'] }}">
+    <a href="{{ $item['open_url'] }}" class="group grid min-w-0 flex-1 gap-2">
+        <span class="flex items-center justify-between gap-3 lg:justify-start lg:gap-6">
+            <span class="text-base font-medium text-ink group-hover:text-primary">{{ $item['title'] }}</span>
+            @if ($item['unread'])
+                <span class="vnd-inbox-new shrink-0">{{ __('notifications::panel.inbox.new') }}</span>
             @endif
         </span>
-        <span class="text-sm text-ink-secondary">{{ $notification->body() }}</span>
-        <span class="text-xs text-ink-secondary">{{ $category->label() }}</span>
-    </a>
-    <div class="ms-auto flex shrink-0 items-center gap-3">
-        @if ($created)
-            <time datetime="{{ $created->toIso8601String() }}" title="{{ $created->isoFormat('D MMM YYYY, HH:mm') }}" class="text-xs text-ink-secondary">{{ $created->diffForHumans() }}</time>
+        @if ($item['body'] !== '')
+            <span class="text-sm text-[#888580] sm:text-base">{{ $item['body'] }}</span>
         @endif
-        @if ($unread)
-            <x-ui::button size="sm" variant="secondary" data-notification-mark :data-url="vendor_route('notifications.mark', ['notification' => $notification->getKey()])" data-read="1">{{ __('notifications::panel.inbox.mark_read') }}</x-ui::button>
-        @else
-            <x-ui::button size="sm" variant="ghost" data-notification-mark :data-url="vendor_route('notifications.mark', ['notification' => $notification->getKey()])" data-read="0">{{ __('notifications::panel.inbox.mark_unread') }}</x-ui::button>
+        <span class="text-xs text-[#888580] sm:text-sm">{{ $item['meta'] }}</span>
+    </a>
+    <div class="flex shrink-0 items-center justify-between gap-6">
+        @if ($item['created_at'])
+            <time datetime="{{ $item['created_at'] }}" class="text-xs text-[#888580] sm:text-sm">{{ $item['time'] }}</time>
+        @endif
+        @if ($item['unread'])
+            <button type="button" class="vnd-inbox-mark max-lg:max-w-[200px]" data-notification-mark data-url="{{ $item['mark_url'] }}" data-read="1">{{ __('notifications::panel.inbox.mark_read') }}</button>
         @endif
     </div>
-</div>
+</article>
