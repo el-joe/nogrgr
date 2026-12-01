@@ -166,3 +166,269 @@
         }
     }
 }
+
+/* ---------------------------------------------------------------------
+ * B5 / B6 list pages: header search, count chips, purple ad CTA, cards / table toggle,
+ * inventory editor + KPI stack, category change card (Figma 12:12968 / 12:17880).
+ * ------------------------------------------------------------------- */
+@layer components {
+    /* Figma "Frame 18": 329 × 48 #E7E7E7 r8, search-01 24 + 16 #5E5E5E. */
+    .vnd-header-search {
+        display: flex;
+        height: 48px;
+        align-items: center;
+        gap: 8px;
+        border-radius: 8px;
+        background-color: var(--vnd-store-menu);
+        padding-inline: 16px;
+        color: var(--vnd-text-side);
+        transition: box-shadow 150ms ease-out;
+    }
+
+    .vnd-header-search:focus-within {
+        box-shadow: 0 0 0 2px var(--color-primary);
+    }
+
+    .vnd-header-search input {
+        min-width: 0;
+        flex: 1;
+        background: transparent;
+        font-size: 16px;
+        color: var(--color-ink);
+        outline: none;
+    }
+
+    .vnd-header-search input::placeholder {
+        color: var(--vnd-text-side);
+    }
+
+    .vnd-count-chips {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        scroll-snap-type: x proximity;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .vnd-count-chips::-webkit-scrollbar {
+        display: none;
+    }
+
+    .vnd-count-chip {
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        gap: 8px;
+        scroll-snap-align: start;
+        border: 1px solid var(--color-line);
+        border-radius: 38px;
+        background-color: var(--color-surface);
+        padding: 8px 16px;
+        font-size: 14px;
+        color: var(--vnd-text-side);
+        transition:
+            background-color 150ms ease-out,
+            border-color 150ms ease-out,
+            color 150ms ease-out,
+            transform 150ms ease-out;
+    }
+
+    .vnd-count-chip strong {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--color-ink);
+    }
+
+    .vnd-count-chip:hover {
+        border-color: var(--color-primary);
+    }
+
+    .vnd-count-chip:active {
+        transform: scale(0.97);
+    }
+
+    .vnd-count-chip[aria-pressed='true'] {
+        border-color: var(--color-primary);
+        background-color: var(--color-primary);
+        color: var(--color-on-primary);
+    }
+
+    .vnd-count-chip[aria-pressed='true'] strong {
+        color: var(--color-on-primary);
+    }
+
+    .vnd-count-chip[data-tone='danger']:not([aria-pressed='true']) strong {
+        color: var(--color-danger);
+    }
+
+    .vnd-count-chip[data-tone='warning']:not([aria-pressed='true']) strong {
+        color: var(--vnd-state-pending);
+    }
+
+    /* "Create your Ad" (#8804D0, Figma 12:13009). */
+    .vnd-card-cta.vnd-card-cta-purple {
+        background-color: #8804d0;
+        color: #f5f5f5;
+        font-size: 16px;
+    }
+
+    .vnd-card-cta.vnd-card-cta-purple:hover {
+        background-color: #7203ae;
+    }
+
+    .vnd-view-toggle {
+        display: inline-flex;
+        gap: 4px;
+        border-radius: 8px;
+        background-color: var(--vnd-box);
+        padding: 4px;
+    }
+
+    .vnd-view-toggle button {
+        display: grid;
+        width: 36px;
+        height: 32px;
+        place-items: center;
+        border-radius: 6px;
+        color: var(--vnd-text-side);
+        transition: background-color 150ms ease-out, color 150ms ease-out;
+    }
+
+    .vnd-view-toggle button[aria-pressed='true'] {
+        background-color: var(--color-primary);
+        color: var(--color-on-primary);
+    }
+
+    .vnd-meta-table {
+        display: none;
+        border-radius: 12px;
+        background-color: var(--color-surface);
+    }
+
+    .vnd-meta-table th {
+        height: 48px;
+        border-bottom: 1px solid var(--vnd-table-line);
+        background-color: var(--vnd-table-head);
+        padding-inline: 12px;
+        text-align: start;
+        font-weight: 500;
+        color: var(--vnd-text-side);
+        white-space: nowrap;
+    }
+
+    .vnd-meta-table td {
+        padding: 8px 12px;
+        color: var(--vnd-text-faint);
+        white-space: nowrap;
+    }
+
+    .vnd-meta-table tbody tr:nth-child(even) {
+        background-color: var(--vnd-zebra);
+    }
+
+    .vnd-status-pill {
+        display: inline-flex;
+        border-radius: 40px;
+        padding: 2px 10px;
+        font-size: 12px;
+        font-weight: 500;
+        background-color: var(--vnd-box);
+        color: var(--vnd-text-side);
+    }
+
+    .vnd-status-pill[data-tone='success'] {
+        background-color: var(--vnd-state-delivered-bg);
+        color: var(--vnd-state-delivered);
+    }
+
+    .vnd-status-pill[data-tone='brand'] {
+        background-color: var(--vnd-state-processing-bg);
+        color: var(--vnd-state-processing);
+    }
+
+    .vnd-status-pill[data-tone='warning'] {
+        background-color: var(--vnd-state-pending-bg);
+        color: var(--vnd-state-pending);
+    }
+
+    .vnd-stock-editor {
+        display: grid;
+        gap: 12px;
+        border-top: 1px solid var(--vnd-table-line);
+        padding-top: 12px;
+    }
+
+    /* Mobile KPI stack (12:23071): 343 × 123 #FD6F04 + 343 × 159 white 2-up. */
+    .vnd-inv-kpi {
+        display: grid;
+        gap: 12px;
+        border-radius: 12px;
+        background-color: var(--color-surface);
+        padding: 16px;
+    }
+
+    .vnd-inv-kpi-primary {
+        gap: 4px;
+        background-color: var(--color-primary);
+        color: var(--color-on-primary);
+    }
+
+    .vnd-change-card {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        border-radius: 24px;
+        background-color: var(--color-surface);
+        padding: 16px;
+    }
+
+    @media (min-width: 640px) {
+        .vnd-change-card {
+            flex-wrap: nowrap;
+            padding: 24px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .vnd-count-chip,
+        .vnd-view-toggle button,
+        .vnd-header-search {
+            transition: none;
+        }
+    }
+}
+
+/* Table view: the card grid hides, the meta table shows (outside @layer to beat base rules). */
+:root .vnd-card-grid[data-view='table'] table.dataTable,
+:root .vnd-card-grid[data-view='table'] [data-dt-skeleton] {
+    display: none;
+}
+
+:root .vnd-card-grid[data-view='table'] .vnd-meta-table {
+    display: block;
+}
+
+:root .vnd-card-grid[data-view='table'][data-view-empty] table.dataTable {
+    display: table;
+}
+
+/* Figma grid: 3 × 369 at 1440 (content 1156), gap 24. */
+@media (min-width: 1280px) {
+    :root .vnd-card-grid table.dataTable tbody {
+        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    }
+}
+
+/* Selectable grids: the selection box sits top-start, the card chips move past it. */
+:root .vnd-card-grid table.dataTable tbody tr:has(td.w-12) .ui-product-card-badges {
+    inset-inline-start: 56px;
+}
+
+/* Status chips wrap under each other instead of running into the glass "cheaper" chip. */
+.ui-product-card-media:has(.ui-product-glass) .ui-product-card-badges {
+    max-width: calc(100% - 200px);
+}

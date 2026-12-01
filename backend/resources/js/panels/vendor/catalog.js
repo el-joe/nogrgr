@@ -10,6 +10,8 @@
  *  - new products: add one / selected / all
  *  - product sort: drag & drop (SortableJS) + keyboard moves, save order
  *  - own product form: variants repeater, countries picker; markets / country search
+ *  - list pages (count chips, photo search, bulk toggles, view toggle, inventory editor):
+ *    catalog-lists.js
  *
  * No price maths happens here: every number comes from the server.
  */
@@ -20,6 +22,7 @@ import { loadSortable, closeOverlay, confirmDialog } from '../core.js';
 import { bindRemoteModals } from '../remote-modal.js';
 import initProductAiTranslate from './product-ai-translate.js';
 import initAiTools from './ai-tools.js';
+import initCatalogLists from './catalog-lists.js';
 
 const debounce = (callback, wait = 300) => {
     let timer;
@@ -377,6 +380,7 @@ function initOwnForm(form) {
 
 export default function initCatalog(page) {
     initProductAiTranslate();
+    initCatalogLists(page);
     initAiTools();
     if (document.querySelector('[data-remote-body]')) {
         bindRemoteModals(page);
@@ -441,8 +445,8 @@ export default function initCatalog(page) {
         }
 
         if (target.matches('[data-shipping-select]')) {
-            target.closest('[data-shipping-details]').querySelectorAll('[data-shipping-country]').forEach((block) => {
-                block.hidden = block.dataset.shippingCountry !== target.value;
+            target.closest('[data-shipping-details]').querySelectorAll('[data-shipping-country], [data-shipping-intro]').forEach((block) => {
+                block.hidden = (block.dataset.shippingCountry ?? block.dataset.shippingIntro) !== target.value;
             });
         }
     });

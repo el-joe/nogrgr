@@ -11,6 +11,29 @@ return [
     'cancel' => 'Cancel',
     'close' => 'Close',
 
+    'counts' => [
+        'label' => 'Quick filters',
+        'total' => 'All',
+        'active' => 'Active',
+        'featured' => 'Featured',
+        'low_stock' => 'Low stock',
+        'out_of_stock' => 'Out of stock',
+        'products' => 'Products',
+        'products_hint' => 'Products in this store catalog',
+        'active_hint' => 'Currently saleable products',
+        'featured_hint' => 'Homepage promoted products',
+    ],
+
+    'view' => [
+        'label' => 'View',
+        'cards' => 'Cards',
+        'table' => 'Table',
+        'product' => 'Product',
+        'price' => 'Your price',
+        'sold' => 'Sold',
+        'untracked' => 'Not tracked',
+    ],
+
     'tabs' => [
         'label' => 'Catalog sections',
         'products' => 'Products',
@@ -19,11 +42,23 @@ return [
     ],
 
     'filters' => [
+        'stock' => 'Stock',
+        'sort' => 'Sort by',
+        'section' => 'Section',
         'status' => 'Status',
         'category' => 'Category',
     ],
 
     'products' => [
+        'already_added' => 'Already added',
+        'cheaper_chip' => 'Cheaper than market by',
+        'below_market' => 'Average cheaper than market by',
+        'below_market_hint' => 'Through global stores',
+        'out_of_stock' => 'Out of stock',
+        'bulk_show' => 'Show',
+        'bulk_hide' => 'Hide',
+        'bulk_feature' => 'Feature',
+        'bulk_done' => 'Products updated.',
         'title' => 'Products',
         'search' => 'Search products',
         'export' => 'Export',
@@ -46,6 +81,9 @@ return [
         'remove_message' => 'The product disappears from your storefront. You can add it again from New products.',
         'removed' => 'Product removed from your store.',
         'image_search' => [
+            'button' => 'Search by photo',
+            'clear' => 'Clear photo search',
+            'active' => '{0} Photo: no match|{1} Photo: 1 match|[2,*] Photo: :count matches',
             'found' => ':count matching products found.',
             'none' => 'No product in your store looks like this photo.',
             'unavailable' => 'Image search is not available right now. Try again later.',
@@ -81,6 +119,10 @@ return [
     ],
 
     'shipping' => [
+        'free' => 'Free shipping',
+        'free_always' => 'On every order to this country',
+        'free_from' => 'On combined orders of :kg KG or more',
+        'under' => 'Under :kg KG',
         'open' => 'Shipping details',
         'title' => 'Shipping Details',
         'subtitle' => 'Select the country you want to know the shipping fees for',
@@ -262,6 +304,9 @@ return [
     ],
 
     'own' => [
+        'min_stock' => 'Min. stock',
+        'threshold_note' => 'Low stock = stock at or below the product minimum, or :count when it has none.',
+        'threshold_link' => 'Change the alert threshold',
         'title' => 'Own products',
         'countries_required' => 'Pick at least one country or tick All countries.',
         'add' => 'Add product',
