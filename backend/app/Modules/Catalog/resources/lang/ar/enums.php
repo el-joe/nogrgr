@@ -44,4 +44,6 @@ return [
     'opportunity_trend' => ['rising' => 'صاعد', 'stable' => 'مستقر', 'falling' => 'هابط'],
     'opportunity_heat' => ['hot' => 'رائج', 'warm' => 'نشط', 'cool' => 'هادئ'],
     'competition_level' => ['low' => 'منافسة منخفضة', 'medium' => 'منافسة متوسطة', 'high' => 'منافسة عالية'],
+    'stock_filter' => ['in_stock' => 'متوفر', 'low_stock' => 'مخزون منخفض', 'out_of_stock' => 'نفد المخزون'],
+    'store_product_sort' => ['manual' => 'ترتيب المتجر', 'newest' => 'الأحدث أولاً', 'oldest' => 'الأقدم أولاً', 'best_selling' => 'الأكثر مبيعاً', 'stock_low' => 'الأقل مخزوناً أولاً'],
 ];

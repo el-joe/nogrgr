@@ -3,6 +3,8 @@
 namespace App\Modules\Catalog\Repositories\Contracts;
 
 use App\Modules\Catalog\Enums\OwnProductSection;
+use App\Modules\Catalog\Enums\StoreProductSort;
+use App\Modules\Catalog\Enums\StoreProductSource;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\StoreProduct;
 use App\Shared\Repositories\Contracts\RepositoryContract;
@@ -19,7 +21,8 @@ use Illuminate\Support\LazyCollection;
 interface StoreProductRepositoryContract extends RepositoryContract
 {
     /**
-     * Imported central products. Filters: search (central name / sku), status (StoreProductFilter), category_id.
+     * Imported central products. Filters: search (central name / sku), status (StoreProductFilter), category_id,
+     * stock (StockFilter, with low_stock_threshold), image_ids (store product ids of an image search).
      *
      * @param  array<string, mixed>  $filters
      * @return Builder<StoreProduct>
@@ -27,7 +30,7 @@ interface StoreProductRepositoryContract extends RepositoryContract
     public function centralListing(array $filters = []): Builder;
 
     /**
-     * Own products. Filters: search, status, section (OwnProductSection).
+     * Own products. Filters: search, status, section (OwnProductSection), stock + low_stock_threshold.
      *
      * @param  array<string, mixed>  $filters
      * @return Builder<StoreProduct>
@@ -169,4 +172,21 @@ interface StoreProductRepositoryContract extends RepositoryContract
      * @return Collection<int, StoreProduct> keyed by id
      */
     public function findManyKeyed(array $ids): Collection;
+
+    /**
+     * Orders a listing: $rankedIds (image search, best first) wins over $sort.
+     *
+     * @param  Builder<StoreProduct>  $query
+     * @param  list<int>  $rankedIds
+     * @return Builder<StoreProduct>
+     */
+    public function applySort(Builder $query, StoreProductSort $sort, array $rankedIds = []): Builder;
+
+    /**
+     * KPI counts of the products ($source central) / own products + inventory pages (own) (low stock = tracked,
+     * above 0 and ≤ min_stock, else ≤ $threshold).
+     *
+     * @return array{total: int, active: int, featured: int, low_stock: int, out_of_stock: int}
+     */
+    public function stockCounts(int $threshold, StoreProductSource $source): array;
 }

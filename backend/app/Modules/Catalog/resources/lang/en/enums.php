@@ -44,4 +44,6 @@ return [
     'opportunity_trend' => ['rising' => 'Rising', 'stable' => 'Stable', 'falling' => 'Falling'],
     'opportunity_heat' => ['hot' => 'Hot', 'warm' => 'Warm', 'cool' => 'Cool'],
     'competition_level' => ['low' => 'Low competition', 'medium' => 'Medium competition', 'high' => 'High competition'],
+    'stock_filter' => ['in_stock' => 'In stock', 'low_stock' => 'Low stock', 'out_of_stock' => 'Out of stock'],
+    'store_product_sort' => ['manual' => 'Store order', 'newest' => 'Newest first', 'oldest' => 'Oldest first', 'best_selling' => 'Best selling', 'stock_low' => 'Lowest stock first'],
 ];

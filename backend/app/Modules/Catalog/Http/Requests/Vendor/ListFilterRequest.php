@@ -2,8 +2,11 @@
 
 namespace App\Modules\Catalog\Http\Requests\Vendor;
 
+use App\Modules\Ai\Services\ImageSearch\ImageSearchService;
 use App\Modules\Catalog\Enums\OwnProductSection;
+use App\Modules\Catalog\Enums\StockFilter;
 use App\Modules\Catalog\Enums\StoreProductFilter;
+use App\Modules\Catalog\Enums\StoreProductSort;
 use App\Shared\DataTables\DataTableFilters;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -31,6 +34,11 @@ class ListFilterRequest extends FormRequest
             'added' => ['nullable', Rule::in(['yes', 'no'])],
             'q' => ['nullable', 'string', 'max:100'],
             'page' => ['nullable', 'integer', 'min:1', 'max:10000'],
+            'stock' => ['nullable', Rule::enum(StockFilter::class)],
+            'sort' => ['nullable', Rule::enum(StoreProductSort::class)],
+            // Ranked store product ids returned by the image search endpoint (best first).
+            'image_ids' => ['nullable', 'array', 'max:'.ImageSearchService::LIMIT],
+            'image_ids.*' => ['integer', 'min:1'],
         ];
     }
 
@@ -42,7 +50,11 @@ class ListFilterRequest extends FormRequest
      */
     public function filters(): array
     {
-        $filters = DataTableFilters::fromRequest($this, ['search', 'status', 'category_id', 'section', 'added']);
+        $filters = DataTableFilters::fromRequest($this, ['search', 'status', 'category_id', 'section', 'added', 'stock', 'sort']);
+
+        if ($this->has('image_ids')) {
+            $filters['image_ids'] = array_map('strval', array_map('intval', (array) $this->validated('image_ids', [])));
+        }
 
         if (! isset($filters['search']) && is_string($this->validated('q')) && trim((string) $this->validated('q')) !== '') {
             $filters['search'] = trim((string) $this->validated('q'));

@@ -3,7 +3,9 @@
 namespace App\Modules\Catalog\Repositories\Eloquent;
 
 use App\Modules\Catalog\Enums\OwnProductSection;
+use App\Modules\Catalog\Enums\StockFilter;
 use App\Modules\Catalog\Enums\StoreProductFilter;
+use App\Modules\Catalog\Enums\StoreProductSort;
 use App\Modules\Catalog\Enums\StoreProductSource;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\StoreProduct;
@@ -229,13 +231,76 @@ class StoreProductRepository extends BaseRepository implements StoreProductRepos
      */
     private function applyStatus(Builder $query, array $filters): Builder
     {
-        return match (StoreProductFilter::tryFrom((string) ($filters['status'] ?? ''))) {
+        match (StoreProductFilter::tryFrom((string) ($filters['status'] ?? ''))) {
             StoreProductFilter::Active => $query->where('is_active', true),
             StoreProductFilter::Inactive => $query->where('is_active', false),
             StoreProductFilter::Featured => $query->where('is_featured', true),
             StoreProductFilter::OutOfStock => $query->whereNotNull('stock')->where('stock', '<=', 0),
             null => $query,
         };
+
+        $this->applyStock($query, StockFilter::tryFrom((string) ($filters['stock'] ?? '')), max(0, (int) ($filters['low_stock_threshold'] ?? 0)));
+
+        // Image search (VEN-010): only the matched store product ids, best match first.
+        if (isset($filters['image_ids']) && is_array($filters['image_ids'])) {
+            $ids = array_values(array_unique(array_map('intval', $filters['image_ids'])));
+            $query->whereKey($ids === [] ? [0] : $ids);
+        }
+
+        return $query;
+    }
+
+    /**
+     * @param  Builder<StoreProduct>  $query
+     * @return Builder<StoreProduct>
+     */
+    private function applyStock(Builder $query, ?StockFilter $stock, int $threshold): Builder
+    {
+        return match ($stock) {
+            StockFilter::InStock => $query->where(static fn (Builder $inner) => $inner->whereNull('stock')->orWhere('stock', '>', 0)),
+            StockFilter::LowStock => $query->whereNotNull('stock')->where('stock', '>', 0)
+                ->whereRaw('stock <= (CASE WHEN min_stock > 0 THEN min_stock ELSE ? END)', [$threshold]),
+            StockFilter::OutOfStock => $query->whereNotNull('stock')->where('stock', '<=', 0),
+            null => $query,
+        };
+    }
+
+    public function applySort(Builder $query, StoreProductSort $sort, array $rankedIds = []): Builder
+    {
+        if ($rankedIds !== []) {
+            $cases = implode(' ', array_map(static fn (int $id, int $rank): string => 'WHEN '.$id.' THEN '.$rank, array_values($rankedIds), array_keys(array_values($rankedIds))));
+
+            return $query->orderByRaw('CASE id '.$cases.' ELSE '.count($rankedIds).' END')->orderByDesc('id');
+        }
+
+        return match ($sort) {
+            StoreProductSort::Manual => $query->orderBy('sort_order')->orderByDesc('id'),
+            StoreProductSort::Newest => $query->orderByDesc('created_at')->orderByDesc('id'),
+            StoreProductSort::Oldest => $query->orderBy('created_at')->orderBy('id'),
+            StoreProductSort::BestSelling => $query->orderByDesc('sold_count')->orderByDesc('id'),
+            StoreProductSort::StockLow => $query->orderByRaw('stock IS NULL')->orderBy('stock')->orderByDesc('id'),
+        };
+    }
+
+    public function stockCounts(int $threshold, StoreProductSource $source): array
+    {
+        $row = $this->query()
+            ->where('source', $source->value)
+            ->toBase()
+            ->selectRaw('COUNT(*) AS total, COALESCE(SUM(CASE WHEN is_active = ? THEN 1 ELSE 0 END), 0) AS active,'
+                .' COALESCE(SUM(CASE WHEN is_featured = ? THEN 1 ELSE 0 END), 0) AS featured,'
+                .' COALESCE(SUM(CASE WHEN stock IS NOT NULL AND stock > 0 AND stock <= (CASE WHEN min_stock > 0 THEN min_stock ELSE ? END) THEN 1 ELSE 0 END), 0) AS low_stock,'
+                .' COALESCE(SUM(CASE WHEN stock IS NOT NULL AND stock <= 0 THEN 1 ELSE 0 END), 0) AS out_of_stock',
+                [true, true, $threshold])
+            ->first();
+
+        return [
+            'total' => (int) ($row->total ?? 0),
+            'active' => (int) ($row->active ?? 0),
+            'featured' => (int) ($row->featured ?? 0),
+            'low_stock' => (int) ($row->low_stock ?? 0),
+            'out_of_stock' => (int) ($row->out_of_stock ?? 0),
+        ];
     }
 
     /**
