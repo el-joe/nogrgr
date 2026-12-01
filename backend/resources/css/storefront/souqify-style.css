@@ -388,9 +388,10 @@
         position: relative;
     }
 
+    /* Copy 56 inside the centred 1440 frame (as the art and every section): wider screens keep it on the banner, not at the window edge. */
     [data-theme-variant='6'] .sq-hero-style .sq-hero-copy {
         gap: 37.03px;
-        padding: 24px 56px;
+        padding: 24px max(56px, calc(50% - 664px));
     }
 
     /* Arabic: the copy keeps the art's free (physical left) side instead of covering the photo. */
@@ -440,9 +441,13 @@
         box-shadow: 0 12px 28px rgb(255 26 144 / 0.38);
     }
 
-    @media (min-width: 1024px) and (max-width: 1279px) {
+    /* Below the 1440 frame the title keeps the Figma proportions (96 / 658.83 of 1440), so "Explore New Products" and
+       the Arabic title break into the same two lines as Figma instead of a cut third line. */
+    @media (min-width: 1024px) and (max-width: 1439px) {
         [data-theme-variant='6'] .sq-hero-style .sq-hero-title {
-            font-size: 76px;
+            max-width: 45.752vw;
+            font-size: 6.6667vw;
+            letter-spacing: 0.172vw;
         }
     }
 
@@ -503,10 +508,11 @@
 
     /* ---------- Phone head m 1:79693: white, accent logo, Figma menu lines, the bordered pill over the hero ---------- */
     @media (max-width: 1023px) {
+        /* !important on the head paddings, row gap and pill box: they beat the markup's pt-4 / pb-5 / mb-4 / h-12 / px-4 / shadow utilities (utilities layer). */
         [data-theme-variant='6'] .sq-mobile-head-style {
             position: relative;
             z-index: 3;
-            padding-bottom: 12px;
+            padding-bottom: 12px !important;
             background: #fff top / 100% calc(100% - 42px) no-repeat;
             background-image: linear-gradient(#fff, #fff);
             background-color: transparent;
@@ -515,12 +521,14 @@
 
         /* m 1:79715: the logo row 12 under the top (30 tall), the pill 18 under it. */
         [data-theme-variant='6'] .sq-mobile-head-style {
-            padding-top: 12px;
+            padding-top: 12px !important;
         }
 
+        /* 30 tall like the Figma row (the 36 menu target overflows it evenly), so the pill sits 60 under the top and the hero 84. */
         [data-theme-variant='6'] .sq-mobile-head-style > div:first-child {
+            height: 30px;
             min-height: 30px;
-            margin-bottom: 18px;
+            margin-bottom: 18px !important;
         }
 
         [data-theme-variant='6'] .sq-mobile-head-style .sq-logo,
@@ -529,13 +537,18 @@
             font-weight: 600;
         }
 
+        /* Pill 1:79719: 356 x 54 from x 9.5 (6.5 wider than the 16 gutter each side), content 12 in. */
+        [data-theme-variant='6'] .sq-mobile-head-style form[role='search'] {
+            margin-inline: -6.5px;
+        }
+
         [data-theme-variant='6'] .sq-mobile-head-style .sq-search-pill {
-            height: 54px;
-            padding-inline: 12px;
+            height: 54px !important;
+            padding-inline: 12px !important;
             border: 1px solid #d4d4d4;
             border-radius: 32px;
             background: #fff;
-            box-shadow: none;
+            box-shadow: none !important;
         }
     }
 
@@ -615,8 +628,11 @@
         padding-inline: 43px 50px;
     }
 
-    [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-heading {
-        margin-bottom: 24px;
+    /* Figma 24 under the title (row at y 64); !important: beats the heading's mb-5 utility (utilities layer). Phones keep max-lg:mb-3 (Figma 12). */
+    @media (min-width: 1024px) {
+        [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-heading {
+            margin-bottom: 24px !important;
+        }
     }
 
     [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-heading-title {
@@ -977,6 +993,23 @@
             letter-spacing: 0.44px;
         }
 
+        /* Arabic "Ends in" turned in two lines within the 38.94 boxes, so the head bar keeps the Figma 56 height (m 1:79847). */
+        [dir='rtl'] [data-theme-variant='6'] .sq-sflash-timer .sq-flash-ends {
+            max-height: 38.94px;
+            font-size: 10.62px;
+            line-height: 1.1;
+            white-space: normal;
+        }
+
+        /* Arabic sale names run wider than Latin ones of the same length: one step more so "تخفيضات الموسم" stays whole. */
+        [dir='rtl'] [data-theme-variant='6'] .sq-sflash-title-long {
+            font-size: 21px;
+        }
+
+        [dir='rtl'] [data-theme-variant='6'] .sq-sflash-title-longer {
+            font-size: 18px;
+        }
+
         [data-theme-variant='6'] .sq-sflash-timer .sq-countdown-round {
             gap: 2.66px;
         }
@@ -1126,8 +1159,8 @@
         background: transparent;
     }
 
+    /* One line like the Figma names (1:84237 / m 1:79979); a longer store name ends in an ellipsis. */
     [data-theme-variant='6'] .sq-home .sq-shop-outline .sq-shop-name {
-        display: -webkit-box;
         max-width: 100%;
         overflow: hidden;
         color: #ff1a90;
@@ -1136,8 +1169,8 @@
         line-height: 1.5;
         letter-spacing: 0.71px;
         text-align: center;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
     [data-theme-variant='6'] .sq-home .sq-shop-outline .sq-outline-btn {
@@ -1179,14 +1212,17 @@
         }
 
         [data-theme-variant='6'] .sq-home .sq-shop-outline .sq-outline-btn {
+            /* Figma 115 x 38 (m 1:79995): below the shared 152 minimum. */
+            min-width: 0;
             width: 115px;
             height: 38px;
             padding: 6px;
             font-size: 14px;
         }
 
+        /* Figma 12 under the names (m 1:79995 y 190); !important: beats the wrapper's mt-6 utility (utilities layer). */
         [data-theme-variant='6'] .sq-home .sq-shop-outline .mt-6 {
-            margin-top: 12px;
+            margin-top: 12px !important;
         }
     }
 
@@ -1313,7 +1349,7 @@
         }
 
         [data-theme-variant='6'] .sq-home .sq-best-stagger .sq-heading {
-            margin-bottom: 13px;
+            margin-bottom: 13px !important; /* beats max-lg:mb-3 (utilities layer) */
         }
 
         [data-theme-variant='6'] .sq-home .sq-best-stagger .sq-heading-title {
