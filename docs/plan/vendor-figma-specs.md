@@ -90,7 +90,7 @@ Mobile: black header with hero (Store Power ring) inside, r24 bottom; sections s
 States: empty KPIs show 0 / "—"; no opportunities → TP/Empty state; promo cards always render.
 
 ### 2.2 Side nav — 12:25829 (236 × 839)
-As §1 Sidebar; standalone frame shows 11 items, store card, padding 16 top/bottom on the wrapper. Grouped version (dropdowns): §4 node 210:*.
+As §1 Sidebar; standalone frame shows 11 items, store card, padding 16 top/bottom on the wrapper. Grouped version (dropdowns): §4.
 
 ### 2.3 Notifications — 12:17282 (1440 × 1264) / mobile 12:24611
 - Header: "Notifications" Bold 32 + "3 unread" + sub; primary "Mark all as read" 212 × 52.
@@ -124,7 +124,7 @@ Same template as 2.4 (CLV tab active). KPI: Customers 120 · Buyers 109 · Repea
 - Tab row 60 h: pill tabs Products (active, 24 Medium, 176 × 60) · Own products · Categories (20 Regular #5E5E5E on #F5F5F5, r38) + primary "Add product" 222 × 56.
 - Grid 3 × **369**, gap 24, row 601 h, rows gap 20; 6 rows + "Show 12 of 109 result" pager.
 - **Product card** 369 × 601: image **369 × 256** #D9D9D9 (non-square, cover) with "Already added" / "Cheaper than market" chips; body white padding 16 gap 16: name **Bold 32** + desc 14 #787878 (115 h block) → price row: dark box 185 × 110 #191919 r16 ("Cost to your customer's door" 12 #C1C1C1 / **$ 94.00 Bold 24 #FD6F04** / "Product + International Shipping") + light box 144 × 110 #F4F4F4 r16 ("Average Cheaper than market" / 24%–34% / "Through global stores") → CTA 337 × 56 r12 (#FD6F04 "Add to store & create your Ad", or #8804D0 "Create your Ad" when already added).
-- Corrected image variant: §4 node 210:* (square, contain).
+- Corrected image variant: §4 (296:39553 desktop, 296:39579 mobile; square, contain).
 - Mobile: header CTA "Add product" 343 × 56; tabs; cards 343 × 269 (horizontal layout: image left).
 
 ### 2.8 Owner products ("New in products") — 12:13819 (1440 × 2796) / mobile 12:21874
@@ -161,6 +161,41 @@ Header "New Manufacturing Request" + sub (no actions on desktop). Form card 1156
 
 `docs/plan/figma-audit/vendor-{dashboard,side-nav,notifications,order-analytics,clv,todays-changes,products,owner-products,categories,inventory,orders,customers,requests,add-request}-{desktop,mobile}.png` (side nav desktop only).
 
-## 4. New frames on 60:10147 (this pass)
+## 4. New frames on 60:10147 (2026-12-01)
 
-See the table at the end of this file (filled in after Task B).
+All inside section **291:38946** "Vendor Panel / Grouped side nav, image fixes, large modal (2026-12-01)" (x 14800, y 1200). Colours are bound to collection **191:30110** "Vendor · Tenant Panel", which now has a **Dark** mode (mode id `291:0`; values = `resources/css/tokens/vendor.css` `.dark`: page #0B0B0B, surface #161616, subtle #1F1F1F, soft #2B1B0E, text #F5F5F5 / body #D4D4D4 / muted #8A8A8A, row #2A2A2A). Icons are instances of the client icon components (home-04 1:14549, analytics-01 12:10348, dashboard-square-01 12:10326, package 1:71148, product-loading 12:10356, store-02 12:10334, megaphone-02 12:10341, settings-01 12:10362, logout-03 12:10368); Finance uses our new `icon/wallet-01` **292:39442** in the same stroke style. Buttons are client `Component 1` (12:40267) instances.
+
+| Node | Name | Notes |
+|---|---|---|
+| 292:39318 | VNav components (board) | holds the 3 sets below + wallet icon |
+| **292:39379** | `VNav/Item` (set) | 236 × 48: 8 px marker + start-rounded pill r24, icon 24, label 16, chevron 16. Variants: Default 292:39319 · Hover 292:39328 · Active 292:39337 (leaf) · Group closed 292:39346 · Group open 292:39357 · **Group active** 292:39368 (contains the current page: marker #FD6F04, pill brand/soft, label/icon/chevron #FD6F04 Medium). Props: Label, Icon (swap) |
+| **292:39404** | `VNav/Child` (set) | 236 × 40: 44 px indent with 1 px guide (border/row) at x 31, dot 6 + label 14, optional count badge. Default 292:39380 · Hover 292:39388 · Active 292:39396 (brand pill r20, white Medium). Props: Label, Badge, Count |
+| **292:39437** | `VNav/Rail item` (set) | 80 × 48 icon-only: Default 292:39405 · Hover 292:39413 · Active 292:39421 · Group active 292:39429. Prop: Icon |
+| **292:53124** | Side nav — grouped dropdowns / Expanded / Light | 236 wide, padding 24/0, gap 32: logo → 9 groups (gap 2) → store card 220 × 80. Catalog open (Group active) with 9 children, "Own products" active |
+| **292:53355** | … / Expanded / Dark | same frame, explicit mode Dark on 191:30110; white word mark |
+| **294:39296** | … / Collapsed rail + flyout / Light | rail 80 (mark only, Catalog = Group active, expand toggle 40 × 40 r8 at the bottom) + flyout 260 white r12, 1 px border/row, shadow 0 8 24 @8 %, title SemiBold 14 + children. Hover/focus opens, click pins, Esc / 200 ms pointer-leave closes |
+| **294:39494** | … / Mobile drawer / Light | 375 × 812: page behind, scrim #0A0A0A @50 %, drawer 304 wide r 0/24/24/0, header (logo + 40 close r8), scrolling group list (Sales open, Orders active, Returns badge 2), store card r12 pinned at the bottom |
+| **296:39552** | Image fixes — corrected card variants (board) | before/after note + demos |
+| **296:39553** | `VCard/Product — square image (desktop)` | 369 wide r24: media **1:1 369 × 369**, image **object-contain, 100 % width and height** on #F5F5F5; chips overlay (Already added #8804D0 top-start, "Cheaper than market" dark glass top-end); body as client card (name Bold 24, price boxes, CTA 56 r12). Props: Name, Already added |
+| **296:39579** | `VCard/Product — square image (mobile)` | 343 row r16: media 120 × 120 r12 contain + name / price / CTA Small |
+| **296:39634** | `VCard/Theme preview — full-width image, hover auto-scroll` (set) | Default 296:39592 · Hover (scrolled) 296:39613. 369 r24, viewport 4:5 (460) overflow hidden, screenshot width 100 % / height auto / top. Hover + focus-visible: translateY to −(imgH − vpH), duration clamp(4 s, imgH/300 s, 9 s) linear; leave 600 ms ease-out; reduced motion static; touch → Preview. Props: Name, Active |
+| **297:39624** | `TP/Modal — Large (960)` | 960 r24 white, shadow 0 24 64 @12 %; sticky header (padding 24/24/16, title SemiBold 24 + 14 #787878, 32 circle close) → filter pills r38 → body 3 columns gap 24 (scrolls, max-height calc(100vh − 64)) → sticky footer (1 px border/row top, note 14 muted, buttons r8 48 × 200, primary first). Open: fade + scale .98 → 1, 200 ms; reduced motion fade only |
+| **297:39724** | Large modal (960) — Desktop 1440 / Light | panel behind + scrim #0B0B0B @50 %, modal centred (top ≥ 32) |
+| **297:39806** | Large modal (960) — Mobile 375 bottom sheet / Light | < 640 px: sheet from y 64 (max 92vh), top r24, handle 40 × 4, single column, sticky stacked full-width buttons |
+| 291:38947 | Assets | demo images uploaded from `resources/images/demo/*` and `central/themes/*`, brand mark/word marks (no ComfyUI needed) |
+
+### Grouped side-nav structure (from `config/navigation/vendor.php`)
+
+| Group (icon) | Children |
+|---|---|
+| Dashboard (home-04) | Overview · Store setup (onboarding) |
+| Analytics (analytics-01) | Orders analytics · Customer lifetime value · Shipping analytics · Product profitability · Returns analytics |
+| Catalog (dashboard-square-01) | Today's chances · All products · New products · Own products · Categories · Inventory · Badges · Product sort · Edit requests |
+| Sales (package) | Orders · Returns · Refunds · Customers · Subscribers |
+| Requests (product-loading) | Product requests · Manufacturing · Brand requests · Change requests (count badges) |
+| Store design (store-02) | Themes · Home by country · Custom theme · Page builder · Banners · Pages · Appearance · Mobile app |
+| Marketing (megaphone-02) | Coupons · Flash sales · Ad studio · Partner program |
+| Finance (wallet-01) | Subscription · Invoices · Purchases · Settlements · Payouts |
+| Settings (settings-01) | Account · General · Currencies · Languages · AI translation · Selling countries · Domains · Payment gateways · Translations · Return policy · Email templates · Mail · Tracking · Compliance · Staff · Roles · Audit log · Notifications (+ UI kit, internal) |
+
+Behaviour: the group holding the current route renders **Group active** and is open on load; other groups toggle open/closed on click (chevron rotates 180°, 200 ms; children height transition 200 ms ease-out; reduced motion: instant). Several groups may be open; state per group kept in localStorage. A group whose children are all hidden by permissions is not rendered; a group with one visible child renders as a leaf. Collapsed rail (1024–1279 or user toggle): icons only, flyout on hover/focus. < 1024: drawer (focus trap, Esc closes, scrim click closes, swipe-to-close towards the start edge). RTL: marker and pill radius mirror, guide line on the right.
