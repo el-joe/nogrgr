@@ -1,0 +1,1267 @@
+/*
+ * Souqify Tech (souqify-3) home, Figma "Souqify Variants" Theme #2 1:82288 / m 1:78599
+ * (decision #163). Only the v3 home, its phone header and footer: every rule is scoped to
+ * [data-theme-variant='3'] (and .sq-home for the sections), so Souqify Market (v1), Fresh (v2)
+ * and v4–v6 keep their own look. Sizes are the Figma frame values; images are whole (100% x
+ * 100%, object-fit: contain), product photo boxes square. The band fills (flat teal + the static
+ * "Concentric patterns" shader + the blended photo of the Figma) are baked into the webp files in
+ * images/souqify/tech. Motion stays on the shared mo-* layer.
+ */
+@layer components {
+    /* ---------- Frame: 48px between sections (Figma), 16 on phones ---------- */
+    [data-theme-variant='3'] .sq-home {
+        padding-bottom: 44px;
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-section,
+    [data-theme-variant='3'] .sq-home .sq-cats,
+    [data-theme-variant='3'] .sq-home .sq-flash,
+    [data-theme-variant='3'] .sq-home .sq-shop,
+    [data-theme-variant='3'] .sq-home .sq-features {
+        margin-top: 48px;
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-heading-title {
+        color: #1c1c1c;
+        font-size: 40px;
+        font-weight: 800;
+        line-height: 1.25;
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-see-all {
+        color: #1c1c1c;
+        font-size: 20px;
+        letter-spacing: 0.5px;
+    }
+
+    /* Whole images everywhere on the Tech home: 100% x 100%, contain (client rule). */
+    [data-theme-variant='3'] .sq-home .sq-fill,
+    [data-theme-variant='3'] .sq-home .sq-pc-media > img,
+    [data-theme-variant='3'] .sq-home .sq-side-media > img,
+    [data-theme-variant='3'] .sq-home .sq-shop-img img,
+    [data-theme-variant='3'] .sq-home .sq-hcat-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    /* ---------- Hero 1:82290: full bleed, 581 tall; 1 / 2 / 3 banners ---------- */
+    [data-theme-variant='3'] .sq-hero-tech {
+        padding-top: 0;
+    }
+
+    [data-theme-variant='3'] .sq-hero-tech .sq-hwrap {
+        max-width: none;
+        padding-inline: 0;
+    }
+
+    [data-theme-variant='3'] .sq-hero-tech .sq-hgrid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    [data-theme-variant='3'] .sq-hero-tech .sq-hero-slide {
+        height: 581px;
+        background: #1b1b1b;
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-hero-tech .sq-hero-slide .sq-fill {
+        background-color: #1b1b1b;
+    }
+
+    [data-theme-variant='3'] .sq-hero-tech .sq-hside {
+        gap: 8px;
+    }
+
+    [data-theme-variant='3'] .sq-hero-tech .sq-hside .sq-banner-side {
+        border-radius: 0;
+    }
+
+    /* Two banners (285:24066): the tall side tile shows its photo whole over a blurred copy. */
+    [data-theme-variant='3'] .sq-hero-tech .sq-hside .sq-banner-backdrop {
+        position: absolute;
+        inset: -24px;
+        display: block;
+        width: calc(100% + 48px);
+        height: calc(100% + 48px);
+        object-fit: cover;
+        filter: blur(24px) brightness(0.85);
+    }
+
+    [data-theme-variant='3'] .sq-hero-tech .sq-hside .sq-banner-side:has(.sq-banner-backdrop) .sq-fill {
+        background: transparent;
+    }
+
+    @media (min-width: 1024px) {
+        [data-theme-variant='3'] .sq-hero-tech .sq-hgrid-side {
+            grid-template-columns: minmax(0, 813fr) minmax(0, 466fr);
+        }
+
+        [data-theme-variant='3'] .sq-hero-tech .sq-hside {
+            grid-auto-rows: minmax(0, 1fr);
+            height: 581px;
+        }
+
+        [data-theme-variant='3'] .sq-hero-tech .sq-hside .sq-banner-side {
+            height: 100%;
+        }
+
+        /* The static split: the swiper is switched off from lg (souqify/home.js). */
+        [data-theme-variant='3'] .sq-hero-tech .sq-hero-swiper {
+            cursor: auto !important;
+        }
+
+        [data-theme-variant='3'] .sq-hero-tech .sq-hero-swiper .swiper-wrapper {
+            transform: none !important;
+        }
+
+        [data-theme-variant='3'] .sq-hero-tech .sq-hero-swiper .swiper-slide {
+            width: 100% !important;
+            margin: 0 !important;
+        }
+
+        [data-theme-variant='3'] .sq-hero-tech .sq-hero-swiper .swiper-slide:not(:first-child),
+        [data-theme-variant='3'] .sq-hero-tech .sq-hero-dots,
+        [data-theme-variant='3'] .sq-hero-tech [data-hero-progress] {
+            display: none !important;
+        }
+    }
+
+    /* The Figma photo sits under a 67% black scrim; the copy is centred. */
+    [data-theme-variant='3'] .sq-hero-tech .sq-hero-copy {
+        align-items: center;
+        gap: 47.6px;
+        padding: 49px 61px;
+        background: rgb(0 0 0 / 0.67);
+        color: #fff;
+        text-align: center;
+    }
+
+    /* A long banner title never runs out of the fixed-height hero: two lines (phones three). */
+    [data-theme-variant='3'] .sq-hero-tech .sq-hero-title {
+        display: -webkit-box;
+        max-width: 1100px;
+        overflow: hidden;
+        color: #fff;
+        font-size: 60.14px;
+        font-weight: 600;
+        line-height: 1.1;
+        letter-spacing: 1.72px;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+
+    [data-theme-variant='3'] .sq-hero-tech .sq-hero-word {
+        color: #199387;
+        font-weight: 700;
+    }
+
+    [data-theme-variant='3'] .sq-hero-tech .sq-hero-sub {
+        max-width: 640px;
+        color: #f1f1f1;
+    }
+
+    [data-theme-variant='3'] .sq-hero-tech .sq-hero-cta {
+        width: 458.55px;
+        max-width: 100%;
+        height: 95.22px;
+        border-radius: 85.2px;
+        background: #199387;
+        color: #fff;
+        font-size: 35.08px;
+        font-weight: 500;
+        letter-spacing: 1.25px;
+        transition: transform var(--motion-fast) ease, box-shadow var(--motion-base) ease;
+    }
+
+    [data-theme-variant='3'] .sq-hero-tech .sq-hero-slide:hover .sq-hero-cta {
+        box-shadow: 0 12px 28px rgb(25 147 135 / 0.45);
+    }
+
+    /* Two or three banners: the big slot keeps the copy, a little smaller. */
+    @media (min-width: 1024px) {
+        [data-theme-variant='3'] .sq-hero-tech .sq-hgrid-side .sq-hero-title {
+            font-size: 44px;
+            max-width: 640px;
+        }
+
+        [data-theme-variant='3'] .sq-hero-tech .sq-hgrid-side .sq-hero-copy {
+            gap: 32px;
+            padding-inline: 40px;
+        }
+
+        [data-theme-variant='3'] .sq-hero-tech .sq-hgrid-side .sq-hero-cta {
+            width: 320px;
+            height: 68px;
+            font-size: 26px;
+        }
+    }
+
+    @media (max-width: 1023px) {
+        [data-theme-variant='3'] .sq-hero-tech .sq-hside {
+            display: none;
+        }
+
+        [data-theme-variant='3'] .sq-hero-tech .sq-hero-slide {
+            height: 360px;
+        }
+
+        [data-theme-variant='3'] .sq-hero-tech .sq-hero-title {
+            font-size: 44px;
+        }
+
+        [data-theme-variant='3'] .sq-hero-tech .sq-hero-cta {
+            width: 300px;
+            height: 64px;
+            font-size: 24px;
+        }
+    }
+
+    /* Phone m 1:78652: 375 x 185, 20px under the category tabs. */
+    @media (max-width: 767px) {
+        [data-theme-variant='3'] .sq-hero-tech {
+            margin-top: 20px;
+        }
+
+        [data-theme-variant='3'] .sq-hero-tech .sq-hero-slide {
+            height: 185px;
+        }
+
+        [data-theme-variant='3'] .sq-hero-tech .sq-hero-copy {
+            gap: 16px;
+            padding: 16px;
+        }
+
+        [data-theme-variant='3'] .sq-hero-tech .sq-hero-title {
+            font-size: 24px;
+            letter-spacing: 0.69px;
+            -webkit-line-clamp: 3;
+        }
+
+        [data-theme-variant='3'] .sq-hero-tech .sq-hero-sub {
+            display: none;
+        }
+
+        [data-theme-variant='3'] .sq-hero-tech .sq-hero-cta {
+            width: 182px;
+            min-width: 0;
+            height: 37px;
+            border-radius: 34px;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+        }
+
+        [data-theme-variant='3'] .sq-hero-tech .sq-hero-dots {
+            bottom: 6px;
+        }
+    }
+
+    /* ---------- Phone head m 1:78600: patterned teal band, the pill overlapping it ---------- */
+    @media (max-width: 1023px) {
+        [data-theme-variant='3'] .sq-mobile-head-tech {
+            position: relative;
+            z-index: 3;
+            padding-bottom: 12px;
+            background:
+                url('../../images/souqify/tech/head-band.webp') center top / 100% calc(100% - 39px) no-repeat,
+                var(--sq-page);
+            box-shadow: 0 4px 2px rgb(180 180 180 / 0.15);
+        }
+
+        [data-theme-variant='3'] .sq-mobile-head-tech .sq-search-pill {
+            border: 1px solid #d4d4d4;
+            background: #f6f5f5;
+        }
+
+        /* Category tabs (m 1:78634): 32 tall, the active one underlined in the accent. */
+        [data-theme-variant='3'] .sq-mtabs {
+            background: var(--sq-page);
+        }
+
+        [data-theme-variant='3'] .sq-mtab {
+            position: relative;
+            display: inline-flex !important;
+            width: auto !important;
+            height: 32px;
+            align-items: center;
+            padding-inline: 16px;
+            color: #5b5b5b;
+            font-size: 12px;
+            white-space: nowrap;
+            transition: color var(--motion-fast) ease;
+        }
+
+        [data-theme-variant='3'] .sq-mtab:hover,
+        [data-theme-variant='3'] .sq-mtab-active {
+            color: #199387;
+        }
+
+        [data-theme-variant='3'] .sq-mtab-active::after {
+            content: '';
+            position: absolute;
+            inset-inline-start: 16px;
+            bottom: 0;
+            width: 19px;
+            height: 2px;
+            border-radius: 2px;
+            background: #199387;
+        }
+    }
+
+    /* ---------- Features 1:82295 (m 1:78657) ---------- */
+    [data-theme-variant='3'] .sq-home .sq-features-tech {
+        padding: 13.1px 0;
+        background: #199387;
+        filter: drop-shadow(0 13px 32.7px rgb(0 38 3 / 0.08));
+    }
+
+    [data-theme-variant='3'] .sq-features-tech .sq-features-title {
+        color: #070707;
+        font-size: 19.65px;
+        font-weight: 600;
+        line-height: 1.27;
+        letter-spacing: 0.82px;
+    }
+
+    [data-theme-variant='3'] .sq-features-tech .sq-features-body {
+        color: #ededed;
+        font-size: 19.65px;
+        font-weight: 400;
+        line-height: 1.27;
+        letter-spacing: 0.82px;
+        opacity: 1;
+    }
+
+    [data-theme-variant='3'] .sq-features-tech .sq-ico {
+        color: #070707;
+    }
+
+    @media (max-width: 1023px) {
+        [data-theme-variant='3'] .sq-home .sq-features-tech {
+            margin-top: 16px;
+            padding-block: 8px;
+        }
+
+        [data-theme-variant='3'] .sq-features-tech .sq-features-title {
+            color: #fff;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        [data-theme-variant='3'] .sq-features-tech .sq-features-body {
+            display: none;
+        }
+
+        [data-theme-variant='3'] .sq-features-tech .sq-ico {
+            --s: 24px;
+            --sh: 24px;
+            color: #fff;
+        }
+    }
+
+    /* ---------- Categories 1:82389 (m 1:78663): photo over the Figma pinwheel ---------- */
+    [data-theme-variant='3'] .sq-home .sq-cats-pinwheel .sq-heading-title {
+        font-size: 32px;
+        font-weight: 500;
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-cats-pinwheel .sq-see-all {
+        color: #199387;
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-cats-pinwheel .sq-hcat-slide {
+        width: 163px !important;
+    }
+
+    [data-theme-variant='3'] .sq-cats-pinwheel .sq-hcat {
+        gap: 16px;
+    }
+
+    [data-theme-variant='3'] .sq-cats-pinwheel .sq-hcat-art {
+        width: 100px;
+        height: 91.3px;
+        aspect-ratio: auto;
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-cats-pinwheel .sq-hcat-shape {
+        inset: 0.7px auto auto 0;
+        width: 90.6px;
+        height: 90.6px;
+        border-radius: 0;
+        background: url('../../images/souqify/tech/pinwheel.svg') center / contain no-repeat;
+    }
+
+    [dir='rtl'] [data-theme-variant='3'] .sq-home .sq-cats-pinwheel .sq-hcat-shape {
+        inset: 0.7px 0 auto auto;
+        transform: scaleX(-1);
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-cats-pinwheel .sq-hcat:hover .sq-hcat-shape {
+        transform: rotate(-12deg);
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-cats-pinwheel .sq-hcat-img {
+        position: absolute;
+        inset-inline-start: 22.3px;
+        top: 0;
+        width: 78px;
+        height: 78px;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-cats-pinwheel .sq-hcat-name {
+        color: #000;
+        font-size: 24px;
+        font-weight: 600;
+        line-height: 1.5;
+        letter-spacing: 1px;
+    }
+
+    @media (max-width: 1023px) {
+        [data-theme-variant='3'] .sq-home .sq-cats-pinwheel .sq-hcat-slide {
+            width: 68px !important;
+        }
+
+        [data-theme-variant='3'] .sq-cats-pinwheel .sq-hcat {
+            gap: 8px;
+        }
+
+        [data-theme-variant='3'] .sq-cats-pinwheel .sq-hcat-art {
+            width: 50px;
+            height: 45.7px;
+        }
+
+        [data-theme-variant='3'] .sq-home .sq-cats-pinwheel .sq-hcat-shape {
+            width: 45.3px;
+            height: 45.3px;
+        }
+
+        [data-theme-variant='3'] .sq-home .sq-cats-pinwheel .sq-hcat-img {
+            inset-inline-start: 11.2px;
+            width: 39px;
+            height: 39px;
+        }
+
+        [data-theme-variant='3'] .sq-home .sq-cats-pinwheel .sq-hcat-name {
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        [data-theme-variant='3'] .sq-home .sq-cats-pinwheel .sq-heading-title {
+            font-size: 18px;
+        }
+    }
+
+    /* ---------- Product cards: the Deal Card scaled from its 160 phone size (--sqt-k) ---------- */
+    [data-theme-variant='3'] .sq-home {
+        --sq-pc-w: 160px;
+        --sqt-k: 1;
+    }
+
+    @media (min-width: 1024px) {
+        [data-theme-variant='3'] .sq-home {
+            --sq-pc-w: 250px;
+            --sqt-k: 1.5625;
+        }
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-pc:not(.sq-pc-wide) {
+        --sq-pc-name: calc(14px * var(--sqt-k)) !important;
+        --sq-pc-price: calc(16px * var(--sqt-k)) !important;
+        border-radius: calc(4.87px * var(--sqt-k));
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-body {
+        gap: calc(3.25px * var(--sqt-k));
+        padding: calc(6.5px * var(--sqt-k)) calc(3.25px * var(--sqt-k));
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-weight {
+        color: #ff4d00;
+        font-size: calc(12px * var(--sqt-k));
+        font-weight: 600;
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-price {
+        font-weight: 700;
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-rating {
+        font-size: calc(12px * var(--sqt-k));
+        letter-spacing: 0.3px;
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-body .eco-stars svg {
+        width: calc(9px * var(--sqt-k));
+        height: calc(9px * var(--sqt-k));
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-compare {
+        font-size: calc(10px * var(--sqt-k));
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-chip {
+        flex-shrink: 0;
+        height: calc(20.46px * var(--sqt-k));
+        margin-inline-start: auto;
+        padding-inline: calc(4px * var(--sqt-k));
+        font-size: calc(8.77px * var(--sqt-k));
+    }
+
+    /* !important: beats the card's flex-wrap utility (utilities layer). */
+    [data-theme-variant='3'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-body > p:has(.sq-pc-price) {
+        flex-wrap: nowrap !important;
+        column-gap: calc(4px * var(--sqt-k)) !important;
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-body > p:has(.sq-pc-price) .sq-pc-compare {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-heart {
+        top: calc(4.74px * var(--sqt-k));
+        inset-inline-end: calc(4.47px * var(--sqt-k));
+        width: calc(32px * var(--sqt-k));
+        height: calc(32px * var(--sqt-k));
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-heart svg {
+        width: calc(16.84px * var(--sqt-k));
+        height: calc(16.84px * var(--sqt-k));
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-cart {
+        inset-inline-end: calc(4px * var(--sqt-k));
+        bottom: calc(7.4px * var(--sqt-k));
+        width: calc(38px * var(--sqt-k));
+        height: calc(38px * var(--sqt-k));
+        border-radius: calc(5.24px * var(--sqt-k));
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-cart .sq-ico {
+        --s: calc(26px * var(--sqt-k));
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-tag {
+        height: calc(17.33px * var(--sqt-k));
+        min-width: calc(100.4px * var(--sqt-k));
+        padding: 0 calc(10px * var(--sqt-k)) 0 calc(8px * var(--sqt-k));
+        font-size: calc(8px * var(--sqt-k));
+        line-height: calc(17.33px * var(--sqt-k));
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-strip {
+        gap: calc(2px * var(--sqt-k));
+        max-width: calc(112px * var(--sqt-k));
+        height: calc(16px * var(--sqt-k));
+        padding-inline: calc(4px * var(--sqt-k)) calc(10px * var(--sqt-k));
+        border-start-end-radius: calc(16px * var(--sqt-k));
+        font-size: calc(8px * var(--sqt-k));
+        line-height: calc(16px * var(--sqt-k));
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-strip .sq-ico {
+        --s: calc(12px * var(--sqt-k));
+        --sh: calc(12px * var(--sqt-k));
+    }
+
+    /* ---------- Wide card 1:82459 (Trending / Flash): square photo at the start (--sqt-wr) ---------- */
+    [data-theme-variant='3'] .sq-home {
+        --sqt-wr: 0.559;
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-pc-wide {
+        min-height: 0;
+        height: calc(161px * var(--sqt-wr));
+        gap: calc(5.37px * var(--sqt-wr));
+        border-radius: calc(10.74px * var(--sqt-wr));
+        background: #fdfdfd;
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-pc-wide .sq-pc-media {
+        width: calc(161px * var(--sqt-wr));
+        height: calc(161px * var(--sqt-wr));
+        margin: 0;
+        align-self: stretch;
+        border-radius: calc(9px * var(--sqt-wr));
+        background: #f3f3fe;
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-pc-wide .sq-pc-heart {
+        top: calc(6.75px * var(--sqt-wr));
+        inset-inline-start: calc(6.75px * var(--sqt-wr));
+        width: calc(36px * var(--sqt-wr));
+        height: calc(36px * var(--sqt-wr));
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-pc-wide .sq-pc-heart svg {
+        width: calc(22.5px * var(--sqt-wr));
+        height: calc(22.5px * var(--sqt-wr));
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-pc-wide .sq-pc-cart {
+        width: calc(64px * var(--sqt-wr)) !important;
+        height: calc(50.6px * var(--sqt-wr)) !important;
+        bottom: calc(5.6px * var(--sqt-wr));
+        inset-inline-end: calc(6.75px * var(--sqt-wr));
+        border-radius: calc(18px * var(--sqt-wr));
+        background: #fdfdfd;
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-pc-wide .sq-pc-cart .sq-ico {
+        --s: calc(27px * var(--sqt-wr));
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-pc-wide .sq-pc-sold {
+        padding: calc(5.9px * var(--sqt-wr));
+        border-radius: 0 calc(7.9px * var(--sqt-wr)) 0 calc(7.9px * var(--sqt-wr));
+        font-size: calc(13.8px * var(--sqt-wr));
+        line-height: 1;
+        letter-spacing: 0.49px;
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-pc-wide .sq-pc-body {
+        gap: calc(4.5px * var(--sqt-wr));
+        padding: calc(7.16px * var(--sqt-wr));
+        overflow: hidden;
+        --sq-pc-name: calc(21.48px * var(--sqt-wr));
+        --sq-pc-price: calc(21.48px * var(--sqt-wr));
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-pc-wide .sq-pc-name {
+        color: #121212;
+        letter-spacing: 0.56px;
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-pc-wide .sq-pc-weight {
+        color: #132092;
+        font-size: calc(17.9px * var(--sqt-wr));
+        font-weight: 400;
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-pc-wide .sq-pc-summary {
+        font-size: calc(17.9px * var(--sqt-wr));
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-pc-wide .sq-pc-rating {
+        font-size: calc(14.32px * var(--sqt-wr));
+        letter-spacing: 0.56px;
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-pc-wide .sq-pc-body .eco-stars svg {
+        width: calc(11.25px * var(--sqt-wr));
+        height: calc(11.25px * var(--sqt-wr));
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-pc-wide .sq-pc-compare {
+        color: #adadad;
+        font-size: calc(15.75px * var(--sqt-wr));
+        font-weight: 300;
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-pc-wide .sq-pc-body > p:has(.sq-pc-price) {
+        column-gap: calc(9px * var(--sqt-wr));
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-pc-wide .sq-pc-body > p:has(.sq-pc-price) > span:last-child:not(.sq-pc-price, .sq-pc-compare) {
+        color: #ff522c;
+        font-size: calc(14.32px * var(--sqt-wr));
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-pc-wide .sq-pc-delivery {
+        color: #2aaf2f;
+        font-size: calc(14.32px * var(--sqt-wr));
+    }
+
+    /* ---------- Flash Sale 1:82442 (m 1:78693) ---------- */
+    [data-theme-variant='3'] .sq-home .sq-flash-stack {
+        padding-block: 24px;
+        background: #199387 url('../../images/souqify/tech/flash-band.webp') center / cover no-repeat;
+    }
+
+    [data-theme-variant='3'] .sq-fstack {
+        display: grid;
+        grid-template-columns: 312px minmax(0, 1fr);
+        align-items: center;
+        gap: 16px;
+    }
+
+    [data-theme-variant='3'] .sq-fstack-head {
+        position: relative;
+        width: 312px;
+        height: 547px;
+    }
+
+    /* The Figma block (547 x 312) turned a quarter: reads bottom to top. */
+    [data-theme-variant='3'] .sq-fstack-turn {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        width: 547px;
+        height: 312px;
+        transform: translate(-50%, -50%) rotate(-90deg);
+    }
+
+    [data-theme-variant='3'] .sq-fstack-title {
+        max-width: 100%;
+        overflow: hidden;
+        color: #fff;
+        font-size: 104.85px;
+        font-weight: 800;
+        line-height: 1.26;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* Store sale names longer than the Figma "Flash Sale" step down so they still fit the block. */
+    [data-theme-variant='3'] .sq-fstack-title-long {
+        font-size: 84px;
+    }
+
+    [data-theme-variant='3'] .sq-fstack-title-longer {
+        font-size: 62px;
+    }
+
+    [data-theme-variant='3'] .sq-fstack-timer {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8.26px;
+    }
+
+    [data-theme-variant='3'] .sq-fstack-timer .sq-flash-ends {
+        color: #ffd428;
+        font-size: 33px;
+        font-weight: 600;
+        line-height: 1.5;
+        letter-spacing: 1.38px;
+        white-space: nowrap;
+    }
+
+    [data-theme-variant='3'] .sq-fstack .sq-countdown {
+        gap: 8.26px;
+    }
+
+    [data-theme-variant='3'] .sq-fstack .sq-countdown-box {
+        width: 126.57px;
+        height: 121.07px;
+        border: 2.75px solid #fff;
+        border-radius: 19.26px;
+        background: #199387;
+        color: #fff;
+        font-size: 66px;
+        font-weight: 600;
+        letter-spacing: 1.38px;
+    }
+
+    /* A sale ending in more than a day adds the days box: four boxes share the Figma width. */
+    [data-theme-variant='3'] .sq-fstack .sq-countdown:has(> :nth-child(4)) .sq-countdown-box {
+        width: 104px;
+        height: 100px;
+        font-size: 54px;
+    }
+
+    [data-theme-variant='3'] .sq-fstack-slide {
+        width: 851.5px !important;
+    }
+
+    [data-theme-variant='3'] .sq-fstack-group {
+        display: grid;
+        grid-template-columns: minmax(0, 320fr) minmax(0, 510.5fr);
+        gap: 21.5px;
+        height: 100%;
+    }
+
+    [data-theme-variant='3'] .sq-fstack-group > .sq-pc {
+        --sqt-k: 2;
+    }
+
+    [data-theme-variant='3'] .sq-fstack-list {
+        display: grid;
+        align-content: center;
+        gap: 14.32px;
+        --sqt-wr: 1;
+    }
+
+    [data-theme-variant='3'] .sq-fstack-more {
+        grid-column: 1 / -1;
+        display: flex;
+        justify-content: center;
+    }
+
+    [data-theme-variant='3'] .sq-fstack-more .sq-pill-btn {
+        width: 370px;
+        max-width: 100%;
+        height: 68px;
+        border-radius: 34px;
+        color: #199387;
+        font-size: 24px;
+        letter-spacing: 0.5px;
+    }
+
+    @media (max-width: 1023px) {
+        [data-theme-variant='3'] .sq-home .sq-flash-stack {
+            margin-top: 16px;
+            padding-block: 16px;
+            background-image: url('../../images/souqify/tech/flash-band-mobile.webp');
+        }
+
+        [data-theme-variant='3'] .sq-fstack {
+            grid-template-columns: minmax(0, 1fr);
+            justify-items: center;
+        }
+
+        [data-theme-variant='3'] .sq-fstack > .min-w-0 {
+            width: 100%;
+        }
+
+        [data-theme-variant='3'] .sq-fstack-head {
+            width: auto;
+            height: auto;
+        }
+
+        [data-theme-variant='3'] .sq-fstack-turn {
+            position: static;
+            width: auto;
+            height: auto;
+            transform: none;
+        }
+
+        [data-theme-variant='3'] .sq-fstack-title,
+        [data-theme-variant='3'] .sq-fstack-title-long,
+        [data-theme-variant='3'] .sq-fstack-title-longer {
+            max-width: calc(100vw - 32px);
+            font-size: 38.1px;
+        }
+
+        [data-theme-variant='3'] .sq-fstack .sq-countdown:has(> :nth-child(4)) .sq-countdown-box {
+            width: 46px;
+            height: 44px;
+            font-size: 24px;
+        }
+
+        [data-theme-variant='3'] .sq-fstack-timer,
+        [data-theme-variant='3'] .sq-fstack .sq-countdown {
+            gap: 3px;
+        }
+
+        [data-theme-variant='3'] .sq-fstack-timer .sq-flash-ends {
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        [data-theme-variant='3'] .sq-fstack .sq-countdown-box {
+            width: 46px;
+            height: 44px;
+            border-width: 1px;
+            border-radius: 7px;
+            font-size: 24px;
+            letter-spacing: 0.5px;
+        }
+
+        [data-theme-variant='3'] .sq-fstack-slide {
+            width: 476px !important;
+        }
+
+        [data-theme-variant='3'] .sq-fstack-group {
+            grid-template-columns: minmax(0, 178.7fr) minmax(0, 285fr);
+            gap: 12px;
+        }
+
+        [data-theme-variant='3'] .sq-fstack-group > .sq-pc {
+            --sqt-k: 1.117;
+        }
+
+        [data-theme-variant='3'] .sq-fstack-list {
+            gap: 8px;
+            --sqt-wr: 0.559;
+        }
+
+        [data-theme-variant='3'] .sq-fstack-more .sq-pill-btn {
+            width: 210px;
+            min-width: 0;
+            height: 38px;
+            font-size: 14px;
+        }
+    }
+
+    /* ---------- New In 1:82535 / Trending Now 1:82548 (m 1:78785 / 1:78795) ---------- */
+    [data-theme-variant='3'] .sq-home .sq-section:not(.sq-best, .sq-recommended) {
+        padding-block: 24px;
+    }
+
+    @media (min-width: 1024px) {
+        [data-theme-variant='3'] .sq-home .sq-section:has(.sq-pc-wide):not(.sq-best) {
+            --sqt-wr: 0.972;
+        }
+
+        [data-theme-variant='3'] .sq-home .sq-section:has(.sq-pc-wide):not(.sq-best) .swiper-slide {
+            width: 496.2px !important;
+        }
+
+        [data-theme-variant='3'] .sq-home .sq-section:has(.sq-pc-wide):not(.sq-best) .swiper-slide > .grid {
+            gap: 17.4px;
+        }
+    }
+
+    @media (max-width: 1023px) {
+        [data-theme-variant='3'] .sq-home .sq-section:not(.sq-best, .sq-recommended) {
+            margin-top: 16px;
+            padding-block: 12px;
+        }
+
+        [data-theme-variant='3'] .sq-home .sq-section:has(.sq-pc-wide):not(.sq-best) .swiper-slide {
+            width: 285.3px !important;
+        }
+
+        [data-theme-variant='3'] .sq-home .sq-section:has(.sq-pc-wide):not(.sq-best) .swiper-slide > .grid {
+            gap: 10px;
+        }
+    }
+
+    /* ---------- Shop by Category 1:82700 (m 1:78898): slanted tiles 200 / 203 / 258 ---------- */
+    [data-theme-variant='3'] .sq-home .sq-shop-slanted {
+        padding-block: 24px;
+        background: #fff;
+    }
+
+    [data-theme-variant='3'] .sq-shop-slanted .sq-shop-head {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 24px;
+    }
+
+    [data-theme-variant='3'] .sq-shop-slanted .sq-shop-title {
+        margin: 0;
+        color: #121212;
+        font-size: 40px;
+        font-weight: 800;
+        line-height: 1.5;
+        letter-spacing: 0.5px;
+    }
+
+    [data-theme-variant='3'] .sq-shop-slanted .sq-shop-slide {
+        width: 200px !important;
+    }
+
+    [data-theme-variant='3'] .sq-shop-slanted .sq-shop-slide:nth-child(3n + 2) {
+        width: 203px !important;
+    }
+
+    [data-theme-variant='3'] .sq-shop-slanted .sq-shop-slide:nth-child(3n) {
+        width: 258px !important;
+    }
+
+    [data-theme-variant='3'] .sq-shop-slanted .sq-shop-art {
+        aspect-ratio: auto;
+        height: 284px;
+        border-radius: 13.44px;
+        background: #f6f6f6;
+    }
+
+    /* The Figma triangle (rounded foot) at the bottom, the Figma mark turned 30° at its top end. */
+    [data-theme-variant='3'] .sq-shop-slanted .sq-shop-shape {
+        inset: auto 0 0;
+        height: 61.45%;
+        padding: 0;
+        clip-path: none;
+        background: url('../../images/souqify/tech/shop-triangle.svg') center / 100% 100% no-repeat;
+    }
+
+    [dir='rtl'] [data-theme-variant='3'] .sq-shop-slanted .sq-shop-shape {
+        clip-path: none;
+        transform: scaleX(-1);
+    }
+
+    [data-theme-variant='3'] .sq-shop-mark {
+        position: absolute;
+        inset-inline-end: 7px;
+        top: 21%;
+        width: 61.84px;
+        height: 61.84px;
+        background: url('../../images/souqify/tech/shop-mark.svg') center / contain no-repeat;
+        transform: rotate(30deg);
+        transition: transform var(--motion-slow) var(--ease-out);
+    }
+
+    [dir='rtl'] [data-theme-variant='3'] .sq-shop-mark {
+        inset-inline-end: auto;
+        inset-inline-start: 7px;
+    }
+
+    [data-theme-variant='3'] .sq-shop-slanted .sq-shop-item:hover .sq-shop-shape {
+        transform: none;
+    }
+
+    [dir='rtl'] [data-theme-variant='3'] .sq-shop-slanted .sq-shop-item:hover .sq-shop-shape {
+        transform: scaleX(-1);
+    }
+
+    [data-theme-variant='3'] .sq-shop-slanted .sq-shop-item:hover .sq-shop-mark {
+        transform: rotate(102deg);
+    }
+
+    [data-theme-variant='3'] .sq-shop-slanted .sq-shop-name {
+        inset-inline: 0;
+        bottom: 8.4px;
+        overflow: hidden;
+        padding-inline: 8px;
+        color: #fff;
+        font-size: 26.88px;
+        font-weight: 500;
+        line-height: 1.5;
+        letter-spacing: 0.84px;
+        text-align: center;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    [data-theme-variant='3'] .sq-shop-slanted .sq-outline-btn {
+        width: 304px;
+        height: 56px;
+        border-radius: 34px;
+        font-size: 20px;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+    }
+
+    @media (max-width: 1023px) {
+        [data-theme-variant='3'] .sq-home .sq-shop-slanted {
+            margin-top: 16px;
+            padding-block: 16px;
+        }
+
+        [data-theme-variant='3'] .sq-shop-slanted .sq-shop-head {
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        [data-theme-variant='3'] .sq-shop-slanted .sq-shop-title {
+            font-size: 18px;
+            font-weight: 500;
+            line-height: 1.25;
+        }
+
+        [data-theme-variant='3'] .sq-shop-slanted .sq-see-all {
+            color: #199387;
+            font-size: 12px;
+        }
+
+        [data-theme-variant='3'] .sq-shop-slanted .sq-shop-slide {
+            width: 98.5px !important;
+        }
+
+        [data-theme-variant='3'] .sq-shop-slanted .sq-shop-slide:nth-child(3n + 2) {
+            width: 100px !important;
+        }
+
+        [data-theme-variant='3'] .sq-shop-slanted .sq-shop-slide:nth-child(3n) {
+            width: 127px !important;
+        }
+
+        [data-theme-variant='3'] .sq-shop-slanted .sq-shop-art {
+            height: 139.9px;
+            border-radius: 6.6px;
+        }
+
+        [data-theme-variant='3'] .sq-shop-mark {
+            width: 30.4px;
+            height: 30.4px;
+            inset-inline-end: 3px;
+        }
+
+        [data-theme-variant='3'] .sq-shop-slanted .sq-shop-name {
+            bottom: 4px;
+            font-size: 13.2px;
+            letter-spacing: 0.4px;
+        }
+    }
+
+    /* ---------- Best Seller 1:82775 (m 1:78944) ---------- */
+    [data-theme-variant='3'] .sq-home .sq-best-rail {
+        padding-block: 24px;
+        background: #199387 url('../../images/souqify/tech/best-band.webp') center / cover no-repeat;
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-best-rail .sq-heading {
+        margin-bottom: 24px;
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-best-rail .sq-heading-title {
+        color: #fff;
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-best-rail .sq-pc {
+        --sqt-k: 1.6816;
+    }
+
+    @media (min-width: 1024px) {
+        [data-theme-variant='3'] .sq-home .sq-best-rail .sq-rail-slide {
+            width: 269px !important;
+        }
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-best-rail .sq-outline-btn {
+        width: 304px;
+        height: 56px;
+        border: 0;
+        border-radius: 34px;
+        background: #fff;
+        color: #199387;
+        font-size: 20px;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-best-rail .sq-outline-btn:hover {
+        background: #f1f1f1;
+    }
+
+    @media (max-width: 1023px) {
+        [data-theme-variant='3'] .sq-home .sq-best-rail {
+            margin-top: 16px;
+            padding-block: 18px;
+            background-image: url('../../images/souqify/tech/best-band-mobile.webp');
+        }
+
+        [data-theme-variant='3'] .sq-home .sq-best-rail .sq-heading {
+            margin-bottom: 12px;
+        }
+
+        [data-theme-variant='3'] .sq-home .sq-best-rail .sq-heading-title {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        [data-theme-variant='3'] .sq-home .sq-best-rail .sq-pc {
+            --sqt-k: 1;
+        }
+
+        [data-theme-variant='3'] .sq-home .sq-best-rail .sq-outline-btn {
+            width: 121px;
+            min-width: 0;
+            height: 38px;
+            padding-inline: 8px;
+            border: 1px solid #fff;
+            background: transparent;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        [data-theme-variant='3'] .sq-home .sq-best-rail .mt-6 {
+            margin-top: 12px;
+        }
+    }
+
+    /* ---------- Recommended For You 1:82730 (m 1:78915) ---------- */
+    @media (min-width: 1024px) {
+        [data-theme-variant='3'] .sq-home .sq-rec-grid {
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 24px 19px;
+        }
+    }
+
+    @media (max-width: 1023px) {
+        [data-theme-variant='3'] .sq-home .sq-recommended {
+            margin-top: 16px;
+        }
+
+        [data-theme-variant='3'] .sq-home .sq-rec-grid {
+            gap: 12px;
+        }
+
+        [data-theme-variant='3'] .sq-home .sq-recommended .sq-pc {
+            --sqt-k: 1.033;
+        }
+
+        [data-theme-variant='3'] .sq-home .sq-rec-fresh .sq-see-all {
+            color: #199387;
+        }
+    }
+
+    /* ---------- Phone section rhythm / headings ---------- */
+    @media (max-width: 1023px) {
+        [data-theme-variant='3'] .sq-home .sq-cats {
+            margin-top: 16px;
+        }
+
+        [data-theme-variant='3'] .sq-home .sq-heading-title {
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        [data-theme-variant='3'] .sq-home .sq-see-all {
+            color: #199387;
+            font-size: 12px;
+        }
+
+        [data-theme-variant='3'] .sq-home .sq-heading {
+            margin-bottom: 12px;
+        }
+    }
+
+    /* ---------- Footer 1:82289 (= Figma footer 1:72775): no about line, Figma bar colours ---------- */
+    .sf-page[data-theme-variant='3'] .sq-footer-about {
+        display: none;
+    }
+
+    .sf-page[data-theme-variant='3'] .sq-footer {
+        background: #3b3b3b;
+    }
+
+    .sf-page[data-theme-variant='3'] .sq-footer-bar {
+        background: #5b5b5b;
+    }
+
+    .sf-page[data-theme-variant='3'] .sq-footer-bottom {
+        background: #242424;
+    }
+
+    /* Desktop: logo, "Connect with", socials and "We accept" stacked at the start; the three link
+       columns (220 each over 802) at the end, 181 apart (1:72776). */
+    @media (min-width: 1024px) {
+        .sf-page[data-theme-variant='3'] .sq-footer-main {
+            grid-template-columns: minmax(0, 258px) minmax(0, 802px);
+            justify-content: end;
+            gap: 32px 181px;
+            padding-block: 46px 48px;
+            padding-inline: 32px 0;
+        }
+
+        .sf-page[data-theme-variant='3'] .sq-footer-main > :nth-child(2) {
+            grid-row: 1 / span 2;
+            justify-content: space-between;
+        }
+
+        .sf-page[data-theme-variant='3'] .sq-footer-main > :nth-child(2) > div {
+            width: 220px;
+            gap: 26px;
+        }
+
+        .sf-page[data-theme-variant='3'] .sq-footer-main > :nth-child(3) {
+            grid-column: 1 !important;
+            grid-row: 2;
+        }
+
+        .sf-page[data-theme-variant='3'] .sq-footer-main > :nth-child(2) ul {
+            gap: 16px;
+        }
+    }
+
+    .sf-page[data-theme-variant='3'] .sq-footer-link {
+        color: #f2f2f2;
+        font-size: 14px;
+        letter-spacing: 0.5px;
+    }
+}

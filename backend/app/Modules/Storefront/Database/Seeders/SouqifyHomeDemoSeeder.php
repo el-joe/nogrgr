@@ -145,8 +145,8 @@ class SouqifyHomeDemoSeeder extends Seeder
 
     /**
      * A store on Souqify Tech (souqify-3) gets the Figma Tech hero (full width, 1440 x 581 + 750 x
-     * 370 phone crop; the dark scrim is the theme's) as its first slide; the Market demo slide
-     * moves behind it.
+     * 370 phone crop; the dark scrim is the theme's) as its first slide; the Market / Fresh demo
+     * slides move behind it.
      */
     private function techHero(): void
     {
@@ -161,7 +161,7 @@ class SouqifyHomeDemoSeeder extends Seeder
         $image = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::TECH_HERO.'.webp'));
         $mobile = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::TECH_HERO.'-mobile.webp'));
 
-        StoreBanner::query()->where('image_path', BannerImageStore::DIRECTORY.'/'.self::HERO.'.webp')->where('sort_order', 0)->update(['sort_order' => 1]);
+        StoreBanner::query()->whereIn('image_path', [BannerImageStore::DIRECTORY.'/'.self::HERO.'.webp', BannerImageStore::DIRECTORY.'/'.self::FRESH_HERO.'.webp'])->where('sort_order', 0)->update(['sort_order' => 1]);
         StoreBanner::query()->create([
             'placement' => BannerPlacement::HomeHero,
             'title' => ['en' => 'Explore New Products', 'ar' => 'اكتشف منتجات جديدة'],

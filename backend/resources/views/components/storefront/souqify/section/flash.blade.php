@@ -75,7 +75,7 @@
             <div class="sq-hwrap sq-fstack">
                 <div class="sq-fstack-head" data-reveal="fade">
                     <div class="sq-fstack-turn">
-                        <h2 id="sq-flash-title" class="sq-fstack-title">{{ $title }}</h2>
+                        <h2 id="sq-flash-title" @class(['sq-fstack-title', 'sq-fstack-title-long' => mb_strlen($title) > 10, 'sq-fstack-title-longer' => mb_strlen($title) > 14])>{{ $title }}</h2>
                         <div class="sq-fstack-timer">
                             <span class="sq-flash-ends">{{ __st('souqify.flash.ends_in') }}</span>
                             <x-sf::souqify.countdown :ends-at="$sale->endsAt" />
