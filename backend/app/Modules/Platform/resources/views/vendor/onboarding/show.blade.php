@@ -1,10 +1,13 @@
 {{--
     Vendor onboarding (VEN-007 / 007a / 007b), Vendor Panel (new screens) 82:100227:
-    "Welcome, {name}", tabs Tour | Setup checklist, the 8-step checklist with status
-    chips, the setup progress widget (VEN-008) and the product tour card.
+    "Welcome, {name}", tabs Tour | Setup checklist, the setup checklist (decision #159,
+    SetupStep order) with status chips and per-step actions, hide / show the dashboard
+    checklist, the setup progress widget (VEN-008) and the product tour card.
 --}}
+@use('App\Modules\Platform\Enums\SetupStep')
 @php
     /** @var \App\Modules\Platform\DTOs\SetupProgressData $progress */
+    $canReviewPages = $staff->can('store.pages.manage');
     $firstName = \Illuminate\Support\Str::before(trim((string) $staff->name), ' ') ?: $staff->name;
     $tabs = [
         'tour' => ['label' => __('platform::onboarding.tabs.tour'), 'href' => vendor_route('onboarding', ['tab' => 'tour'])],
@@ -39,12 +42,28 @@
     <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_350px]">
         @if ($tab === 'checklist')
             <section class="rounded-card border border-line bg-surface p-5 shadow-card" aria-labelledby="checklist-title" data-reveal="fade-up">
-                <header class="flex items-center justify-between gap-3">
+                <header class="flex flex-wrap items-center justify-between gap-3">
                     <h2 id="checklist-title" class="text-base font-semibold text-ink">{{ __('platform::onboarding.tabs.checklist') }}</h2>
-                    <span class="inline-flex h-6 items-center gap-1.5 rounded-full bg-primary-subtle px-2.5 text-xs font-medium text-ink-brand" dir="ltr">
-                        <span class="size-1.5 rounded-full bg-primary" aria-hidden="true"></span>{{ __('platform::onboarding.of', ['done' => $progress->completed, 'total' => $progress->total]) }}
-                    </span>
+                    <div class="flex flex-wrap items-center gap-3">
+                        @unless ($progress->provisioning || $progress->isComplete())
+                            <form method="POST" action="{{ vendor_route($checklistHidden ? 'onboarding.checklist.show' : 'onboarding.checklist.hide') }}">
+                                @csrf
+                                <button type="submit" class="text-xs font-medium text-ink-secondary hover:text-ink hover:underline" data-setup-toggle="{{ $checklistHidden ? 'show' : 'hide' }}">{{ $checklistHidden ? __('platform::onboarding.checklist.show') : __('platform::onboarding.checklist.hide') }}</button>
+                            </form>
+                        @endunless
+                        <span class="inline-flex h-6 items-center gap-1.5 rounded-full bg-primary-subtle px-2.5 text-xs font-medium text-ink-brand" dir="ltr">
+                            <span class="size-1.5 rounded-full bg-primary" aria-hidden="true"></span>{{ __('platform::onboarding.of', ['done' => $progress->completed, 'total' => $progress->total]) }} · {{ $progress->percent() }}%
+                        </span>
+                    </div>
                 </header>
+                @if ($progress->provisioning)
+                    <p class="mt-4 flex items-start gap-2 rounded-control bg-info-bg px-4 py-3 text-[13px] text-ink" role="status">
+                        <x-ui::spinner :size="16" class="mt-0.5 shrink-0 text-info" />
+                        <span><span class="font-semibold">{{ __('platform::onboarding.provisioning.title') }}</span> {{ __('platform::onboarding.provisioning.body') }}</span>
+                    </p>
+                @elseif ($checklistHidden)
+                    <p class="mt-4 text-[13px] text-ink-secondary">{{ __('platform::onboarding.checklist.hidden_note') }}</p>
+                @endif
 
                 <ol class="mt-4 grid" data-reveal-stagger>
                     @foreach ($progress->steps as $item)
@@ -61,24 +80,31 @@
                                     @endif
                                 </p>
                                 <p class="truncate text-xs text-ink-secondary">{{ $item->detail }}</p>
-                                @if ($item->availableAfter && ! $item->state->isComplete())
-                                    <p class="mt-1 text-xs text-ink-muted">{{ $item->availableAfter }}</p>
-                                @endif
                             </div>
                             <div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
-                                @if ($item->step === \App\Modules\Platform\Enums\SetupStep::Logo && $canUploadLogo)
+                                @if ($item->step === SetupStep::Logo && $canUploadLogo)
                                     <x-ui::button size="sm" :variant="$item->state->isComplete() ? 'secondary' : 'primary'" data-overlay-open="logo-modal">{{ $item->state->isComplete() ? __('platform::onboarding.logo.replace') : __('platform::onboarding.logo.upload') }}</x-ui::button>
-                                @elseif ($item->step === \App\Modules\Platform\Enums\SetupStep::PaymentReadiness && $canManage && ! $item->state->isComplete())
+                                @elseif ($item->step === SetupStep::PaymentReadiness && $canManage && ! $item->state->isComplete())
+                                    @if ($item->url && ! $progress->provisioning)
+                                        <x-ui::button size="sm" variant="secondary" :href="$item->url">{{ __('platform::onboarding.steps.payment_readiness.action') }}</x-ui::button>
+                                    @endif
                                     <form method="POST" action="{{ vendor_route('onboarding.payment-readiness.skip') }}">
                                         @csrf
                                         <button type="submit" class="inline-flex h-6 items-center gap-1.5 rounded-full bg-warning-bg px-2.5 text-xs font-medium text-warning hover:underline">
                                             <span class="size-1.5 rounded-full bg-current" aria-hidden="true"></span>{{ __('platform::onboarding.payment.skip') }}
                                         </button>
                                     </form>
-                                @elseif ($item->step === \App\Modules\Platform\Enums\SetupStep::Tour && ! $item->state->isComplete())
+                                @elseif ($item->step === SetupStep::Tour && ! $item->state->isComplete())
                                     <x-ui::button size="sm" variant="secondary" :href="vendor_route('onboarding', ['tab' => 'tour'])">{{ __('platform::onboarding.tour.start') }}</x-ui::button>
+                                @elseif ($item->step === SetupStep::Pages && $canReviewPages && ! $item->state->isComplete() && ! $progress->provisioning)
+                                    <form method="POST" action="{{ vendor_route('onboarding.pages-reviewed') }}">
+                                        @csrf
+                                        <x-ui::button type="submit" size="sm" variant="secondary">{{ __('platform::onboarding.pages.mark') }}</x-ui::button>
+                                    </form>
+                                @elseif ($item->url && ! $item->state->isComplete() && ! ($progress->provisioning && $item->step->needsStoreDatabase()))
+                                    <x-ui::button size="sm" variant="secondary" :href="$item->url">{{ __('platform::onboarding.steps.'.$item->step->value.'.action') }}</x-ui::button>
                                 @endif
-                                @unless ($item->step === \App\Modules\Platform\Enums\SetupStep::PaymentReadiness && $canManage && ! $item->state->isComplete())
+                                @unless ($item->step === SetupStep::PaymentReadiness && $canManage && ! $item->state->isComplete())
                                     <span class="inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium {{ $chip[$item->state->value] }}">
                                         <span class="size-1.5 rounded-full bg-current" aria-hidden="true"></span>{{ $item->state->label() }}
                                     </span>

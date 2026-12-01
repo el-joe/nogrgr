@@ -14,6 +14,8 @@
             @endif
         </x-ui::page-header>
 
+        <x-vendor::setup-banner :step="\App\Modules\Platform\Enums\SetupStep::PaymentReadiness" />
+
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <x-ui::kpi-card :label="__('commerce::vendor_orders.kpi.orders')" :value="number_format($stats['orders'])" icon="box" :comparison="__('commerce::vendor_orders.kpi.orders_hint')" />
             <x-ui::kpi-card :label="__('commerce::vendor_orders.kpi.paid')" :value="number_format($stats['paid'])" icon="check-circle" :comparison="__('commerce::vendor_orders.kpi.paid_hint')" />

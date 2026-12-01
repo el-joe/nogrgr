@@ -21,6 +21,8 @@
 <x-vendor::layout :title="__('catalog::vendor.products.title')" page="vendor-catalog">
     @include('catalog::vendor.partials._welcome', ['actions' => $actions])
 
+    <x-vendor::setup-banner :step="\App\Modules\Platform\Enums\SetupStep::Theme" class="mt-4" />
+
     <div class="flex flex-wrap items-center justify-between gap-4">
         @include('catalog::vendor.partials._tabs', ['active' => 'products'])
         @if ($newCount > 0 && $canManage)

@@ -6,9 +6,21 @@
 --}}
 <x-vendor::layout :title="__('content::store_pages.title')" page="vendor-store-pages">
     <div class="grid gap-6">
+        @if ($canManage && ! $pagesReviewed)
+            <p class="flex items-start gap-2 rounded-control bg-info-bg px-4 py-3 text-[13px] text-ink" role="status" data-pages-review-hint>
+                <x-ui::icon name="info" :size="16" class="mt-0.5 shrink-0 text-info" />
+                <span>{{ __('platform::onboarding.pages.hint') }}</span>
+            </p>
+        @endif
         <x-ui::page-header :title="__('content::store_pages.title')" :subtitle="__('content::store_pages.subtitle')" :breadcrumbs="[__('content::store_pages.crumb') => null, __('content::store_pages.title') => null]">
             @if ($canManage)
                 <x-slot:actions>
+                    @unless ($pagesReviewed)
+                        <form method="POST" action="{{ vendor_route('onboarding.pages-reviewed') }}">
+                            @csrf
+                            <x-ui::button type="submit" variant="secondary" icon="check">{{ __('platform::onboarding.pages.mark') }}</x-ui::button>
+                        </form>
+                    @endunless
                     <x-ui::button icon="plus" :href="vendor_route('store.pages.create')">{{ __('content::store_pages.add') }}</x-ui::button>
                 </x-slot:actions>
             @endif

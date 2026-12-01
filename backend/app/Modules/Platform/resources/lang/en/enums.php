@@ -124,12 +124,16 @@ return [
     'setup_step' => [
         'store_details' => 'Store details',
         'countries_languages' => 'Countries & languages',
-        'theme' => 'Theme',
+        'categories' => 'Categories',
         'import_products' => 'Import products',
+        'theme' => 'Theme',
         'logo' => 'Upload your logo',
-        'payment_readiness' => 'Payment readiness',
+        'payment_readiness' => 'Payment gateway',
+        'compliance' => 'Compliance info',
+        'pages' => 'Review default pages',
         'domain' => 'Connect a domain',
         'tour' => 'Panel tour',
+        'launch' => 'Launch your store',
     ],
     'maintenance_scope' => [
         'platform' => 'Full platform',

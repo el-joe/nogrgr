@@ -5,6 +5,7 @@ namespace App\Modules\Storefront\Http\Controllers\Vendor;
 use App\Modules\Catalog\Support\CatalogLocales;
 use App\Modules\Identity\Models\VendorStaff;
 use App\Modules\Platform\Models\Tenant;
+use App\Modules\Platform\Services\OnboardingService;
 use App\Modules\Platform\Services\StoreSettingsService;
 use App\Modules\Storefront\DataTables\VendorStorePagesDataTable;
 use App\Modules\Storefront\Enums\StorePageType;
@@ -22,13 +23,15 @@ use Illuminate\Http\Request;
  * Vendor › Your store › Pages (VEN-033 / 033a, Figma Vendor Panel 85:106165): the store's
  * CMS pages (system pages seeded per store + its own), publish / footer switches, delete
  * (custom pages only), create / edit with a language tab per store language (title, slug,
- * rich-text body, meta description). Tenant context (store_pages).
+ * rich-text body, meta description). Tenant context (store_pages). The first save, or
+ * "Mark reviewed" on the list, completes the setup checklist "Pages" step (decision #159).
  */
 class StorePageController extends Controller
 {
     public function __construct(
         private readonly StorePageService $pages,
         private readonly CatalogLocales $locales,
+        private readonly OnboardingService $onboarding,
     ) {}
 
     public function index(Request $request): View
@@ -37,6 +40,7 @@ class StorePageController extends Controller
             'canManage' => $this->canManage($request),
             'statuses' => ['published' => __('content::store_pages.status.published'), 'draft' => __('content::store_pages.status.draft')],
             'types' => StorePageType::options(),
+            'pagesReviewed' => $this->onboarding->pagesReviewed(),
         ]);
     }
 
@@ -53,6 +57,7 @@ class StorePageController extends Controller
     public function store(StorePageRequest $request): JsonResponse
     {
         $page = $this->pages->create($request->toData());
+        $this->onboarding->markPagesReviewed();
 
         return JsonResponder::created(__('content::store_pages.created', ['title' => (string) $page->title]), redirect: vendor_route('store.pages.edit', ['page' => $page->id]));
     }
@@ -65,6 +70,7 @@ class StorePageController extends Controller
     public function update(StorePageRequest $request, int $page): JsonResponse
     {
         $row = $this->pages->update($this->pages->find($page), $request->toData());
+        $this->onboarding->markPagesReviewed();
 
         return JsonResponder::success(__('content::store_pages.updated', ['title' => (string) $row->title]), ['slug' => $row->slug]);
     }

@@ -124,12 +124,16 @@ return [
     'setup_step' => [
         'store_details' => 'بيانات المتجر',
         'countries_languages' => 'الدول واللغات',
-        'theme' => 'القالب',
+        'categories' => 'الأقسام',
         'import_products' => 'استيراد المنتجات',
+        'theme' => 'القالب',
         'logo' => 'رفع الشعار',
-        'payment_readiness' => 'جاهزية الدفع',
+        'payment_readiness' => 'بوابة الدفع',
+        'compliance' => 'بيانات الامتثال',
+        'pages' => 'مراجعة الصفحات الافتراضية',
         'domain' => 'ربط نطاق',
         'tour' => 'جولة اللوحة',
+        'launch' => 'إطلاق المتجر',
     ],
     'maintenance_scope' => [
         'platform' => 'المنصة بالكامل',

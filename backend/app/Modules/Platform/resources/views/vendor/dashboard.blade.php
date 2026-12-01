@@ -91,8 +91,10 @@
         @include('platform::vendor.dashboard._performance')
     @endif
 
-    <div class="grid items-start gap-6 lg:grid-cols-[350px_minmax(0,1fr)]">
-        <x-vendor::setup-progress :progress="$progress" />
+    <div @class(['grid items-start gap-6', 'lg:grid-cols-[350px_minmax(0,1fr)]' => $showChecklist])>
+        @if ($showChecklist)
+            <x-vendor::setup-progress :progress="$progress" hideable />
+        @endif
 
         <section class="rounded-card border border-line bg-surface p-5 shadow-card" aria-labelledby="store-status-title" data-reveal="fade-up">
             <h2 id="store-status-title" class="text-base font-semibold text-ink">{{ __('platform::dashboard_vendor.status.title') }}</h2>
