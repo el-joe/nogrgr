@@ -11,6 +11,7 @@
         'list' => route('storefront.account.addresses.list'),
         'store' => route('storefront.account.addresses.store'),
         'update' => route('storefront.account.addresses.update', ['address' => '__ID__']),
+        'destroy' => route('storefront.account.addresses.destroy', ['address' => '__ID__']),
         'cities' => route('storefront.geo.cities', ['country' => '__COUNTRY__']),
         'reverse' => route('storefront.geo.reverse'),
         'ip' => route('storefront.geo.ip'),

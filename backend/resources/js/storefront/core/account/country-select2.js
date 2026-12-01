@@ -38,8 +38,12 @@ export function initCountrySelect2(root = document) {
             templateSelection: option,
             language: { noResults: () => wrapper.dataset.emptyText ?? '' },
         });
-        const open = () => wrapper.querySelector('.select2-search__field')?.setAttribute('aria-label', wrapper.dataset.searchText ?? '');
-        $select.on('select2:open', open);
+        $select.on('select2:open', () => {
+            const search = wrapper.querySelector('.select2-search__field');
+            search?.setAttribute('aria-label', wrapper.dataset.searchText ?? '');
+            /* jQuery 3.6+ no longer focuses it by itself. */
+            requestAnimationFrame(() => search?.focus());
+        });
         $select.on('select2:select select2:clear', () => select.dispatchEvent(new Event('change', { bubbles: true })));
         select.addEventListener('sf:country-set', () => $select.trigger('change.select2'));
     });

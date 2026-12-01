@@ -439,7 +439,7 @@
 .sqc-name {
     display: block;
     overflow: hidden;
-    padding-inline-end: 80px;
+    padding-right: 96px;
     font-size: 14px;
     font-weight: 500;
     letter-spacing: 0.5px;
@@ -448,7 +448,25 @@
     color: #242424;
 }
 
+/* Physical sides: the name is dir="auto", the price sits at the page's end. */
+[dir='rtl'] .sqc-name {
+    padding-right: 0;
+    padding-left: 96px;
+    text-align: right;
+}
+
+[dir='rtl'] .sqc-variant {
+    padding-right: 0;
+    padding-left: 96px;
+    text-align: right;
+}
+
+[dir='rtl'] .sqc-option-body > * {
+    text-align: right;
+}
+
 .sqc-variant {
+    padding-right: 96px;
     font-size: 12px;
     color: #8f8f8f;
 }
@@ -834,7 +852,12 @@
     }
 
     .sqc-page {
-        padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: 24px;
+    }
+
+    /* The fixed pay bar never covers the end of the footer. */
+    body:has(.sqc) footer {
+        padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
     }
 }
 
@@ -1051,14 +1074,17 @@
         padding-top: 8px;
     }
 
-    .sqc-name {
+    .sqc-name,
+    [dir='rtl'] .sqc-name {
         padding: 0;
         font-size: 18px;
         letter-spacing: 0;
         color: #121212;
     }
 
-    .sqc-variant {
+    .sqc-variant,
+    [dir='rtl'] .sqc-variant {
+        padding: 0;
         font-size: 14px;
         letter-spacing: 0.5px;
         color: #747474;
