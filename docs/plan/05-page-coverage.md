@@ -471,7 +471,9 @@
 | SF-ELO-005 | Home — Elora v5 (Theme #4) | `store.home` | | tenant.home (elora home-v5, breeze/*; no badge shelves) | 1:28050, m 1:25467 | P7 | done — decision #145 |
 | SF-ELO-006 | Home — Elora v6 (Theme #5) | `store.home` | | tenant.home (elora home-v6) | 1:28992, m 1:25994 | P7 | done |
 | SF-SQF-001 | Home — Souqify v1 (base) | `store.home` | flash countdown, deals | tenant.home (souqify home) | 1:72835, m 1:77852 | P7 | done |
-| SF-SQF-002 | Home — Souqify v2 (Theme #1) | `store.home` | | tenant.home (souqify home-v2) | 1:81585, m 1:78202 | P7 | done |
+| SF-SQF-002 | Home — Souqify v2 (Theme #1) | `store.home` | | tenant.home (souqify home-v2) | 1:81585, m 1:78202 | P7 | done — Souqify Fresh Figma pass (#157): Figma sections only, in order; full-bleed hero 1/2/3 banners (static split from lg, phone swiper under the search pill); Figma feature icons; categories cutout; New In / Best Seller wide cards (square photos, summary, delivered by); Recommended For You (scroll-paged, skeleton, retry, empty state); Figma footer layout |
+| SF-SQF-002a | ↳ Souqify Fresh hero with 1 / 2 / 3 banners | `store.home` | home.hero + home.side | tenant.home (souqify hero fresh) | 1:81587, m 1:78203; 285:23975 / 285:24066 (Market split) | P7 | done (#157) |
+| SF-SQF-002b | ↳ Souqify Fresh Recommended For You: loading / error / empty | `store.home` | home.tab | tenant.home.tab | 1:82242, m 1:78569 | P7 | done (#157) |
 | SF-SQF-003 | Home — Souqify v3 (Theme #2) | `store.home` | | tenant.home (souqify home-v3) | 1:82288, m 1:78599 | P7 | done |
 | SF-SQF-004 | Home — Souqify v4 (Theme #3) | `store.home` | | tenant.home (souqify home-v4) | 1:82796, m 1:78957 | P7 | done |
 | SF-SQF-005 | Home — Souqify v5 (Theme #4) | `store.home` | | tenant.home (souqify home-v5) | 1:83157, m 1:79266 | P7 | done |
