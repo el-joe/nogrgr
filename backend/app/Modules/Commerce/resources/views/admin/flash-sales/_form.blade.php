@@ -45,7 +45,7 @@
                 <x-ui::select name="tenant_ids" multiple :label="__('commerce::flash_sales.fields.selected_stores')" :options="$stores" :selected="array_keys($stores)" :ajax-url="$editable ? route('admin.promotions.flash-sales.stores') : null" :placeholder="__('commerce::flash_sales.fields.search_stores')" />
             </div>
         </div>
-        <x-ui::image-upload name="banner[]" :label="__('commerce::flash_sales.fields.banner')" :images="$banner ? [['id' => 'banner', 'url' => $banner, 'alt' => (string) $sale->title]] : []" :max="1" accept="image/png,image/jpeg,image/webp" :helper="__('commerce::flash_sales.fields.banner_help')" />
+        <x-ui::image-upload name="banner[]" :label="__('commerce::flash_sales.fields.banner')" :images="$banner ? [['id' => 'banner', 'url' => $banner, 'alt' => (string) $sale->title]] : []" :max="1" accept="image/png,image/jpeg,image/webp,image/avif" :helper="__('commerce::flash_sales.fields.banner_help')" />
         <x-ui::switch name="is_active" :label="__('commerce::flash_sales.fields.active')" :checked="(bool) $sale->is_active" />
     </fieldset>
 </form>

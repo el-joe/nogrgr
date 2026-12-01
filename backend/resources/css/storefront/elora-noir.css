@@ -1036,7 +1036,7 @@ span.noir-cat-img,
     inset: 0;
     pointer-events: none;
     /* Raster wave texture exported from node 1:27108 (736 x 920), 21% over the gold, multiplied. */
-    background: url('../../images/elora/noir/new-in-texture.webp') center bottom / cover no-repeat;
+    background: url('../../images/elora/noir/new-in-texture.avif') center bottom / cover no-repeat;
     mix-blend-mode: multiply;
     opacity: 0.21;
 }

@@ -1,4 +1,4 @@
-@php $sources = $post->coverSources(); @endphp
+@php $sources = $post->coverSources('card'); @endphp
 <div class="flex min-w-0 items-center gap-3">
     @if ($sources['src'])
         <img src="{{ $sources['webp'] ?? $sources['src'] }}" alt="" class="h-10 w-16 shrink-0 rounded-chip object-contain bg-media" loading="lazy">

@@ -13,7 +13,7 @@
 @php
     $placements = \App\Modules\Catalog\Enums\MarketPlacement::cases();
     $storeProductId = $markets->first()?->store_product_id;
-    $image = $product->primaryImageUrl() ?? $product->media->first()?->url();
+    $image = $product->primaryImageUrl('card') ?? $product->media->first()?->url();
 @endphp
 <div class="vnd-markets grid gap-6" data-markets data-modal-title="{{ __('catalog::vendor.opportunities.markets_title') }}" data-modal-subtitle="{{ __('catalog::vendor.opportunities.markets_subtitle') }}">
     @if ($countries->isEmpty())

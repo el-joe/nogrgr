@@ -6,6 +6,7 @@ use App\Modules\Content\Repositories\Contracts\BlogCategoryRepositoryContract;
 use App\Modules\Content\Repositories\Contracts\BlogPostRepositoryContract;
 use App\Modules\Content\Support\CentralSeo;
 use App\Shared\Http\Controller;
+use App\Shared\Media\ImageVariant;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -56,7 +57,7 @@ class BlogController extends Controller
 
         $url = $post->url();
         $cover = $post->coverSources();
-        $image = $cover['webp'] ?? $cover['src'];
+        $image = ImageVariant::shareable($cover['webp'] ?? $cover['src']);
         $description = $post->meta_description ?: ($post->excerpt ?: (string) $post->body);
 
         $article = array_filter([

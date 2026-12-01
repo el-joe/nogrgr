@@ -22,9 +22,9 @@
 <aside id="app-sidebar" class="ui-sidebar vnd-sidebar" data-sidebar-root data-nav-multi aria-label="{{ __('ui.sidebar.label') }}">
     <div class="ui-sidebar-head vnd-sidebar-head">
         <a @if ($homeUrl) href="{{ $homeUrl }}" @endif class="vnd-logo" dir="ltr" aria-label="{{ __('ui.sidebar.home') }}">
-            <img src="{{ $brand('mark.webp') }}" alt="" width="39" height="40" class="vnd-logo-mark">
-            <img src="{{ $brand('wordmark.webp') }}" alt="Nogrgr" width="105" height="24" class="ui-sidebar-wordmark vnd-logo-word dark:hidden">
-            <img src="{{ $brand('wordmark-dark.webp') }}" alt="Nogrgr" width="105" height="24" class="ui-sidebar-wordmark vnd-logo-word hidden dark:block">
+            <img src="{{ $brand('mark.avif') }}" alt="" width="39" height="40" class="vnd-logo-mark">
+            <img src="{{ $brand('wordmark.avif') }}" alt="Nogrgr" width="105" height="24" class="ui-sidebar-wordmark vnd-logo-word dark:hidden">
+            <img src="{{ $brand('wordmark-dark.avif') }}" alt="Nogrgr" width="105" height="24" class="ui-sidebar-wordmark vnd-logo-word hidden dark:block">
         </a>
         <button type="button" data-sidebar-toggle class="vnd-square vnd-drawer-close ms-auto lg:hidden" aria-controls="app-sidebar" aria-label="{{ __('ui.sidebar.close_menu') }}" title="{{ __('ui.sidebar.close_menu') }}">
             <x-ui::icon name="x" :size="20" />

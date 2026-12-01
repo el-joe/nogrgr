@@ -35,7 +35,7 @@
         </div>
         <x-ui::daterange name="dates" :label="__('commerce::flash_sales.fields.dates')" :from="$sale->starts_at?->toDateString()" :to="$sale->ends_at?->toDateString()" required />
         <x-ui::select name="products" multiple :label="__('commerce::flash_sales.fields.products')" :options="$products" :selected="array_keys($products)" :ajax-url="$editable ? vendor_route('marketing.flash-sales.products.search') : null" :placeholder="__('commerce::vendor_promotions.flash_sales.search_products')" :helper="__('commerce::vendor_promotions.flash_sales.products_help')" required />
-        <x-ui::image-upload name="banner[]" :label="__('commerce::flash_sales.fields.banner')" :images="$banner ? [['id' => 'banner', 'url' => $banner, 'alt' => (string) $sale->title]] : []" :max="1" accept="image/png,image/jpeg,image/webp" :helper="__('commerce::flash_sales.fields.banner_help')" />
+        <x-ui::image-upload name="banner[]" :label="__('commerce::flash_sales.fields.banner')" :images="$banner ? [['id' => 'banner', 'url' => $banner, 'alt' => (string) $sale->title]] : []" :max="1" accept="image/png,image/jpeg,image/webp,image/avif" :helper="__('commerce::flash_sales.fields.banner_help')" />
         <x-ui::switch name="is_active" :label="__('commerce::flash_sales.fields.active')" :checked="(bool) $sale->is_active" />
     </fieldset>
 </form>

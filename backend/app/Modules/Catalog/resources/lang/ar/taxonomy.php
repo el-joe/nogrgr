@@ -21,7 +21,7 @@ return [
         'featured' => 'مميز',
         'image' => 'الصورة الرئيسية',
         'image_hint' => 'تظهر على بطاقة القسم وصفحة القسم.',
-        'image_formats' => 'JPG أو PNG أو WEBP · بحد أقصى 10 ميغابايت.',
+        'image_formats' => 'JPG أو PNG أو WEBP أو AVIF · بحد أقصى 10 ميغابايت.',
         'remove_image' => 'إزالة الصورة الحالية',
         'products' => 'المنتجات',
         'category' => 'القسم',

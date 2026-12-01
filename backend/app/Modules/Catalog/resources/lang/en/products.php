@@ -72,7 +72,7 @@ return [
         'factory_placeholder' => 'e.g. FAC-023 or Shenzhen Co.',
         'is_taxable' => 'Taxable',
         'primary_image' => 'Primary image',
-        'primary_image_help' => 'Shown on product cards and lists. JPG/PNG/WebP, min 300×300, max 4 MB.',
+        'primary_image_help' => 'Shown on product cards and lists. JPG/PNG/WebP/AVIF, min 300×300, max 4 MB.',
         'base_price' => 'Base price (USD)',
         'base_price_help' => 'What vendors pay per unit (cost basis) when there is no promotional price.',
         'sale_price' => 'Promotional price (USD)',
@@ -108,7 +108,7 @@ return [
         'variants' => 'Variants',
         'images' => 'Images & videos',
         'media_file' => 'Gallery file',
-        'gallery_help' => 'Images: JPG/PNG/WebP, min 300×300, max 4 MB. Videos: MP4/WebM/MOV, max :mb MB. Up to 12 items, shown after the primary image. Drag to reorder.',
+        'gallery_help' => 'Images: JPG/PNG/WebP/AVIF, min 300×300, max 4 MB. Videos: MP4/WebM/MOV, max :mb MB. Up to 12 items, shown after the primary image. Drag to reorder.',
     ],
     'categories' => [
         'empty' => 'No category yet. Pick one below.',
@@ -118,7 +118,7 @@ return [
         'add_category' => 'Add category',
     ],
     'media_not_saved' => 'The file “:name” could not be saved to storage. Check that the storage folder is writable and try again.',
-    'media_state' => '{0} No images yet.|[1,*] :count images · :done converted to WebP/AVIF · :pending in progress · :failed failed',
+    'media_state' => '{0} No images yet.|[1,*] :count images · :done optimized to AVIF · :pending in progress · :failed failed',
     'variants' => [
         'add_attribute' => 'Add attribute',
         'choose_attribute' => 'Choose an attribute',

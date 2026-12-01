@@ -19,6 +19,8 @@ final readonly class StoreProductView
      * @param  list<int>  $badgeIds
      * @param  list<StoreVariantView>  $variants  active central variants (empty for own products / simple products)
      * @param  list<array{type: string, url: string, poster: string|null}>  $media  whole gallery in order: images + videos (#114)
+     * @param  list<string>  $cardImageUrls  same order as $imageUrls, the 600 px `card` copies (product cards / rails)
+     * @param  list<string>  $thumbImageUrls  same order as $imageUrls, the 240 px `thumb` copies (panel lists)
      */
     public function __construct(
         public StoreProduct $product,
@@ -37,6 +39,8 @@ final readonly class StoreProductView
         public array $variants,
         public bool $available,
         public array $media = [],
+        public array $cardImageUrls = [],
+        public array $thumbImageUrls = [],
     ) {}
 
     /**
@@ -59,9 +63,29 @@ final readonly class StoreProductView
         return $this->product->isOwn();
     }
 
+    /**
+     * Main file of the primary image (product page / gallery).
+     */
     public function primaryImageUrl(): ?string
     {
         return $this->imageUrls[0] ?? null;
+    }
+
+    /**
+     * 600 px copy of the image at `$index` for product cards and rails (falls back to
+     * the main file when no sized copy is known).
+     */
+    public function cardImageUrl(int $index = 0): ?string
+    {
+        return $this->cardImageUrls[$index] ?? $this->imageUrls[$index] ?? null;
+    }
+
+    /**
+     * 240 px copy of the primary image for panel lists / DataTables.
+     */
+    public function thumbImageUrl(): ?string
+    {
+        return $this->thumbImageUrls[0] ?? $this->imageUrls[0] ?? null;
     }
 
     /**

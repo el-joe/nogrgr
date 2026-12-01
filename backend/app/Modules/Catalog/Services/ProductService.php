@@ -14,7 +14,6 @@ use App\Modules\Catalog\Enums\RecordStatus;
 use App\Modules\Catalog\Events\ProductCreated;
 use App\Modules\Catalog\Events\ProductOfferedToStores;
 use App\Modules\Catalog\Events\ProductUpdated;
-use App\Modules\Catalog\Jobs\ConvertCatalogMedia;
 use App\Modules\Catalog\Jobs\GenerateVideoPoster;
 use App\Modules\Catalog\Models\AttributeOption;
 use App\Modules\Catalog\Models\CatalogMedia;
@@ -27,11 +26,14 @@ use App\Modules\Catalog\Support\VariantMatrix;
 use App\Modules\Inventory\Repositories\Contracts\BranchRepositoryContract;
 use App\Modules\Inventory\Services\BranchService;
 use App\Modules\Inventory\Services\StockService;
+use App\Shared\Media\ImageOptimizer;
+use App\Shared\Media\ImagePlacement;
 use App\Shared\Services\BaseService;
 use DomainException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Throwable;
 
 /**
  * Central products (ADM-010 / 011 / 012): create / edit across every section of the
@@ -57,6 +59,7 @@ class ProductService extends BaseService
         private readonly BranchService $branchService,
         private readonly StockService $stock,
         private readonly CatalogLocales $locales,
+        private readonly ImageOptimizer $images,
     ) {}
 
     /**
@@ -295,7 +298,7 @@ class ProductService extends BaseService
             $previousImage = $variant?->image_path;
 
             if ($row->image !== null) {
-                $attributes['image_path'] = $row->image->store(self::VARIANT_DIRECTORY, self::MEDIA_DISK) ?: null;
+                $attributes['image_path'] = $this->images->store($row->image, self::VARIANT_DIRECTORY, self::MEDIA_DISK, ImagePlacement::ProductVariant)->path;
             } elseif ($row->removeImage) {
                 $attributes['image_path'] = null;
             }
@@ -305,7 +308,7 @@ class ProductService extends BaseService
             $attributeIds = [...$attributeIds, ...AttributeOption::query()->whereKey($row->optionIds)->pluck('attribute_id')->map(static fn (mixed $id): int => (int) $id)->all()];
 
             if (array_key_exists('image_path', $attributes) && $previousImage !== null) {
-                Storage::disk(self::MEDIA_DISK)->delete($previousImage);
+                $this->images->delete(self::MEDIA_DISK, $previousImage, ImagePlacement::ProductVariant);
             }
         }
 
@@ -344,7 +347,7 @@ class ProductService extends BaseService
     }
 
     /**
-     * Gallery (with queued conversions) and stock run after the product rows are committed.
+     * Gallery (AVIF at upload; video posters queued) and stock run after the product rows are committed.
      */
     private function afterSave(Product $product, ProductData $data): void
     {
@@ -404,36 +407,62 @@ class ProductService extends BaseService
         }
     }
 
+    /**
+     * Images become the AVIF main file + sized copies right away (ImageOptimizer,
+     * decision #170); videos are stored as uploaded and get a queued poster frame.
+     */
     private function storeUpload(Product $product, UploadedFile $upload, int $position, bool $primary): void
     {
         $type = MediaType::fromUpload($upload);
-        $video = $type === MediaType::Video;
-        [$width, $height] = $video ? [null, null] : (@getimagesize($upload->getRealPath()) ?: [null, null]);
-        // Videos keep the declared container type (finfo reports some mp4 / mov as octet-stream).
-        $mime = $video && in_array($upload->getClientMimeType(), MediaType::VIDEO_MIMES, true) ? $upload->getClientMimeType() : ($upload->getMimeType() ?: $upload->getClientMimeType());
-        $path = $video
-            ? $upload->storeAs(self::MEDIA_DIRECTORY, Str::uuid()->toString().'.'.MediaType::videoExtension($mime), self::MEDIA_DISK)
-            : $upload->store(self::MEDIA_DIRECTORY, self::MEDIA_DISK);
 
-        // store() answers false when the disk refuses the write (e.g. a directory the web
-        // server cannot write to): never save a media row without its file.
-        if (! is_string($path) || $path === '') {
+        if ($type === MediaType::Video) {
+            // Videos keep the declared container type (finfo reports some mp4 / mov as octet-stream).
+            $mime = in_array($upload->getClientMimeType(), MediaType::VIDEO_MIMES, true) ? $upload->getClientMimeType() : ($upload->getMimeType() ?: $upload->getClientMimeType());
+            $path = $upload->storeAs(self::MEDIA_DIRECTORY, Str::uuid()->toString().'.'.MediaType::videoExtension($mime), self::MEDIA_DISK);
+
+            // storeAs() answers false when the disk refuses the write (e.g. a directory the
+            // web server cannot write to): never save a media row without its file.
+            if (! is_string($path) || $path === '') {
+                throw new DomainException(__('catalog::products.media_not_saved', ['name' => $upload->getClientOriginalName()]));
+            }
+
+            $media = $this->products->createMedia($product, [
+                'type' => $type,
+                'disk' => self::MEDIA_DISK,
+                'path' => $path,
+                'mime_type' => $mime,
+                'size' => (int) $upload->getSize(),
+                'width' => null,
+                'height' => null,
+                'conversion_status' => MediaConversionStatus::Pending,
+                'is_primary' => $primary,
+                'sort_order' => $position,
+            ]);
+            GenerateVideoPoster::dispatch($media->id);
+
+            return;
+        }
+
+        try {
+            $stored = $this->images->store($upload, self::MEDIA_DIRECTORY, self::MEDIA_DISK, ImagePlacement::Product);
+        } catch (Throwable $exception) {
+            report($exception);
+            $stored = null;
+        }
+
+        // A disk that refuses the write (e.g. a directory the web server cannot write to)
+        // or an encode failure: never save a media row without its file.
+        if ($stored === null || ! Storage::disk(self::MEDIA_DISK)->exists($stored->path)) {
             throw new DomainException(__('catalog::products.media_not_saved', ['name' => $upload->getClientOriginalName()]));
         }
 
-        $media = $this->products->createMedia($product, [
+        $this->products->createMedia($product, [
+            ...CatalogMedia::storedImageAttributes($stored),
             'type' => $type,
             'disk' => self::MEDIA_DISK,
-            'path' => $path,
-            'mime_type' => $mime,
-            'size' => (int) $upload->getSize(),
-            'width' => $width,
-            'height' => $height,
-            'conversion_status' => MediaConversionStatus::Pending,
             'is_primary' => $primary,
             'sort_order' => $position,
         ]);
-        $video ? GenerateVideoPoster::dispatch($media->id) : ConvertCatalogMedia::dispatch($media->id);
     }
 
     /**

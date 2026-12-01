@@ -34,7 +34,7 @@ class UpdateAdminProfileRequest extends FormRequest
             'locale' => ['nullable', 'string', Rule::in(array_keys(Locale::enabled()))],
             'timezone' => ['nullable', 'string', Rule::in(DateTimeZone::listIdentifiers())],
             'avatar' => ['nullable', 'array', 'max:1'],
-            'avatar.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:min_width=64,min_height=64'],
+            'avatar.*' => ['image', 'mimes:jpg,jpeg,png,webp,avif', 'max:2048', 'dimensions:min_width=64,min_height=64'],
             'avatar_keep' => ['nullable', 'array', 'max:1'],
             'avatar_keep.*' => ['string', 'in:current'],
         ];

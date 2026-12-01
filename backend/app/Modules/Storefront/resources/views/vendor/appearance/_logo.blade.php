@@ -24,7 +24,7 @@
             <form method="POST" action="{{ vendor_route('store.appearance.logo') }}" enctype="multipart/form-data" data-ajax data-appearance-form="logo" novalidate class="grid gap-5">
                 @csrf
                 <x-vendor::logo-builder id="appearance-logo" :style="$logoStyle" :locales="$locales" :store-name="$storeName">
-                    <x-ui::image-upload name="logo[]" :label="__('content::store_appearance.logo.file')" :max="1" :main="false" :images="$logoUrl ? [['id' => 'current', 'url' => $logoUrl, 'alt' => __('content::store_appearance.logo.file')]] : []" accept="image/png,image/jpeg,image/webp,image/svg+xml" :helper="__('content::store_appearance.logo.upload_help')" :required="! $logoUrl" />
+                    <x-ui::image-upload name="logo[]" :label="__('content::store_appearance.logo.file')" :max="1" :main="false" :images="$logoUrl ? [['id' => 'current', 'url' => $logoUrl, 'alt' => __('content::store_appearance.logo.file')]] : []" accept="image/png,image/jpeg,image/webp,image/avif,image/svg+xml" :helper="__('content::store_appearance.logo.upload_help')" :required="! $logoUrl" />
                 </x-vendor::logo-builder>
                 <div class="flex justify-end">
                     <x-ui::button type="submit" icon="check">{{ __('content::store_appearance.save') }}</x-ui::button>

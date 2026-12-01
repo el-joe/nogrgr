@@ -35,7 +35,7 @@ class UpdateMailLayoutRequest extends FormRequest
             'show_socials' => ['nullable', 'boolean'],
             'socials' => ['nullable', 'array'],
             'logo' => ['nullable', 'array', 'max:1'],
-            'logo.*' => ['image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
+            'logo.*' => ['image', 'mimes:png,jpg,jpeg,webp,avif', 'max:2048'],
             'logo_keep' => ['nullable', 'array', 'max:1'],
             'logo_keep.*' => ['string', 'in:current'],
         ];

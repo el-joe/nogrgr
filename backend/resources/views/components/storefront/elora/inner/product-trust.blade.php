@@ -14,8 +14,8 @@
             <h3 class="!text-elo-ink !font-normal">{{ __st('elora_pages.product.payment_methods') }}</h3>
             <ul class="flex flex-wrap gap-2" role="list">
                 @foreach ($badges as $badge)
-                    @if ($images && file_exists(resource_path('images/payments/'.$badge.'.png')))
-                        <li class="elo-pay-img"><img src="{{ \Illuminate\Support\Facades\Vite::asset('resources/images/payments/'.$badge.'.png') }}" alt="{{ __st('shell.payments.'.$badge) }}" height="25" loading="lazy" decoding="async"></li>
+                    @if ($images && file_exists(resource_path('images/payments/'.$badge.'.avif')))
+                        <li class="elo-pay-img"><img src="{{ \Illuminate\Support\Facades\Vite::asset('resources/images/payments/'.$badge.'.avif') }}" alt="{{ __st('shell.payments.'.$badge) }}" height="25" loading="lazy" decoding="async"></li>
                     @else
                         <li class="elo-pay-chip" title="{{ __st('shell.payments.'.$badge) }}">{{ __st('shell.payments.'.$badge) }}</li>
                     @endif

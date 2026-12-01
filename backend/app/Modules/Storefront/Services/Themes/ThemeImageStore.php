@@ -2,33 +2,29 @@
 
 namespace App\Modules\Storefront\Services\Themes;
 
+use App\Shared\Media\ImageOptimizer;
+use App\Shared\Media\ImagePlacement;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
-use LogicException;
 
 /**
  * Theme and template-part preview images on the platform `public` disk (central context;
- * shown with object-contain everywhere).
+ * shown with object-contain everywhere), stored as AVIF (ImagePlacement::ThemePreview).
  */
 class ThemeImageStore
 {
     public const DIRECTORY = 'storefront/themes';
 
+    public const DISK = 'public';
+
+    public function __construct(private readonly ImageOptimizer $optimizer) {}
+
     public function store(UploadedFile $file, string $folder = 'previews'): string
     {
-        $path = $file->store(self::DIRECTORY.'/'.$folder, 'public');
-
-        if (! is_string($path) || $path === '') {
-            throw new LogicException('The theme image could not be stored.');
-        }
-
-        return $path;
+        return $this->optimizer->store($file, self::DIRECTORY.'/'.$folder, self::DISK, ImagePlacement::ThemePreview)->path;
     }
 
     public function delete(?string $path): void
     {
-        if ($path !== null && $path !== '') {
-            Storage::disk('public')->delete($path);
-        }
+        $this->optimizer->delete(self::DISK, $path, ImagePlacement::ThemePreview);
     }
 }

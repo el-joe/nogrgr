@@ -8,6 +8,7 @@ use App\Modules\Storefront\Enums\ContentSource;
 use App\Modules\Storefront\Events\BannersChanged;
 use App\Modules\Storefront\Models\Banner;
 use App\Modules\Storefront\Repositories\Contracts\BannerRepositoryContract;
+use App\Shared\Media\ImagePlacement;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -29,7 +30,7 @@ class BannerService
         }
 
         $image = $this->images->store($data->image);
-        $mobile = $data->mobileImage !== null ? $this->images->store($data->mobileImage) : null;
+        $mobile = $data->mobileImage !== null ? $this->images->store($data->mobileImage, ImagePlacement::BannerMobile) : null;
 
         $banner = DB::connection((new Banner)->getConnectionName())->transaction(function () use ($data, $image, $mobile): Banner {
             $banner = $this->banners->create($this->attributes($data) + [
@@ -64,7 +65,7 @@ class BannerService
         }
 
         if ($data->mobileImage !== null) {
-            $attributes['mobile_image_path'] = $this->images->store($data->mobileImage)['path'];
+            $attributes['mobile_image_path'] = $this->images->store($data->mobileImage, ImagePlacement::BannerMobile)['path'];
         } elseif ($data->removeMobileImage) {
             $attributes['mobile_image_path'] = null;
         }

@@ -87,7 +87,7 @@ final class StoreProductsDataTable extends BaseDataTable
         return [
             'name' => $view->name,
             'sku' => $view->sku,
-            'image' => $view->primaryImageUrl(),
+            'image' => $view->thumbImageUrl(),
             'door_price' => $cheapest?->price->format(),
             'door_country' => $cheapest?->iso2,
             'margin_percent' => $margin,

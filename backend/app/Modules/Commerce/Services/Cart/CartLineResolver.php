@@ -98,7 +98,7 @@ class CartLineResolver
         $ownVariant = $view->isOwn() && $variantId !== null ? $view->product->variants->firstWhere('id', $variantId) : null;
         $centralVariant = ! $view->isOwn() && $variantId !== null ? $view->variant($variantId) : null;
         $variantLabel = $ownVariant instanceof StoreProductVariant ? $ownVariant->title : $centralVariant?->label;
-        $image = $centralVariant->imageUrl ?? $view->primaryImageUrl();
+        $image = $centralVariant->imageUrl ?? $view->thumbImageUrl();
         $available = $sellable[$ref->id.':'.$item->variant_key] ?? null;
         $stockKnown = array_key_exists($ref->id.':'.$item->variant_key, $sellable);
 

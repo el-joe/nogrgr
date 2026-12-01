@@ -10,6 +10,7 @@ use App\Modules\Catalog\Models\CatalogMedia;
 use App\Modules\Catalog\Models\ProductVariant;
 use App\Modules\Catalog\Models\StoreProduct;
 use App\Modules\Catalog\Models\VariantOverride;
+use App\Shared\Media\ImageVariant;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -97,11 +98,16 @@ class StoreCatalogReader
         $override = $product->override;
         $overrideImages = $override?->images;
         $gallery = $central?->gallery ?? collect();
-        $centralImages = $gallery->reject(static fn (CatalogMedia $media): bool => $media->isVideo())->sortByDesc('is_primary')->map(static fn (CatalogMedia $media): string => $media->bestUrl())->values()->all();
+        $centralImages = $gallery->reject(static fn (CatalogMedia $media): bool => $media->isVideo())->sortByDesc('is_primary')->values();
         $usesOverride = is_array($overrideImages) && $overrideImages !== [];
         $imageUrls = $usesOverride
             ? array_map(static fn (string $path): string => Storage::disk(self::PUBLIC_DISK)->url($path), $overrideImages)
-            : $centralImages;
+            : $centralImages->map(static fn (CatalogMedia $media): string => $media->bestUrl())->all();
+        // Sized copies (decision #170): override images are optimizer AVIFs or pre-#170
+        // originals (ImageVariant leaves those unchanged); central rows know their own state.
+        [$cardImageUrls, $thumbImageUrls] = $usesOverride
+            ? [array_map(static fn (string $url): string => (string) ImageVariant::url($url, 'card'), $imageUrls), array_map(static fn (string $url): string => (string) ImageVariant::url($url, 'thumb'), $imageUrls)]
+            : [$centralImages->map(static fn (CatalogMedia $media): string => $media->sizedUrl('card'))->all(), $centralImages->map(static fn (CatalogMedia $media): string => $media->sizedUrl('thumb'))->all()];
         // Override images replace the central images only; central videos always stay (#114).
         $media = $usesOverride
             ? [...array_map(static fn (string $url): array => ['type' => 'image', 'url' => $url, 'poster' => null], $imageUrls), ...self::videoItems($gallery, static fn (CatalogMedia $item): string => $item->bestUrl(), static fn (CatalogMedia $item): ?string => $item->posterUrl())]
@@ -153,11 +159,15 @@ class StoreCatalogReader
             variants: $variants,
             available: $central !== null && ! $central->trashed() && $central->status === ProductStatus::Published,
             media: $media,
+            cardImageUrls: $cardImageUrls,
+            thumbImageUrls: $thumbImageUrls,
         );
     }
 
     private function ownView(StoreProduct $product): StoreProductView
     {
+        $images = $product->gallery->reject(static fn (CatalogMedia $media): bool => $media->isVideo())->sortByDesc('is_primary')->values();
+
         return new StoreProductView(
             product: $product,
             central: null,
@@ -166,7 +176,7 @@ class StoreCatalogReader
             summary: $product->summary,
             description: $product->description,
             sku: $product->sku,
-            imageUrls: $product->gallery->reject(static fn (CatalogMedia $media): bool => $media->isVideo())->sortByDesc('is_primary')->map(static fn (CatalogMedia $media): string => OwnProductService::imageUrl($media))->values()->all(),
+            imageUrls: $images->map(static fn (CatalogMedia $media): string => OwnProductService::imageUrl($media))->all(),
             stock: (int) $product->stock,
             weightGrams: (int) $product->weight_grams,
             weightOverridden: false,
@@ -175,6 +185,8 @@ class StoreCatalogReader
             variants: [],
             available: true,
             media: self::mediaItems($product->gallery, static fn (CatalogMedia $item): string => OwnProductService::imageUrl($item), static fn (CatalogMedia $item): ?string => OwnProductService::posterUrl($item)),
+            cardImageUrls: $images->map(static fn (CatalogMedia $media): string => OwnProductService::sizedImageUrl($media, 'card'))->all(),
+            thumbImageUrls: $images->map(static fn (CatalogMedia $media): string => OwnProductService::sizedImageUrl($media, 'thumb'))->all(),
         );
     }
 

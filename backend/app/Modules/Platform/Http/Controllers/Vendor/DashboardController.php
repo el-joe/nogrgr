@@ -136,13 +136,13 @@ class DashboardController extends Controller
             DashboardWidget::Opportunities => array_map(static fn (array $row): array => [
                 'id' => $row['product']->id,
                 'name' => (string) $row['product']->name,
-                'image' => $row['product']->primaryImageUrl(),
+                'image' => $row['product']->primaryImageUrl('card'),
                 'insight' => $row['insight']->toArray(),
             ], $this->widgets->opportunities()),
             DashboardWidget::NewIn => array_map(static fn (Product $product): array => [
                 'id' => $product->id,
                 'name' => (string) $product->name,
-                'image' => $product->primaryImageUrl(),
+                'image' => $product->primaryImageUrl('card'),
                 'cost' => $product->costBasis()->format(),
             ], $this->widgets->newIn()),
             DashboardWidget::Storefront => $this->widgets->storefront($tenant, $staff, $request->country())->toArray(),

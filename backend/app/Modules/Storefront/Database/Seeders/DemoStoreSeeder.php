@@ -2,8 +2,8 @@
 
 namespace App\Modules\Storefront\Database\Seeders;
 
-use App\Modules\Catalog\Enums\MediaConversionStatus;
 use App\Modules\Catalog\Enums\StoreProductSource;
+use App\Modules\Catalog\Models\CatalogMedia;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductVariant;
@@ -32,9 +32,10 @@ use App\Modules\Storefront\Models\StoreBanner;
 use App\Modules\Storefront\Services\Banners\BannerImageStore;
 use App\Modules\Storefront\Services\Pages\StorePageService;
 use App\Modules\Storefront\Services\StoreThemeService;
+use App\Shared\Media\ImageOptimizer;
+use App\Shared\Media\ImagePlacement;
 use App\Shared\Money\Money;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -200,37 +201,32 @@ class DemoStoreSeeder extends Seeder
 
     private function attachImage(Product $product, string $key): void
     {
-        $source = base_path(self::IMAGE_DIRECTORY.'/product-'.$key.'.webp');
+        $source = base_path(self::IMAGE_DIRECTORY.'/product-'.$key.'.avif');
 
         if (! is_file($source)) {
             return;
         }
 
-        $path = 'catalog/demo/product-'.$key.'.webp';
-        $disk = Storage::disk('public');
-        $disk->put($path, (string) file_get_contents($source));
-        $avif = base_path(self::IMAGE_DIRECTORY.'/product-'.$key.'.avif');
-        $avifPath = null;
+        // Same pipeline as a panel upload: AVIF main file + the Product placement's sized copies.
+        $stored = app(ImageOptimizer::class)->storeLocal($source, 'catalog/demo', 'public', ImagePlacement::Product, 'product-'.$key);
 
-        if (is_file($avif)) {
-            $avifPath = 'catalog/demo/product-'.$key.'.avif';
-            $disk->put($avifPath, (string) file_get_contents($avif));
-        }
-
-        $size = @getimagesize($source);
         $product->media()->create([
             'disk' => 'public',
-            'path' => $path,
-            'webp_path' => $path,
-            'avif_path' => $avifPath,
-            'mime_type' => 'image/webp',
-            'size' => (int) filesize($source),
-            'width' => is_array($size) ? $size[0] : null,
-            'height' => is_array($size) ? $size[1] : null,
-            'conversion_status' => $avifPath !== null ? MediaConversionStatus::Done : MediaConversionStatus::Pending,
+            ...CatalogMedia::storedImageAttributes($stored),
             'is_primary' => true,
             'sort_order' => 0,
         ]);
+    }
+
+    /**
+     * Stored banner paths of a demo image: AVIF now, WebP on stores seeded before the static
+     * images moved to AVIF (so a re-run never duplicates a banner).
+     *
+     * @return list<string>
+     */
+    public static function demoBannerPaths(string $file): array
+    {
+        return [BannerImageStore::DIRECTORY.'/'.$file.'.avif', BannerImageStore::DIRECTORY.'/'.$file.'.webp'];
     }
 
     private function centralBanners(): void
@@ -243,14 +239,14 @@ class DemoStoreSeeder extends Seeder
         $sort = 1;
 
         foreach ($banners as $file => [$title, $subtitle, $link]) {
-            if (Banner::query()->where('image_path', BannerImageStore::DIRECTORY.'/'.$file.'.webp')->exists()) {
+            if (Banner::query()->whereIn('image_path', self::demoBannerPaths($file))->exists()) {
                 $sort++;
 
                 continue;
             }
 
-            $image = $images->storeLocal(base_path(self::IMAGE_DIRECTORY.'/'.$file.'.webp'));
-            $mobile = $images->storeLocal(base_path(self::IMAGE_DIRECTORY.'/'.$file.'-mobile.webp'));
+            $image = $images->storeLocal(base_path(self::IMAGE_DIRECTORY.'/'.$file.'.avif'));
+            $mobile = $images->storeLocal(base_path(self::IMAGE_DIRECTORY.'/'.$file.'-mobile.avif'));
 
             Banner::query()->create([
                 'placement' => BannerPlacement::HomeHero,
@@ -273,13 +269,13 @@ class DemoStoreSeeder extends Seeder
     {
         $file = 'banner-hero-gaming';
 
-        if (StoreBanner::query()->where('image_path', BannerImageStore::DIRECTORY.'/'.$file.'.webp')->exists()) {
+        if (StoreBanner::query()->whereIn('image_path', self::demoBannerPaths($file))->exists()) {
             return;
         }
 
         $images = app(BannerImageStore::class);
-        $image = $images->storeLocal(base_path(self::IMAGE_DIRECTORY.'/'.$file.'.webp'));
-        $mobile = $images->storeLocal(base_path(self::IMAGE_DIRECTORY.'/'.$file.'-mobile.webp'));
+        $image = $images->storeLocal(base_path(self::IMAGE_DIRECTORY.'/'.$file.'.avif'));
+        $mobile = $images->storeLocal(base_path(self::IMAGE_DIRECTORY.'/'.$file.'-mobile.avif'));
 
         StoreBanner::query()->create([
             'placement' => BannerPlacement::HomeHero,

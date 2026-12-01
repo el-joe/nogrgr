@@ -30,7 +30,7 @@
                 <x-ui::card>
                     <h2 class="ui-card-title mb-4 text-base font-semibold text-ink">{{ __('notifications::layout.branding') }}</h2>
                     <div class="grid gap-5">
-                        <x-ui::image-upload name="logo" :label="__('notifications::layout.fields.logo')" :images="$logo" :max="1" :main="false" accept="image/png,image/jpeg,image/webp" :helper="__('notifications::layout.fields.logo_help')" />
+                        <x-ui::image-upload name="logo" :label="__('notifications::layout.fields.logo')" :images="$logo" :max="1" :main="false" accept="image/png,image/jpeg,image/webp,image/avif" :helper="__('notifications::layout.fields.logo_help')" />
                         <div class="grid gap-5 md:grid-cols-2">
                             <x-ui::input name="primary_color" type="color" :label="__('notifications::layout.fields.primary_color')" :value="$settings['primary_color']" :helper="__('notifications::layout.fields.primary_color_help')" required class="h-11" />
                             <x-ui::input name="background_color" type="color" :label="__('notifications::layout.fields.background_color')" :value="$settings['background_color']" required class="h-11" />

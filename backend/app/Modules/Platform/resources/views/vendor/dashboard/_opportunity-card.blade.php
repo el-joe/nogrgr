@@ -7,7 +7,7 @@
     Data: $product (central Product), $storeProductId (int|null), $insight, $widgets.
 --}}
 @php
-    $image = $product->primaryImageUrl() ?? $product->media->first()?->url();
+    $image = $product->primaryImageUrl('card') ?? $product->media->first()?->url();
     $added = $storeProductId !== null;
     $canAd = $widgets->can('create_ad');
 @endphp

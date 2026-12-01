@@ -9,6 +9,7 @@ use App\Modules\Storefront\Events\BannersChanged;
 use App\Modules\Storefront\Models\StoreBanner;
 use App\Modules\Storefront\Repositories\Contracts\HiddenBannerRepositoryContract;
 use App\Modules\Storefront\Repositories\Contracts\StoreBannerRepositoryContract;
+use App\Shared\Media\ImagePlacement;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -33,7 +34,7 @@ class StoreBannerService
         }
 
         $image = $this->images->store($data->image);
-        $mobile = $data->mobileImage !== null ? $this->images->store($data->mobileImage) : null;
+        $mobile = $data->mobileImage !== null ? $this->images->store($data->mobileImage, ImagePlacement::BannerMobile) : null;
 
         $banner = DB::transaction(function () use ($data, $image, $mobile): StoreBanner {
             $banner = $this->banners->create($this->attributes($data) + [
@@ -69,7 +70,7 @@ class StoreBannerService
         }
 
         if ($data->mobileImage !== null) {
-            $attributes['mobile_image_path'] = $this->images->store($data->mobileImage)['path'];
+            $attributes['mobile_image_path'] = $this->images->store($data->mobileImage, ImagePlacement::BannerMobile)['path'];
         } elseif ($data->removeMobileImage) {
             $attributes['mobile_image_path'] = null;
         }

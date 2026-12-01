@@ -8,8 +8,9 @@ use App\Modules\Commerce\Enums\PromotionKind;
 use App\Modules\Commerce\Events\PromotionsChanged;
 use App\Modules\Commerce\Models\FlashSale;
 use App\Modules\Commerce\Repositories\Contracts\FlashSaleRepositoryContract;
+use App\Shared\Media\ImageOptimizer;
+use App\Shared\Media\ImagePlacement;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Central flash sales (ADM-026 / 026a): products (central), %, dates, countries, stores,
@@ -75,8 +76,8 @@ class FlashSaleService
         $old = $sale->banner_path;
 
         if ($data->banner !== null) {
-            $path = $data->banner->store(self::BANNER_DIRECTORY, 'public');
-            $this->sales->update($sale, ['banner_path' => $path === false ? null : $path]);
+            $path = app(ImageOptimizer::class)->store($data->banner, self::BANNER_DIRECTORY, 'public', ImagePlacement::FlashSale)->path;
+            $this->sales->update($sale, ['banner_path' => $path]);
         } elseif ($data->removeBanner) {
             $this->sales->update($sale, ['banner_path' => null]);
         } else {
@@ -84,7 +85,7 @@ class FlashSaleService
         }
 
         if ($old !== null && $old !== $sale->banner_path) {
-            Storage::disk('public')->delete($old);
+            app(ImageOptimizer::class)->delete('public', $old, ImagePlacement::FlashSale);
         }
     }
 

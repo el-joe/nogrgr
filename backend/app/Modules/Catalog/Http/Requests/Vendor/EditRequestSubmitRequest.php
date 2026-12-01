@@ -48,7 +48,7 @@ class EditRequestSubmitRequest extends FormRequest
             'value' => $numeric ? ['required', 'integer', 'min:1', 'max:1000000'] : [$images ? 'nullable' : 'required', 'string', 'max:10000'],
             'note' => ['nullable', 'string', 'max:2000'],
             'images' => [$images ? 'required' : 'nullable', 'array', 'max:10'],
-            'images.*' => ['file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+            'images.*' => ['file', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:10240'],
         ];
     }
 

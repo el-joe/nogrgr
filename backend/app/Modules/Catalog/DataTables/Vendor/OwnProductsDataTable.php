@@ -87,7 +87,7 @@ final class OwnProductsDataTable extends BaseDataTable
         return [
             'name' => $view->name,
             'sku' => $view->sku,
-            'image' => $view->primaryImageUrl(),
+            'image' => $view->thumbImageUrl(),
             'price' => $this->pricing->ownPrice($product)->format(),
             'stock' => $product->stock,
             'min_stock' => $product->min_stock,

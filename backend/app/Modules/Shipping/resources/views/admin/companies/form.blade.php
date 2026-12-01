@@ -51,7 +51,7 @@
                                         <x-ui::input name="website" type="url" :label="__('shipping::companies.fields.website')" :value="$company->website" maxlength="255" dir="ltr" placeholder="https://" />
                                     </div>
                                     <x-ui::input name="tracking_url_pattern" :label="__('shipping::companies.fields.tracking_url')" :value="$company->tracking_url_pattern" maxlength="500" dir="ltr" placeholder="https://www.example.com/track/{tracking}" :helper="__('shipping::companies.fields.tracking_help')" />
-                                    <x-ui::image-upload name="logo[]" :label="__('shipping::companies.fields.logo')" :images="$logo ? [['id' => 'logo', 'url' => $logo, 'alt' => $company->name]] : []" :max="1" accept="image/png,image/jpeg,image/webp" :helper="__('shipping::companies.fields.logo_help')" />
+                                    <x-ui::image-upload name="logo[]" :label="__('shipping::companies.fields.logo')" :images="$logo ? [['id' => 'logo', 'url' => $logo, 'alt' => $company->name]] : []" :max="1" accept="image/png,image/jpeg,image/webp,image/avif" :helper="__('shipping::companies.fields.logo_help')" />
                                     <x-ui::switch name="is_active" :label="__('shipping::companies.fields.active')" :checked="(bool) $company->is_active" />
                                 </div>
                             </x-ui::card>

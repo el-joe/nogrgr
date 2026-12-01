@@ -62,7 +62,7 @@ class StoreFlashSaleRequest extends FormRequest
             'country_ids' => ['nullable', 'array'],
             'country_ids.*' => ['integer', 'distinct', Rule::in(array_keys(app(VendorPromotionPageService::class)->countries()))],
             'banner' => ['nullable', 'array', 'max:1'],
-            'banner.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'banner.*' => ['image', 'mimes:jpg,jpeg,png,webp,avif', 'max:4096'],
             'banner_keep' => ['nullable', 'array'],
             'is_active' => ['boolean'],
         ];

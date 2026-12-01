@@ -98,15 +98,15 @@ class SouqifyHomeDemoSeeder extends Seeder
 
     private function hero(): void
     {
-        $path = BannerImageStore::DIRECTORY.'/'.self::HERO.'.webp';
+        $paths = DemoStoreSeeder::demoBannerPaths(self::HERO);
 
-        if (app(StoreThemeService::class)->resolveTheme(null)?->family !== ThemeFamily::Souqify || StoreBanner::query()->where('image_path', $path)->exists()) {
+        if (app(StoreThemeService::class)->resolveTheme(null)?->family !== ThemeFamily::Souqify || StoreBanner::query()->whereIn('image_path', $paths)->exists()) {
             return;
         }
 
         $images = app(BannerImageStore::class);
-        $image = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::HERO.'.webp'));
-        $mobile = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::HERO.'-mobile.webp'));
+        $image = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::HERO.'.avif'));
+        $mobile = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::HERO.'-mobile.avif'));
 
         StoreBanner::query()->create([
             'placement' => BannerPlacement::HomeHero,
@@ -131,17 +131,17 @@ class SouqifyHomeDemoSeeder extends Seeder
     private function freshHero(): void
     {
         $theme = app(StoreThemeService::class)->resolveTheme(null);
-        $path = BannerImageStore::DIRECTORY.'/'.self::FRESH_HERO.'.webp';
+        $paths = DemoStoreSeeder::demoBannerPaths(self::FRESH_HERO);
 
-        if ($theme?->family !== ThemeFamily::Souqify || (int) $theme->variant !== 2 || StoreBanner::query()->where('image_path', $path)->exists()) {
+        if ($theme?->family !== ThemeFamily::Souqify || (int) $theme->variant !== 2 || StoreBanner::query()->whereIn('image_path', $paths)->exists()) {
             return;
         }
 
         $images = app(BannerImageStore::class);
-        $image = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::FRESH_HERO.'.webp'));
-        $mobile = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::FRESH_HERO.'-mobile.webp'));
+        $image = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::FRESH_HERO.'.avif'));
+        $mobile = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::FRESH_HERO.'-mobile.avif'));
 
-        StoreBanner::query()->where('image_path', BannerImageStore::DIRECTORY.'/'.self::HERO.'.webp')->where('sort_order', 0)->update(['sort_order' => 1]);
+        StoreBanner::query()->whereIn('image_path', DemoStoreSeeder::demoBannerPaths(self::HERO))->where('sort_order', 0)->update(['sort_order' => 1]);
         StoreBanner::query()->create([
             'placement' => BannerPlacement::HomeHero,
             'title' => ['en' => 'Explore New Products', 'ar' => 'اكتشف منتجات جديدة'],
@@ -164,17 +164,17 @@ class SouqifyHomeDemoSeeder extends Seeder
     private function techHero(): void
     {
         $theme = app(StoreThemeService::class)->resolveTheme(null);
-        $path = BannerImageStore::DIRECTORY.'/'.self::TECH_HERO.'.webp';
+        $paths = DemoStoreSeeder::demoBannerPaths(self::TECH_HERO);
 
-        if ($theme?->family !== ThemeFamily::Souqify || (int) $theme->variant !== 3 || StoreBanner::query()->where('image_path', $path)->exists()) {
+        if ($theme?->family !== ThemeFamily::Souqify || (int) $theme->variant !== 3 || StoreBanner::query()->whereIn('image_path', $paths)->exists()) {
             return;
         }
 
         $images = app(BannerImageStore::class);
-        $image = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::TECH_HERO.'.webp'));
-        $mobile = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::TECH_HERO.'-mobile.webp'));
+        $image = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::TECH_HERO.'.avif'));
+        $mobile = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::TECH_HERO.'-mobile.avif'));
 
-        StoreBanner::query()->whereIn('image_path', [BannerImageStore::DIRECTORY.'/'.self::HERO.'.webp', BannerImageStore::DIRECTORY.'/'.self::FRESH_HERO.'.webp'])->where('sort_order', 0)->update(['sort_order' => 1]);
+        StoreBanner::query()->whereIn('image_path', [...DemoStoreSeeder::demoBannerPaths(self::HERO), ...DemoStoreSeeder::demoBannerPaths(self::FRESH_HERO)])->where('sort_order', 0)->update(['sort_order' => 1]);
         StoreBanner::query()->create([
             'placement' => BannerPlacement::HomeHero,
             'title' => ['en' => 'Explore New Products', 'ar' => 'اكتشف منتجات جديدة'],
@@ -197,17 +197,17 @@ class SouqifyHomeDemoSeeder extends Seeder
     private function homeHero(): void
     {
         $theme = app(StoreThemeService::class)->resolveTheme(null);
-        $path = BannerImageStore::DIRECTORY.'/'.self::HOME_HERO.'.webp';
+        $paths = DemoStoreSeeder::demoBannerPaths(self::HOME_HERO);
 
-        if ($theme?->family !== ThemeFamily::Souqify || (int) $theme->variant !== 4 || StoreBanner::query()->where('image_path', $path)->exists()) {
+        if ($theme?->family !== ThemeFamily::Souqify || (int) $theme->variant !== 4 || StoreBanner::query()->whereIn('image_path', $paths)->exists()) {
             return;
         }
 
         $images = app(BannerImageStore::class);
-        $image = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::HOME_HERO.'.webp'));
-        $mobile = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::HOME_HERO.'-mobile.webp'));
+        $image = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::HOME_HERO.'.avif'));
+        $mobile = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::HOME_HERO.'-mobile.avif'));
 
-        StoreBanner::query()->whereIn('image_path', [BannerImageStore::DIRECTORY.'/'.self::HERO.'.webp', BannerImageStore::DIRECTORY.'/'.self::FRESH_HERO.'.webp', BannerImageStore::DIRECTORY.'/'.self::TECH_HERO.'.webp'])->where('sort_order', 0)->update(['sort_order' => 1]);
+        StoreBanner::query()->whereIn('image_path', [...DemoStoreSeeder::demoBannerPaths(self::HERO), ...DemoStoreSeeder::demoBannerPaths(self::FRESH_HERO), ...DemoStoreSeeder::demoBannerPaths(self::TECH_HERO)])->where('sort_order', 0)->update(['sort_order' => 1]);
         StoreBanner::query()->create([
             'placement' => BannerPlacement::HomeHero,
             'title' => ['en' => 'Explore New Products', 'ar' => 'اكتشف منتجات جديدة'],
@@ -230,15 +230,15 @@ class SouqifyHomeDemoSeeder extends Seeder
     private function kidsHero(): void
     {
         $theme = app(StoreThemeService::class)->resolveTheme(null);
-        $path = BannerImageStore::DIRECTORY.'/'.self::KIDS_HERO.'.webp';
+        $paths = DemoStoreSeeder::demoBannerPaths(self::KIDS_HERO);
 
-        if ($theme?->family !== ThemeFamily::Souqify || (int) $theme->variant !== 5 || StoreBanner::query()->where('image_path', $path)->exists()) {
+        if ($theme?->family !== ThemeFamily::Souqify || (int) $theme->variant !== 5 || StoreBanner::query()->whereIn('image_path', $paths)->exists()) {
             return;
         }
 
         $images = app(BannerImageStore::class);
-        $image = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::KIDS_HERO.'.webp'));
-        $mobile = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::KIDS_HERO.'-mobile.webp'));
+        $image = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::KIDS_HERO.'.avif'));
+        $mobile = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::KIDS_HERO.'-mobile.avif'));
 
         StoreBanner::query()->create([
             'placement' => BannerPlacement::HomeHero,
@@ -262,15 +262,15 @@ class SouqifyHomeDemoSeeder extends Seeder
     private function styleHero(): void
     {
         $theme = app(StoreThemeService::class)->resolveTheme(null);
-        $path = BannerImageStore::DIRECTORY.'/'.self::STYLE_HERO.'.webp';
+        $paths = DemoStoreSeeder::demoBannerPaths(self::STYLE_HERO);
 
-        if ($theme?->family !== ThemeFamily::Souqify || (int) $theme->variant !== 6 || StoreBanner::query()->where('image_path', $path)->exists()) {
+        if ($theme?->family !== ThemeFamily::Souqify || (int) $theme->variant !== 6 || StoreBanner::query()->whereIn('image_path', $paths)->exists()) {
             return;
         }
 
         $images = app(BannerImageStore::class);
-        $image = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::STYLE_HERO.'.webp'));
-        $mobile = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::STYLE_HERO.'-mobile.webp'));
+        $image = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::STYLE_HERO.'.avif'));
+        $mobile = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::STYLE_HERO.'-mobile.avif'));
 
         StoreBanner::query()->create([
             'placement' => BannerPlacement::HomeHero,
@@ -302,7 +302,7 @@ class SouqifyHomeDemoSeeder extends Seeder
 
         foreach ([2 => self::FRESH_HERO, 3 => self::TECH_HERO, 4 => self::HOME_HERO, 5 => self::KIDS_HERO, 6 => self::STYLE_HERO] as $variant => $file) {
             StoreBanner::query()
-                ->where('image_path', BannerImageStore::DIRECTORY.'/'.$file.'.webp')
+                ->whereIn('image_path', DemoStoreSeeder::demoBannerPaths($file))
                 ->update([
                     'is_active' => (int) $theme->variant === $variant,
                     'sort_order' => (int) $theme->variant === $variant ? 0 : 1,
@@ -311,7 +311,7 @@ class SouqifyHomeDemoSeeder extends Seeder
 
         // The Market demo slide leads again on the variants without their own hero art.
         StoreBanner::query()
-            ->where('image_path', BannerImageStore::DIRECTORY.'/'.self::HERO.'.webp')
+            ->whereIn('image_path', DemoStoreSeeder::demoBannerPaths(self::HERO))
             ->update(['sort_order' => in_array((int) $theme->variant, [2, 3, 4, 5, 6], true) ? 1 : 0]);
     }
 
@@ -325,13 +325,13 @@ class SouqifyHomeDemoSeeder extends Seeder
         $old = ['souqify-side-1' => 'Gift ideas', 'souqify-side-2' => 'Style picks'];
 
         foreach (self::BANNERS[BannerPlacement::HomeSide->value] as $file => [$titleEn, $titleAr, $subtitleEn, $subtitleAr]) {
-            $banner = StoreBanner::query()->where('image_path', BannerImageStore::DIRECTORY.'/'.$file.'.webp')->first();
+            $banner = StoreBanner::query()->whereIn('image_path', DemoStoreSeeder::demoBannerPaths($file))->first();
 
             if (! $banner instanceof StoreBanner || ($banner->getTranslations('title')['en'] ?? null) !== $old[$file]) {
                 continue;
             }
 
-            $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.$file.'.webp'));
+            $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.$file.'.avif'));
             $banner->update(['title' => ['en' => $titleEn, 'ar' => $titleAr], 'subtitle' => ['en' => $subtitleEn, 'ar' => $subtitleAr]]);
         }
     }
@@ -348,11 +348,11 @@ class SouqifyHomeDemoSeeder extends Seeder
         foreach ($banners as $file => [$titleEn, $titleAr, $subtitleEn, $subtitleAr, $link]) {
             $sort++;
 
-            if ($missing <= 0 || StoreBanner::query()->where('image_path', BannerImageStore::DIRECTORY.'/'.$file.'.webp')->exists()) {
+            if ($missing <= 0 || StoreBanner::query()->whereIn('image_path', DemoStoreSeeder::demoBannerPaths($file))->exists()) {
                 continue;
             }
 
-            $image = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.$file.'.webp'));
+            $image = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.$file.'.avif'));
 
             StoreBanner::query()->create([
                 'placement' => $placement,

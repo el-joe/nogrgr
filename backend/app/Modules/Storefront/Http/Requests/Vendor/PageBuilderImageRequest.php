@@ -20,7 +20,7 @@ class PageBuilderImageRequest extends FormRequest
      */
     public function rules(): array
     {
-        return ['image' => ['required', 'file', 'mimes:png,jpg,jpeg,webp', 'max:4096']];
+        return ['image' => ['required', 'file', 'mimes:png,jpg,jpeg,webp,avif', 'max:4096']];
     }
 
     /**

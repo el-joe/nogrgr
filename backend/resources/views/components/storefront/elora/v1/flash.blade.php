@@ -8,7 +8,7 @@
     @php
         $more = route('storefront.offers', ['flash' => 1]);
         $title = $sale->title !== '' ? $sale->title : __st('elora.flash.title');
-        $banner = $sale->bannerUrl ?: \Illuminate\Support\Facades\Vite::asset('resources/images/elora/flash-sale.webp');
+        $banner = $sale->bannerUrl ?: \Illuminate\Support\Facades\Vite::asset('resources/images/elora/flash-sale.avif');
     @endphp
     <section {{ $attributes->class(['v1-flash']) }} aria-labelledby="v1-flash-title">
         <h2 id="v1-flash-title" class="sr-only">{{ __st('elora.flash.title') }}</h2>

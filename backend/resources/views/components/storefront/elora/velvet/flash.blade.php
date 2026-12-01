@@ -11,7 +11,7 @@
         $more = route('storefront.offers', ['flash' => 1]);
         $columns = array_chunk(array_values($deals), 3);
         $off = max(array_map(static fn ($card): int => (int) ($card->discount ?? 0), $deals));
-        $logo = \Illuminate\Support\Facades\Vite::asset('resources/images/elora/bg-velvet/flash-logo.webp');
+        $logo = \Illuminate\Support\Facades\Vite::asset('resources/images/elora/bg-velvet/flash-logo.avif');
     @endphp
     <section class="vlv-flash" aria-labelledby="vlv-flash-title">
         <h2 id="vlv-flash-title" class="sr-only">{{ __st('elora.flash.title') }}</h2>

@@ -21,7 +21,7 @@
             <span class="absolute start-[6.16%] top-[6.46%] aspect-square w-[78%] rounded-full bg-primary" aria-hidden="true"></span>
             <span class="site-bubble absolute end-0 top-[23.9%] aspect-square w-[28.3%] rounded-full bg-[#ffe7e1]" aria-hidden="true"></span>
             <span class="site-bubble site-bubble--b absolute start-[70.2%] top-0 aspect-square w-[11.1%] rounded-full bg-[#ffe1da]" aria-hidden="true"></span>
-            <img src="{{ \Illuminate\Support\Facades\Vite::asset('resources/images/central/pages/about-person.webp') }}" alt="{{ __('content::site.about.image_alt') }}" width="510" height="457" fetchpriority="high"
+            <img src="{{ \Illuminate\Support\Facades\Vite::asset('resources/images/central/pages/about-person.avif') }}" alt="{{ __('content::site.about.image_alt') }}" width="510" height="457" fetchpriority="high"
                 class="absolute start-0 top-0 h-full w-[95.9%] object-contain">
         </figure>
     </section>

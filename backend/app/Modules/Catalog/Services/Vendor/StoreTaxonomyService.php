@@ -12,9 +12,10 @@ use App\Modules\Catalog\Repositories\Contracts\StoreBadgeRepositoryContract;
 use App\Modules\Catalog\Repositories\Contracts\StoreCategoryRepositoryContract;
 use App\Modules\Catalog\Repositories\Contracts\StoreProductRepositoryContract;
 use App\Modules\Catalog\Support\StoreCategoryRef;
+use App\Shared\Media\ImageOptimizer;
+use App\Shared\Media\ImagePlacement;
 use App\Shared\Services\BaseService;
 use DomainException;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
@@ -34,6 +35,7 @@ class StoreTaxonomyService extends BaseService
         private readonly StoreBadgeRepositoryContract $badgePositions,
         private readonly ProductBadgeRepositoryContract $badges,
         private readonly StoreTaxonomyReader $reader,
+        private readonly ImageOptimizer $images,
     ) {}
 
     public function findOwn(int $id): StoreCategory
@@ -90,13 +92,14 @@ class StoreTaxonomyService extends BaseService
     public function createCategory(StoreCategoryData $data): StoreCategory
     {
         $this->assertParent(null, $data->parentId);
+        $image = $data->image !== null ? $this->images->store($data->image, StoreCategory::IMAGE_DIRECTORY, StoreCategory::IMAGE_DISK, ImagePlacement::Category)->path : null;
 
         /** @var StoreCategory $category */
         $category = $this->transaction(fn (): StoreCategory => $this->categories->create([
             ...$this->attributes($data),
             'slug' => $this->uniqueSlug($data->slug, $data->name, null),
             'sort_order' => $data->sortOrder ?? $this->categories->nextSortOrder(),
-            'image_path' => $data->image?->store(StoreCategory::IMAGE_DIRECTORY, StoreCategory::IMAGE_DISK) ?: null,
+            'image_path' => $image,
         ]));
 
         $this->reader->flush();
@@ -119,7 +122,7 @@ class StoreTaxonomyService extends BaseService
         }
 
         if ($data->image !== null) {
-            $attributes['image_path'] = $data->image->store(StoreCategory::IMAGE_DIRECTORY, StoreCategory::IMAGE_DISK) ?: null;
+            $attributes['image_path'] = $this->images->store($data->image, StoreCategory::IMAGE_DIRECTORY, StoreCategory::IMAGE_DISK, ImagePlacement::Category)->path;
         } elseif ($data->removeImage) {
             $attributes['image_path'] = null;
         }
@@ -127,7 +130,7 @@ class StoreTaxonomyService extends BaseService
         $this->categories->update($category, $attributes);
 
         if ($previous !== null && array_key_exists('image_path', $attributes)) {
-            Storage::disk(StoreCategory::IMAGE_DISK)->delete($previous);
+            $this->images->delete(StoreCategory::IMAGE_DISK, $previous, ImagePlacement::Category);
         }
 
         $this->reader->flush();
@@ -155,9 +158,7 @@ class StoreTaxonomyService extends BaseService
             $this->categories->delete($category);
         });
 
-        if ($category->image_path !== null) {
-            Storage::disk(StoreCategory::IMAGE_DISK)->delete($category->image_path);
-        }
+        $this->images->delete(StoreCategory::IMAGE_DISK, $category->image_path, ImagePlacement::Category);
 
         $this->reader->flush();
     }

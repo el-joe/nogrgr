@@ -231,10 +231,18 @@ class Product extends Model implements AiTranslatable
 
     /**
      * Main gallery image URL (eager-load `media` on lists), null when the product has none.
+     * `$size` picks the optimizer's sized copy: `card` (600 px) for product cards / rails,
+     * `thumb` (240 px) for panel lists; null = the main file (detail / gallery).
      */
-    public function primaryImageUrl(): ?string
+    public function primaryImageUrl(?string $size = null): ?string
     {
-        return $this->media->first()?->bestUrl();
+        $media = $this->media->first();
+
+        if ($media === null) {
+            return null;
+        }
+
+        return $size !== null ? $media->sizedUrl($size) : $media->bestUrl();
     }
 
     /**

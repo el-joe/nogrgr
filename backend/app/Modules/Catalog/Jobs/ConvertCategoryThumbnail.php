@@ -9,8 +9,10 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
 /**
- * Builds the webp / avif derivatives of a category thumbnail after upload.
- * A thumbnail replaced meanwhile is ignored (the newer upload has its own job).
+ * Legacy (pre-#170) conversion: builds the webp / avif derivatives of a category
+ * thumbnail. New uploads are stored as AVIF synchronously (ImageOptimizer) and never
+ * dispatch it; on an already-AVIF thumbnail it only records `thumbnail_avif_path` =
+ * `thumbnail_path` (no re-encode). A thumbnail replaced meanwhile is ignored.
  */
 class ConvertCategoryThumbnail implements ShouldQueue
 {
@@ -27,6 +29,12 @@ class ConvertCategoryThumbnail implements ShouldQueue
         $path = $category?->thumbnail_path;
 
         if ($category === null || $path === null) {
+            return;
+        }
+
+        if (str_ends_with(strtolower($path), '.avif')) {
+            $categories->update($category, ['thumbnail_avif_path' => $path, 'thumbnail_webp_path' => null]);
+
             return;
         }
 

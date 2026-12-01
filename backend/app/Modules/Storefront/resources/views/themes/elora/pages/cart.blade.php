@@ -30,7 +30,7 @@
                             @foreach ($badges as $badge)
                                 <li title="{{ __st('shell.payments.'.$badge) }}">
                                     @if (in_array($badge, ['visa', 'mastercard', 'applepay', 'fawry'], true))
-                                        <img src="{{ \Illuminate\Support\Facades\Vite::asset('resources/images/payments/'.$badge.'.png') }}" alt="{{ __st('shell.payments.'.$badge) }}" width="56" height="37" loading="lazy" decoding="async">
+                                        <img src="{{ \Illuminate\Support\Facades\Vite::asset('resources/images/payments/'.$badge.'.avif') }}" alt="{{ __st('shell.payments.'.$badge) }}" width="56" height="37" loading="lazy" decoding="async">
                                     @else
                                         <span>{{ __st('shell.payments.'.$badge) }}</span>
                                     @endif

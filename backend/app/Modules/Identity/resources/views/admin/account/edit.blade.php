@@ -23,7 +23,7 @@
             <form id="profile-form" method="POST" action="{{ route('admin.account.update') }}" enctype="multipart/form-data" data-ajax novalidate class="grid gap-5">
                 @csrf
                 @method('PUT')
-                <x-ui::image-upload name="avatar" :label="__('identity::profile.fields.avatar')" :images="$images" :max="1" accept="image/jpeg,image/png,image/webp" :helper="__('identity::profile.fields.avatar_help')" />
+                <x-ui::image-upload name="avatar" :label="__('identity::profile.fields.avatar')" :images="$images" :max="1" accept="image/jpeg,image/png,image/webp,image/avif" :helper="__('identity::profile.fields.avatar_help')" />
                 <x-ui::input name="name" :label="__('identity::profile.fields.name')" :value="$admin->name" required maxlength="120" autocomplete="name" />
                 <x-ui::input name="email" type="email" :label="__('identity::profile.fields.email')" :value="$admin->email" required maxlength="191" dir="ltr" autocomplete="email" />
                 <x-ui::select name="locale" :label="__('identity::profile.fields.language')" :options="$languages" :selected="$admin->locale ?? app()->getLocale()" :search="false" />

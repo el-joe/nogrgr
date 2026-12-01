@@ -8,10 +8,11 @@ use App\Modules\Platform\Enums\LogoType;
 use App\Modules\Platform\Enums\StoreSettingKey;
 use App\Modules\Platform\Models\Tenant;
 use App\Modules\Platform\Repositories\Contracts\StoreSettingRepositoryContract;
+use App\Shared\Media\ImageOptimizer;
+use App\Shared\Media\ImagePlacement;
 use App\Shared\Services\BaseService;
 use App\Shared\Support\Locale;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use LogicException;
 
 /**
@@ -115,18 +116,13 @@ class StoreSettingsService extends BaseService
             throw new LogicException('The store logo is written inside tenant context.');
         }
 
-        $disk = Storage::disk('public');
         $previous = $this->logoPath();
-        $path = $file->storeAs(self::LOGO_DIRECTORY, 'logo-'.now()->format('YmdHis').'-'.bin2hex(random_bytes(3)).'.'.strtolower($file->getClientOriginalExtension() ?: 'png'), 'public');
-
-        if (! is_string($path)) {
-            throw new LogicException('The store logo could not be stored.');
-        }
+        $path = app(ImageOptimizer::class)->store($file, self::LOGO_DIRECTORY, 'public', ImagePlacement::Logo, 'logo-'.now()->format('YmdHis').'-'.bin2hex(random_bytes(3)))->path;
 
         $this->settings->put(StoreSettingKey::LogoPath, $path);
 
         if ($previous !== null && $previous !== $path) {
-            $disk->delete($previous);
+            app(ImageOptimizer::class)->delete('public', $previous, ImagePlacement::Logo);
         }
 
         return $path;
@@ -144,7 +140,7 @@ class StoreSettingsService extends BaseService
         }
 
         $this->settings->forget(StoreSettingKey::LogoPath);
-        Storage::disk('public')->delete($previous);
+        app(ImageOptimizer::class)->delete('public', $previous, ImagePlacement::Logo);
     }
 
     public function timestamp(StoreSettingKey $key): ?string

@@ -349,7 +349,7 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: url('../../images/elora/bg-velvet/flash.webp') center / cover no-repeat;
+    background: url('../../images/elora/bg-velvet/flash.avif') center / cover no-repeat;
     mix-blend-mode: plus-lighter;
     opacity: 0.58;
     pointer-events: none;
@@ -926,7 +926,7 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: url('../../images/elora/bg-velvet/best.webp') center / cover no-repeat;
+    background: url('../../images/elora/bg-velvet/best.avif') center / cover no-repeat;
     mix-blend-mode: hard-light;
     pointer-events: none;
 }

@@ -48,6 +48,6 @@
     </div>
     <x-ui::textarea name="note" :label="__('catalog::vendor.edit_requests.why')" :rows="4" :maxlength="2000" />
     <div data-request-images hidden>
-        <x-ui::file-upload name="images[]" multiple accept="image/png,image/jpeg,image/webp" :label="__('catalog::vendor.edit_requests.images')" :hint="__('catalog::vendor.edit_requests.images_hint')" />
+        <x-ui::file-upload name="images[]" multiple accept="image/png,image/jpeg,image/webp,image/avif" :label="__('catalog::vendor.edit_requests.images')" :hint="__('catalog::vendor.edit_requests.images_hint')" />
     </div>
 </form>

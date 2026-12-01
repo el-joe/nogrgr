@@ -8,7 +8,7 @@
     $isNew = ! $post->exists;
     $title = $isNew ? __('content::admin.posts.create_title') : __('content::admin.posts.edit_title', ['name' => $post->title]);
     $cover = $post->coverSources();
-    $coverUrl = $cover['webp'] ?? $cover['src'];
+    $coverUrl = $cover['src'];
 @endphp
 <x-layouts.panel surface="admin" :title="$title" data-page="admin-content">
     <form method="POST" action="{{ $isNew ? route('admin.content.posts.store') : route('admin.content.posts.update', $post) }}" data-ajax data-unsaved-form data-content-form class="grid gap-6" enctype="multipart/form-data" novalidate>
@@ -50,7 +50,7 @@
                     </div>
                 </x-ui::card>
                 <x-ui::card :title="__('content::admin.posts.fields.cover')">
-                    <x-ui::image-upload name="cover" :max="1" accept="image/jpeg,image/png,image/webp" :images="$coverUrl ? [['id' => 'current', 'url' => $coverUrl]] : []" :helper="__('content::admin.posts.fields.cover_help')" :label="__('content::admin.posts.fields.cover')" />
+                    <x-ui::image-upload name="cover" :max="1" accept="image/jpeg,image/png,image/webp,image/avif" :images="$coverUrl ? [['id' => 'current', 'url' => $coverUrl]] : []" :helper="__('content::admin.posts.fields.cover_help')" :label="__('content::admin.posts.fields.cover')" />
                 </x-ui::card>
             </div>
         </div>

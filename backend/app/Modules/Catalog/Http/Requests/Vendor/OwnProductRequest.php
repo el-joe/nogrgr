@@ -69,7 +69,7 @@ class OwnProductRequest extends FormRequest
             'variants.*.stock' => ['required', 'integer', 'min:0', 'max:10000000'],
             'variants.*.is_active' => ['sometimes', 'boolean'],
             'images' => ['nullable', 'array', 'max:12'],
-            'images.*' => GalleryMedia::rules(['file', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:10240']),
+            'images.*' => GalleryMedia::rules(['file', 'image', 'mimes:jpg,jpeg,png,webp,avif,gif', 'max:10240']),
             'images_keep' => ['nullable', 'array'],
             'images_keep.*' => ['integer', 'min:1'],
         ];

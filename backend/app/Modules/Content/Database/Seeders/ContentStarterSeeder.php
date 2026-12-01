@@ -11,8 +11,9 @@ use App\Modules\Content\Models\BlogPost;
 use App\Modules\Content\Models\Faq;
 use App\Modules\Content\Models\Page;
 use App\Modules\Storefront\Database\Seeders\ThemeCatalogSeeder;
+use App\Shared\Media\ImageOptimizer;
+use App\Shared\Media\ImagePlacement;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Central website starter content in ar + en (Database/Data/starter-content.php):
@@ -84,26 +85,20 @@ class ContentStarterSeeder extends Seeder
     }
 
     /**
-     * @return array{cover_path?: string, cover_webp_path?: string, cover_avif_path?: string}
+     * Same pipeline as an admin upload: AVIF cover + the BlogCover `-card` / `-og.jpg` copies.
+     *
+     * @return array{cover_path?: string, cover_webp_path?: null, cover_avif_path?: string|null}
      */
     private function cover(string $slug): array
     {
-        $paths = [];
+        $source = resource_path("images/central/blog/{$slug}.avif");
 
-        foreach (['webp', 'avif'] as $format) {
-            $source = resource_path("images/central/blog/{$slug}.{$format}");
-
-            if (is_file($source)) {
-                $target = BlogPost::COVER_DIRECTORY."/{$slug}.{$format}";
-                Storage::disk(BlogPost::COVER_DISK)->put($target, (string) file_get_contents($source));
-                $paths['cover_'.$format.'_path'] = $target;
-            }
+        if (! is_file($source)) {
+            return [];
         }
 
-        if (isset($paths['cover_webp_path'])) {
-            $paths['cover_path'] = $paths['cover_webp_path'];
-        }
+        $stored = app(ImageOptimizer::class)->storeLocal($source, BlogPost::COVER_DIRECTORY, BlogPost::COVER_DISK, ImagePlacement::BlogCover, $slug);
 
-        return $paths;
+        return ['cover_path' => $stored->path, 'cover_avif_path' => $stored->converted ? $stored->path : null, 'cover_webp_path' => null];
     }
 }

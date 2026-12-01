@@ -2,6 +2,7 @@
 
 namespace App\Shared\Modules;
 
+use App\Shared\Media\Console\OptimizeImagesCommand;
 use App\Shared\Modules\Console\MakeModuleCommand;
 use App\Shared\Routing\ModuleRouteRegistry;
 use Illuminate\Support\ServiceProvider;
@@ -26,7 +27,7 @@ class ModulesServiceProvider extends ServiceProvider
     public function boot(): void
     {
         if ($this->app->runningInConsole()) {
-            $this->commands([MakeModuleCommand::class]);
+            $this->commands([MakeModuleCommand::class, OptimizeImagesCommand::class]);
         }
     }
 }

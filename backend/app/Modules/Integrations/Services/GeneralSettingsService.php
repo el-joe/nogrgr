@@ -7,6 +7,8 @@ use App\Modules\Integrations\Repositories\Contracts\SettingsRepositoryContract;
 use App\Modules\Localization\Models\Language;
 use App\Modules\Localization\Services\LanguageService;
 use App\Modules\Platform\Services\Auditor;
+use App\Shared\Media\ImageOptimizer;
+use App\Shared\Media\ImagePlacement;
 use App\Shared\Services\BaseService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
@@ -106,7 +108,7 @@ class GeneralSettingsService extends BaseService
             $previous = is_string($stored[$image] ?? null) ? $stored[$image] : null;
 
             if (isset($data->images[$image])) {
-                $values[$image] = $data->images[$image]->store(self::DIRECTORY, self::DISK);
+                $values[$image] = app(ImageOptimizer::class)->store($data->images[$image], self::DIRECTORY, self::DISK, $image === 'favicon' ? ImagePlacement::Favicon : ImagePlacement::Logo)->path;
             } elseif (in_array($image, $data->removeImages, true)) {
                 $values[$image] = null;
             } else {
@@ -125,7 +127,9 @@ class GeneralSettingsService extends BaseService
         }
 
         if ($obsolete !== []) {
-            Storage::disk(self::DISK)->delete($obsolete);
+            foreach ($obsolete as $path) {
+                app(ImageOptimizer::class)->delete(self::DISK, $path);
+            }
         }
 
         $changed = array_keys(array_filter($values, static fn (mixed $value, string $key): bool => ($stored[$key] ?? null) !== $value, ARRAY_FILTER_USE_BOTH));

@@ -787,7 +787,7 @@
         border-radius: 0;
         border-start-end-radius: 200px;
         border-end-start-radius: 200px;
-        background: #ec910a url('../../images/souqify/kids/flash-band.webp') center / cover no-repeat;
+        background: #ec910a url('../../images/souqify/kids/flash-band.avif') center / cover no-repeat;
         color: #fff;
     }
 
@@ -1040,7 +1040,7 @@
             margin-top: 16px;
             min-height: 480px;
             padding: 18px 0;
-            background-image: url('../../images/souqify/kids/flash-band-mobile.webp');
+            background-image: url('../../images/souqify/kids/flash-band-mobile.avif');
             background-size: 100% 100%;
         }
 
@@ -1107,7 +1107,7 @@
     /* ---------- New In 1:83570 (m 1:79530): baked wave band, three wide-card rows per column ---------- */
     [data-theme-variant='5'] .sq-home .sq-hband-new {
         padding-block: 24px;
-        background: url('../../images/souqify/kids/new-band.webp') center / 100% 100% no-repeat;
+        background: url('../../images/souqify/kids/new-band.avif') center / 100% 100% no-repeat;
     }
 
     [data-theme-variant='5'] .sq-home .sq-hband-new .sq-heading-title {
@@ -1135,7 +1135,7 @@
     @media (max-width: 1023px) {
         [data-theme-variant='5'] .sq-home .sq-hband-new {
             padding-block: 12px;
-            background-image: url('../../images/souqify/kids/new-band-mobile.webp');
+            background-image: url('../../images/souqify/kids/new-band-mobile.avif');
         }
 
         [data-theme-variant='5'] .sq-home .sq-hband-new .sq-heading {

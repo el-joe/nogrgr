@@ -6,6 +6,8 @@ use App\Modules\Api\DTOs\MobileAppSettingsData;
 use App\Modules\Api\Enums\AppUpdateState;
 use App\Modules\Platform\Enums\StoreSettingKey;
 use App\Modules\Platform\Repositories\Contracts\StoreSettingRepositoryContract;
+use App\Shared\Media\ImageOptimizer;
+use App\Shared\Media\ImagePlacement;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use LogicException;
@@ -50,8 +52,8 @@ class MobileAppSettingsService
         $path = $removeLogo ? null : $previous;
 
         if ($logo !== null) {
-            $stored = $logo->storeAs(self::SPLASH_DIRECTORY, 'splash-'.now()->format('YmdHis').'-'.bin2hex(random_bytes(3)).'.'.strtolower($logo->guessExtension() ?: $logo->getClientOriginalExtension() ?: 'png'), 'public');
-            $path = is_string($stored) ? $stored : $previous;
+            // PNG (ImagePlacement::AppIcon): the Flutter build tooling reads this file.
+            $path = app(ImageOptimizer::class)->store($logo, self::SPLASH_DIRECTORY, 'public', ImagePlacement::AppIcon, 'splash-'.now()->format('YmdHis').'-'.bin2hex(random_bytes(3)))->path;
         }
 
         $saved = $data->withSplashLogo($path);

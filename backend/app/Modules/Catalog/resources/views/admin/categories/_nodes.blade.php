@@ -26,7 +26,7 @@
                 @else
                     <span class="grid size-6 shrink-0 place-items-center text-ink-muted" aria-hidden="true"><x-ui::icon name="minus" :size="14" /></span>
                 @endif
-                @include('catalog::admin.partials.thumb', ['url' => $category->thumbnailUrl(), 'webp' => $category->thumbnailWebpUrl(), 'avif' => $category->thumbnailAvifUrl(), 'size' => 'size-8'])
+                @include('catalog::admin.partials.thumb', ['url' => $category->thumbnailUrl('thumb'), 'webp' => $category->thumbnailWebpUrl(), 'avif' => $category->thumbnailAvifUrl(), 'size' => 'size-8'])
                 <span @class(['min-w-0 flex-1 truncate text-sm text-ink', 'font-medium' => $depth === 1])>{{ $category->name }}</span>
                 <span class="hidden shrink-0 text-xs text-ink-secondary sm:inline" dir="auto">{{ trans_choice('catalog::common.products_count', (int) $category->products_count, ['count' => number_format((int) $category->products_count)]) }}</span>
                 @if ($category->status === \App\Modules\Catalog\Enums\RecordStatus::Inactive)

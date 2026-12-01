@@ -31,7 +31,7 @@ it('fills a store with the demo catalog once', function (): void {
         ->and(Product::query()->where('slug', 'demo-tablet')->sole()->variants()->count())->toBe(3)
         ->and(Coupon::query()->where('code', DemoStoreSeeder::COUPON_CODE)->count())->toBe(1)
         ->and(FlashSale::query()->where('title->en', 'Demo flash sale')->count())->toBe(1);
-    Storage::disk('public')->assertExists('catalog/demo/product-oven.webp');
+    Storage::disk('public')->assertExists('catalog/demo/product-oven.avif');
 
     $tenant->run(function () use ($sa): void {
         expect(StoreProduct::query()->count())->toBe(16)

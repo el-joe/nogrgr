@@ -7,6 +7,8 @@ use App\Modules\Shipping\DTOs\ShippingCompanyData;
 use App\Modules\Shipping\Models\ShippingCompany;
 use App\Modules\Shipping\Models\ShippingDayRule;
 use App\Modules\Shipping\Repositories\Contracts\ShippingCompanyRepositoryContract;
+use App\Shared\Media\ImageOptimizer;
+use App\Shared\Media\ImagePlacement;
 use App\Shared\Services\BaseService;
 use DomainException;
 use Illuminate\Database\Eloquent\Collection;
@@ -147,8 +149,8 @@ class ShippingCompanyService extends BaseService
         $old = $company->logo_path;
 
         if ($data->logo !== null) {
-            $path = $data->logo->store('shipping/companies', self::LOGO_DISK);
-            $this->companies->update($company, ['logo_path' => $path === false ? null : $path]);
+            $path = app(ImageOptimizer::class)->store($data->logo, 'shipping/companies', self::LOGO_DISK, ImagePlacement::SmallLogo)->path;
+            $this->companies->update($company, ['logo_path' => $path]);
         } elseif (! $data->keepLogo) {
             $this->companies->update($company, ['logo_path' => null]);
         } else {

@@ -5,7 +5,7 @@
 --}}
 @props(['post', 'variant' => 'home', 'eager' => false])
 @php
-    $cover = $post->coverSources();
+    $cover = $post->coverSources('card');
     $date = $post->published_at?->locale(app()->getLocale())->translatedFormat('j M Y');
 @endphp
 <article {{ $attributes->class(['site-blog-card group relative flex h-full flex-col overflow-hidden rounded-3xl bg-white']) }}>

@@ -138,7 +138,7 @@
                 <h2 class="text-lg font-medium text-ink">{{ __('catalog::vendor.own.gallery') }}</h2>
                 <p class="text-xs text-ink-muted">{{ __('catalog::vendor.own.gallery_hint', ['mb' => \App\Modules\Catalog\Support\GalleryMedia::videoMaxMegabytes()]) }}</p>
             </div>
-            <x-ui::image-upload name="images" videos :images="$images" :max="12" accept="image/png,image/jpeg,image/webp,image/gif" />
+            <x-ui::image-upload name="images" videos :images="$images" :max="12" accept="image/png,image/jpeg,image/webp,image/avif,image/gif" />
         </section>
     </form>
     @if ($editing)

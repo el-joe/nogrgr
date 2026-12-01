@@ -5,6 +5,7 @@ namespace App\Modules\Catalog\Models;
 use App\Modules\Ai\Contracts\AiTranslatable;
 use App\Modules\Catalog\Database\Factories\ProductVariantFactory;
 use App\Modules\Catalog\Enums\RecordStatus;
+use App\Shared\Media\ImageVariant;
 use App\Shared\Money\Money;
 use App\Shared\Money\MoneyCast;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -132,8 +133,15 @@ class ProductVariant extends Model implements AiTranslatable
         return $title !== '' ? $title : $this->options->sortBy('attribute_id')->pluck('name')->implode(' / ');
     }
 
-    public function imageUrl(): ?string
+    /**
+     * `$size` = the optimizer's sized copy (`card` 600 px, `thumb` 160 px); null = main file.
+     */
+    public function imageUrl(?string $size = null): ?string
     {
-        return $this->image_path !== null ? Storage::disk('public')->url($this->image_path) : null;
+        if ($this->image_path === null) {
+            return null;
+        }
+
+        return Storage::disk('public')->url($size !== null ? (string) ImageVariant::path($this->image_path, $size) : $this->image_path);
     }
 }

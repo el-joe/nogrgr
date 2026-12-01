@@ -21,7 +21,7 @@ use Stancl\Tenancy\Database\Concerns\CentralConnection;
  * theme), allowed countries (`theme_country`, empty = all), home section defaults
  * (`home_sections`, ADM-087) and template parts (ADM-088). The preview image is an admin upload
  * (`preview_path` on the public disk, P7) or the bundled Figma export
- * resources/images/central/themes/{slug}.webp.
+ * resources/images/central/themes/{slug}.avif.
  *
  * @property int $id
  * @property string $slug
@@ -124,7 +124,7 @@ class Theme extends Model
                 return Storage::disk('public')->url($this->preview_path);
             }
 
-            $bundled = 'resources/images/central/themes/'.$this->slug.'.webp';
+            $bundled = 'resources/images/central/themes/'.$this->slug.'.avif';
 
             return is_file(base_path($bundled)) ? Vite::asset($bundled) : null;
         });

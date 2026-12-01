@@ -4,6 +4,7 @@ namespace App\Modules\Content\Models;
 
 use App\Modules\Content\Database\Factories\BlogPostFactory;
 use App\Modules\Content\Enums\PostStatus;
+use App\Shared\Media\ImageVariant;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -16,7 +17,7 @@ use Stancl\Tenancy\Database\Concerns\CentralConnection;
 /**
  * Central website blog post (ADM-081, WEB-013 / 014). Visible publicly when
  * published and published_at <= now (a future date = scheduled). The cover is
- * stored on the public disk with webp / avif derivatives (ConvertBlogCover).
+ * stored on the public disk as AVIF (ImageOptimizer, BlogCover: `-card` copy for listings).
  *
  * @property int $id
  * @property int|null $blog_category_id
@@ -109,16 +110,19 @@ class BlogPost extends Model
     }
 
     /**
+     * `$size` = a BlogCover copy (`card` for listings), null = the full cover.
+     *
      * @return array{avif: string|null, webp: string|null, src: string|null}
      */
-    public function coverSources(): array
+    public function coverSources(?string $size = null): array
     {
         $disk = Storage::disk(self::COVER_DISK);
+        $sized = static fn (?string $path): ?string => $size !== null ? ImageVariant::path($path, $size) : $path;
 
         return [
-            'avif' => $this->cover_avif_path !== null ? $disk->url($this->cover_avif_path) : null,
+            'avif' => $this->cover_avif_path !== null ? $disk->url((string) $sized($this->cover_avif_path)) : null,
             'webp' => $this->cover_webp_path !== null ? $disk->url($this->cover_webp_path) : null,
-            'src' => $this->coverUrl(),
+            'src' => $this->cover_path !== null ? $disk->url((string) $sized($this->cover_path)) : null,
         ];
     }
 

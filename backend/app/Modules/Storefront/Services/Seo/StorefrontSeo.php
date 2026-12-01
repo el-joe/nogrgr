@@ -9,6 +9,7 @@ use App\Modules\Storefront\DTOs\Catalog\ProductPageData;
 use App\Modules\Storefront\DTOs\SeoData;
 use App\Modules\Storefront\Services\StorefrontContext;
 use App\Modules\Storefront\Support\StorefrontTheme;
+use App\Shared\Media\ImageVariant;
 use App\Shared\Support\Locale;
 use Illuminate\Support\Str;
 
@@ -41,7 +42,7 @@ class StorefrontSeo
             alternates: $this->alternates($canonical),
             siteName: $store,
             locale: str_replace('-', '_', Locale::htmlLang()),
-            image: $image ?? StorefrontTheme::logoUrl(),
+            image: $image !== null ? ImageVariant::shareable($image) : ImageVariant::shareable(StorefrontTheme::logoUrl(), logo: true),
             type: $type,
             index: $index,
             jsonLd: $jsonLd,
@@ -130,7 +131,7 @@ class StorefrontSeo
             $page->metaTitle ?: $page->name,
             $page->metaDescription ?: ($page->summary ?? $page->description ?? $page->name),
             [array_filter($product, static fn (mixed $value): bool => $value !== null && $value !== []), $this->breadcrumbs($crumbs)],
-            image: $page->images[0] ?? null,
+            image: ImageVariant::shareable($page->images[0] ?? null),
             type: 'product',
         );
     }

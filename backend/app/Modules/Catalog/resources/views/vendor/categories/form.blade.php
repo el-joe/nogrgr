@@ -92,10 +92,10 @@
                 <h2 class="text-lg font-medium text-ink">{{ __('catalog::taxonomy.categories.image_title') }}</h2>
                 <p class="text-xs text-ink-muted">{{ __('catalog::taxonomy.fields.image_hint') }}</p>
             </div>
-            <x-ui::file-upload name="image" accept="image/png,image/jpeg,image/webp" :hint="__('catalog::taxonomy.fields.image_formats')" />
+            <x-ui::file-upload name="image" accept="image/png,image/jpeg,image/webp,image/avif" :hint="__('catalog::taxonomy.fields.image_formats')" />
             @if ($editing && $category->imageUrl())
                 <div class="flex flex-wrap items-center gap-4">
-                    <img src="{{ $category->imageUrl() }}" alt="{{ $category->name }}" class="size-16 rounded-control object-contain bg-media" loading="lazy">
+                    <img src="{{ $category->imageUrl('thumb') }}" alt="{{ $category->name }}" class="size-16 rounded-control object-contain bg-media" loading="lazy">
                     <x-ui::checkbox name="remove_image" :label="__('catalog::taxonomy.fields.remove_image')" unchecked-value="0" />
                 </div>
             @endif

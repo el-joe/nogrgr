@@ -8,6 +8,8 @@ use App\Modules\Identity\Models\Admin;
 use App\Modules\Identity\Repositories\Contracts\AdminRepositoryContract;
 use App\Modules\Platform\Enums\AuditAction;
 use App\Modules\Platform\Services\Auditor;
+use App\Shared\Media\ImageOptimizer;
+use App\Shared\Media\ImagePlacement;
 use App\Shared\Services\BaseService;
 use Illuminate\Support\Facades\Storage;
 
@@ -36,7 +38,7 @@ class AdminProfileService extends BaseService
         $previous = $admin->getAttributes()['avatar_path'] ?? null;
 
         if ($data->avatar !== null) {
-            $attributes['avatar_path'] = $data->avatar->store(self::AVATAR_DIRECTORY, Admin::AVATAR_DISK);
+            $attributes['avatar_path'] = app(ImageOptimizer::class)->store($data->avatar, self::AVATAR_DIRECTORY, Admin::AVATAR_DISK, ImagePlacement::Avatar)->path;
         } elseif (! $data->keepAvatar) {
             $attributes['avatar_path'] = null;
         }

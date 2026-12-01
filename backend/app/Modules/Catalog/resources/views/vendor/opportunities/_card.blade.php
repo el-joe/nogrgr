@@ -12,7 +12,7 @@
 --}}
 @php
     $vendor = auth('vendor')->user();
-    $image = $product->primaryImageUrl() ?? $product->media->first()?->url();
+    $image = $product->primaryImageUrl('card') ?? $product->media->first()?->url();
     $storeProductId = $insight->storeProductId;
     $marketsUrl = vendor_route('catalog.opportunities.markets', ['central' => $product->id]);
     $marketIds = collect($insight->markets)->pluck('id')->implode(',');

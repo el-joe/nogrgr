@@ -185,7 +185,7 @@
                         </span>
                         <label class="grid min-w-0 flex-1 gap-1.5">
                             <span class="text-[13px] font-medium text-ink">{{ __('platform::onboarding.logo.field') }}</span>
-                            <input type="file" name="logo" accept="image/png,image/jpeg,image/webp" @unless ($logoUrl) required @endunless class="block w-full text-sm text-ink-secondary file:me-3 file:rounded-control file:border-0 file:bg-primary-subtle file:px-3 file:py-2 file:text-[13px] file:font-medium file:text-ink-brand" data-logo-input>
+                            <input type="file" name="logo" accept="image/png,image/jpeg,image/webp,image/avif" @unless ($logoUrl) required @endunless class="block w-full text-sm text-ink-secondary file:me-3 file:rounded-control file:border-0 file:bg-primary-subtle file:px-3 file:py-2 file:text-[13px] file:font-medium file:text-ink-brand" data-logo-input>
                             <span class="text-xs text-ink-muted">{{ __('platform::onboarding.logo.rules') }}</span>
                             <span class="text-xs text-danger" data-error-for="logo" hidden></span>
                         </label>

@@ -10,14 +10,17 @@ use App\Modules\Catalog\Enums\StoreProductChange;
 use App\Modules\Catalog\Enums\StoreProductSource;
 use App\Modules\Catalog\Events\Store\OwnProductSaved;
 use App\Modules\Catalog\Events\Store\StoreProductsChanged;
-use App\Modules\Inventory\Events\StoreStockChanged;
 use App\Modules\Catalog\Jobs\GenerateVideoPoster;
 use App\Modules\Catalog\Models\CatalogMedia;
 use App\Modules\Catalog\Models\StoreProduct;
 use App\Modules\Catalog\Models\StoreProductVariant;
 use App\Modules\Catalog\Repositories\Contracts\StoreProductRepositoryContract;
+use App\Modules\Inventory\Events\StoreStockChanged;
 use App\Modules\Platform\Models\Tenant;
 use App\Modules\Platform\Services\StoreSettingsService;
+use App\Shared\Media\ImageOptimizer;
+use App\Shared\Media\ImagePlacement;
+use App\Shared\Media\ImageVariant;
 use App\Shared\Services\BaseService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -38,7 +41,10 @@ class OwnProductService extends BaseService
 
     public const IMAGE_DIRECTORY = 'products';
 
-    public function __construct(private readonly StoreProductRepositoryContract $store) {}
+    public function __construct(
+        private readonly StoreProductRepositoryContract $store,
+        private readonly ImageOptimizer $images,
+    ) {}
 
     /**
      * @param  array<string, mixed>  $filters
@@ -193,6 +199,16 @@ class OwnProductService extends BaseService
             : $media->url();
     }
 
+    /**
+     * Sized copy of an own-product image (`card` for product cards / rails, `thumb` for
+     * panel lists). Only AVIF mains written by the ImageOptimizer have copies; any
+     * other file answers its own URL.
+     */
+    public static function sizedImageUrl(CatalogMedia $media, string $size): string
+    {
+        return (string) ImageVariant::url(self::imageUrl($media), $size);
+    }
+
     public static function posterUrl(CatalogMedia $media): ?string
     {
         if ($media->poster_path === null) {
@@ -206,11 +222,15 @@ class OwnProductService extends BaseService
             : $media->posterUrl();
     }
 
-    public static function primaryImageUrl(StoreProduct $product): ?string
+    public static function primaryImageUrl(StoreProduct $product, ?string $size = null): ?string
     {
         $media = $product->media->first();
 
-        return $media instanceof CatalogMedia ? self::imageUrl($media) : null;
+        if (! $media instanceof CatalogMedia) {
+            return null;
+        }
+
+        return $size !== null ? self::sizedImageUrl($media, $size) : self::imageUrl($media);
     }
 
     /**
@@ -297,25 +317,31 @@ class OwnProductService extends BaseService
         foreach ($uploads as $upload) {
             $type = MediaType::fromUpload($upload);
             $video = $type === MediaType::Video;
-            // Videos keep the declared container type (finfo reports some mp4 / mov as octet-stream).
-            $mime = $video && in_array($upload->getClientMimeType(), MediaType::VIDEO_MIMES, true) ? $upload->getClientMimeType() : ($upload->getMimeType() ?: $upload->getClientMimeType());
-            $extension = $video ? MediaType::videoExtension($mime) : strtolower($upload->guessExtension() ?: 'jpg');
-            $path = $upload->storeAs(self::IMAGE_DIRECTORY.'/'.$product->id, Str::uuid()->toString().'.'.$extension, self::DISK);
+            $directory = self::IMAGE_DIRECTORY.'/'.$product->id;
 
-            if (! is_string($path)) {
-                continue;
+            if ($video) {
+                // Videos keep the declared container type (finfo reports some mp4 / mov as octet-stream).
+                $mime = in_array($upload->getClientMimeType(), MediaType::VIDEO_MIMES, true) ? $upload->getClientMimeType() : ($upload->getMimeType() ?: $upload->getClientMimeType());
+                $path = $upload->storeAs($directory, Str::uuid()->toString().'.'.MediaType::videoExtension($mime), self::DISK);
+
+                if (! is_string($path)) {
+                    continue;
+                }
+
+                $attributes = ['path' => $path, 'mime_type' => $mime, 'size' => (int) $upload->getSize(), 'conversion_status' => MediaConversionStatus::Pending];
+            } else {
+                // AVIF main file + sized copies at upload (decision #170).
+                $stored = $this->images->store($upload, $directory, self::DISK, ImagePlacement::Product, Str::uuid()->toString());
+                $attributes = CatalogMedia::storedImageAttributes($stored);
             }
 
             $primary = ! $hasPrimary && ! $video;
             $hasPrimary = $hasPrimary || $primary;
             /** @var CatalogMedia $media */
             $media = $product->gallery()->create([
+                ...$attributes,
                 'type' => $type,
                 'disk' => self::DISK,
-                'path' => $path,
-                'mime_type' => $mime,
-                'size' => (int) $upload->getSize(),
-                'conversion_status' => $video ? MediaConversionStatus::Pending : MediaConversionStatus::Skipped,
                 'is_primary' => $primary,
                 'sort_order' => $order,
             ]);

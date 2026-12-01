@@ -39,7 +39,7 @@ class StoreCategoryRequest extends FormRequest
             'country_ids.*' => ['integer', 'min:1', Rule::in($this->storeCountryIds())],
             'is_active' => ['sometimes', 'boolean'],
             'is_featured' => ['sometimes', 'boolean'],
-            'image' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+            'image' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:10240'],
             'remove_image' => ['sometimes', 'boolean'],
         ];
 

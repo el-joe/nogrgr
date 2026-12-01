@@ -46,7 +46,7 @@
     /* Special Offers (1:73085): blue gradient with the wave art screened on top. */
     .sq-hband-offers {
         background:
-            url('../../images/souqify/bg/offers-waves.webp') center / 100% 100% no-repeat,
+            url('../../images/souqify/bg/offers-waves.avif') center / 100% 100% no-repeat,
             var(--sq-offers-bg);
         background-blend-mode: screen, normal;
         padding-block: 64px;
@@ -55,7 +55,7 @@
 
     [data-theme-variant='1'] .sq-hband-offers {
         background:
-            url('../../images/souqify/bg/offers-waves.webp') center / 100% 100% no-repeat,
+            url('../../images/souqify/bg/offers-waves.avif') center / 100% 100% no-repeat,
             linear-gradient(93deg, #002460 14%, #003a9a 40%, #002e7b 58%, #004ac6 78%, #002460 91%);
         background-blend-mode: soft-light, normal;
     }
@@ -1872,17 +1872,17 @@
         background: var(--ico) center / contain no-repeat;
     }
 
-    .sq-fico-privacy { --ico: url('../../images/souqify/features/privacy.webp'); }
-    .sq-fico-payments { --ico: url('../../images/souqify/features/payments.webp'); }
-    .sq-fico-recovery { --ico: url('../../images/souqify/features/recovery.webp'); }
-    .sq-fico-shipping { --ico: url('../../images/souqify/features/shipping.webp'); }
+    .sq-fico-privacy { --ico: url('../../images/souqify/features/privacy.avif'); }
+    .sq-fico-payments { --ico: url('../../images/souqify/features/payments.avif'); }
+    .sq-fico-recovery { --ico: url('../../images/souqify/features/recovery.avif'); }
+    .sq-fico-shipping { --ico: url('../../images/souqify/features/shipping.avif'); }
 
     @media (max-width: 1023px) {
         .sq-features-icons {
             margin-top: 24px;
             padding-block: 8px;
             background:
-                url('../../images/souqify/bg/offers-waves.webp') center / 100% 100% no-repeat,
+                url('../../images/souqify/bg/offers-waves.avif') center / 100% 100% no-repeat,
                 linear-gradient(108deg, #002460 14%, #003a9a 40%, #002e7b 58%, #004ac6 78%, #002460 91%);
             background-blend-mode: screen, normal;
         }
@@ -2282,7 +2282,7 @@
     }
 
     .sq-flash-rail {
-        background: var(--sq-flash-bg) url('../../images/storefront-demo/sq-band-stripes-dark.webp') center / 100% 100% no-repeat;
+        background: var(--sq-flash-bg) url('../../images/storefront-demo/sq-band-stripes-dark.avif') center / 100% 100% no-repeat;
         padding-block: 40px;
     }
 
@@ -2310,7 +2310,7 @@
         padding-block: 40px 48px;
         border-radius: 200px 200px 0 0;
         background: var(--sq-flash-bg);
-        background-image: url('../../images/storefront-demo/sq-band-green-rays.webp');
+        background-image: url('../../images/storefront-demo/sq-band-green-rays.avif');
         background-size: 100% 100%;
         background-position: center;
         background-blend-mode: multiply;
@@ -2476,7 +2476,7 @@
 
     /* ---------- Featured / Explore / promos ---------- */
     .sq-featured {
-        background: var(--sq-featured-bg) url('../../images/storefront-demo/sq-band-swoosh-purple.webp') center / 100% 100% no-repeat;
+        background: var(--sq-featured-bg) url('../../images/storefront-demo/sq-band-swoosh-purple.avif') center / 100% 100% no-repeat;
         color: #fff;
     }
 
@@ -2497,7 +2497,7 @@
         justify-content: center;
         padding: 24px 8px;
         border-radius: 12px;
-        background: #4a0d0d url('../../images/storefront-demo/sq-band-sale.webp') center / 100% 100% no-repeat;
+        background: #4a0d0d url('../../images/storefront-demo/sq-band-sale.avif') center / 100% 100% no-repeat;
         color: #fff;
         text-align: center;
         transition: transform var(--motion-base) var(--ease-out);
@@ -2534,7 +2534,7 @@
         justify-content: space-between;
         gap: 12px;
         padding: 18px 16px;
-        background: #3a0b0b url('../../images/storefront-demo/sq-band-sale.webp') center / 100% 100% no-repeat;
+        background: #3a0b0b url('../../images/storefront-demo/sq-band-sale.avif') center / 100% 100% no-repeat;
         color: #fff;
     }
 
@@ -2549,14 +2549,14 @@
        1200 x 420 below it. Both are an even tone-on-tone SALE pattern, so cover keeps the letters
        in proportion and never crops anything meaningful (unlike 100% 100%, which stretched it). */
     .sq-deal-strip {
-        background-image: url('../../images/storefront-demo/sq-band-sale-tablet.webp');
+        background-image: url('../../images/storefront-demo/sq-band-sale-tablet.avif');
         background-position: center;
         background-size: cover;
     }
 
     @media (max-width: 559px) {
         .sq-deal-strip {
-            background-image: url('../../images/storefront-demo/sq-band-sale-mobile.webp');
+            background-image: url('../../images/storefront-demo/sq-band-sale-mobile.avif');
         }
     }
 
@@ -2787,7 +2787,7 @@
     }
 
     .sq-best-rail {
-        background: var(--sq-best-bg), url('../../images/storefront-demo/sq-band-teal.webp') center / 100% 100% no-repeat;
+        background: var(--sq-best-bg), url('../../images/storefront-demo/sq-band-teal.avif') center / 100% 100% no-repeat;
         background-blend-mode: soft-light;
     }
 
@@ -2810,7 +2810,7 @@
     }
 
     .sq-best-stagger {
-        background: #ff1a90 url('../../images/storefront-demo/sq-band-pink-silk.webp') center / 100% 100% no-repeat;
+        background: #ff1a90 url('../../images/storefront-demo/sq-band-pink-silk.avif') center / 100% 100% no-repeat;
     }
 
     @media (min-width: 1024px) {

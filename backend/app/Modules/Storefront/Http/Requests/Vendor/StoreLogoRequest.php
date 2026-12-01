@@ -38,7 +38,7 @@ class StoreLogoRequest extends FormRequest
         return [
             ...$this->logoStyleRules(),
             'logo' => [Rule::requiredIf(fn (): bool => $this->input('logo_type') === 'image' && ! $this->keepsCurrent() && app(StoreSettingsService::class)->logoPath() === null), 'nullable', 'array', 'max:1'],
-            'logo.*' => ['file', 'mimes:png,jpg,jpeg,webp,svg', 'max:2048'],
+            'logo.*' => ['file', 'mimes:png,jpg,jpeg,webp,avif,svg', 'max:2048'],
             'logo_keep' => ['nullable', 'array', 'max:1'],
             'logo_keep.*' => ['string', 'in:current'],
         ];

@@ -55,7 +55,7 @@
                     @foreach ($badges as $badge)
                         <li class="sq-pay" title="{{ __st('shell.payments.'.$badge) }}">
                             @if (in_array($badge, $cardArt, true))
-                                <img src="{{ Vite::asset('resources/images/payments/'.$badge.'.png') }}" alt="{{ __st('shell.payments.'.$badge) }}" width="56" height="37" loading="lazy" decoding="async">
+                                <img src="{{ Vite::asset('resources/images/payments/'.$badge.'.avif') }}" alt="{{ __st('shell.payments.'.$badge) }}" width="56" height="37" loading="lazy" decoding="async">
                             @else
                                 <span>{{ __st('shell.payments.'.$badge) }}</span>
                             @endif

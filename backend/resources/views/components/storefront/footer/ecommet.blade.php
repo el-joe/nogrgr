@@ -35,7 +35,7 @@
                             <li class="eco-pay-badge" title="{{ __st('shell.payments.'.$badge) }}">
                                 @if (in_array($badge, ['visa', 'mastercard', 'applepay', 'fawry'], true))
                                     {{-- Real card images from the Figma footer (1:610), 56 x 37. --}}
-                                    <img src="{{ \Illuminate\Support\Facades\Vite::asset('resources/images/payments/'.$badge.'.png') }}" alt="{{ __st('shell.payments.'.$badge) }}" width="56" height="37" loading="lazy" decoding="async">
+                                    <img src="{{ \Illuminate\Support\Facades\Vite::asset('resources/images/payments/'.$badge.'.avif') }}" alt="{{ __st('shell.payments.'.$badge) }}" width="56" height="37" loading="lazy" decoding="async">
                                 @else
                                     {{-- No Figma image (PayPal, Tabby, Tamara, COD, ...): the method name in the same white box. --}}
                                     @if ($badge === 'paypal')<span class="text-[#003087]">Pay<span class="text-[#009cde]">Pal</span></span>@else<span class="line-clamp-2 max-w-full overflow-hidden break-words px-0.5 text-center text-[9px] leading-[1.1]">{{ __st('shell.payments.'.$badge) }}</span>@endif

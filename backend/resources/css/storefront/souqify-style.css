@@ -1244,7 +1244,7 @@
         left: -0.903%;
         z-index: -1;
         width: 101.755%;
-        background: url('../../images/souqify/style/best-band.webp') center top / 100% 100% no-repeat;
+        background: url('../../images/souqify/style/best-band.avif') center top / 100% 100% no-repeat;
         pointer-events: none;
     }
 
@@ -1345,7 +1345,7 @@
             bottom: 0;
             left: 0;
             width: 100%;
-            background-image: url('../../images/souqify/style/best-band-mobile.webp');
+            background-image: url('../../images/souqify/style/best-band-mobile.avif');
         }
 
         [data-theme-variant='6'] .sq-home .sq-best-stagger .sq-heading {

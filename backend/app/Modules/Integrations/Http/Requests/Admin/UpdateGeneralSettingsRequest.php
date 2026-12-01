@@ -61,7 +61,7 @@ class UpdateGeneralSettingsRequest extends FormRequest
             $rules[$image] = ['nullable', 'array', 'max:1'];
             $rules[$image.'.*'] = $image === 'favicon'
                 ? ['image', 'mimes:png', 'max:1024', 'dimensions:min_width=32,min_height=32,ratio=1']
-                : ['image', 'mimes:png,jpg,jpeg,webp', 'max:2048', 'dimensions:min_width=64,min_height=16'];
+                : ['image', 'mimes:png,jpg,jpeg,webp,avif', 'max:2048', 'dimensions:min_width=64,min_height=16'];
             $rules[$image.'_keep'] = ['nullable', 'array', 'max:1'];
             $rules[$image.'_keep.*'] = ['string', 'in:current'];
         }

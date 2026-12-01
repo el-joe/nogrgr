@@ -7,7 +7,7 @@
 @props(['theme', 'eager' => false])
 @php
     $slug = (string) $theme->slug;
-    $relative = 'resources/images/central/themes/'.$slug.'.webp';
+    $relative = 'resources/images/central/themes/'.$slug.'.avif';
     $image = is_file(base_path($relative)) ? \Illuminate\Support\Facades\Vite::asset($relative) : ($theme->preview_url ?? null);
     $family = $theme->family ?? null;
     $familyLabel = $family instanceof \BackedEnum ? (method_exists($family, 'label') ? $family->label() : \Illuminate\Support\Str::headline($family->value)) : (filled($family) ? \Illuminate\Support\Str::headline((string) $family) : null);

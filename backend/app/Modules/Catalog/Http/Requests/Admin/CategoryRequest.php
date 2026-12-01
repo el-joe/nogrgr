@@ -45,7 +45,7 @@ class CategoryRequest extends FormRequest
             'is_featured' => ['required', 'boolean'],
             'show_in_menu' => ['required', 'boolean'],
             'thumbnail' => ['nullable', 'array', 'max:1'],
-            'thumbnail.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:min_width=400,min_height=400'],
+            'thumbnail.*' => ['image', 'mimes:jpg,jpeg,png,webp,avif', 'max:2048', 'dimensions:min_width=400,min_height=400'],
             'thumbnail_keep' => ['nullable', 'array', 'max:1'],
             'thumbnail_keep.*' => ['string', 'in:current'],
         ];

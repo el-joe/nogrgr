@@ -21,7 +21,7 @@ return [
         'featured' => 'Featured',
         'image' => 'Primary image',
         'image_hint' => 'Shown on the category card and the category page.',
-        'image_formats' => 'JPG, PNG or WEBP · max 10 MB.',
+        'image_formats' => 'JPG, PNG, WEBP or AVIF · max 10 MB.',
         'remove_image' => 'Remove the current image',
         'products' => 'Products',
         'category' => 'Category',

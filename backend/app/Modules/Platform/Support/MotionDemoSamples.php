@@ -40,10 +40,10 @@ final class MotionDemoSamples
     {
         self::$manifest ??= (array) json_decode((string) file_get_contents(resource_path('images/demo/manifest.json')), true);
         $meta = self::$manifest[$slug] ?? ['width' => 640, 'height' => 800, 'placeholder' => ''];
-        $thumb = is_file(resource_path("images/demo/{$slug}-thumb.webp")) ? Vite::asset("resources/images/demo/{$slug}-thumb.webp") : null;
+        $thumb = is_file(resource_path("images/demo/{$slug}-thumb.avif")) ? Vite::asset("resources/images/demo/{$slug}-thumb.avif") : null;
 
         return [
-            'src' => Vite::asset("resources/images/demo/{$slug}.webp"),
+            'src' => Vite::asset("resources/images/demo/{$slug}.avif"),
             'thumb' => $thumb,
             'width' => (int) $meta['width'],
             'height' => (int) $meta['height'],
@@ -83,6 +83,6 @@ final class MotionDemoSamples
     {
         $images = [$slug, $slug.'-alt', ...array_filter(['perfume', 'bag', 'mug'], static fn (string $other): bool => $other !== $slug)];
 
-        return array_map(static fn (string $image): array => self::image($image), array_slice(array_values(array_filter($images, static fn (string $image): bool => is_file(resource_path("images/demo/{$image}.webp")))), 0, 4));
+        return array_map(static fn (string $image): array => self::image($image), array_slice(array_values(array_filter($images, static fn (string $image): bool => is_file(resource_path("images/demo/{$image}.avif")))), 0, 4));
     }
 }

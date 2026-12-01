@@ -4,15 +4,16 @@ namespace App\Modules\Content\Services;
 
 use App\Modules\Content\DTOs\BlogPostData;
 use App\Modules\Content\Enums\PostStatus;
-use App\Modules\Content\Jobs\ConvertBlogCover;
 use App\Modules\Content\Models\BlogPost;
 use App\Modules\Content\Repositories\Contracts\BlogPostRepositoryContract;
+use App\Shared\Media\ImageOptimizer;
+use App\Shared\Media\ImagePlacement;
 use App\Shared\Services\BaseService;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\UploadedFile;
 
 /**
  * Blog posts (ADM-081 / 081a): CRUD, publish (now or scheduled), archive, and the
- * cover upload (original on the public disk + queued webp / avif conversion).
+ * cover upload (AVIF through the shared ImageOptimizer).
  */
 class BlogPostService extends BaseService
 {
@@ -23,12 +24,11 @@ class BlogPostService extends BaseService
         $attributes = $data->attributes();
 
         if ($data->cover !== null) {
-            $attributes['cover_path'] = $data->cover->store(BlogPost::COVER_DIRECTORY, BlogPost::COVER_DISK) ?: null;
+            $attributes = [...$attributes, ...$this->storeCover($data->cover)];
         }
 
         /** @var BlogPost $post */
         $post = $this->posts->create($attributes);
-        $this->queueConversion($post);
 
         return $post;
     }
@@ -40,8 +40,7 @@ class BlogPostService extends BaseService
         $replaced = false;
 
         if ($data->cover !== null) {
-            $attributes['cover_path'] = $data->cover->store(BlogPost::COVER_DIRECTORY, BlogPost::COVER_DISK) ?: null;
-            $attributes['cover_webp_path'] = $attributes['cover_avif_path'] = null;
+            $attributes = [...$attributes, ...$this->storeCover($data->cover)];
             $replaced = true;
         } elseif ($data->removeCover) {
             $attributes['cover_path'] = $attributes['cover_webp_path'] = $attributes['cover_avif_path'] = null;
@@ -52,11 +51,7 @@ class BlogPostService extends BaseService
         $post = $this->posts->update($post, $attributes);
 
         if ($replaced && $previous !== []) {
-            Storage::disk(BlogPost::COVER_DISK)->delete($previous);
-        }
-
-        if ($data->cover !== null) {
-            $this->queueConversion($post);
+            $this->deleteCover($previous);
         }
 
         return $post;
@@ -87,14 +82,30 @@ class BlogPostService extends BaseService
         $this->posts->delete($post);
 
         if ($files !== []) {
-            Storage::disk(BlogPost::COVER_DISK)->delete($files);
+            $this->deleteCover($files);
         }
     }
 
-    private function queueConversion(BlogPost $post): void
+    /**
+     * The cover is stored as AVIF (ImagePlacement::BlogCover: main + `-card` + `-og.jpg`),
+     * so the AVIF source is the file itself and there is no WebP derivative.
+     *
+     * @return array{cover_path: string, cover_avif_path: string|null, cover_webp_path: null}
+     */
+    private function storeCover(UploadedFile $cover): array
     {
-        if ($post->cover_path !== null) {
-            ConvertBlogCover::dispatch($post->id)->afterCommit();
+        $stored = app(ImageOptimizer::class)->store($cover, BlogPost::COVER_DIRECTORY, BlogPost::COVER_DISK, ImagePlacement::BlogCover);
+
+        return ['cover_path' => $stored->path, 'cover_avif_path' => $stored->converted ? $stored->path : null, 'cover_webp_path' => null];
+    }
+
+    /**
+     * @param  array<int, string>  $paths
+     */
+    private function deleteCover(array $paths): void
+    {
+        foreach (array_unique($paths) as $path) {
+            app(ImageOptimizer::class)->delete(BlogPost::COVER_DISK, $path, ImagePlacement::BlogCover);
         }
     }
 }

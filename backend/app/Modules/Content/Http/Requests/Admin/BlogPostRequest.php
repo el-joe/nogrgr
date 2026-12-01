@@ -52,7 +52,7 @@ class BlogPostRequest extends FormRequest
             'status' => ['required', Rule::enum(PostStatus::class)],
             'published_at' => ['nullable', 'date'],
             'cover' => ['nullable', 'array', 'max:1'],
-            'cover.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:4096', 'dimensions:min_width=600,min_height=315'],
+            'cover.*' => ['image', 'mimes:jpg,jpeg,png,webp,avif', 'max:4096', 'dimensions:min_width=600,min_height=315'],
             'cover_keep' => ['nullable', 'array', 'max:1'],
             'cover_keep.*' => ['string', 'in:current'],
         ];

@@ -147,7 +147,7 @@
                             <td class="px-3 py-2">
                                 <span class="flex items-center gap-2">
                                     <img data-variant-image alt="" class="hidden size-8 rounded-chip object-contain bg-media">
-                                    <input type="file" data-field="image" data-label="{{ __('catalog::products.variants.image') }}" accept="image/jpeg,image/png,image/webp" class="w-40 text-xs file:me-2 file:rounded-chip file:border-0 file:bg-subtle file:px-2 file:py-1 file:text-xs">
+                                    <input type="file" data-field="image" data-label="{{ __('catalog::products.variants.image') }}" accept="image/jpeg,image/png,image/webp,image/avif" class="w-40 text-xs file:me-2 file:rounded-chip file:border-0 file:bg-subtle file:px-2 file:py-1 file:text-xs">
                                     <label data-remove-image-wrap class="hidden items-center gap-1 text-xs text-ink-secondary"><input type="checkbox" data-field="remove_image" data-label="{{ __('catalog::products.variants.remove_image') }}" value="1" class="ui-check">{{ __('catalog::products.variants.remove_image') }}</label>
                                 </span>
                             </td>
@@ -174,8 +174,8 @@
                 <x-ui::tab-panel tabs="product-tabs" key="media" :active="$tab === 'media'" class="pt-6">
                     <x-ui::card :title="__('catalog::products.sections.media')">
                         <div class="grid gap-4">
-                            <x-ui::image-upload name="primary_image" :max="1" accept="image/jpeg,image/png,image/webp" :images="$primaryImage !== null ? [$mediaItem($primaryImage)] : []" :helper="__('catalog::products.fields.primary_image_help')" :label="__('catalog::products.fields.primary_image')" />
-                            <x-ui::image-upload name="images" videos :main="false" :max="\App\Modules\Catalog\Http\Requests\Admin\ProductRequest::MAX_IMAGES" accept="image/jpeg,image/png,image/webp" :images="array_map($mediaItem, $gallery)" :helper="__('catalog::products.fields.gallery_help', ['mb' => \App\Modules\Catalog\Support\GalleryMedia::videoMaxMegabytes()])" :label="__('catalog::products.fields.images')" />
+                            <x-ui::image-upload name="primary_image" :max="1" accept="image/jpeg,image/png,image/webp,image/avif" :images="$primaryImage !== null ? [$mediaItem($primaryImage)] : []" :helper="__('catalog::products.fields.primary_image_help')" :label="__('catalog::products.fields.primary_image')" />
+                            <x-ui::image-upload name="images" videos :main="false" :max="\App\Modules\Catalog\Http\Requests\Admin\ProductRequest::MAX_IMAGES" accept="image/jpeg,image/png,image/webp,image/avif" :images="array_map($mediaItem, $gallery)" :helper="__('catalog::products.fields.gallery_help', ['mb' => \App\Modules\Catalog\Support\GalleryMedia::videoMaxMegabytes()])" :label="__('catalog::products.fields.images')" />
                             <p class="flex items-center gap-2 rounded-control bg-info-bg px-3 py-2.5 text-[13px] text-info" role="status">
                                 <x-ui::icon name="info" :size="16" class="shrink-0" />
                                 {{ trans_choice('catalog::products.media_state', count($allMedia), [

@@ -219,7 +219,7 @@
             z-index: 3;
             padding-bottom: 12px;
             background:
-                url('../../images/souqify/tech/head-band.webp') center top / 100% calc(100% - 39px) no-repeat,
+                url('../../images/souqify/tech/head-band.avif') center top / 100% calc(100% - 39px) no-repeat,
                 var(--sq-page);
             box-shadow: 0 4px 2px rgb(180 180 180 / 0.15);
         }
@@ -647,7 +647,7 @@
     /* ---------- Flash Sale 1:82442 (m 1:78693) ---------- */
     [data-theme-variant='3'] .sq-home .sq-flash-stack {
         padding-block: 24px;
-        background: #199387 url('../../images/souqify/tech/flash-band.webp') center / cover no-repeat;
+        background: #199387 url('../../images/souqify/tech/flash-band.avif') center / cover no-repeat;
     }
 
     [data-theme-variant='3'] .sq-fstack {
@@ -793,7 +793,7 @@
         [data-theme-variant='3'] .sq-home .sq-flash-stack {
             margin-top: 16px;
             padding-block: 16px;
-            background-image: url('../../images/souqify/tech/flash-band-mobile.webp');
+            background-image: url('../../images/souqify/tech/flash-band-mobile.avif');
         }
 
         [data-theme-variant='3'] .sq-fstack {
@@ -1074,7 +1074,7 @@
     /* ---------- Best Seller 1:82775 (m 1:78944) ---------- */
     [data-theme-variant='3'] .sq-home .sq-best-rail {
         padding-block: 24px;
-        background: #199387 url('../../images/souqify/tech/best-band.webp') center / cover no-repeat;
+        background: #199387 url('../../images/souqify/tech/best-band.avif') center / cover no-repeat;
     }
 
     [data-theme-variant='3'] .sq-home .sq-best-rail .sq-heading {
@@ -1115,7 +1115,7 @@
         [data-theme-variant='3'] .sq-home .sq-best-rail {
             margin-top: 16px;
             padding-block: 18px;
-            background-image: url('../../images/souqify/tech/best-band-mobile.webp');
+            background-image: url('../../images/souqify/tech/best-band-mobile.avif');
         }
 
         [data-theme-variant='3'] .sq-home .sq-best-rail .sq-heading {

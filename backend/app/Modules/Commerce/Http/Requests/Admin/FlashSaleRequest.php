@@ -55,7 +55,7 @@ class FlashSaleRequest extends FormRequest
             'tenant_ids' => ['exclude_unless:store_scope,'.PromotionScope::SelectedStores->value, 'required', 'array', 'min:1'],
             'tenant_ids.*' => ['integer', 'distinct', Rule::exists(Tenant::class, 'id')],
             'banner' => ['nullable', 'array', 'max:1'],
-            'banner.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'banner.*' => ['image', 'mimes:jpg,jpeg,png,webp,avif', 'max:4096'],
             'banner_keep' => ['nullable', 'array'],
             'remove_banner' => ['boolean'],
             'is_active' => ['boolean'],

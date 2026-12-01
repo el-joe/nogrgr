@@ -57,7 +57,7 @@ class ShippingCompanyRequest extends FormRequest
             }],
             'is_active' => ['required', 'boolean'],
             'logo' => ['nullable', 'array', 'max:1'],
-            'logo.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:1024'],
+            'logo.*' => ['image', 'mimes:jpg,jpeg,png,webp,avif', 'max:1024'],
             'logo_keep' => ['nullable', 'array'],
         ];
     }

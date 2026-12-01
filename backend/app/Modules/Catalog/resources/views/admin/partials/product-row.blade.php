@@ -7,7 +7,7 @@
         <x-ui::icon name="menu" :size="16" />
     </button>
     <span data-position class="w-6 shrink-0 text-center text-xs text-ink-secondary" dir="ltr">{{ $loop->iteration }}</span>
-    @include('catalog::admin.partials.thumb', ['url' => $product->primaryImageUrl()])
+    @include('catalog::admin.partials.thumb', ['url' => $product->primaryImageUrl('thumb')])
     <span class="min-w-0 flex-1">
         <span class="block truncate text-sm font-medium text-ink">{{ $product->name }}</span>
         <span class="block truncate text-xs text-ink-secondary">{{ $subtitle }}</span>

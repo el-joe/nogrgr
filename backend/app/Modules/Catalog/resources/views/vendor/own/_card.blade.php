@@ -16,7 +16,7 @@
     $tracked = (bool) $product->manage_stock && $product->stock !== null;
     $out = $tracked && (int) $product->stock <= 0;
     $low = ! $out && app(\App\Modules\Catalog\Services\Vendor\StoreStockService::class)->isLow($product);
-    $image = \App\Modules\Catalog\Services\Vendor\OwnProductService::primaryImageUrl($product);
+    $image = \App\Modules\Catalog\Services\Vendor\OwnProductService::primaryImageUrl($product, 'card');
     $editUrl = vendor_route('catalog.own-products.edit', ['product' => $product->id]);
 @endphp
 <x-ui::product-card

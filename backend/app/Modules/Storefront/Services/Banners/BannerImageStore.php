@@ -2,62 +2,54 @@
 
 namespace App\Modules\Storefront\Services\Banners;
 
+use App\Shared\Media\ImageOptimizer;
+use App\Shared\Media\ImagePlacement;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
-use LogicException;
 
 /**
  * Banner image files on the `public` disk: central context = the platform disk,
  * tenant context = the store's tenant-suffixed disk (served from /tenancy/assets/).
- * Records the pixel size so the storefront can reserve the space (no layout shift).
+ * Stored as AVIF through the shared ImageOptimizer (desktop art = Banner, phone art =
+ * BannerMobile) and records the stored pixel size so the storefront can reserve the
+ * space (no layout shift).
  */
 class BannerImageStore
 {
     public const DIRECTORY = 'storefront/banners';
 
+    public const DISK = 'public';
+
+    public function __construct(private readonly ImageOptimizer $optimizer) {}
+
     /**
      * @return array{path: string, width: int|null, height: int|null}
      */
-    public function store(UploadedFile $file): array
+    public function store(UploadedFile $file, ImagePlacement $placement = ImagePlacement::Banner): array
     {
-        $size = @getimagesize($file->getRealPath() ?: '');
-        $path = $file->store(self::DIRECTORY, 'public');
+        $stored = $this->optimizer->store($file, self::DIRECTORY, self::DISK, $placement);
 
-        if (! is_string($path)) {
-            throw new LogicException('The banner image could not be stored.');
-        }
-
-        return [
-            'path' => $path,
-            'width' => is_array($size) ? (int) $size[0] : null,
-            'height' => is_array($size) ? (int) $size[1] : null,
-        ];
+        return ['path' => $stored->path, 'width' => $stored->width, 'height' => $stored->height];
     }
 
     /**
-     * Copies a local file (demo seeder) to the disk.
+     * Converts a local file (demo seeder) onto the disk.
      *
      * @return array{path: string, width: int|null, height: int|null}
      */
-    public function storeLocal(string $source): array
+    public function storeLocal(string $source, ImagePlacement $placement = ImagePlacement::Banner): array
     {
-        $size = @getimagesize($source);
-        $path = self::DIRECTORY.'/'.basename($source);
-        Storage::disk('public')->put($path, (string) file_get_contents($source));
+        $stored = $this->optimizer->storeLocal($source, self::DIRECTORY, self::DISK, $placement);
 
-        return [
-            'path' => $path,
-            'width' => is_array($size) ? (int) $size[0] : null,
-            'height' => is_array($size) ? (int) $size[1] : null,
-        ];
+        return ['path' => $stored->path, 'width' => $stored->width, 'height' => $stored->height];
     }
 
+    /**
+     * Deletes the files and every sized copy written for them.
+     */
     public function delete(?string ...$paths): void
     {
-        $paths = array_values(array_filter($paths, static fn (?string $path): bool => $path !== null && $path !== ''));
-
-        if ($paths !== []) {
-            Storage::disk('public')->delete($paths);
+        foreach ($paths as $path) {
+            $this->optimizer->delete(self::DISK, $path);
         }
     }
 }

@@ -5,6 +5,8 @@ namespace App\Modules\Catalog\Jobs;
 use App\Modules\Catalog\Enums\MediaConversionStatus;
 use App\Modules\Catalog\Models\CatalogMedia;
 use App\Modules\Catalog\Services\Media\VideoPosterGenerator;
+use App\Shared\Media\ImageOptimizer;
+use App\Shared\Media\ImagePlacement;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Throwable;
@@ -33,11 +35,17 @@ class GenerateVideoPoster implements ShouldQueue
         }
 
         $poster = $generator->generate($media->disk, $media->path);
+        $previous = $media->poster_path;
 
         $media->forceFill([
             'poster_path' => $poster ?? $media->poster_path,
             'conversion_status' => $poster !== null ? MediaConversionStatus::Done : MediaConversionStatus::Skipped,
         ])->save();
+
+        // A pre-#170 JPEG poster replaced by the AVIF one.
+        if ($poster !== null && $previous !== null && $previous !== $poster) {
+            app(ImageOptimizer::class)->delete($media->disk, $previous, ImagePlacement::Poster);
+        }
     }
 
     public function failed(?Throwable $exception): void

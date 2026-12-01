@@ -633,7 +633,7 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: url('../../images/elora/bg-breeze/new-in.png') center / cover no-repeat;
+    background: url('../../images/elora/bg-breeze/new-in.avif') center / cover no-repeat;
     mix-blend-mode: plus-lighter;
     opacity: 0.58;
     pointer-events: none;
@@ -1111,7 +1111,7 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: url('../../images/elora/bg-breeze/best.png') center / cover no-repeat;
+    background: url('../../images/elora/bg-breeze/best.avif') center / cover no-repeat;
     mix-blend-mode: hard-light;
     pointer-events: none;
 }

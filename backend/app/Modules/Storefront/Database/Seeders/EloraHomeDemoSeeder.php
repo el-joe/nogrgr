@@ -34,7 +34,7 @@ class EloraHomeDemoSeeder extends Seeder
 
     public const COUPON_CODE = 'FLASH30';
 
-    private const FLASH_BANNER = 'elora-flash-sale.webp';
+    private const FLASH_BANNER = 'elora-flash-sale.avif';
 
     /** Products of a newly demoed flash sale (one desktop rail and a bit). */
     private const FLASH_PRODUCTS = 10;
@@ -82,15 +82,16 @@ class EloraHomeDemoSeeder extends Seeder
         $images = app(BannerImageStore::class);
 
         foreach (self::SLIDES as $index => $title) {
-            $file = 'elora-hero-'.($index + 1).'.webp';
+            $file = 'elora-hero-'.($index + 1).'.avif';
 
-            if (StoreBanner::query()->where('image_path', BannerImageStore::DIRECTORY.'/'.$file)->exists()) {
+            // Stores seeded before the static images moved to AVIF keep their WebP row.
+            if (StoreBanner::query()->whereIn('image_path', [BannerImageStore::DIRECTORY.'/'.$file, BannerImageStore::DIRECTORY.'/elora-hero-'.($index + 1).'.webp'])->exists()) {
                 continue;
             }
 
             $path = BannerImageStore::DIRECTORY.'/'.$file;
-            $source = base_path(self::IMAGE_DIRECTORY.'/demo/hero-'.($index + 1).'.webp');
-            $this->copy('demo/hero-'.($index + 1).'.webp', $path);
+            $source = base_path(self::IMAGE_DIRECTORY.'/demo/hero-'.($index + 1).'.avif');
+            $this->copy('demo/hero-'.($index + 1).'.avif', $path);
             $size = getimagesize($source) ?: [null, null];
 
             StoreBanner::query()->create([
@@ -119,7 +120,7 @@ class EloraHomeDemoSeeder extends Seeder
     private function flashSale(): void
     {
         $banner = BannerImageStore::DIRECTORY.'/'.self::FLASH_BANNER;
-        $this->copy('flash-sale.webp', $banner);
+        $this->copy('flash-sale.avif', $banner);
         $attributes = [
             'title' => ['en' => 'Save on electronics. Best sellers + more', 'ar' => 'وفّر على الإلكترونيات. الأكثر مبيعًا والمزيد'],
             'banner_path' => $banner,

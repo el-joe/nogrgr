@@ -12,6 +12,9 @@ use App\Modules\Platform\Services\Auditor;
 use App\Modules\Platform\Services\StoreSettingsService;
 use App\Modules\Storefront\Services\Appearance\StoreAppearanceService;
 use App\Modules\Storefront\Services\Appearance\StorefrontAppearance;
+use App\Shared\Media\ImageOptimizer;
+use App\Shared\Media\ImagePlacement;
+use App\Shared\Media\ImageVariant;
 use App\Shared\Services\BaseService;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
@@ -81,7 +84,7 @@ class MailLayoutService extends BaseService
         ];
 
         if ($data->logo !== null) {
-            $values['logo'] = $data->logo->store(self::DIRECTORY, self::DISK);
+            $values['logo'] = app(ImageOptimizer::class)->store($data->logo, self::DIRECTORY, self::DISK, ImagePlacement::MailLogo)->path;
         } elseif ($data->removeLogo) {
             $values['logo'] = null;
         }
@@ -117,14 +120,14 @@ class MailLayoutService extends BaseService
         $tenant = tenancy()->initialized ? tenant() : null;
 
         if (! $tenant instanceof Tenant) {
-            return new MailLayoutData($platform, $central['logo_url'], $this->centralUrl(), $central['primary_color'], $central['background_color'], $footer, $socials, false, $address, $links);
+            return new MailLayoutData($platform, self::mailSafe($central['logo_url']), $this->centralUrl(), $central['primary_color'], $central['background_color'], $footer, $socials, false, $address, $links);
         }
 
         $store = $this->storeBranding((string) $tenant->name, $locale);
 
         return new MailLayoutData(
             brandName: (string) $tenant->name,
-            logoUrl: $store['logo'],
+            logoUrl: self::mailSafe($store['logo']),
             homeUrl: StoreSettingsService::storeUrl($tenant),
             primaryColor: $store['primary'] ?? $central['primary_color'],
             backgroundColor: $central['background_color'],
@@ -136,6 +139,15 @@ class MailLayoutService extends BaseService
             logoText: $store['text_logo']?->text,
             logoTextStyle: $store['text_logo']?->inlineStyle() ?? '',
         );
+    }
+
+    /**
+     * Mail clients (Gmail, Outlook) do not render AVIF: an AVIF logo (ImagePlacement::Logo)
+     * is sent as its PNG `-email` copy, written beside it by the ImageOptimizer.
+     */
+    private static function mailSafe(?string $url): ?string
+    {
+        return ImageVariant::shareable($url, logo: true);
     }
 
     /**

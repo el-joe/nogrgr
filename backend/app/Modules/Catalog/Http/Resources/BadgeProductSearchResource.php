@@ -27,7 +27,7 @@ class BadgeProductSearchResource extends JsonResource
             'sku' => $product->sku,
             'category' => (string) ($product->categories->first()->name ?? ''),
             'price' => $product->costBasis()->format(),
-            'image' => $product->primaryImageUrl(),
+            'image' => $product->primaryImageUrl('thumb'),
         ];
     }
 }

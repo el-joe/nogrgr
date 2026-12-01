@@ -34,7 +34,7 @@ class MobileAppSettingsRequest extends FormRequest
             'maintenance_message.*' => ['nullable', 'string', 'max:300'],
             'splash_background' => ['nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'splash_logo' => ['nullable', 'array', 'max:1'],
-            'splash_logo.*' => ['image', 'mimes:png,jpg,jpeg,webp', 'max:2048', 'dimensions:max_width=2048,max_height=2048'],
+            'splash_logo.*' => ['image', 'mimes:png,jpg,jpeg,webp,avif', 'max:2048', 'dimensions:max_width=2048,max_height=2048'],
             'splash_logo_keep' => ['nullable', 'array'],
             'features' => ['nullable', 'array'],
         ];

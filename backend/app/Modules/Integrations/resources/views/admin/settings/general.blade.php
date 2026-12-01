@@ -51,7 +51,7 @@
                 <p class="mb-4 text-[13px] text-ink-secondary">{{ __('integrations::general.branding_help') }}</p>
                 <div class="grid gap-5 sm:grid-cols-3">
                     @foreach (\App\Modules\Integrations\Services\GeneralSettingsService::IMAGES as $key)
-                        <x-ui::image-upload :name="$key" :label="__('integrations::general.images.'.$key)" :images="$image($key)" :max="1" :accept="$key === 'favicon' ? 'image/png' : 'image/png,image/jpeg,image/webp'" :helper="__('integrations::general.images_help.'.$key)" />
+                        <x-ui::image-upload :name="$key" :label="__('integrations::general.images.'.$key)" :images="$image($key)" :max="1" :accept="$key === 'favicon' ? 'image/png' : 'image/png,image/jpeg,image/webp,image/avif'" :helper="__('integrations::general.images_help.'.$key)" />
                     @endforeach
                 </div>
             </x-ui::card>

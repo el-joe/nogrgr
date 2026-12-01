@@ -354,8 +354,8 @@
                         @if ($badges)
                             <ul class="flex flex-wrap items-center justify-center gap-4" role="list" aria-label="{{ __st('souqify_pages.product.payment_methods') }}">
                                 @foreach ($badges as $badge)
-                                    @if (file_exists(resource_path('images/payments/'.$badge.'.png')))
-                                        <li class="sqd-pay"><img src="{{ \Illuminate\Support\Facades\Vite::asset('resources/images/payments/'.$badge.'.png') }}" alt="{{ __st('shell.payments.'.$badge) }}" width="45" height="29" loading="lazy" decoding="async"></li>
+                                    @if (file_exists(resource_path('images/payments/'.$badge.'.avif')))
+                                        <li class="sqd-pay"><img src="{{ \Illuminate\Support\Facades\Vite::asset('resources/images/payments/'.$badge.'.avif') }}" alt="{{ __st('shell.payments.'.$badge) }}" width="45" height="29" loading="lazy" decoding="async"></li>
                                     @else
                                         <li class="sq-pay-chip">{{ __st('shell.payments.'.$badge) }}</li>
                                     @endif

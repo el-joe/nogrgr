@@ -308,7 +308,7 @@
         position: absolute;
         inset: 0;
         z-index: -1;
-        background: url('../../images/souqify/bg/offers-waves.webp') center / cover;
+        background: url('../../images/souqify/bg/offers-waves.avif') center / cover;
         mix-blend-mode: screen;
         opacity: 0.34;
     }
@@ -334,7 +334,7 @@
 
     @media (prefers-reduced-motion: reduce) {
         .sqo-empty-art {
-            background-image: url('../../images/souqify/offers/empty-still.png');
+            background-image: url('../../images/souqify/offers/empty-still.avif');
         }
     }
 

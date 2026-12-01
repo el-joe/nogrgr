@@ -5,6 +5,7 @@ namespace App\Modules\Catalog\Models;
 use App\Modules\Ai\Contracts\AiTranslatable;
 use App\Modules\Catalog\Database\Factories\CategoryFactory;
 use App\Modules\Catalog\Enums\RecordStatus;
+use App\Shared\Media\ImageVariant;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -108,21 +109,34 @@ class Category extends Model implements AiTranslatable
     }
 
     /**
-     * Best available thumbnail URL (original upload; the <picture> sources use the derivatives).
+     * Thumbnail URL: the AVIF main file since decision #170 (the original upload on older
+     * rows, whose <picture> sources use the derivatives). `$size` = the optimizer's
+     * sized copy (`thumb` 240 px); null = main file.
      */
-    public function thumbnailUrl(): ?string
+    public function thumbnailUrl(?string $size = null): ?string
     {
-        return $this->thumbnail_path !== null ? Storage::disk(self::THUMBNAIL_DISK)->url($this->thumbnail_path) : null;
+        if ($this->thumbnail_path === null) {
+            return null;
+        }
+
+        return Storage::disk(self::THUMBNAIL_DISK)->url($size !== null ? (string) ImageVariant::path($this->thumbnail_path, $size) : $this->thumbnail_path);
     }
 
+    /**
+     * WebP <source> of a pre-#170 thumbnail; null when there is none or it is the main file.
+     */
     public function thumbnailWebpUrl(): ?string
     {
-        return $this->thumbnail_webp_path !== null ? Storage::disk(self::THUMBNAIL_DISK)->url($this->thumbnail_webp_path) : null;
+        return $this->thumbnail_webp_path !== null && $this->thumbnail_webp_path !== $this->thumbnail_path ? Storage::disk(self::THUMBNAIL_DISK)->url($this->thumbnail_webp_path) : null;
     }
 
+    /**
+     * AVIF <source> of a pre-#170 thumbnail; null when there is none or the main file
+     * already is the AVIF (no extra <source> needed).
+     */
     public function thumbnailAvifUrl(): ?string
     {
-        return $this->thumbnail_avif_path !== null ? Storage::disk(self::THUMBNAIL_DISK)->url($this->thumbnail_avif_path) : null;
+        return $this->thumbnail_avif_path !== null && $this->thumbnail_avif_path !== $this->thumbnail_path ? Storage::disk(self::THUMBNAIL_DISK)->url($this->thumbnail_avif_path) : null;
     }
 
     /**

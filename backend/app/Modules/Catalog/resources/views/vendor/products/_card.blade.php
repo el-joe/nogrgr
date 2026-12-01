@@ -23,7 +23,7 @@
     $stock = $product->stock !== null ? (int) $product->stock : $view->stock;
     $outOfStock = $product->stock !== null && (int) $product->stock <= 0;
     $lowStock = $outOfStock || app(\App\Modules\Catalog\Services\Vendor\StoreStockService::class)->isLow($product);
-    $image = $view->primaryImageUrl();
+    $image = $view->cardImageUrl();
     $tenant = tenant();
     $storeUrl = ($tenant instanceof \App\Modules\Platform\Models\Tenant ? \App\Modules\Platform\Services\StoreSettingsService::storeUrl($tenant) : rtrim(url('/'), '/'))
         .route('storefront.product', ['product' => $product->id], false);

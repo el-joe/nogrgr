@@ -16,6 +16,8 @@ use App\Modules\Catalog\Repositories\Contracts\ProductOverrideRepositoryContract
 use App\Modules\Catalog\Repositories\Contracts\ProductRepositoryContract;
 use App\Modules\Identity\Models\Admin;
 use App\Modules\Platform\Models\Tenant;
+use App\Shared\Media\ImageOptimizer;
+use App\Shared\Media\ImagePlacement;
 use App\Shared\Services\BaseService;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -56,6 +58,7 @@ class EditRequestService extends BaseService
         private readonly EditRequestRepositoryContract $editRequests,
         private readonly ProductRepositoryContract $products,
         private readonly ProductOverrideRepositoryContract $overrides,
+        private readonly ImageOptimizer $images,
     ) {}
 
     /**
@@ -341,7 +344,9 @@ class EditRequestService extends BaseService
     }
 
     /**
-     * Copies approved images from the private disk to the public disk (store-specific folder).
+     * Publishes approved images from the private disk to the public disk (store-specific
+     * folder) as product AVIFs with their sized copies (decision #170); the private
+     * request attachment stays as uploaded.
      *
      * @param  array<int, mixed>  $paths
      * @return list<string>
@@ -357,9 +362,14 @@ class EditRequestService extends BaseService
                 continue;
             }
 
-            $target = 'catalog/overrides/'.$editRequest->tenant_id.'/'.$editRequest->product_id.'/'.basename((string) $path);
-            Storage::disk(self::PUBLIC_DISK)->put($target, (string) Storage::disk($disk)->get((string) $path));
-            $published[] = $target;
+            $published[] = $this->images->storeContents(
+                (string) Storage::disk($disk)->get((string) $path),
+                strtolower(pathinfo((string) $path, PATHINFO_EXTENSION) ?: 'jpg'),
+                'catalog/overrides/'.$editRequest->tenant_id.'/'.$editRequest->product_id,
+                self::PUBLIC_DISK,
+                ImagePlacement::Product,
+                pathinfo((string) $path, PATHINFO_FILENAME),
+            )->path;
         }
 
         return $published;

@@ -3,15 +3,16 @@
 namespace App\Modules\Catalog\Services;
 
 use App\Modules\Catalog\DTOs\CategoryData;
-use App\Modules\Catalog\Jobs\ConvertCategoryThumbnail;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Repositories\Contracts\CategoryRepositoryContract;
 use App\Modules\Catalog\Support\CatalogLocales;
+use App\Shared\Media\ImageOptimizer;
+use App\Shared\Media\ImagePlacement;
+use App\Shared\Media\StoredImage;
 use App\Shared\Services\BaseService;
 use DomainException;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
@@ -29,6 +30,7 @@ class CategoryService extends BaseService
     public function __construct(
         private readonly CategoryRepositoryContract $categories,
         private readonly CatalogLocales $locales,
+        private readonly ImageOptimizer $images,
     ) {}
 
     /**
@@ -182,18 +184,14 @@ class CategoryService extends BaseService
     {
         $this->assertParentAllowed(null, $data->parentId);
 
-        $category = $this->transaction(fn (): Category => $this->categories->create([
+        $thumbnail = $data->thumbnail !== null ? $this->images->store($data->thumbnail, Category::THUMBNAIL_DIRECTORY, Category::THUMBNAIL_DISK, ImagePlacement::Category) : null;
+
+        return $this->transaction(fn (): Category => $this->categories->create([
             ...$this->attributes($data),
             'slug' => $this->uniqueSlug($data->slug ?? '', $data->name, null),
             'sort_order' => $data->sortOrder ?? $this->categories->nextSortOrder($data->parentId),
-            'thumbnail_path' => $data->thumbnail?->store(Category::THUMBNAIL_DIRECTORY, Category::THUMBNAIL_DISK) ?: null,
+            ...self::thumbnailColumns($thumbnail),
         ]), $this->connection());
-
-        if ($category->thumbnail_path !== null) {
-            ConvertCategoryThumbnail::dispatch($category->id);
-        }
-
-        return $category;
     }
 
     public function update(Category $category, CategoryData $data): Category
@@ -211,30 +209,42 @@ class CategoryService extends BaseService
             $attributes['sort_order'] = $data->sortOrder;
         }
 
-        $previous = array_filter([$category->thumbnail_path, $category->thumbnail_webp_path, $category->thumbnail_avif_path]);
+        $previous = array_values(array_unique(array_filter([$category->thumbnail_path, $category->thumbnail_webp_path, $category->thumbnail_avif_path])));
         $replaced = false;
 
         if ($data->thumbnail !== null) {
-            $attributes['thumbnail_path'] = $data->thumbnail->store(Category::THUMBNAIL_DIRECTORY, Category::THUMBNAIL_DISK) ?: null;
-            $attributes['thumbnail_webp_path'] = null;
-            $attributes['thumbnail_avif_path'] = null;
+            $attributes = [...$attributes, ...self::thumbnailColumns($this->images->store($data->thumbnail, Category::THUMBNAIL_DIRECTORY, Category::THUMBNAIL_DISK, ImagePlacement::Category))];
             $replaced = true;
         } elseif (! $data->keepThumbnail) {
-            $attributes['thumbnail_path'] = $attributes['thumbnail_webp_path'] = $attributes['thumbnail_avif_path'] = null;
+            $attributes = [...$attributes, ...self::thumbnailColumns(null)];
             $replaced = true;
         }
 
         $this->categories->update($category, $attributes);
 
         if ($replaced) {
-            Storage::disk(Category::THUMBNAIL_DISK)->delete($previous);
-
-            if ($category->thumbnail_path !== null) {
-                ConvertCategoryThumbnail::dispatch($category->id);
+            foreach ($previous as $path) {
+                $this->images->delete(Category::THUMBNAIL_DISK, $path, ImagePlacement::Category);
             }
         }
 
         return $category->refresh();
+    }
+
+    /**
+     * Thumbnail columns for a file written by the ImageOptimizer (decision #170): the
+     * main file IS the AVIF (`thumbnail_avif_path` = `thumbnail_path`, no webp); a file
+     * kept as uploaded (SVG) has no derivative.
+     *
+     * @return array{thumbnail_path: string|null, thumbnail_avif_path: string|null, thumbnail_webp_path: null}
+     */
+    private static function thumbnailColumns(?StoredImage $stored): array
+    {
+        return [
+            'thumbnail_path' => $stored?->path,
+            'thumbnail_avif_path' => $stored !== null && $stored->converted ? $stored->path : null,
+            'thumbnail_webp_path' => null,
+        ];
     }
 
     /**

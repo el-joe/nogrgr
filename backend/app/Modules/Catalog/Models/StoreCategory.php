@@ -4,6 +4,7 @@ namespace App\Modules\Catalog\Models;
 
 use App\Modules\Ai\Contracts\AiTranslatable;
 use App\Modules\Catalog\Database\Factories\StoreCategoryFactory;
+use App\Shared\Media\ImageVariant;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -95,8 +96,15 @@ class StoreCategory extends Model implements AiTranslatable
         return $this->hasMany(self::class, 'parent_id');
     }
 
-    public function imageUrl(): ?string
+    /**
+     * `$size` = the optimizer's sized copy (`thumb` 240 px); null = main file.
+     */
+    public function imageUrl(?string $size = null): ?string
     {
-        return $this->image_path !== null ? Storage::disk(self::IMAGE_DISK)->url($this->image_path) : null;
+        if ($this->image_path === null) {
+            return null;
+        }
+
+        return Storage::disk(self::IMAGE_DISK)->url($size !== null ? (string) ImageVariant::path($this->image_path, $size) : $this->image_path);
     }
 }

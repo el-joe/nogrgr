@@ -20,9 +20,9 @@
         'cards' => __('platform::vendor_ui_kit.sections.cards'),
     ];
     $themeShots = [
-        'Ecommet' => \Illuminate\Support\Facades\Vite::asset('resources/images/central/themes/ecommet.webp'),
-        'Elora' => \Illuminate\Support\Facades\Vite::asset('resources/images/central/themes/elora-1.webp'),
-        'Souqify' => \Illuminate\Support\Facades\Vite::asset('resources/images/central/themes/souqify-1.webp'),
+        'Ecommet' => \Illuminate\Support\Facades\Vite::asset('resources/images/central/themes/ecommet.avif'),
+        'Elora' => \Illuminate\Support\Facades\Vite::asset('resources/images/central/themes/elora-1.avif'),
+        'Souqify' => \Illuminate\Support\Facades\Vite::asset('resources/images/central/themes/souqify-1.avif'),
     ];
     // Literal utility classes so Tailwind compiles every swatch (no inline styles).
     $swatches = [
@@ -275,7 +275,7 @@
         <div class="grid gap-8">
             <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
                 <x-ui::product-card
-                    :image="\Illuminate\Support\Facades\Vite::asset('resources/images/demo/headphones.webp')"
+                    :image="\Illuminate\Support\Facades\Vite::asset('resources/images/demo/headphones.avif')"
                     :name="__('platform::vendor_ui_kit.cards.product_name')"
                     :summary="__('platform::vendor_ui_kit.cards.product_summary')"
                     :badge="__('platform::vendor_ui_kit.cards.already_added')"
@@ -295,7 +295,7 @@
                 <div class="grid content-start gap-4">
                     <x-ui::product-card
                         layout="row"
-                        :image="\Illuminate\Support\Facades\Vite::asset('resources/images/demo/headphones-alt.webp')"
+                        :image="\Illuminate\Support\Facades\Vite::asset('resources/images/demo/headphones-alt.avif')"
                         :name="__('platform::vendor_ui_kit.cards.row_product')"
                         price="$ 94.00"
                         :side-label="__('platform::vendor_ui_kit.cards.below_market')"

@@ -48,7 +48,7 @@ class ProductRequest extends FormRequest
         $locales = app(CatalogLocales::class);
         $productId = $this->productId();
         $money = ['numeric', 'decimal:0,2', 'max:10000000'];
-        $image = ['image', 'mimes:jpg,jpeg,png,webp', 'max:4096', 'dimensions:min_width=300,min_height=300'];
+        $image = ['image', 'mimes:jpg,jpeg,png,webp,avif', 'max:4096', 'dimensions:min_width=300,min_height=300'];
 
         return [
             ...$locales->rules('name', ['string', 'max:191']),
@@ -96,7 +96,7 @@ class ProductRequest extends FormRequest
             'variants.*.stock' => ['nullable', 'integer', 'min:0', 'max:10000000'],
             'variants.*.weight_grams' => ['nullable', 'integer', 'min:0', 'max:1000000'],
             'variants.*.is_active' => ['nullable', 'boolean'],
-            'variants.*.image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'variants.*.image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:4096'],
             'variants.*.remove_image' => ['nullable', 'boolean'],
         ];
     }

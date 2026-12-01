@@ -2,13 +2,16 @@
 
 namespace App\Modules\Catalog\Services\Media;
 
+use App\Shared\Media\ImageOptimizer;
+use App\Shared\Media\ImagePlacement;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
- * Poster frame (JPEG) of a gallery video, taken with ffmpeg at 1 s (first frame for
- * shorter clips) and stored next to the video on the same disk. Without an executable
+ * Poster frame of a gallery video, taken with ffmpeg at 1 s (first frame for shorter
+ * clips) and stored next to the video on the same disk as an AVIF
+ * (`<video base>-poster.avif`, ImageOptimizer / ImagePlacement::Poster, decision #170). Without an executable
  * ffmpeg at FFMPEG the video simply has no poster (#114).
  */
 class VideoPosterGenerator
@@ -16,6 +19,8 @@ class VideoPosterGenerator
     public const FFMPEG = '/usr/bin/ffmpeg';
 
     public const TIMEOUT_SECONDS = 60;
+
+    public function __construct(private readonly ImageOptimizer $images) {}
 
     public function available(): bool
     {
@@ -62,9 +67,10 @@ class VideoPosterGenerator
                 ]);
 
                 if ($result->successful() && is_file($target) && filesize($target) > 0) {
-                    $posterPath = Str::beforeLast($path, '.').'-poster.jpg';
+                    $directory = Str::contains($path, '/') ? Str::beforeLast($path, '/') : '';
+                    $poster = $this->images->storeLocal($target, $directory, $disk, ImagePlacement::Poster, Str::afterLast(Str::beforeLast($path, '.'), '/').'-poster');
 
-                    return $storage->put($posterPath, (string) file_get_contents($target)) ? $posterPath : null;
+                    return $storage->exists($poster->path) ? $poster->path : null;
                 }
             }
 

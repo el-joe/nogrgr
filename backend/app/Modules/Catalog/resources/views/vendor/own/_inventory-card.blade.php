@@ -11,7 +11,7 @@
     $staff = auth('vendor')->user();
     $canManage = (bool) $staff?->can('catalog.own-products.manage');
     $canAd = (bool) $staff?->can('marketing.ads.manage') && \App\Modules\Ai\Services\Tools\OpenAiTools::configured();
-    $image = \App\Modules\Catalog\Services\Vendor\OwnProductService::primaryImageUrl($product);
+    $image = \App\Modules\Catalog\Services\Vendor\OwnProductService::primaryImageUrl($product, 'card');
     $tracked = (bool) $product->manage_stock;
     $out = $tracked && (int) $product->stock <= 0;
     $low = ! $out && app(\App\Modules\Catalog\Services\Vendor\StoreStockService::class)->isLow($product);

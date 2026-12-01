@@ -9,8 +9,9 @@ use App\Modules\Commerce\Enums\PromotionKind;
 use App\Modules\Commerce\Events\PromotionsChanged;
 use App\Modules\Commerce\Models\StoreFlashSale;
 use App\Modules\Commerce\Repositories\Contracts\StoreFlashSaleRepositoryContract;
+use App\Shared\Media\ImageOptimizer;
+use App\Shared\Media\ImagePlacement;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Store-owned flash sales (VEN-041 service API). Products are typed refs (central or
@@ -81,8 +82,8 @@ class StoreFlashSaleService
         $old = $sale->banner_path;
 
         if ($data->banner !== null) {
-            $path = $data->banner->store(FlashSaleService::BANNER_DIRECTORY, 'public');
-            $this->sales->update($sale, ['banner_path' => $path === false ? null : $path]);
+            $path = app(ImageOptimizer::class)->store($data->banner, FlashSaleService::BANNER_DIRECTORY, 'public', ImagePlacement::FlashSale)->path;
+            $this->sales->update($sale, ['banner_path' => $path]);
         } elseif ($data->removeBanner) {
             $this->sales->update($sale, ['banner_path' => null]);
         } else {
@@ -90,7 +91,7 @@ class StoreFlashSaleService
         }
 
         if ($old !== null && $old !== $sale->banner_path) {
-            Storage::disk('public')->delete($old);
+            app(ImageOptimizer::class)->delete('public', $old, ImagePlacement::FlashSale);
         }
     }
 }

@@ -17,7 +17,7 @@
             <ul class="mx-auto mt-8 grid max-w-[1100px] gap-6 sm:grid-cols-2 lg:mt-14 lg:grid-cols-3">
                 @foreach ($themes as $theme)
                     @php
-                        $relative = 'resources/images/central/themes/'.$theme->slug.'.webp';
+                        $relative = 'resources/images/central/themes/'.$theme->slug.'.avif';
                         $image = is_file(base_path($relative)) ? \Illuminate\Support\Facades\Vite::asset($relative) : $theme->preview_url;
                     @endphp
                     <li class="site-theme-card flex flex-col overflow-hidden rounded-2xl border border-site-border bg-white" data-reveal="fade-up" data-reveal-delay="{{ ($loop->index % 3) * 80 }}" data-theme-card="{{ $theme->slug }}">

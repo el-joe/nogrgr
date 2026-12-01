@@ -55,8 +55,8 @@
         </button>
 
         <a @if ($dashboardUrl) href="{{ $dashboardUrl }}" @endif class="vnd-logo vnd-topbar-logo lg:hidden" dir="ltr" aria-label="{{ __('ui.sidebar.home') }}">
-            <img src="{{ $brand('mark.webp') }}" alt="" width="29" height="30" class="vnd-logo-mark">
-            <img src="{{ $brand('wordmark-dark.webp') }}" alt="Nogrgr" width="79" height="18" class="vnd-logo-word max-[359px]:hidden">
+            <img src="{{ $brand('mark.avif') }}" alt="" width="29" height="30" class="vnd-logo-mark">
+            <img src="{{ $brand('wordmark-dark.avif') }}" alt="Nogrgr" width="79" height="18" class="vnd-logo-word max-[359px]:hidden">
         </a>
 
         @if ($countries !== [])

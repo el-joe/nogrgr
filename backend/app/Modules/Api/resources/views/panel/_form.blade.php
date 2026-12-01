@@ -43,7 +43,7 @@
         <x-ui::card :title="__('api::panel.sections.splash')" :subtitle="__('api::panel.sections.splash_help')">
             <div class="grid gap-4">
                 <x-ui::input name="splash_background" :label="__('api::panel.fields.splash_background')" :value="$settings->splashBackground" placeholder="#0B0B0B" maxlength="7" dir="ltr" />
-                <x-ui::image-upload name="splash_logo[]" :label="__('api::panel.fields.splash_logo')" :max="1" accept="image/png,image/jpeg,image/webp"
+                <x-ui::image-upload name="splash_logo[]" :label="__('api::panel.fields.splash_logo')" :max="1" accept="image/png,image/jpeg,image/webp,image/avif"
                     :images="$page['logoUrl'] ? [['id' => 'current', 'url' => $page['logoUrl'], 'alt' => __('api::panel.fields.splash_logo')]] : []" />
             </div>
         </x-ui::card>

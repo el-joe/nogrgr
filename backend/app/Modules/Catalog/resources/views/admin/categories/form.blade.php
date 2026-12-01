@@ -1,7 +1,7 @@
 {{--
     Admin › Catalog › Categories › Create / Edit (ADM-014a, Figma Admin Panel 65:23866):
     Details (name + description per language, slug, parent, sort position), SEO per
-    language, thumbnail (queued webp / avif derivatives) and visibility switches.
+    language, thumbnail (stored as AVIF at upload) and visibility switches.
     Sticky "Unsaved changes" bar.
 --}}
 @php
@@ -74,7 +74,7 @@
 
             <div class="grid gap-6">
                 <x-ui::card :title="__('catalog::categories.sections.thumbnail')">
-                    <x-ui::image-upload name="thumbnail" :max="1" accept="image/jpeg,image/png,image/webp" :images="$thumbnail ? [['id' => 'current', 'url' => $thumbnail]] : []" :helper="__('catalog::categories.fields.thumbnail_help')" :label="__('catalog::categories.fields.thumbnail')" />
+                    <x-ui::image-upload name="thumbnail" :max="1" accept="image/jpeg,image/png,image/webp,image/avif" :images="$thumbnail ? [['id' => 'current', 'url' => $thumbnail]] : []" :helper="__('catalog::categories.fields.thumbnail_help')" :label="__('catalog::categories.fields.thumbnail')" />
                 </x-ui::card>
 
                 <x-ui::card :title="__('catalog::categories.sections.visibility')">

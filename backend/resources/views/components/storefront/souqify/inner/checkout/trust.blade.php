@@ -15,7 +15,7 @@
     ];
     $paid = __st('souqify_pages.checkout.delivery');
     $none = __st('souqify_pages.checkout.delivery_unavailable');
-    $logo = fn (string $badge): ?string => file_exists(resource_path('images/payments/'.$badge.'.png')) ? \Illuminate\Support\Facades\Vite::asset('resources/images/payments/'.$badge.'.png') : null;
+    $logo = fn (string $badge): ?string => file_exists(resource_path('images/payments/'.$badge.'.avif')) ? \Illuminate\Support\Facades\Vite::asset('resources/images/payments/'.$badge.'.avif') : null;
 @endphp
 <div class="sqc-trust" data-reveal-stagger>
     <div class="sqc-mini" data-reveal="fade-up">

@@ -745,7 +745,7 @@
     [data-theme-variant='4'] .sq-home .sq-flash-fan {
         padding: 24px 0 24px;
         border-radius: 200px 200px 0 0;
-        background: #5a9b00 url('../../images/souqify/home-v4/flash-band.webp') center / 100% 100% no-repeat;
+        background: #5a9b00 url('../../images/souqify/home-v4/flash-band.avif') center / 100% 100% no-repeat;
         background-blend-mode: normal;
     }
 
@@ -819,7 +819,7 @@
             margin-top: 16px;
             padding: 30px 0 29px;
             border-radius: 200px 200px 0 0;
-            background-image: url('../../images/souqify/home-v4/flash-band-mobile.webp');
+            background-image: url('../../images/souqify/home-v4/flash-band-mobile.avif');
         }
 
         [data-theme-variant='4'] .sq-home .sq-flash-fan .sq-hwrap {
@@ -863,7 +863,7 @@
     /* ---------- New In 1:82967 (m 1:79140): the 68% Figma mesh gradient band, Deal Card rail ---------- */
     [data-theme-variant='4'] .sq-home .sq-hband-new {
         padding-block: 24px;
-        background: url('../../images/souqify/home-v4/new-band.webp') center / 100% 100% no-repeat;
+        background: url('../../images/souqify/home-v4/new-band.avif') center / 100% 100% no-repeat;
     }
 
     [data-theme-variant='4'] .sq-home .sq-hband-new .sq-heading {
@@ -881,7 +881,7 @@
     @media (max-width: 1023px) {
         [data-theme-variant='4'] .sq-home .sq-hband-new {
             padding-block: 12px;
-            background-image: url('../../images/souqify/home-v4/new-band-mobile.webp');
+            background-image: url('../../images/souqify/home-v4/new-band-mobile.avif');
         }
 
         [data-theme-variant='4'] .sq-home .sq-hband-new .sq-rail-slide {
@@ -1118,7 +1118,7 @@
     /* ---------- Best Seller 1:83141 (m 1:79224): baked nebula band, progressive spotlight ---------- */
     [data-theme-variant='4'] .sq-home .sq-best-spotlight {
         padding-block: 24px;
-        background: #5a9b00 url('../../images/souqify/home-v4/best-band.webp') center / 100% 100% no-repeat;
+        background: #5a9b00 url('../../images/souqify/home-v4/best-band.avif') center / 100% 100% no-repeat;
     }
 
     [data-theme-variant='4'] .sq-home .sq-best-spotlight .sq-heading-title {
@@ -1253,7 +1253,7 @@
 
         [data-theme-variant='4'] .sq-home .sq-best-spotlight {
             padding-block: 18px;
-            background-image: url('../../images/souqify/home-v4/best-band-mobile.webp');
+            background-image: url('../../images/souqify/home-v4/best-band-mobile.avif');
         }
 
         [data-theme-variant='4'] .sq-home .sq-best-spotlight .sq-heading-title {

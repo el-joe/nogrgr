@@ -16,7 +16,7 @@
     <section class="relative overflow-hidden px-4 pt-6 pb-16 lg:mx-auto lg:h-[802px] lg:max-w-[1440px] lg:p-0" aria-labelledby="how-title">
         <h1 id="how-title" class="mb-10 text-center text-xl font-medium text-site-ink lg:sr-only">{{ __('content::site.how.title') }}</h1>
         <span class="site-glow absolute top-1/2 left-1/2 hidden size-[72px] -translate-1/2 bg-white/20 lg:block" aria-hidden="true"></span>
-        <img src="{{ \Illuminate\Support\Facades\Vite::asset('resources/images/central/pages/how-it-works-person.webp') }}" alt="{{ __('content::site.how.image_alt') }}" width="1000" height="1000" fetchpriority="high"
+        <img src="{{ \Illuminate\Support\Facades\Vite::asset('resources/images/central/pages/how-it-works-person.avif') }}" alt="{{ __('content::site.how.image_alt') }}" width="1000" height="1000" fetchpriority="high"
             class="absolute bottom-0 left-1/2 hidden aspect-[586/661] h-[687px] w-auto -translate-x-1/2 object-contain lg:block" data-reveal="fade-up">
         <span class="absolute inset-x-0 bottom-0 hidden h-[352px] bg-gradient-to-b from-white/0 to-white lg:block" aria-hidden="true"></span>
         <ol class="relative mx-auto flex max-w-[343px] flex-col gap-6 sm:max-w-md lg:static lg:max-w-none">

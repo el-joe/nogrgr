@@ -13,7 +13,7 @@ const surfaces = ['admin', 'vendor', 'affiliate', 'owner', 'central', 'storefron
 
 /** Demo imagery (generated locally, docs/plan/comfyui.md) for the storefront motion gallery. */
 const demoImages = readdirSync('resources/images/demo')
-    .filter((file) => file.endsWith('.webp'))
+    .filter((file) => file.endsWith('.avif'))
     .map((file) => `resources/images/demo/${file}`);
 
 /** Central website imagery (Figma exports + docs/plan/comfyui.md generations). */
@@ -24,7 +24,7 @@ const centralImages = readdirSync('resources/images/central', { recursive: true 
 
 /** Vendor panel brand lock-up (client Tenant Panel side menu 12:15498), used by <img> in vendor::sidebar. */
 const vendorBrand = readdirSync('resources/images/vendor/brand')
-    .filter((file) => file.endsWith('.webp'))
+    .filter((file) => file.endsWith('.avif'))
     .map((file) => `resources/images/vendor/brand/${file}`);
 
 /** Vendor analytics KPI illustrations (Lottie GIF stills from Figma 12:16244 / 12:16836), used by <img> in reporting::vendor.analytics._kpis. */
@@ -34,11 +34,11 @@ const vendorAnalyticsArt = readdirSync('resources/images/vendor/analytics')
 
 /** Payment method card images (Figma Ecommet footer 1:610), used by <img> in the Ecommet footer "We accept". */
 const paymentImages = readdirSync('resources/images/payments')
-    .filter((file) => file.endsWith('.png') || file.endsWith('.svg'))
+    .filter((file) => file.endsWith('.avif') || file.endsWith('.svg'))
     .map((file) => `resources/images/payments/${file}`);
 
-/** Elora Velvet "FLASH SALE" artwork (Figma 1:29078), used by <img> in elora/velvet/flash. */
-const velvetArt = ['resources/images/elora/bg-velvet/flash-logo.webp'];
+/** Elora art used by <img> via Vite::asset: Velvet "FLASH SALE" artwork (Figma 1:29078, elora/velvet/flash) and the v1 flash-sale fallback banner (elora/v1/flash). */
+const velvetArt = ['resources/images/elora/bg-velvet/flash-logo.avif', 'resources/images/elora/flash-sale.avif'];
 
 /** Store fonts a vendor can pick in Appearance (VEN-034b, StoreFont::cssEntry()), loaded only when chosen. */
 const storeFonts = readdirSync('resources/css/storefront/fonts')
