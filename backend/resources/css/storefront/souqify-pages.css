@@ -755,7 +755,11 @@
         font-size: 13px;
     }
 
-    .sqp-prices-long .sqp-compare,
+    /* The struck price keeps the 9 px readability floor (decision #170). */
+    .sqp-prices-long .sqp-compare {
+        font-size: 9px;
+    }
+
     .sqp-prices-long .sqp-off {
         font-size: 8px;
     }

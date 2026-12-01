@@ -809,6 +809,36 @@
         letter-spacing: 0.5px;
     }
 
+    /* Home deal card price row that cannot fit even with the struck price at its 9 px floor
+       (souqify/home.js fitPriceRows sets [data-sq-price-wrap]): the "% off" chip moves to its
+       own line under the price; a zero-height ::after forces the break. The [data-theme-variant]
+       chain + !important outranks every variant's one-line row rule. Rows that fit never get
+       the attribute, so wide screens keep the single-line Figma row. */
+    [data-theme-variant] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-body > p[data-sq-price-wrap]:has(.sq-pc-price) {
+        flex-wrap: wrap !important;
+        row-gap: 0 !important;
+    }
+
+    [data-theme-variant] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-body > p[data-sq-price-wrap]:has(.sq-pc-price)::after {
+        content: '';
+        order: 1;
+        flex-basis: 100%;
+        height: 0;
+    }
+
+    [data-theme-variant] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-body > p[data-sq-price-wrap]:has(.sq-pc-price) > .sq-pc-compare {
+        flex: 0 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    [data-theme-variant] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-body > p[data-sq-price-wrap]:has(.sq-pc-price) > .sq-chip {
+        order: 2;
+        margin-block-start: calc(4px * var(--sqt-k, 1));
+        margin-inline-start: 0;
+    }
+
     /* The "% off" chip follows the variant's sale colour on inner pages (#164); the home
        keeps the Figma orange chip in every variant. */
     .sq-chip-orange {

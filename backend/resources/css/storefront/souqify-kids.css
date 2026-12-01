@@ -128,7 +128,7 @@
     }
 
     /* Price row of the Figma card on one line: price 16, struck price 10, gaps 4, "% off" chip 20.46
-       (x k); a longer local price shrinks the struck price first (it ellipses last). */
+       (x k); a longer local price shrinks the struck price (9 px floor), then the chip wraps under it (souqify/home.js fitPriceRows). */
     [data-theme-variant='5'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-body > p:has(.sq-pc-price) {
         flex-wrap: nowrap !important;
         column-gap: var(--sqb-gap, calc(4px * var(--sqt-k))) !important;
@@ -138,7 +138,7 @@
         min-width: 0;
         overflow: hidden;
         flex-shrink: 1;
-        font-size: calc(10px * var(--sqt-k));
+        font-size: max(9px, calc(10px * var(--sqt-k)));
         text-overflow: ellipsis;
     }
 
@@ -317,7 +317,7 @@
         overflow: hidden;
         flex-shrink: 1;
         color: #adadad;
-        font-size: calc(8.8px * var(--sqk-w));
+        font-size: max(9px, calc(8.8px * var(--sqk-w)));
         font-weight: 300;
         text-overflow: ellipsis;
     }

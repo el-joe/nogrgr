@@ -142,7 +142,7 @@
        padding step down so price, struck price and "% off" chip share one line on every v4 deal
        card (Best Seller fan, New In, Recommended, flash; QA-SQH-005, as QA-SQF-002). */
     [data-theme-variant='4'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-compare {
-        font-size: calc(7px * var(--sqt-k));
+        font-size: max(9px, calc(7px * var(--sqt-k)));
     }
 
     /* Still too long (Arabic "ج.م.", phones): the chip wraps under the price inside the card
@@ -294,7 +294,7 @@
 
     [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-compare {
         color: #adadad;
-        font-size: calc(15.75px * var(--sqt-wr));
+        font-size: max(9px, calc(15.75px * var(--sqt-wr)));
         font-weight: 300;
     }
 
@@ -978,7 +978,7 @@
     /* Price, struck price and "% Off" step down from the Figma 23.5 / 12.9 / 17.6 so an EGP price, its struck
        price and the chip share the one line of the (narrower, square-photo) card. */
     [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-compare {
-        font-size: calc(10.5px * var(--sqh-wf));
+        font-size: max(9px, calc(10.5px * var(--sqh-wf)));
     }
 
     [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-body > p:has(.sq-pc-price) {
@@ -1186,8 +1186,8 @@
 
     /* Price row of 1:83151 at the Figma sizes (QA-SQH-005 undone here): price 16, struck price 10,
        gaps 4, "% off" chip 20.46 high with 4 padding, all on one row; the name row 3.25 apart.
-       A local price longer than "$149.00" first shrinks only the struck price, then the gaps
-       (souqify/home.js fitPriceRows); the chip never moves under the price. */
+       A local price longer than "$149.00" first shrinks only the struck price (9 px floor), then
+       the "% off" chip wraps under the price (souqify/home.js fitPriceRows, data-sq-price-wrap). */
     [data-theme-variant='4'] .sq-home .sq-best-spotlight .sq-pc .sq-pc-body > :first-child {
         gap: calc(3.25px * var(--sqt-k));
     }
@@ -1199,7 +1199,7 @@
 
     [data-theme-variant='4'] .sq-home .sq-best-spotlight .sq-pc .sq-pc-body > p:has(.sq-pc-price) .sq-pc-compare {
         flex-shrink: 1;
-        font-size: calc(10px * var(--sqt-k));
+        font-size: max(9px, calc(10px * var(--sqt-k)));
     }
 
     [data-theme-variant='4'] .sq-home .sq-best-spotlight .sq-pc .sq-chip {

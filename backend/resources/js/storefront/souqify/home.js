@@ -134,49 +134,54 @@ function initRecommendedState(root) {
     });
 }
 
-/** Struck price of a row that does not fit: smallest share of its Figma size it may shrink to. */
-const COMPARE_FLOOR = 0.6;
-
-/** Then the row's gaps: smallest share of the Figma 4 (x k) they may shrink to. */
-const GAP_FLOOR = 0.25;
+/** Struck price of a row that does not fit: it never shrinks below this size (px, client rule). */
+const COMPARE_MIN_PX = 9;
 
 /**
- * Souqify Home (v4) Best Seller fan (1:83141) and every Kids (v5) / Style (v6) deal card: price, struck price and "% off" chip stay on one
- * row at the Figma sizes. A local price longer than "$149.00" shrinks only the struck price,
- * step by step down to 60 %, then the row's gaps, before the struck price is ellipsed; the chip
- * never moves under the price.
+ * Every Souqify home deal card (souqify-1..6: rails, flash, Recommended): price, struck price and
+ * "% off" chip stay on one row at the Figma sizes. A local price longer than "$149.00" shrinks only
+ * the struck price, step by step, never below 9 px; when the row still cannot fit, the row gets
+ * [data-sq-price-wrap] and the chip moves to its own line under the price (souqify.css), the struck
+ * price then grows back as far as the freed space allows. Rows that fit are left untouched.
  */
 function fitPriceRows(root) {
-    /* v4: the Best Seller fan; v5 (Kids) / v6 (Style): every deal card of the home (Figma price row on all of them). */
-    const section = root.querySelector('[data-theme-variant="4"] .sq-home .sq-best-spotlight, [data-theme-variant="5"] .sq-home, [data-theme-variant="6"] .sq-home');
+    const sections = root.querySelectorAll('.sq-home');
 
-    if (!section) {
+    if (!sections.length) {
         return;
     }
 
+    const shrink = (compare, cut, base) => {
+        const floor = Math.min(base, COMPARE_MIN_PX);
+        let size = base;
+
+        while (cut() && size > floor) {
+            size = Math.max(floor, size - 0.5);
+            compare.style.fontSize = `${size}px`;
+        }
+    };
+
     const fit = () => {
-        section.querySelectorAll('.sq-pc:not(.sq-pc-wide) .sq-pc-compare').forEach((compare) => {
-            const row = compare.parentElement;
-            const cut = () => compare.scrollWidth > compare.clientWidth + 0.5;
+        sections.forEach((section) => {
+            section.querySelectorAll('.sq-pc:not(.sq-pc-wide) .sq-pc-compare').forEach((compare) => {
+                const row = compare.parentElement;
+                const cut = () => compare.scrollWidth > compare.clientWidth + 0.5 || row.scrollWidth > row.clientWidth + 0.5;
 
-            compare.style.fontSize = '';
-            row.style.removeProperty('--sqb-gap');
+                compare.style.fontSize = '';
+                row.removeAttribute('data-sq-price-wrap');
 
-            const base = parseFloat(getComputedStyle(compare).fontSize);
-            let size = base;
+                const base = parseFloat(getComputedStyle(compare).fontSize);
 
-            while (cut() && size > base * COMPARE_FLOOR) {
-                size = Math.max(base * COMPARE_FLOOR, size - 0.5);
-                compare.style.fontSize = `${size}px`;
-            }
+                shrink(compare, cut, base);
 
-            const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
-            let space = gap;
+                if (!cut() || !row.querySelector('.sq-chip')) {
+                    return;
+                }
 
-            while (cut() && space > gap * GAP_FLOOR) {
-                space = Math.max(gap * GAP_FLOOR, space - 0.5);
-                row.style.setProperty('--sqb-gap', `${space}px`);
-            }
+                row.setAttribute('data-sq-price-wrap', '');
+                compare.style.fontSize = '';
+                shrink(compare, cut, base);
+            });
         });
     };
 
@@ -190,12 +195,12 @@ function fitPriceRows(root) {
     document.fonts?.ready.then(schedule);
     window.addEventListener('resize', schedule, { passive: true });
 
-    /* Recommended pages loaded on scroll bring new cards. */
-    const grid = section.querySelector('#sq-rec-grid');
-
-    if (grid) {
-        new MutationObserver(schedule).observe(grid, { childList: true });
-    }
+    /* Recommended pages loaded on scroll and rails filled later bring new cards. */
+    sections.forEach((section) => {
+        section.querySelectorAll('#sq-rec-grid, .swiper-wrapper').forEach((grid) => {
+            new MutationObserver(schedule).observe(grid, { childList: true });
+        });
+    });
 }
 
 export function initSouqifyHome(root = document) {

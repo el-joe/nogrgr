@@ -465,7 +465,7 @@
     }
 
     [data-theme-variant='3'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-compare {
-        font-size: calc(10px * var(--sqt-k));
+        font-size: max(9px, calc(10px * var(--sqt-k)));
     }
 
     [data-theme-variant='3'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-chip {
@@ -625,7 +625,7 @@
 
     [data-theme-variant='3'] .sq-home .sq-pc-wide .sq-pc-compare {
         color: #adadad;
-        font-size: calc(15.75px * var(--sqt-wr));
+        font-size: max(9px, calc(15.75px * var(--sqt-wr)));
         font-weight: 300;
     }
 
