@@ -586,7 +586,7 @@
         display: block;
         width: 100%;
         height: 100%;
-        object-fit: fill;
+        object-fit: contain;
     }
 
     .sqp-score,
@@ -1752,7 +1752,7 @@
     .sqd-colslide { width: calc((100% - 48px) / 3) !important; }
     .sqd-col { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
     .sqd-col-media { display: block; aspect-ratio: 1; margin-bottom: 20px; overflow: hidden; border-radius: 24px; background: #fff; }
-    .sqd-col-media img { width: 100%; height: 100%; object-fit: fill; }
+    .sqd-col-media img { width: 100%; height: 100%; object-fit: contain; }
     .sqd-col-heart { position: absolute; inset-inline-end: 16px; top: 16px; display: grid; width: 32px; height: 32px; place-items: center; border-radius: 999px; background: #fff; box-shadow: 0 2px 8px rgb(0 0 0 / 0.1); }
     .sqd-col-heart .sqp-ico { width: 17px; height: 17px; }
     .sqd-col-name { overflow: hidden; color: var(--sq-ink); font-size: 16px; line-height: 24px; white-space: nowrap; text-overflow: ellipsis; }
@@ -1983,7 +1983,7 @@
     .sqk-line { display: flex; gap: 12px; padding: 8px; border-radius: 12px; background: #fff; }
     .sqk-line > .sqk-check { align-self: center; }
     .sqk-photo { position: relative; display: grid; width: 88px; height: 88px; flex-shrink: 0; place-items: center; overflow: hidden; border-radius: 8px; background: #f3f3fe; }
-    .sqk-photo img { width: 100%; height: 100%; object-fit: fill; }
+    .sqk-photo img { width: 100%; height: 100%; object-fit: contain; }
     .sqk-flash { position: absolute; inset-inline-start: 0; top: 0; padding: 2px 6px; border-end-end-radius: 6px; background: var(--sq-sale); color: #fff; font-size: 10px; }
     .sqk-main { display: flex; min-width: 0; flex: 1; flex-direction: column; justify-content: space-between; gap: 4px; }
     .sqk-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }

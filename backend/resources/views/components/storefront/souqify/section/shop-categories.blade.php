@@ -13,8 +13,8 @@
     @php $all = Route::has('storefront.categories.index') ? route('storefront.categories.index') : null; @endphp
     <section @class(['sq-shop', 'sq-shop-'.$style]) aria-labelledby="sq-shop-title">
         <div class="sq-hwrap">
-            @if ($style === 'slanted' && $all)
-                {{-- Tech phones (m 1:78899): title at the start, "Explore all" link at the end. --}}
+            @if (in_array($style, ['slanted', 'arch'], true) && $all)
+                {{-- Tech / Home phones (m 1:78899 / 1:79214): title at the start, "Explore all" link at the end. --}}
                 <div class="sq-shop-head" data-reveal="fade-up">
                     <h2 id="sq-shop-title" class="sq-shop-title">{{ __st('souqify.home.shop_by_category') }}</h2>
                     <a href="{{ $all }}" class="sq-see-all lg:hidden">{{ __st('souqify.home.explore_all') }}</a>
@@ -60,7 +60,7 @@
                 </div>
             </div>
             @if ($all)
-                <div @class(['mt-6 flex justify-center', 'max-lg:hidden' => $style === 'slanted'])><a href="{{ $all }}" class="sq-outline-btn mo-press">{{ __st('souqify.home.explore_all') }}</a></div>
+                <div @class(['mt-6 flex justify-center', 'max-lg:hidden' => in_array($style, ['slanted', 'arch'], true)])><a href="{{ $all }}" class="sq-outline-btn mo-press">{{ __st('souqify.home.explore_all') }}</a></div>
             @endif
         </div>
     </section>

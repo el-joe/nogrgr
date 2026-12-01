@@ -43,7 +43,7 @@
                         <input type="checkbox" class="sqk-check" checked data-cart-select aria-label="{{ __st('cart.select_item', ['name' => $line['name']]) }}">
                         <a href="{{ route('storefront.product', ['product' => $line['store_product_id']]) }}" class="grid size-[54px] shrink-0 place-items-center overflow-hidden rounded bg-sq-soft">
                             @if ($line['image_url'])
-                                <img src="{{ $line['image_url'] }}" alt="" width="54" height="54" class="size-full object-fill" loading="lazy" decoding="async">
+                                <img src="{{ $line['image_url'] }}" alt="" width="54" height="54" class="size-full object-contain" loading="lazy" decoding="async">
                             @else
                                 <x-ui::icon name="image" :size="20" class="text-sq-line" />
                             @endif

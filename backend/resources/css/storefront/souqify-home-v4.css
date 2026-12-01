@@ -383,7 +383,7 @@
     /* A long banner title never runs out of the fixed-height hero: two lines (phones three). */
     [data-theme-variant='4'] .sq-hero-home .sq-hero-title {
         display: -webkit-box;
-        max-width: 828px;
+        max-width: min(828px, 56%);
         overflow: hidden;
         color: #000;
         font-size: 108.59px;
@@ -424,8 +424,9 @@
 
     @media (min-width: 1024px) {
         [data-theme-variant='4'] .sq-hero-home .sq-hgrid-side .sq-hero-title {
-            max-width: 560px;
-            font-size: 76px;
+            max-width: 54%;
+            font-size: 64px;
+            letter-spacing: 1.8px;
         }
 
         [data-theme-variant='4'] .sq-hero-home .sq-hgrid-side .sq-hero-cta {
@@ -451,7 +452,7 @@
         }
 
         [data-theme-variant='4'] .sq-hero-home .sq-hero-title {
-            max-width: 420px;
+            max-width: 56%;
             font-size: 52px;
         }
 
@@ -482,7 +483,7 @@
         }
 
         [data-theme-variant='4'] .sq-hero-home .sq-hero-title {
-            max-width: 183px;
+            max-width: min(183px, 52%);
             font-size: 24px;
             letter-spacing: 0.69px;
             -webkit-line-clamp: 3;
@@ -972,8 +973,15 @@
     }
 
     /* ---------- Shop by Category 1:83072 (m 1:79213): arch tiles 175.5 x 245 over the conic accent ---------- */
-    [data-theme-variant='4'] .sq-home .sq-shop-arch .sq-shop-title {
+    [data-theme-variant='4'] .sq-home .sq-shop-arch .sq-shop-head {
+        display: flex;
+        align-items: center;
+        justify-content: center;
         margin-bottom: 24px;
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-shop-arch .sq-shop-title {
+        margin: 0;
         color: #121212;
         font-size: 40px;
         font-weight: 800;
@@ -1054,8 +1062,16 @@
     }
 
     @media (max-width: 1023px) {
+        [data-theme-variant='4'] .sq-home .sq-shop-arch .sq-shop-head {
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
         [data-theme-variant='4'] .sq-home .sq-shop-arch .sq-shop-title {
             font-size: 18px;
+            font-weight: 500;
+            line-height: 1.25;
+            letter-spacing: 0;
         }
 
         [data-theme-variant='4'] .sq-home .sq-shop-arch .sq-shop-slide {
