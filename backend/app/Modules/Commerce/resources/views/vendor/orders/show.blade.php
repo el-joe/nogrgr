@@ -2,7 +2,7 @@
     Vendor › Orders › detail (VEN-021, Figma 84:102416): print invoice, refund (VEN-021b),
     cancel (VEN-021a), progress, items + totals, shipping (own-products orders: update
     status VEN-021c; central-product orders are shipped by the platform), settlement
-    figures with "Pay platform" (VEN-021d), customer.
+    figures with "Pay platform" (VEN-021d), customer. Vendor kit cards (r16, no border) via .vnd-sales-detail.
 --}}
 @php
     $staff = auth('vendor')->user();
@@ -13,14 +13,14 @@
     $canRefund = $staff?->can('refunds.manage') && $order->collectedBy() === \App\Modules\Commerce\Enums\CollectedBy::Vendor && $remaining->isPositive();
 @endphp
 <x-vendor::layout :title="$title" page="vendor-orders">
-    <div class="grid gap-6">
+    <div class="vnd-sales vnd-sales-detail grid gap-6">
         <x-ui::page-header
             :title="$title"
             :subtitle="collect([$order->placed_at?->translatedFormat('j M Y, H:i'), $order->customer_name, collect([$address['city'] ?? null, $country])->filter()->implode(', '), \App\Modules\Commerce\Pricing\RefundCalculator::isPartiallyRefunded($order->money('grand_total'), $figures->refunded) ? __('commerce::orders_admin.partially_refunded') : $order->payment_status->label()])->filter()->implode(' · ')"
             :breadcrumbs="[__('navigation.vendor.orders') => vendor_route('sales.orders.index'), '#'.$order->number => null]"
         >
             <x-slot:actions>
-                @include('commerce::partials.status-badge', ['value' => $order->status])
+                <x-ui::status :status="$order->status" class="self-center" />
                 <x-ui::button variant="secondary" icon="printer" :href="vendor_route('sales.orders.invoice', ['order' => $order->uuid])">{{ __('commerce::vendor_orders.print_invoice') }}</x-ui::button>
                 @if ($canRefund)
                     <x-ui::button variant="secondary" icon="return" data-remote-modal="vendor-order-modal" :data-url="vendor_route('sales.orders.refund.create', ['order' => $order->uuid])">{{ __('commerce::vendor_orders.refund') }}</x-ui::button>
@@ -106,7 +106,7 @@
         </div>
     </div>
 
-    <x-ui::modal id="vendor-order-modal" :title="$title">
+    <x-ui::modal id="vendor-order-modal" size="lg" :title="$title">
         @include('commerce::admin.partials.remote-states')
     </x-ui::modal>
 </x-vendor::layout>
