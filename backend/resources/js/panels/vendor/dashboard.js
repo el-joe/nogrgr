@@ -58,18 +58,37 @@ async function importOne(button, label) {
     }
 }
 
-/* After "Add to store & create your Ad": find the new store product id, then open the studio. */
-async function openStudioFor(button) {
-    const url = button.closest('[data-widget-url]')?.dataset.widgetUrl;
+/*
+ * Store product id of a just-imported central product: the opportunities widget JSON
+ * (insight.store_product_id) or, for "New in products", the store products list searched
+ * by name (data-store-lookup-url, rows carry meta.name).
+ */
+async function storeProductIdFor(button) {
+    const widgetUrl = button.closest('[data-widget-url]')?.dataset.widgetUrl;
 
-    if (!url) {
-        return;
+    if (widgetUrl) {
+        const response = await http.get(widgetUrl);
+        const rows = response?.data?.data ?? [];
+
+        return (Array.isArray(rows) ? rows : []).find((item) => String(item.id) === String(button.dataset.id))?.insight?.store_product_id ?? null;
     }
 
-    const response = await http.get(url);
-    const rows = response?.data?.data ?? [];
-    const row = (Array.isArray(rows) ? rows : []).find((item) => String(item.id) === String(button.dataset.id));
-    const storeId = row?.insight?.store_product_id;
+    const lookupUrl = button.closest('[data-store-lookup-url]')?.dataset.storeLookupUrl;
+    const name = button.dataset.productName ?? '';
+
+    if (!lookupUrl || name === '') {
+        return null;
+    }
+
+    const response = await http.get(lookupUrl, { draw: 1, start: 0, length: 10, q: name, sort: 'newest' }, { toast: false });
+    const rows = Array.isArray(response?.data) ? response.data : [];
+
+    return (rows.find((row) => row?.meta?.name === name) ?? rows[0])?.id ?? null;
+}
+
+/* After "Add to store & create your Ad": find the new store product id, then open the studio. */
+async function openStudioFor(button) {
+    const storeId = await storeProductIdFor(button);
 
     if (!storeId) {
         return;

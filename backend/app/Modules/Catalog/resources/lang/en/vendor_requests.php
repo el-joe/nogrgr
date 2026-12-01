@@ -28,6 +28,9 @@ return [
         'cancel' => 'Cancel',
     ],
     'fields' => [
+        'audience' => 'Who sells the brand',
+        'audience_exclusive' => 'Exclusive to your store',
+        'audience_network' => 'Available through the merchant network',
         'subject_product' => 'Product Name',
         'subject_manufacturing' => 'Product name',
         'subject_brand' => 'Brand name',

@@ -1,7 +1,9 @@
 {{--
     VEN-009d (Dashboard 12:11267 "New in products"): the newest offered central products
     not in the store yet (VEN-011 data, decision #65: nothing is copied, the store only
-    selects), each with preview and "Add to store" (VEN-011 import). Hidden without
+    selects), each with preview and "Add to store & create your Ad" (VEN-011 import, then
+    the AI Advertising Studio on the new store product, found through
+    data-store-lookup-url) or "Add to store" without ad access. Hidden without
     catalog.products.view. Data: $widgets (VendorDashboardWidgetsData).
 --}}
 @php
@@ -10,7 +12,7 @@
 @if ($widgets->failed('new_in'))
     @include('platform::vendor.dashboard._widget-error')
 @elseif ($products !== null)
-    <section class="grid gap-5" aria-labelledby="new-in-title" data-reveal="fade-up" data-dashboard-widget="new_in" data-added-label="{{ __('platform::dashboard_vendor.widgets.added') }}">
+    <section class="grid gap-5" aria-labelledby="new-in-title" data-reveal="fade-up" data-dashboard-widget="new_in" data-added-label="{{ __('platform::dashboard_vendor.widgets.added') }}" data-store-lookup-url="{{ vendor_route('catalog.products.data') }}">
         <div class="flex items-end justify-between gap-3">
             <div class="grid min-w-0 max-w-[700px] gap-1">
                 <h2 id="new-in-title" class="text-[22px] font-bold leading-[1.4] text-ink sm:text-[32px]">{{ __('platform::dashboard_vendor.new_in.title') }}</h2>
@@ -29,7 +31,7 @@
             <div class="vnd-rail" tabindex="0" aria-label="{{ __('platform::dashboard_vendor.new_in.title') }}">
                 @foreach ($products as $product)
                     <div class="vnd-rail-item h-full" data-dashboard-card>
-                        @include('catalog::vendor.products._new-card', ['product' => $product])
+                        @include('catalog::vendor.products._new-card', ['product' => $product, 'adFlow' => true])
                     </div>
                 @endforeach
             </div>

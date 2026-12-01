@@ -65,6 +65,7 @@ class VendorRequestStoreRequest extends FormRequest
             ],
             RequestKind::Brand => [
                 'subject' => ['required', 'string', 'max:255'],
+                'audience' => ['nullable', 'string', 'in:exclusive,network'],
                 'category_id' => ['nullable', 'integer', 'min:1', $this->category(...)],
                 'url' => ['nullable', 'url:http,https', 'max:2000'],
                 'notes' => ['nullable', 'string', 'max:5000'],
@@ -88,6 +89,7 @@ class VendorRequestStoreRequest extends FormRequest
             'quantity' => (string) __($key.'quantity'),
             'product_id' => (string) __($key.'product'),
             'category_id' => (string) __($key.'category'),
+            'audience' => (string) __($key.'audience'),
             'country_ids' => (string) __($key.'countries'),
             'files' => (string) __('catalog::requests.thread.files'),
             'files.*' => (string) __('catalog::requests.thread.file'),
@@ -109,7 +111,7 @@ class VendorRequestStoreRequest extends FormRequest
             kind: $this->kind(),
             tenantId: VendorRequestService::tenantId(),
             subject: trim((string) $this->validated('subject')),
-            notes: $this->filled('notes') ? (string) $this->validated('notes') : null,
+            notes: $this->notes(),
             url: $this->filled('url') ? (string) $this->validated('url') : null,
             countryIds: array_values(array_map('intval', (array) $this->validated('country_ids', []))),
             quantity: is_numeric($this->validated('quantity')) ? (int) $this->validated('quantity') : null,
@@ -119,6 +121,23 @@ class VendorRequestStoreRequest extends FormRequest
             submittedBy: (string) $staff->name,
             senderName: (string) (tenant('name') ?? $staff->name),
         );
+    }
+
+    /**
+     * Notes, opened for brand requests by the chosen distribution ("Exclusive to your
+     * store" / "Available through the merchant network", ?audience= on the form).
+     */
+    private function notes(): ?string
+    {
+        $notes = $this->filled('notes') ? trim((string) $this->validated('notes')) : '';
+        $audience = $this->kind() === RequestKind::Brand ? $this->validated('audience') : null;
+
+        if (is_string($audience) && $audience !== '') {
+            $line = __('catalog::vendor_requests.fields.audience').': '.__('catalog::vendor_requests.fields.audience_'.$audience);
+            $notes = $notes === '' ? $line : $line."\n\n".$notes;
+        }
+
+        return $notes === '' ? null : $notes;
     }
 
     private function activeCountries(string $attribute, mixed $value, Closure $fail): void

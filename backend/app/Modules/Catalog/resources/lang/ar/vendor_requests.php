@@ -28,6 +28,9 @@ return [
         'cancel' => 'إلغاء',
     ],
     'fields' => [
+        'audience' => 'من يبيع العلامة',
+        'audience_exclusive' => 'حصرية لمتجرك',
+        'audience_network' => 'متاحة عبر شبكة التجار',
         'subject_product' => 'اسم المنتج',
         'subject_manufacturing' => 'اسم المنتج',
         'subject_brand' => 'اسم العلامة التجارية',
