@@ -22,7 +22,11 @@
         $rows[__('catalog::vendor_requests.details.markets')] = implode($locale === 'ar' ? '، ' : ', ', $countryNames);
     }
     $rows[__('catalog::vendor_requests.details.created')] = $request->created_at?->locale($locale)->translatedFormat('j M H:i');
-    $link = $kind === RequestKind::Product ? $request->product_url : ($kind === RequestKind::Brand ? $request->website : null);
+    $link = match ($kind) {
+        RequestKind::Product => $request->product_url,
+        RequestKind::Brand => $request->website,
+        RequestKind::Manufacturing => $request->reference_url,
+    };
 @endphp
 <x-ui::card :title="__('catalog::vendor_requests.details.title')" id="request-details">
     <dl class="grid gap-3 text-sm">

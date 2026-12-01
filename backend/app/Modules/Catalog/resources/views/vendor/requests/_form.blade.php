@@ -5,14 +5,15 @@
     form and become the opening message of the conversation.
     Brand: "Who sells the brand" (exclusive / network) is preselected from ?audience= (the
     dashboard brand card, Figma 12:11842).
-    $kind, $countries (id => name), $categories (id => name).
+    Target markets / countries: chips + search + flag check list (_market-picker).
+    $kind, $countries (id => flag + name), $categories (id => name).
 --}}
 @php
     $isBrand = $kind === \App\Modules\Catalog\Enums\RequestKind::Brand;
     $key = $kind->value;
     $audience = in_array(request()->query('audience'), ['exclusive', 'network'], true) ? request()->query('audience') : 'exclusive';
 @endphp
-<form id="vendor-request-form" method="POST" action="{{ vendor_route('requests.'.$key.'.store') }}" enctype="multipart/form-data" class="grid gap-4" data-ajax novalidate
+<form id="vendor-request-form" method="POST" action="{{ vendor_route('requests.'.$key.'.store') }}" enctype="multipart/form-data" class="vnd-req-modal-form grid gap-4" data-ajax novalidate
     data-modal-title="{{ __('catalog::vendor_requests.new.'.$key) }}"
     data-modal-subtitle="{{ $isBrand ? __('catalog::vendor_requests.create.brand_subtitle') : __('catalog::vendor_requests.create.product_subtitle') }}"
     data-submit-label="{{ __('catalog::vendor_requests.create.submit') }}">
@@ -30,7 +31,7 @@
         <x-ui::radio-group name="audience" :label="__('catalog::vendor_requests.fields.audience')" :options="['exclusive' => __('catalog::vendor_requests.fields.audience_exclusive'), 'network' => __('catalog::vendor_requests.fields.audience_network')]" :value="$audience" />
     @endif
 
-    <x-ui::select name="country_ids" multiple :label="$isBrand ? __('catalog::vendor_requests.fields.countries') : __('catalog::vendor_requests.fields.target_markets')" :options="$countries" :placeholder="__('catalog::vendor_requests.fields.countries_placeholder')" />
+    @include('catalog::vendor.requests._market-picker', ['name' => 'country_ids', 'label' => $isBrand ? __('catalog::vendor_requests.fields.countries') : __('catalog::vendor_requests.fields.target_markets')])
 
     @if ($isBrand)
         <x-ui::input name="url" type="url" :label="__('catalog::vendor_requests.fields.website')" placeholder="https://" maxlength="2000" dir="ltr" />

@@ -81,11 +81,12 @@ class VendorRequestStoreRequest extends FormRequest
     public function attributes(): array
     {
         $key = 'catalog::vendor_requests.fields.';
+        $manufacturing = $this->kind() === RequestKind::Manufacturing;
 
         return [
             'subject' => (string) __($key.'subject_'.$this->kind()->value),
-            'url' => (string) __($key.'url'),
-            'notes' => (string) __($key.'notes'),
+            'url' => (string) __($key.($manufacturing ? 'reference_url' : 'url')),
+            'notes' => (string) __($key.($manufacturing ? 'description' : 'notes')),
             'quantity' => (string) __($key.'quantity'),
             'product_id' => (string) __($key.'product'),
             'category_id' => (string) __($key.'category'),
