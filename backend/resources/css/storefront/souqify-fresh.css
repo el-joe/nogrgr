@@ -1,0 +1,699 @@
+/*
+ * Souqify Fresh (souqify-2) home, Figma "Souqify Variants" Theme #1 1:81585 / m 1:78202
+ * (decision #157). Only the v2 home and its phone header / footer: every rule is scoped to
+ * [data-theme-variant='2'] (and .sq-home for the sections), so Souqify Market (v1) and v3–v6
+ * keep their own look. Sizes are the Figma frame values; images are whole (object-fit:
+ * contain, 100% x 100%), product photo boxes square. Motion stays on the shared mo-* layer.
+ */
+@layer components {
+    /* ---------- Frame: 48px between sections (Figma), 24 on phones ---------- */
+    [data-theme-variant='2'] .sq-home .sq-section,
+    [data-theme-variant='2'] .sq-home .sq-cats,
+    [data-theme-variant='2'] .sq-home .sq-flash,
+    [data-theme-variant='2'] .sq-home .sq-shop {
+        margin-top: 48px;
+    }
+
+    [data-theme-variant='2'] .sq-home .sq-heading-title {
+        font-size: 40px;
+        font-weight: 600;
+        line-height: 1.25;
+    }
+
+    [data-theme-variant='2'] .sq-home .sq-see-all {
+        font-size: 20px;
+        letter-spacing: 0.5px;
+    }
+
+    /* Whole images everywhere on the Fresh home: 100% x 100%, contain (client rule). */
+    [data-theme-variant='2'] .sq-home .sq-fill,
+    [data-theme-variant='2'] .sq-home .sq-pc-media > img,
+    [data-theme-variant='2'] .sq-home .sq-side-media > img,
+    [data-theme-variant='2'] .sq-home .sq-shop-img img,
+    [data-theme-variant='2'] .sq-home .sq-hcat-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    /* ---------- Hero 1:81587: full bleed, 623 tall; 1 / 2 / 3 banners ---------- */
+    [data-theme-variant='2'] .sq-hero-fresh {
+        padding-top: 0;
+    }
+
+    [data-theme-variant='2'] .sq-hero-fresh .sq-hwrap {
+        max-width: none;
+        padding-inline: 0;
+    }
+
+    [data-theme-variant='2'] .sq-hero-fresh .sq-hgrid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    [data-theme-variant='2'] .sq-hero-fresh .sq-hero-slide {
+        height: 623px;
+        background: #fff;
+    }
+
+    [data-theme-variant='2'] .sq-hero-fresh .sq-hside {
+        gap: 8px;
+    }
+
+    /* The Figma art sits on white: the contained banner's free space stays white. */
+    [data-theme-variant='2'] .sq-home .sq-hero-fresh .sq-hero-slide .sq-fill {
+        background-color: #fff;
+    }
+
+    [data-theme-variant='2'] .sq-hero-fresh .sq-hside .sq-banner-side {
+        border-radius: 0;
+    }
+
+    @media (min-width: 1024px) {
+        [data-theme-variant='2'] .sq-hero-fresh .sq-hgrid-side {
+            grid-template-columns: minmax(0, 813fr) minmax(0, 466fr);
+        }
+
+        [data-theme-variant='2'] .sq-hero-fresh .sq-hside {
+            grid-auto-rows: minmax(0, 1fr);
+            height: 623px;
+        }
+
+        [data-theme-variant='2'] .sq-hero-fresh .sq-hside .sq-banner-side {
+            height: 100%;
+        }
+
+        /* The static split: the swiper is switched off from lg (souqify/home.js). */
+        [data-theme-variant='2'] .sq-hero-fresh .sq-hero-swiper {
+            cursor: auto !important;
+        }
+
+        [data-theme-variant='2'] .sq-hero-fresh .sq-hero-swiper .swiper-wrapper {
+            transform: none !important;
+        }
+
+        [data-theme-variant='2'] .sq-hero-fresh .sq-hero-swiper .swiper-slide {
+            width: 100% !important;
+            margin: 0 !important;
+        }
+
+        [data-theme-variant='2'] .sq-hero-fresh .sq-hero-swiper .swiper-slide:not(:first-child),
+        [data-theme-variant='2'] .sq-hero-fresh .sq-hero-dots,
+        [data-theme-variant='2'] .sq-hero-fresh [data-hero-progress] {
+            display: none !important;
+        }
+    }
+
+    [data-theme-variant='2'] .sq-hero-fresh .sq-hero-copy {
+        gap: 38px;
+        padding-inline: 56px;
+    }
+
+    [data-theme-variant='2'] .sq-hero-fresh .sq-hero-title {
+        max-width: 609px;
+        color: #000;
+        font-size: 96px;
+        font-weight: 600;
+        line-height: 1.5;
+    }
+
+    [data-theme-variant='2'] .sq-hero-fresh .sq-hero-word {
+        color: var(--sq-hero-word);
+        font-weight: 700;
+    }
+
+    [data-theme-variant='2'] .sq-hero-fresh .sq-hero-sub {
+        max-width: 560px;
+        color: #3b3b3b;
+    }
+
+    [data-theme-variant='2'] .sq-hero-fresh .sq-hero-cta {
+        width: 374px;
+        max-width: 100%;
+        height: 79px;
+        border-radius: 70px;
+        background: var(--sf-accent);
+        color: #fff;
+        font-size: 29.3px;
+        letter-spacing: 1.05px;
+        transition: transform var(--motion-fast) ease, box-shadow var(--motion-base) ease;
+    }
+
+    [data-theme-variant='2'] .sq-hero-fresh .sq-hero-slide:hover .sq-hero-cta {
+        box-shadow: 0 12px 28px rgb(139 3 189 / 0.35);
+    }
+
+    /* Two or three banners: the big slot keeps the copy, a little smaller. */
+    @media (min-width: 1024px) {
+        [data-theme-variant='2'] .sq-hero-fresh .sq-hgrid-side .sq-hero-title {
+            font-size: 72px;
+            max-width: 520px;
+        }
+
+        [data-theme-variant='2'] .sq-hero-fresh .sq-hgrid-side .sq-hero-cta {
+            width: 300px;
+            height: 64px;
+            font-size: 24px;
+        }
+    }
+
+    @media (min-width: 1024px) and (max-width: 1279px) {
+        [data-theme-variant='2'] .sq-hero-fresh .sq-hero-title {
+            font-size: 72px;
+        }
+    }
+
+    @media (max-width: 1023px) {
+        [data-theme-variant='2'] .sq-hero-fresh .sq-hside {
+            display: none;
+        }
+
+        [data-theme-variant='2'] .sq-hero-fresh .sq-hero-slide {
+            height: 360px;
+        }
+
+        [data-theme-variant='2'] .sq-hero-fresh .sq-hero-title {
+            font-size: 48px;
+            max-width: 380px;
+        }
+
+        [data-theme-variant='2'] .sq-hero-fresh .sq-hero-cta {
+            width: 240px;
+            height: 56px;
+            font-size: 20px;
+        }
+    }
+
+    /* Phone m 1:78203: 375 x 220, starting under the search pill (the header overlaps it). */
+    @media (max-width: 767px) {
+        [data-theme-variant='2'] .sq-hero-fresh {
+            margin-top: -45px;
+        }
+
+        [data-theme-variant='2'] .sq-hero-fresh .sq-hero-slide {
+            height: 220px;
+        }
+
+        [data-theme-variant='2'] .sq-hero-fresh .sq-hero-copy {
+            justify-content: flex-start;
+            gap: 19px;
+            padding: 73px 16px 30px;
+        }
+
+        [data-theme-variant='2'] .sq-hero-fresh .sq-hero-title {
+            max-width: 150px;
+            font-size: 24px;
+            line-height: 1;
+            letter-spacing: 0.69px;
+        }
+
+        [data-theme-variant='2'] .sq-hero-fresh .sq-hero-sub {
+            display: none;
+        }
+
+        [data-theme-variant='2'] .sq-hero-fresh .sq-hero-cta {
+            width: 150px;
+            min-width: 0;
+            height: 38px;
+            border-radius: 34px;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+        }
+
+        [data-theme-variant='2'] .sq-hero-fresh .sq-hero-dots {
+            bottom: 8px;
+        }
+    }
+
+    /* Phone header m 1:78208: gradient 128 tall, the pill overlapping the hero by 45px. */
+    @media (max-width: 1023px) {
+        [data-theme-variant='2'] .sq-mobile-head-fresh {
+            position: relative;
+            z-index: 3;
+            background: var(--sq-mhead) top / 100% calc(100% - 33px) no-repeat;
+        }
+
+        [data-theme-variant='2'] .sq-mobile-head-fresh .sq-search-pill {
+            border: 1px solid #d4d4d4;
+            background: #f6f5f5;
+        }
+    }
+
+    @media (min-width: 768px) and (max-width: 1023px) {
+        [data-theme-variant='2'] .sq-mobile-head-fresh {
+            background-size: 100% 100%;
+        }
+    }
+
+    /* ---------- Features 1:81592 (m 1:78241) ---------- */
+    [data-theme-variant='2'] .sq-home .sq-features-fresh {
+        margin-top: 48px;
+        padding-block: 13px;
+        background: var(--sq-features-bg);
+        filter: drop-shadow(0 13px 33px rgb(0 38 3 / 0.08));
+    }
+
+    [data-theme-variant='2'] .sq-features-fresh .sq-features-title {
+        color: #000;
+        font-size: 19.65px;
+        font-weight: 600;
+        line-height: 1.27;
+        letter-spacing: 0.82px;
+    }
+
+    [data-theme-variant='2'] .sq-features-fresh .sq-features-body {
+        color: #636363;
+        font-size: 19.65px;
+        font-weight: 400;
+        line-height: 1.27;
+        letter-spacing: 0.82px;
+        opacity: 1;
+    }
+
+    .sq-ico-fresh-truck { --ico: url('../../images/souqify/fresh/feat-truck.svg'); --s: 39px; }
+    .sq-ico-fresh-headphones { --ico: url('../../images/souqify/fresh/feat-headphones.svg'); --s: 37px; --sh: 39px; }
+    .sq-ico-fresh-bag { --ico: url('../../images/souqify/fresh/feat-bag.svg'); --s: 31px; --sh: 39px; }
+    .sq-ico-fresh-package { --ico: url('../../images/souqify/fresh/feat-package.svg'); --s: 36px; --sh: 39px; }
+
+    [data-theme-variant='2'] .sq-features-fresh .sq-ico {
+        color: #000;
+    }
+
+    @media (max-width: 1023px) {
+        [data-theme-variant='2'] .sq-home .sq-features-fresh {
+            margin-top: 16px;
+            padding-block: 8px;
+        }
+
+        [data-theme-variant='2'] .sq-features-fresh .sq-features-title,
+        [data-theme-variant='2'] .sq-features-fresh .sq-features-body {
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        [data-theme-variant='2'] .sq-features-fresh .sq-ico {
+            --s: 24px;
+            --sh: 24px;
+        }
+    }
+
+    /* ---------- Categories 1:81686 (m 1:78335): photo over a quarter-round accent block ---------- */
+    [data-theme-variant='2'] .sq-home .sq-cats-cutout .sq-hcat-slide {
+        width: 161px !important;
+    }
+
+    [data-theme-variant='2'] .sq-cats-cutout .sq-hcat {
+        gap: 8.5px;
+    }
+
+    [data-theme-variant='2'] .sq-cats-cutout .sq-hcat-art {
+        width: 105px;
+        height: 90px;
+        aspect-ratio: auto;
+        place-items: start;
+    }
+
+    [data-theme-variant='2'] .sq-home .sq-cats-cutout .sq-hcat-shape {
+        inset: 15px 0 0 21.4px;
+        width: 83.5px;
+        height: 75px;
+        border-radius: 0 55.7px 0 0;
+        background: var(--sq-shape);
+    }
+
+    [dir='rtl'] [data-theme-variant='2'] .sq-home .sq-cats-cutout .sq-hcat-shape,
+    [data-theme-variant='2'][dir='rtl'] .sq-home .sq-cats-cutout .sq-hcat-shape {
+        inset: 15px 21.4px 0 0;
+        border-radius: 55.7px 0 0 0;
+    }
+
+    [data-theme-variant='2'] .sq-home .sq-cats-cutout .sq-hcat-img {
+        width: 83.5px;
+        height: 83.5px;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    [data-theme-variant='2'] .sq-home .sq-cats-cutout .sq-hcat-name {
+        color: var(--sf-accent);
+        font-size: 24.6px;
+        font-weight: 600;
+        line-height: 1.5;
+        letter-spacing: 1.07px;
+    }
+
+    @media (max-width: 1023px) {
+        [data-theme-variant='2'] .sq-home .sq-cats-cutout .sq-hcat-slide {
+            width: 75px !important;
+        }
+
+        [data-theme-variant='2'] .sq-cats-cutout .sq-hcat {
+            gap: 4px;
+        }
+
+        [data-theme-variant='2'] .sq-cats-cutout .sq-hcat-art {
+            width: 49px;
+            height: 42px;
+        }
+
+        [data-theme-variant='2'] .sq-home .sq-cats-cutout .sq-hcat-shape {
+            inset: 7px 0 0 10px;
+            width: 39px;
+            height: 35px;
+            border-radius: 0 26px 0 0;
+        }
+
+        [dir='rtl'] [data-theme-variant='2'] .sq-home .sq-cats-cutout .sq-hcat-shape,
+        [data-theme-variant='2'][dir='rtl'] .sq-home .sq-cats-cutout .sq-hcat-shape {
+            inset: 7px 10px 0 0;
+            border-radius: 26px 0 0 0;
+        }
+
+        [data-theme-variant='2'] .sq-home .sq-cats-cutout .sq-hcat-img {
+            width: 39px;
+            height: 39px;
+        }
+
+        [data-theme-variant='2'] .sq-home .sq-cats-cutout .sq-hcat-name {
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+    }
+
+    /* ---------- Product cards: Figma rail widths (Flash 241.6, Trending 236) ---------- */
+    @media (min-width: 1024px) {
+        [data-theme-variant='2'] .sq-home {
+            --sq-pc-w: 241px;
+        }
+    }
+
+    /* ---------- Wide card 1:81755 (New In / Best Seller): square photo at the start ---------- */
+    [data-theme-variant='2'] .sq-home .sq-pc-wide {
+        min-height: 0;
+        height: var(--sqf-wide-h, 108px);
+        gap: 3.6px;
+        border-radius: 7.2px;
+        background: #fdfdfd;
+    }
+
+    [data-theme-variant='2'] .sq-home .sq-pc-wide .sq-pc-media {
+        width: var(--sqf-wide-h, 108px);
+        height: var(--sqf-wide-h, 108px);
+        margin: 0;
+        align-self: stretch;
+        border-radius: 6px;
+        background: #f3f3fe;
+    }
+
+    [data-theme-variant='2'] .sq-home .sq-pc-wide .sq-pc-heart {
+        top: 4.5px;
+        inset-inline-start: 4.5px;
+        width: 24px;
+        height: 24px;
+    }
+
+    [data-theme-variant='2'] .sq-home .sq-pc-wide .sq-pc-heart svg {
+        width: 15px;
+        height: 15px;
+    }
+
+    [data-theme-variant='2'] .sq-home .sq-pc-wide .sq-pc-cart {
+        width: 43px;
+        height: 34px;
+        bottom: 4px;
+        inset-inline-end: 4.5px;
+        border-radius: 12px;
+        background: #fdfdfd;
+    }
+
+    [data-theme-variant='2'] .sq-home .sq-pc-wide .sq-pc-cart .sq-ico {
+        --s: 18px;
+    }
+
+    [data-theme-variant='2'] .sq-home .sq-pc-wide .sq-pc-sold {
+        padding: 3px 4px;
+        border-radius: 0 5.3px 0 5.3px;
+        font-size: 9.3px;
+        letter-spacing: 0.33px;
+    }
+
+    [data-theme-variant='2'] .sq-home .sq-pc-wide .sq-pc-body {
+        gap: 3px;
+        padding: 4.8px;
+        overflow: hidden;
+        --sq-pc-name: 14.4px;
+        --sq-pc-price: 14.4px;
+    }
+
+    [data-theme-variant='2'] .sq-home .sq-pc-wide .sq-pc-name {
+        color: #121212;
+        letter-spacing: 0.38px;
+    }
+
+    [data-theme-variant='2'] .sq-home .sq-pc-wide .sq-pc-weight {
+        color: #132092;
+        font-size: 12px;
+        font-weight: 400;
+    }
+
+    [data-theme-variant='2'] .sq-home .sq-pc-wide .sq-pc-rating {
+        font-size: 9.6px;
+        letter-spacing: 0.38px;
+    }
+
+    [data-theme-variant='2'] .sq-home .sq-pc-wide .sq-pc-compare {
+        color: #adadad;
+        font-size: 10.6px;
+        font-weight: 300;
+    }
+
+    [data-theme-variant='2'] .sq-home .sq-pc-wide .sq-pc-body > p:has(.sq-pc-price) {
+        column-gap: 6px;
+    }
+
+    [data-theme-variant='2'] .sq-home .sq-pc-wide .sq-pc-body > p:has(.sq-pc-price) > span:last-child:not(.sq-pc-price, .sq-pc-compare) {
+        color: #ff522c;
+        font-size: 9.6px;
+    }
+
+    .sq-pc-summary {
+        overflow: hidden;
+        color: #adadad;
+        font-size: 12px;
+        letter-spacing: 0.38px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .sq-pc-delivery {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        overflow: hidden;
+        color: #22a12a;
+        font-size: 10px;
+        white-space: nowrap;
+    }
+
+    .sq-pc-delivery .sq-ico {
+        --s: 14px;
+        --sh: 11px;
+    }
+
+    /* ---------- New In 1:81749 (m 1:78381): accent band with the wave art, columns of three ---------- */
+    [data-theme-variant='2'] .sq-home .sq-hband-new {
+        padding-block: 24px;
+        background:
+            linear-gradient(rgb(139 3 189 / 0.79), rgb(139 3 189 / 0.79)),
+            url('../../images/souqify/fresh/new-in-waves.webp') center bottom / 100% 100% no-repeat,
+            #8b03bd;
+    }
+
+    [data-theme-variant='2'] .sq-home .sq-hband-new .sq-heading-title {
+        font-weight: 800;
+    }
+
+    [data-theme-variant='2'] .sq-home .sq-hband-new .sq-rail .grid {
+        gap: 9.6px !important;
+    }
+
+    @media (min-width: 1024px) {
+        [data-theme-variant='2'] .sq-home .sq-hband-new .swiper-slide {
+            width: 412px !important;
+        }
+    }
+
+    @media (max-width: 1023px) {
+        [data-theme-variant='2'] .sq-home .sq-hband-new {
+            --sqf-wide-h: 90px;
+            padding-block: 16px;
+        }
+
+        [data-theme-variant='2'] .sq-home .sq-hband-new .swiper-slide {
+            width: 100% !important;
+        }
+    }
+
+    /* ---------- Best Seller 1:82085 (m 1:78485): groups of a card + three wide cards ---------- */
+    [data-theme-variant='2'] .sq-best-groups {
+        padding-block: 24px;
+    }
+
+    .sq-best-slide {
+        width: 476px !important;
+    }
+
+    .sq-best-group {
+        display: grid;
+        grid-template-columns: minmax(0, 178fr) minmax(0, 285fr);
+        gap: 12px;
+        height: 100%;
+    }
+
+    .sq-best-list {
+        display: grid;
+        align-content: start;
+        gap: 8px;
+        --sqf-wide-h: 90px;
+    }
+
+    @media (min-width: 1024px) {
+        .sq-best-slide {
+            width: calc(50% - 9px) !important;
+        }
+
+        .sq-best-group {
+            grid-template-columns: minmax(0, 251fr) minmax(0, 401fr);
+            gap: 17px;
+        }
+
+        .sq-best-list {
+            gap: 11.3px;
+            --sqf-wide-h: 126.7px;
+        }
+    }
+
+    /* ---------- Recommended For You 1:82242 (m 1:78569) ---------- */
+    @media (min-width: 1024px) {
+        [data-theme-variant='2'] .sq-home .sq-rec-grid {
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 24px 19px;
+        }
+    }
+
+    @media (max-width: 1023px) {
+        [data-theme-variant='2'] .sq-home .sq-rec-grid {
+            gap: 12px;
+        }
+
+        [data-theme-variant='2'] .sq-home .sq-rec-fresh .sq-heading-title {
+            font-size: 18px;
+        }
+
+        [data-theme-variant='2'] .sq-home .sq-rec-fresh .sq-see-all {
+            font-size: 12px;
+        }
+    }
+
+    .sq-rec-skeleton {
+        display: none !important;
+        margin-top: 24px;
+    }
+
+    .sq-rec-fresh[aria-busy='true'] .sq-rec-skeleton {
+        display: grid !important;
+    }
+
+    .sq-rec-ghost {
+        display: grid;
+        gap: 8px;
+        padding-bottom: 12px;
+        overflow: hidden;
+        border-radius: 12px;
+        background: #fff;
+    }
+
+    .sq-rec-ghost-media,
+    .sq-rec-ghost-line {
+        display: block;
+        background: linear-gradient(100deg, #ececec 40%, #f7f7f7 50%, #ececec 60%) 0 0 / 300% 100%;
+        animation: sqf-shimmer 1.2s linear infinite;
+    }
+
+    .sq-rec-ghost-media {
+        aspect-ratio: 1;
+    }
+
+    .sq-rec-ghost-line {
+        height: 14px;
+        margin-inline: 8px;
+        border-radius: 4px;
+    }
+
+    .sq-rec-ghost-short {
+        width: 55%;
+    }
+
+    .sq-rec-empty {
+        display: grid;
+        justify-items: center;
+        gap: 16px;
+        padding: 48px 16px;
+        border-radius: 12px;
+        background: #fff;
+        color: #636363;
+        text-align: center;
+    }
+
+    @keyframes sqf-shimmer {
+        to {
+            background-position: -300% 0;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .sq-rec-ghost-media,
+        .sq-rec-ghost-line {
+            animation: none;
+        }
+    }
+
+    /* ---------- Phone section rhythm ---------- */
+    @media (max-width: 1023px) {
+        [data-theme-variant='2'] .sq-home .sq-section,
+        [data-theme-variant='2'] .sq-home .sq-cats,
+        [data-theme-variant='2'] .sq-home .sq-flash,
+        [data-theme-variant='2'] .sq-home .sq-shop {
+            margin-top: 16px;
+        }
+
+        [data-theme-variant='2'] .sq-home .sq-heading-title {
+            font-size: 18px;
+        }
+
+        [data-theme-variant='2'] .sq-home .sq-see-all {
+            font-size: 12px;
+        }
+    }
+
+    /* ---------- Footer 1:81586: no about line, Figma bar colours ---------- */
+    .sf-page[data-theme-variant='2'] .sq-footer-about {
+        display: none;
+    }
+
+    .sf-page[data-theme-variant='2'] .sq-footer-bar {
+        background: #5b5b5b;
+    }
+
+    .sf-page[data-theme-variant='2'] .sq-footer-bottom {
+        background: #242424;
+    }
+
+    .sf-page[data-theme-variant='2'] .sq-footer-link {
+        color: #f2f2f2;
+        font-size: 14px;
+        letter-spacing: 0.5px;
+    }
+}

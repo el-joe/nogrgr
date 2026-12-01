@@ -27,7 +27,7 @@
                 @endphp
                 <div class="relative">
                     {{-- Fresh 1:82089 / m 1:78489: a 251 card + a column of three 401 wide cards per group, two groups per view (phone: 178 + 285, one group and a peek). --}}
-                    <div class="swiper !overflow-visible lg:!overflow-hidden" data-rail='{"spaceBetween":12,"breakpoints":{"1024":{"spaceBetween":18}}}' aria-label="{{ $title }}">
+                    <div class="swiper !overflow-visible lg:!overflow-hidden" data-rail='{"spaceBetween":12,"paginationType":"bullets","breakpoints":{"1024":{"spaceBetween":18}}}' aria-label="{{ $title }}">
                         <div class="swiper-wrapper">
                             @foreach ($groups as $group)
                                 <div class="swiper-slide !h-auto sq-best-slide" data-reveal="fade-up">
