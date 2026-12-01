@@ -12,6 +12,7 @@
 @import './panels/vendor/sidebar.css';
 @import './panels/vendor/bottom-nav.css';
 @import './panels/vendor/kit.css';
+@import './panels/vendor/dashboard.css';
 @import './panels/vendor-catalog.css';
 @import './panels/vendor-ad-studio.css';
 @import './panels/print.css';
