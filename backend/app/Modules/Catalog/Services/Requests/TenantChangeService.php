@@ -46,6 +46,20 @@ class TenantChangeService extends BaseService
         return $this->changes->pendingCount();
     }
 
+    /**
+     * The store's change requests by status (vendor Requests › Store changes cards).
+     *
+     * @return array{total: int, pending: int, approved: int}
+     */
+    public function statsFor(int $tenantId): array
+    {
+        return [
+            'total' => $this->listing(['tenant_id' => $tenantId])->count(),
+            'pending' => $this->listing(['tenant_id' => $tenantId, 'status' => TenantChangeStatus::Pending->value])->count(),
+            'approved' => $this->listing(['tenant_id' => $tenantId, 'status' => TenantChangeStatus::Approved->value])->count(),
+        ];
+    }
+
     public function findOrFail(int $id): TenantChangeRequest
     {
         /** @var TenantChangeRequest $request */

@@ -172,8 +172,11 @@ Route::middleware('auth:vendor')->prefix('requests')->name('requests.')->group(f
         });
     });
 
-    // Store changes tab (tenant change requests): list only; asking stays in Settings › General / Categories.
-    Route::get('tenant-changes/data', [TenantChangeRequestController::class, 'data'])->middleware('permission:requests.tenant-changes.view,vendor')->name('tenant-changes.data');
+    // Store changes tab (tenant change requests): page + list; asking stays in Settings › General / Categories.
+    Route::controller(TenantChangeRequestController::class)->middleware('permission:requests.tenant-changes.view,vendor')->prefix('tenant-changes')->name('tenant-changes.')->group(function (): void {
+        Route::get('/', 'index')->name('index');
+        Route::get('data', 'data')->name('data');
+    });
 
     foreach (RequestKind::cases() as $kind) {
         Route::prefix($kind->value)->name($kind->value.'.')->group(function () use ($kind): void {

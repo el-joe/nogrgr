@@ -54,10 +54,9 @@ class VendorRequestService extends BaseService
 
     /**
      * Hub tabs the staff member may open, with the requests carrying unread replies, plus
-     * the "store changes" tab (tenant change requests; requests.tenant-changes.view +
-     * settings.general.view): its href is
-     * Settings › General (where changes are asked), data_url lists the store's history and
-     * count = pending requests.
+     * the "store changes" tab (tenant change requests; requests.tenant-changes.view): its
+     * href is the Store changes page (requests.tenant-changes.index), data_url lists the
+     * store's history and count = pending requests.
      *
      * @return array<string, array{label: string, href: string, count: int, data_url?: string}>
      */
@@ -75,11 +74,11 @@ class VendorRequestService extends BaseService
             }
         }
 
-        if ($staff->can('requests.tenant-changes.view') && $staff->can('settings.general.view')) {
+        if ($staff->can('requests.tenant-changes.view')) {
             $tenantId = self::tenantId();
             $tabs['tenant-changes'] = [
                 'label' => (string) __('catalog::vendor_requests.tabs.tenant-changes'),
-                'href' => vendor_route('settings.general'),
+                'href' => vendor_route('requests.tenant-changes.index'),
                 'count' => count(array_filter(array_map(fn (TenantChangeType $type) => $this->changes->pendingFor($tenantId, $type), TenantChangeType::cases()))),
                 'data_url' => vendor_route('requests.tenant-changes.data'),
             ];
