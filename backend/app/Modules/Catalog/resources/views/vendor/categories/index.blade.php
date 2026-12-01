@@ -4,7 +4,10 @@
     section per category (platform + store-own, store order) with its first three product
     cards and "See all" (VEN-017a). Each section header shows the source, product count,
     the visibility switch and — for store categories — featured, edit and delete.
-    Data: $categories (LengthAwarePaginator of ['row' => StoreCategoryRow, 'cards' => list]).
+    Under the tabs: "Your selling categories" with "Request category change" (tenant change
+    request for central categories outside selling_category_ids).
+    Data: $categories (LengthAwarePaginator of ['row' => StoreCategoryRow, 'cards' => list]),
+    $categoryChange {current, options, pending}, $changeRequestUrl.
 --}}
 @php
     $staff = auth('vendor')->user();
@@ -14,6 +17,8 @@
 <x-vendor::layout :title="__('catalog::taxonomy.categories.title')" page="vendor-catalog">
     @include('catalog::vendor.partials._welcome', $actions ? ['actions' => $actions] : [])
     @include('catalog::vendor.partials._tabs', ['active' => 'categories'])
+
+    @include('catalog::vendor.categories._change-request')
 
     @if ($categories->total() === 0)
         <x-ui::card>
@@ -62,7 +67,7 @@
                 @if ($item['cards'] === [])
                     <p class="rounded-card bg-surface p-5 text-sm text-ink-muted">{{ __('catalog::taxonomy.categories.section_empty') }}</p>
                 @else
-                    <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-6" data-reveal-stagger>
+                    <div class="vnd-cat-grid grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-6" data-reveal-stagger>
                         @foreach ($item['cards'] as $card)
                             @include('catalog::vendor.categories._card', ['card' => $card])
                         @endforeach
@@ -77,4 +82,5 @@
     @endif
 
     @include('catalog::vendor.products._modals', ['canManage' => (bool) $staff?->can('catalog.products.manage')])
+    @include('ai::vendor.ad-studio.modal')
 </x-vendor::layout>

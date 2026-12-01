@@ -63,7 +63,7 @@
             'hint' => __('catalog::taxonomy.products.order_hint'),
         ])
     @else
-        <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-6" data-reveal-stagger>
+        <div class="vnd-cat-grid grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-6" data-reveal-stagger>
             @foreach ($cards as $card)
                 @include('catalog::vendor.categories._card', ['card' => $card] + ($canManage ? ['removeUrl' => vendor_route('catalog.categories.products.detach', ['category' => $key, 'product' => $card['product']->id])] : []))
             @endforeach
@@ -87,4 +87,5 @@
     @endif
 
     @include('catalog::vendor.products._modals', ['canManage' => (bool) $staff?->can('catalog.products.manage')])
+    @include('ai::vendor.ad-studio.modal')
 </x-vendor::layout>
