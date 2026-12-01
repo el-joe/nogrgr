@@ -488,7 +488,10 @@
 | SF-SQF-005a | ↳ Souqify Kids hero swiper (every home.hero + home.side banner a full-width slide) | `store.home` | home.hero + home.side | tenant.home (souqify hero) | 1:83159, m 1:79318 | P7 | done (#168) |
 | SF-SQF-005b | ↳ Souqify Kids Recommended For You: loading / error / empty / end | `store.home` | home.tab | tenant.home.tab | 1:83862, m 1:79661 | P7 | done (#168) |
 | SF-SQF-005c | ↳ Souqify Kids phone head (greeting, delivery place → preferences, search, cart) + category tabs | `store.home` | preferences, category menu | tenant.home (souqify header) | m 1:79267 | P7 | done (#168) |
-| SF-SQF-006 | Home — Souqify v6 (Theme #5) | `store.home` | | tenant.home (souqify home-v6) | 1:83936, m 1:79691 | P7 | done |
+| SF-SQF-006 | Home — Souqify v6 (Theme #5) | `store.home` | | tenant.home (souqify home-v6) | 1:83936, m 1:79691 | P7 | done — Souqify Style Figma pass (#169): Figma sections only, in order; full-bleed hero swiper (one banner per slide, desktop and phone); Figma feature icons on #FFD428 (phone: #FF1A90 strip); arch-outline categories; flash head bar + total-hours round countdown + Figma card fan (spotlight slots); New In Deal Card rail on the accent band; Trending wide-card rows; outlined Shop by Category over the Figma arch; baked scalloped Best Seller (Water caustic) with the Figma staggered cards; Recommended For You (scroll-paged, skeleton, retry, empty / end); Figma footer layout |
+| SF-SQF-006a | ↳ Souqify Style hero swiper (every home.hero + home.side banner a full-width slide) | `store.home` | home.hero + home.side | tenant.home (souqify hero) | 1:83938, m 1:79692 | P7 | done (#169) |
+| SF-SQF-006b | ↳ Souqify Style Recommended For You: loading / error / empty / end | `store.home` | home.tab | tenant.home.tab | 1:84270, m 1:80017 | P7 | done (#169) |
+| SF-SQF-006c | ↳ Souqify Style phone head (accent logo, category drawer menu, search pill over the hero) | `store.home` | category menu, image search | tenant.home (souqify header) | m 1:79693 | P7 | done (#169) |
 | SF-SQF-007 | Home — Souqify alternate | — | — | — (Figma) | 1:73212 | — | post-launch (01-modules §D: seasonal skin, not part of the 13) |
 | SF-SQF-008 | Home — Souqify Christmas (snow) | — | — | — (Figma) | 1:73614 | — | post-launch (01-modules §D: seasonal skin, not part of the 13) |
 
