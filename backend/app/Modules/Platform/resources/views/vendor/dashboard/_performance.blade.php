@@ -12,7 +12,7 @@
     $baseQuery = array_filter(['country' => request()->query('country')], fn ($value) => is_string($value) && $value !== '');
     $statusTones = collect($performance->statusMix)->pluck('tone')->all();
 @endphp
-<section class="grid gap-6" aria-labelledby="performance-title" data-reveal="fade-up">
+<section class="grid gap-6" aria-labelledby="performance-title" aria-busy="false" data-reveal="fade-up" data-performance data-dashboard-widget="performance">
     <header class="flex flex-wrap items-start justify-between gap-4">
         <div class="grid min-w-0 gap-1">
             <h2 id="performance-title" class="text-[26px] font-bold leading-[1.5] text-ink sm:text-[32px]">{{ __('reporting::vendor_dashboard.title') }}</h2>
@@ -26,12 +26,19 @@
                 </button>
             </x-slot:trigger>
             @foreach ($periods as $period)
-                <x-ui::dropdown-item :href="vendor_route('dashboard', [...$baseQuery, 'period' => $period->value]).'#performance-title'" :aria-current="$performance->period === $period ? 'true' : 'false'">{{ $period->label() }}</x-ui::dropdown-item>
+                <x-ui::dropdown-item :href="vendor_route('dashboard', [...$baseQuery, 'period' => $period->value]).'#performance-title'" data-period-link :data-period="$period->value" :aria-current="$performance->period === $period ? 'true' : 'false'">{{ $period->label() }}</x-ui::dropdown-item>
             @endforeach
         </x-ui::dropdown>
     </header>
 
-    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="rounded-[12px] bg-surface" role="alert" data-performance-error hidden>
+        <x-ui::empty-state variant="error" compact :title="__('platform::dashboard_home.load_error')">
+            <button type="button" class="vnd-cta vnd-cta-outline rounded-[12px] px-5" data-performance-retry><x-ui::icon name="refresh" :size="20" />{{ __('platform::dashboard_home.retry') }}</button>
+        </x-ui::empty-state>
+    </div>
+
+    <div class="grid gap-6" data-performance-body>
+    <div class="vnd-kpi-rail grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         @foreach ($performance->kpis as $kpi)
             <x-ui::kpi-card
                 :label="$kpi['label']"
@@ -48,7 +55,7 @@
         @endforeach
     </div>
 
-    <div class="grid gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+    <div class="grid gap-4 xl:grid-cols-[minmax(0,684fr)_minmax(0,448fr)] xl:gap-6">
         <x-ui::chart-card
             id="dashboard-gross-collected"
             :title="__('reporting::vendor_dashboard.chart.title')"
@@ -123,4 +130,7 @@
             </div>
         @endif
     </section>
+
+    @include('platform::vendor.dashboard._top-lists')
+    </div>
 </section>

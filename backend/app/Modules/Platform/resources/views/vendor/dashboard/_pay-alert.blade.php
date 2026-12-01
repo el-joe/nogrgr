@@ -7,15 +7,15 @@
 @if ($failed)
     @include('platform::vendor.dashboard._widget-error')
 @elseif ($owed !== null && ! $owed->isSettled())
-    <section class="vnd-pay-alert flex flex-wrap items-center justify-between gap-4 rounded-[20px] px-4 py-5 text-white sm:px-5" aria-labelledby="pay-alert-title" role="status" data-reveal="fade-up" data-dashboard-widget="owed">
+    <section class="vnd-pay-alert flex flex-wrap items-center justify-between gap-4 rounded-[16px] p-4 text-white max-sm:-mx-4 max-sm:rounded-none" aria-labelledby="pay-alert-title" role="status" data-reveal="fade-up" data-dashboard-widget="owed">
         <div class="flex min-w-0 items-center gap-4">
-            <span class="grid size-14 shrink-0 place-items-center rounded-[12px] bg-white/10 text-primary"><x-ui::icon name="credit-card" :size="28" /></span>
+            <span class="grid size-14 shrink-0 place-items-center rounded-[12px] bg-white/10 text-primary" aria-hidden="true"><x-ui::icon name="credit-card" :size="28" /></span>
             <div class="grid min-w-0 gap-1">
-                <h2 id="pay-alert-title" class="text-lg font-bold leading-[1.4] text-primary sm:text-xl">{!! __('platform::dashboard_vendor.pay.title', ['amount' => '<span dir="ltr">'.e($owed->amount->format()).'</span>']) !!}</h2>
-                <p class="text-sm text-white/85">{{ trans_choice('platform::dashboard_vendor.pay.orders', $owed->orders, ['count' => $owed->orders]) }}</p>
+                <h2 id="pay-alert-title" class="text-lg font-semibold leading-[1.4] text-primary sm:text-xl">{{ $owed->orders > 0 ? trans_choice('platform::dashboard_home.pay.title', $owed->orders, ['count' => $owed->orders]) : __('platform::dashboard_vendor.pay.title', ['amount' => $owed->amount->format()]) }}</h2>
+                <p class="text-sm text-white/85">{!! __('platform::dashboard_home.pay.body', ['amount' => '<bdi dir="ltr">'.e($owed->amount->format()).'</bdi>']) !!}</p>
             </div>
         </div>
-        <a href="{{ $owed->payUrl }}" class="vnd-cta vnd-cta-primary w-full rounded-[12px] sm:w-[182px]">{{ __('platform::dashboard_vendor.pay.cta') }}<x-ui::icon name="arrow-right" :size="22" data-flip /></a>
+        <a href="{{ $owed->payUrl }}" class="vnd-cta vnd-cta-primary w-full rounded-[12px] max-sm:min-h-10 sm:w-[182px]">{{ __('platform::dashboard_vendor.pay.cta') }}<x-ui::icon name="arrow-right" :size="22" data-flip /></a>
     </section>
 @elseif ($owed !== null)
     <section class="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface px-5 py-4 shadow-card" aria-labelledby="pay-settled-title" data-dashboard-widget="owed">

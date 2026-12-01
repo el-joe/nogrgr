@@ -1,12 +1,20 @@
 /**
- * Vendor dashboard widgets (VEN-009a / c / d / f): add to store (VEN-011 import), the
- * "Add to flash sale" remote modal (VEN-041b), join a hidden platform promotion, the
- * new-product preview modal, drag-to-scroll product rails and the live store preview
- * (scaled frame, loading / error states, country switcher).
+ * Vendor dashboard widgets (VEN-009a / c / d / f, Figma 12:11267): add to store (VEN-011
+ * import; "Add to store & create your Ad" then opens the AI Advertising Studio on the new
+ * store product, read from the opportunities widget endpoint), "Add to trending"
+ * (featured toggle), the "Add to flash sale" remote modal (VEN-041b), join a hidden
+ * platform promotion, the new-product preview modal, Swiper rails (touch + mouse drag),
+ * the performance period switch (loading / error / retry without a page reload), the
+ * Build-your-brand option toggle and the live store preview (scaled frame, loading /
+ * error states, country switcher).
  */
 import { http } from '../../core/http';
+import { t } from '../../core/i18n.js';
+import { notify } from '../../core/notify';
 import { closeOverlay } from '../core.js';
 import { bindRemoteModals } from '../remote-modal.js';
+import { initCharts } from '../ui/charts.js';
+import { initRails } from './rails.js';
 
 const PREVIEW_WIDTH = 1280;
 const PREVIEW_TIMEOUT = 15000;
@@ -39,8 +47,85 @@ async function importOne(button, label) {
     try {
         await http.post(button.dataset.url, { ids: [button.dataset.id] });
         markAdded(button.closest('[data-dashboard-card]'), label);
+
+        if (button.hasAttribute('data-then-ad')) {
+            await openStudioFor(button);
+        }
     } catch {
         // http shows the error toast; the button stays usable for a retry.
+    } finally {
+        button.removeAttribute('data-loading');
+    }
+}
+
+/* After "Add to store & create your Ad": find the new store product id, then open the studio. */
+async function openStudioFor(button) {
+    const url = button.closest('[data-widget-url]')?.dataset.widgetUrl;
+
+    if (!url) {
+        return;
+    }
+
+    const response = await http.get(url);
+    const rows = response?.data?.data ?? [];
+    const row = (Array.isArray(rows) ? rows : []).find((item) => String(item.id) === String(button.dataset.id));
+    const storeId = row?.insight?.store_product_id;
+
+    if (!storeId) {
+        return;
+    }
+
+    const opener = document.createElement('button');
+    opener.type = 'button';
+    opener.hidden = true;
+    opener.dataset.adStudioOpen = '';
+    opener.dataset.productId = String(storeId);
+    opener.dataset.productName = button.dataset.productName ?? '';
+    opener.dataset.productImage = button.dataset.productImage ?? '';
+    document.body.appendChild(opener);
+    opener.click();
+    opener.remove();
+}
+
+/* "Invite a merchant": the native share sheet, else copy the referral link. */
+async function shareLink(button) {
+    const url = button.dataset.link;
+
+    if (navigator.share) {
+        try {
+            await navigator.share({ title: button.dataset.title, url });
+        } catch {
+            // dismissed
+        }
+
+        return;
+    }
+
+    try {
+        await navigator.clipboard.writeText(url);
+        notify.success(t('ui.copied'));
+    } catch {
+        notify.error(t('http.server_error'));
+    }
+}
+
+async function toggleTrending(button) {
+    if (button.hasAttribute('data-loading') || button.getAttribute('aria-pressed') === 'true') {
+        return;
+    }
+
+    button.setAttribute('data-loading', '');
+
+    try {
+        await http.patch(button.dataset.url, { is_featured: 1 });
+        button.setAttribute('aria-pressed', 'true');
+        const label = button.querySelector('[data-label]');
+
+        if (label && button.dataset.doneLabel) {
+            label.textContent = button.dataset.doneLabel;
+        }
+    } catch {
+        // toast already shown
     } finally {
         button.removeAttribute('data-loading');
     }
@@ -52,6 +137,34 @@ function addedLabel(element) {
 
 function bindActions(page) {
     page.addEventListener('click', async (event) => {
+        const trending = event.target.closest('[data-trending]');
+
+        if (trending) {
+            await toggleTrending(trending);
+            return;
+        }
+
+        const share = event.target.closest('[data-partner-share]');
+
+        if (share) {
+            await shareLink(share);
+            return;
+        }
+
+        const option = event.target.closest('[data-brand-option]');
+
+        if (option) {
+            const card = option.closest('[data-brand-card]');
+            card.querySelectorAll('[data-brand-option]').forEach((other) => {
+                const on = other === option;
+                other.setAttribute('aria-pressed', String(on));
+                other.setAttribute('aria-checked', String(on));
+            });
+            const cta = card.querySelector('[data-brand-cta]');
+            cta.href = `${cta.dataset.base}?audience=${encodeURIComponent(option.dataset.brandOption)}`;
+            return;
+        }
+
         const add = event.target.closest('[data-dashboard-import], [data-import-one]');
 
         if (add) {
@@ -101,57 +214,6 @@ function bindActions(page) {
                 // toast already shown
             }
         }
-    });
-}
-
-/* Mouse / trackpad drag on the product rails (touch scrolls natively). */
-function bindRails(page) {
-    page.querySelectorAll('.vnd-rail').forEach((rail) => {
-        let startX = 0;
-        let startScroll = 0;
-        let moved = false;
-        let pointer = null;
-
-        rail.addEventListener('pointerdown', (event) => {
-            if (event.pointerType !== 'mouse' || event.button !== 0 || event.target.closest('a, button, input, select')) {
-                return;
-            }
-
-            pointer = event.pointerId;
-            startX = event.clientX;
-            startScroll = rail.scrollLeft;
-            moved = false;
-        });
-
-        rail.addEventListener('pointermove', (event) => {
-            if (pointer !== event.pointerId) {
-                return;
-            }
-
-            const delta = event.clientX - startX;
-
-            if (!moved && Math.abs(delta) > 5) {
-                moved = true;
-                rail.classList.add('is-dragging');
-                rail.setPointerCapture(pointer);
-            }
-
-            if (moved) {
-                rail.scrollLeft = startScroll - delta;
-            }
-        });
-
-        const end = () => {
-            if (pointer !== null && rail.hasPointerCapture(pointer)) {
-                rail.releasePointerCapture(pointer);
-            }
-
-            pointer = null;
-            rail.classList.remove('is-dragging');
-        };
-
-        rail.addEventListener('pointerup', end);
-        rail.addEventListener('pointercancel', end);
     });
 }
 
@@ -212,9 +274,79 @@ function bindPreview(page) {
     });
 }
 
+/* Period switch of "Your store's performance": swap the figures in place (skeleton → data | error + retry). */
+function bindPerformance(page) {
+    const section = page.querySelector('[data-performance]');
+
+    if (!section) {
+        return;
+    }
+
+    const body = section.querySelector('[data-performance-body]');
+    const error = section.querySelector('[data-performance-error]');
+    let pending = null;
+
+    const load = async (href, period) => {
+        pending?.abort();
+        pending = new AbortController();
+        section.setAttribute('aria-busy', 'true');
+        error.hidden = true;
+
+        try {
+            const response = await fetch(href, { headers: { Accept: 'text/html', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin', signal: pending.signal });
+
+            if (!response.ok) {
+                throw new Error(String(response.status));
+            }
+
+            const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+            const next = html.querySelector('[data-performance]');
+
+            if (!next) {
+                throw new Error('missing');
+            }
+
+            next.querySelectorAll('[data-reveal]').forEach((element) => element.classList.add('is-revealed'));
+            body.replaceChildren(...next.querySelector('[data-performance-body]').childNodes);
+            section.querySelector('#performance-title + p')?.replaceWith(next.querySelector('#performance-title + p'));
+            const label = next.querySelector('[data-period-trigger] span');
+            section.querySelector('[data-period-trigger] span').textContent = label?.textContent ?? '';
+            section.querySelectorAll('[data-period-link]').forEach((link) => link.setAttribute('aria-current', String(link.dataset.period === period)));
+            initCharts(body);
+            history.replaceState(history.state, '', href.split('#')[0]);
+        } catch (exception) {
+            if (exception?.name === 'AbortError') {
+                return;
+            }
+
+            error.hidden = false;
+            error.dataset.href = href;
+            error.dataset.period = period;
+        } finally {
+            section.setAttribute('aria-busy', 'false');
+        }
+    };
+
+    section.addEventListener('click', (event) => {
+        const link = event.target.closest('[data-period-link]');
+
+        if (link && !event.metaKey && !event.ctrlKey && !event.shiftKey) {
+            event.preventDefault();
+            load(link.href, link.dataset.period);
+
+            return;
+        }
+
+        if (event.target.closest('[data-performance-retry]') && error.dataset.href) {
+            load(error.dataset.href, error.dataset.period);
+        }
+    });
+}
+
 export default function initDashboard(page) {
     bindRemoteModals(page);
     bindActions(page);
-    bindRails(page);
+    initRails(page);
+    bindPerformance(page);
     bindPreview(page);
 }
