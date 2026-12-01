@@ -22,10 +22,12 @@ function storeSetting(Tenant $tenant, StoreSettingKey $key): mixed
 
 describe('panel shell and dashboard', function (): void {
     it('renders the dashboard with the shell, setup widget and permission-filtered nav', function (): void {
-        $tenant = $this->createTenant('acme', ['name' => 'Acme Store']);
+        $tenant = $this->createTenant('acme', ['name' => 'Acme Store', Tenant::LAUNCH_PENDING => true]);
         $owner = $this->createVendorOwner($tenant);
 
+        // The setup badge stays until launch (decision #159); the wizard redirect was already seen.
         $this->actingAsVendor($owner, $tenant)
+            ->withSession(['vendor.setup_wizard_seen.'.$tenant->id => true])
             ->get($this->tenantUrl($tenant, 'admin/dashboard'))
             ->assertOk()
             ->assertSee(__('platform::dashboard_vendor.welcome', ['store' => 'Acme Store']))
@@ -100,7 +102,7 @@ describe('panel shell and dashboard', function (): void {
 });
 
 describe('onboarding (VEN-007)', function (): void {
-    it('shows the tour first, then the 8-step checklist with progress', function (): void {
+    it('shows the tour first, then the setup checklist with progress', function (): void {
         $tenant = $this->createTenant('acme', ['owner_email' => 'o@acme.test', 'owner_phone' => '+966500000000', 'selling_country_ids' => [1]]);
         $owner = $this->createVendorOwner($tenant);
 
@@ -112,9 +114,10 @@ describe('onboarding (VEN-007)', function (): void {
 
         $response = $this->actingAsVendor($owner, $tenant)->get($this->tenantUrl($tenant, 'admin/onboarding?tab=checklist'))->assertOk();
 
-        expect(substr_count($response->getContent(), 'data-step="'))->toBe(8);
-        // store details + countries done → 2 of 8.
-        $response->assertSee(__('platform::onboarding.of', ['done' => 2, 'total' => 8]));
+        expect(substr_count($response->getContent(), 'data-step="'))->toBe(12);
+        // Only launch is done (no launch-pending flag): store details need description +
+        // address, countries need an enabled language (decision #159) → 1 of 10.
+        $response->assertSee(__('platform::onboarding.of', ['done' => 1, 'total' => 10]));
         // The theme step links to the themes page (VEN-030).
         $response->assertSee($this->tenantUrl($tenant, 'admin/store/themes'), false)
             ->assertDontSee(__('platform::onboarding.steps.theme.available_after'));
@@ -135,8 +138,9 @@ describe('onboarding (VEN-007)', function (): void {
         expect(storeSetting($tenant, StoreSettingKey::TourDismissedAt))->not->toBeNull();
 
         $this->actingAsVendor($owner, $tenant)
-            ->get($this->tenantUrl($tenant, 'admin/onboarding'))
-            ->assertSee(__('platform::onboarding.of', ['done' => 1, 'total' => 8]));
+            ->get($this->tenantUrl($tenant, 'admin/onboarding?tab=checklist'))
+            ->assertSee(__('platform::onboarding.steps.tour.done'))
+            ->assertSee(__('platform::onboarding.of', ['done' => 1, 'total' => 10]));
     });
 
     it('skips payment readiness and counts it as handled', function (): void {
@@ -148,17 +152,18 @@ describe('onboarding (VEN-007)', function (): void {
         $this->actingAsVendor($owner, $tenant)
             ->get($this->tenantUrl($tenant, 'admin/onboarding?tab=checklist'))
             ->assertSee(__('platform::enums.setup_step_state.skipped'))
-            ->assertSee(__('platform::onboarding.of', ['done' => 1, 'total' => 8]));
+            ->assertSee(__('platform::onboarding.of', ['done' => 2, 'total' => 10]));
     });
 
-    it('counts a connected custom domain', function (): void {
+    it('shows a connected custom domain without counting it (optional)', function (): void {
         $tenant = $this->createTenant('acme');
         $owner = $this->createVendorOwner($tenant);
         $tenant->domains()->create(['domain' => 'shop-'.Str::lower(Str::random(6)).'.test', 'type' => DomainType::Custom, 'is_primary' => false]);
 
         $this->actingAsVendor($owner, $tenant)
             ->get($this->tenantUrl($tenant, 'admin/onboarding?tab=checklist'))
-            ->assertSee(__('platform::onboarding.of', ['done' => 1, 'total' => 8]));
+            ->assertSee(__('platform::onboarding.steps.domain.done'))
+            ->assertSee(__('platform::onboarding.of', ['done' => 1, 'total' => 10]));
     });
 
     it('requires onboarding.manage for the actions', function (): void {
