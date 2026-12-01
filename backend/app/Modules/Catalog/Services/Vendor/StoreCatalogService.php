@@ -301,6 +301,14 @@ class StoreCatalogService extends BaseService
     }
 
     /**
+     * @return array{total: int, active: int, low_stock: int}
+     */
+    public function inventoryCounts(int $lowStockThreshold): array
+    {
+        return $this->store->inventoryCounts($lowStockThreshold);
+    }
+
+    /**
      * The store's selling countries id => name (Today's chances country chip).
      *
      * @return array<int, string>

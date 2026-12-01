@@ -107,6 +107,18 @@ class StoreProductRepository extends BaseRepository implements StoreProductRepos
             ->orderByDesc('products.id');
     }
 
+    public function inventoryCounts(int $threshold): array
+    {
+        $row = StoreProduct::query()->toBase()
+            ->selectRaw('COUNT(*) AS total, COALESCE(SUM(CASE WHEN is_active = ? THEN 1 ELSE 0 END), 0) AS active,'
+                .' COALESCE(SUM(CASE WHEN source = ? AND manage_stock = ? AND stock IS NOT NULL'
+                .' AND stock <= (CASE WHEN min_stock > 0 THEN min_stock ELSE ? END) THEN 1 ELSE 0 END), 0) AS low_stock',
+                [true, StoreProductSource::Own->value, true, $threshold])
+            ->first();
+
+        return ['total' => (int) ($row->total ?? 0), 'active' => (int) ($row->active ?? 0), 'low_stock' => (int) ($row->low_stock ?? 0)];
+    }
+
     public function categoryPeers(int $tenantId, array $productIds): array
     {
         if ($productIds === []) {

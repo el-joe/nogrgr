@@ -70,6 +70,15 @@ interface StoreProductRepositoryContract extends RepositoryContract
     public function rankByMargin(Builder $query): Builder;
 
     /**
+     * Dashboard store health (Figma 12:11267 hero): all store products, the active ones,
+     * and own products low on stock (managed stock ≤ its min_stock, or ≤ $threshold when
+     * min_stock is 0). Central stock comes from central branches and is not counted.
+     *
+     * @return array{total: int, active: int, low_stock: int}
+     */
+    public function inventoryCounts(int $threshold): array;
+
+    /**
      * Category saturation: per central product id, how many other offered products share
      * its primary category (lowest category id it belongs to); 0 without a category.
      *

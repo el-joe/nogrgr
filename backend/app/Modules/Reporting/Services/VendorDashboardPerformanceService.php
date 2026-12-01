@@ -32,6 +32,8 @@ class VendorDashboardPerformanceService extends BaseService
 {
     public const LATEST = 5;
 
+    public const TOP = 6;
+
     public function __construct(
         private readonly VendorAnalyticsRepositoryContract $analytics,
         private readonly ReportFactRepositoryContract $facts,
@@ -82,7 +84,69 @@ class VendorDashboardPerformanceService extends BaseService
             placedTotal: $placed,
             latestOrders: $this->latest($tenantId, $currency, $orderUrl),
             displayCurrency: $currency?->code,
+            topCustomers: $this->topCustomers($filters),
+            topProducts: $this->topProducts($filters),
+            profit: $this->profit($filters),
         );
+    }
+
+    /**
+     * @return list<array{name: string, email: string|null, orders: int, spent: string, spent_raw: int, average: string, last_order: string}>
+     */
+    private function topCustomers(ReportFilterData $filters): array
+    {
+        $rows = [];
+
+        foreach ($this->analytics->customers($filters)->orderByDesc('spent')->orderBy('ckey')->limit(self::TOP)->get() as $row) {
+            $rows[] = [
+                'name' => (string) ($row->customer_name ?: $row->customer_email ?: __('reporting::vendor_dashboard.latest.guest')),
+                'email' => $row->customer_email !== null ? (string) $row->customer_email : null,
+                'orders' => (int) $row->orders,
+                'spent' => ReportFormat::money((int) $row->spent),
+                'spent_raw' => (int) $row->spent,
+                'average' => ReportFormat::money((int) $row->avg_order),
+                'last_order' => $row->last_order_at ? ReportFormat::day((string) $row->last_order_at) : '—',
+            ];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @return list<array{name: string, units: int, revenue: string, revenue_raw: int, profit: string, margin: float, margin_label: string}>
+     */
+    private function topProducts(ReportFilterData $filters): array
+    {
+        $rows = [];
+
+        foreach ($this->analytics->products($filters)->orderByDesc('revenue')->orderBy('store_product_id')->limit(self::TOP)->get() as $row) {
+            $rows[] = [
+                'name' => (string) ($row->product_name ?: '#'.$row->store_product_id),
+                'units' => (int) $row->units,
+                'revenue' => ReportFormat::money((int) $row->revenue),
+                'revenue_raw' => (int) $row->revenue,
+                'profit' => ReportFormat::money((int) $row->profit),
+                'margin' => (float) $row->margin,
+                'margin_label' => ReportFormat::percent((float) $row->margin),
+            ];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @return array{catalog: string, own: string, total: string, total_raw: int}
+     */
+    private function profit(ReportFilterData $filters): array
+    {
+        $profit = $this->analytics->profitTotals($filters);
+
+        return [
+            'catalog' => ReportFormat::money($profit['catalog']),
+            'own' => ReportFormat::money($profit['own']),
+            'total' => ReportFormat::money($profit['total']),
+            'total_raw' => $profit['total'],
+        ];
     }
 
     /**

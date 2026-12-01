@@ -37,6 +37,15 @@ interface VendorAnalyticsRepositoryContract extends RepositoryContract
     public function ordersDaily(ReportFilterData $filters): array;
 
     /**
+     * The store's profit (vendor_profit as recorded by Commerce\Pricing) of paid, booked
+     * orders placed in the window: platform (catalog) products, own products and total
+     * (BA §3.3 "Profit from platform / own products", "Total net profit").
+     *
+     * @return array{catalog: int, own: int, total: int}
+     */
+    public function profitTotals(ReportFilterData $filters): array;
+
+    /**
      * Per month (`Y-m`): placed orders, paid orders, booked orders, gross, collected.
      */
     public function monthly(ReportFilterData $filters): Builder;

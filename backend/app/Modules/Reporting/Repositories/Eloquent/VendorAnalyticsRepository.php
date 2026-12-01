@@ -73,6 +73,20 @@ class VendorAnalyticsRepository extends BaseRepository implements VendorAnalytic
         return $days;
     }
 
+    public function profitTotals(ReportFilterData $filters): array
+    {
+        $row = $this->placed($filters)
+            ->whereRaw(self::BOOKED)
+            ->whereNotNull('paid_at')
+            ->selectRaw("COALESCE(SUM(CASE WHEN kind = 'own' THEN vendor_profit ELSE 0 END), 0) AS own,"
+                ." COALESCE(SUM(CASE WHEN kind = 'own' THEN 0 ELSE vendor_profit END), 0) AS catalog")
+            ->first();
+        $catalog = (int) ($row->catalog ?? 0);
+        $own = (int) ($row->own ?? 0);
+
+        return ['catalog' => $catalog, 'own' => $own, 'total' => $catalog + $own];
+    }
+
     public function monthly(ReportFilterData $filters): Builder
     {
         $month = SqlDialect::month('placed_at');
