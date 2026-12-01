@@ -1200,8 +1200,8 @@
         gap: 8px;
         padding: 4px 8px;
         border-radius: 999px;
-        background: #fff1e9;
-        color: var(--sq-orange, #ff570f);
+        background: var(--sq-accent-soft);
+        color: var(--sq-accent-ink);
         font-size: 12px;
     }
 
@@ -1384,7 +1384,7 @@
         padding: 12px;
         border: 1px solid var(--sf-accent);
         border-radius: 16px;
-        background: linear-gradient(135deg, #fff 30%, #fff1dd);
+        background: linear-gradient(135deg, #fff 30%, var(--sq-accent-wash));
         color: #242424;
         font-size: 14px;
     }

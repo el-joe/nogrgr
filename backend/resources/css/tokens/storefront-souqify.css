@@ -66,6 +66,14 @@
  *   --sq-sale / --sq-sale-ink    "% off" chip, flash tag, cart flash / save chips
  *   --sq-timer                   countdown text + tint (product page)
  *   --sq-offer-1/2/3 (+ -ink)    offers-hub countdown strips (violet / amber / navy slots)
+ * Inner-page theme accents (decision #164 follow-up; v1 = the Market orange / yellow as before):
+ *   --sq-accent / --sq-accent-ink   fills, borders, bars / accent text on white (>= 4.5:1 v2–v6)
+ *   --sq-accent-soft / -wash        tinted pill / panel backgrounds (accent-ink stays AA on them)
+ *   --sq-star / --sq-star-ink       rating stars + product review bars / the reviews sheet's stars
+ *   --sq-star-filter                listing rating-filter stars (all stars >= 3:1 on v2–v6)
+ *   --sq-weight                     card weight text
+ *   --sq-band / --sq-band-em        cart free-shipping band + its highlighted words
+ *   --sq-ship-m / --sq-ship-m-ink   phone free-shipping bar fill + its text
  */
 :root {
     --sq-page: #f1f1f1;
@@ -101,6 +109,17 @@
     --sq-offer-2-ink: #fdfdfd;
     --sq-offer-3: linear-gradient(106deg, #002460 14%, #003a9a 40%, #002e7b 58%, #004ac6 78%, #002460 91%);
     --sq-offer-3-ink: #ffb00a;
+    --sq-accent: #ff570f;
+    --sq-accent-ink: #ff570f;
+    --sq-accent-soft: #fff1e9;
+    --sq-accent-wash: #fff1dd;
+    --sq-star: #ffb00a;
+    --sq-star-ink: #b47a00;
+    --sq-star-filter: #fbbf24;
+    --sq-band: #ff570f;
+    --sq-band-em: #001537;
+    --sq-ship-m: #fdb813;
+    --sq-ship-m-ink: #001537;
 }
 
 [data-theme-variant='2'] {
@@ -138,6 +157,18 @@
     --sq-offer-2-ink: #242424;
     --sq-offer-3: linear-gradient(106deg, #3a0152 14%, #6a0396 40%, #4d0270 58%, #8b03bd 78%, #3a0152 91%);
     --sq-offer-3-ink: #ffd428;
+    --sq-accent: #8b03bd;
+    --sq-accent-ink: #8b03bd;
+    --sq-accent-soft: #f5e6fb;
+    --sq-accent-wash: #f5e6fb;
+    --sq-star: #8b03bd;
+    --sq-star-ink: #8b03bd;
+    --sq-star-filter: #8b03bd;
+    --sq-weight: #8b03bd;
+    --sq-band: #8b03bd;
+    --sq-band-em: #ffd428;
+    --sq-ship-m: #8b03bd;
+    --sq-ship-m-ink: #fdfdfd;
 }
 
 [data-theme-variant='3'] {
@@ -178,6 +209,18 @@
     --sq-offer-2-ink: #1c1c1c;
     --sq-offer-3: linear-gradient(106deg, #003d33 14%, #0b5f57 40%, #08483f 58%, #0d6b62 78%, #003d33 91%);
     --sq-offer-3-ink: #fdfdfd;
+    --sq-accent: #137a70;
+    --sq-accent-ink: #137a70;
+    --sq-accent-soft: #e3f4f2;
+    --sq-accent-wash: #e3f4f2;
+    --sq-star: #137a70;
+    --sq-star-ink: #137a70;
+    --sq-star-filter: #137a70;
+    --sq-weight: #137a70;
+    --sq-band: #0b5f57;
+    --sq-band-em: #ffd428;
+    --sq-ship-m: #137a70;
+    --sq-ship-m-ink: #fdfdfd;
 }
 
 [data-theme-variant='4'] {
@@ -218,6 +261,18 @@
     --sq-offer-2-ink: #242424;
     --sq-offer-3: linear-gradient(106deg, #1f3600 14%, #2f5200 40%, #264400 58%, #3d6900 78%, #1f3600 91%);
     --sq-offer-3-ink: #fdfdfd;
+    --sq-accent: #477a00;
+    --sq-accent-ink: #477a00;
+    --sq-accent-soft: #eef6e3;
+    --sq-accent-wash: #eef6e3;
+    --sq-star: #477a00;
+    --sq-star-ink: #477a00;
+    --sq-star-filter: #477a00;
+    --sq-weight: #477a00;
+    --sq-band: #355e00;
+    --sq-band-em: #ffd428;
+    --sq-ship-m: #477a00;
+    --sq-ship-m-ink: #fdfdfd;
 }
 
 [data-theme-variant='5'] {
@@ -257,6 +312,18 @@
     --sq-offer-2-ink: #1b1b1b;
     --sq-offer-3: linear-gradient(106deg, #4a2500 14%, #7a3d00 40%, #5e2f00 58%, #9a5500 78%, #4a2500 91%);
     --sq-offer-3-ink: #fdfdfd;
+    --sq-accent: #9a5500;
+    --sq-accent-ink: #9a5500;
+    --sq-accent-soft: #fdf1df;
+    --sq-accent-wash: #fdf1df;
+    --sq-star: #9a5500;
+    --sq-star-ink: #9a5500;
+    --sq-star-filter: #9a5500;
+    --sq-weight: #9a5500;
+    --sq-band: #7a3d00;
+    --sq-band-em: #ffd428;
+    --sq-ship-m: #9a5500;
+    --sq-ship-m-ink: #fdfdfd;
 }
 
 [data-theme-variant='6'] {
@@ -296,6 +363,18 @@
     --sq-offer-2-ink: #242424;
     --sq-offer-3: linear-gradient(106deg, #4d0028 14%, #6d0039 40%, #5a0030 58%, #b3005f 78%, #4d0028 91%);
     --sq-offer-3-ink: #fdfdfd;
+    --sq-accent: #c8006e;
+    --sq-accent-ink: #c8006e;
+    --sq-accent-soft: #ffe6f3;
+    --sq-accent-wash: #ffe6f3;
+    --sq-star: #c8006e;
+    --sq-star-ink: #c8006e;
+    --sq-star-filter: #c8006e;
+    --sq-weight: #c8006e;
+    --sq-band: #8f004c;
+    --sq-band-em: #ffd428;
+    --sq-ship-m: #c8006e;
+    --sq-ship-m-ink: #fdfdfd;
 }
 
 /* Fonts (Figma "Souqify Variants" 1:71119: Outfit in all six variants; SideProductCard

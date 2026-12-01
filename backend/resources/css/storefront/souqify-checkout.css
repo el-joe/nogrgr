@@ -210,6 +210,16 @@
     color: var(--sq-ink);
 }
 
+/* v2–v6 phones: the option takes the darkened accent so the price text stays AA (#164);
+   Market (v1) keeps the Figma phone blue. */
+[data-theme-variant]:not([data-theme-variant='1']) .sqc-option {
+    border-color: var(--sq-accent);
+}
+
+[data-theme-variant]:not([data-theme-variant='1']) :is(.sqc-option-radio, .sqc-option-price) {
+    color: var(--sq-accent-ink);
+}
+
 .sqc-option small {
     font-size: 10px;
     letter-spacing: 0.5px;
@@ -973,13 +983,13 @@
         max-width: 345px;
         min-height: 100px;
         padding: 18px 14px;
-        border-color: var(--sq-orange);
+        border-color: var(--sq-accent);
     }
 
     .sqc-option-radio {
         width: 24px;
         height: 24px;
-        color: var(--sq-orange);
+        color: var(--sq-accent);
     }
 
     .sqc-option-body {
@@ -997,7 +1007,7 @@
     .sqc-option-price {
         grid-area: 1 / 2;
         font-size: 16px;
-        color: var(--sq-orange);
+        color: var(--sq-accent-ink);
     }
 
     .sqc-option small {

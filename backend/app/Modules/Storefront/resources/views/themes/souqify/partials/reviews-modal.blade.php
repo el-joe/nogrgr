@@ -1,6 +1,6 @@
 {{--
     Souqify customer reviews modal (Storefront additions 135:112511 / m(ar) 135:112684 bottom
-    sheet) + write-a-review modal (135:112647), Souqify mode: accent actions, orange bars.
+    sheet) + write-a-review modal (135:112647), Souqify mode: accent actions, accent bars.
     Same hooks as the shared reviews script (catalog/product.js): #sf-reviews,
     #sf-review-write, data-reviews-*, data-review-*.
 --}}
@@ -10,7 +10,7 @@
         <div class="flex flex-wrap items-center gap-x-8 gap-y-4">
             <div class="grid justify-items-center gap-1 max-sm:flex max-sm:items-center max-sm:gap-3">
                 <p class="text-[44px] font-medium leading-none text-sq-ink max-sm:text-3xl" data-reviews-average>{{ number_format($reviews['average'], 1) }}</p>
-                <x-sf::stars :rating="$reviews['average']" :size="18" class="!text-[#b47a00]" />
+                <x-sf::stars :rating="$reviews['average']" :size="18" class="!text-sq-star-ink" />
                 <p class="text-xs text-sf-muted" data-reviews-total>{{ __st('product.reviews.count', ['count' => $reviews['count']]) }}</p>
             </div>
             <ul class="grid min-w-[240px] flex-1 gap-1.5 max-sm:hidden" role="list" data-reviews-distribution>
@@ -68,7 +68,7 @@
             <legend class="mb-2 text-sm font-medium text-sq-ink">{{ __st('product.reviews.your_rating') }}</legend>
             <div class="flex gap-1 text-sq-line" data-rating-input>
                 @for ($star = 1; $star <= 5; $star++)
-                    <label class="cursor-pointer transition-transform hover:scale-110 has-[:checked]:text-[#b47a00] has-[~label:hover]:text-[#b47a00]">
+                    <label class="cursor-pointer transition-transform hover:scale-110 has-[:checked]:text-sq-star-ink has-[~label:hover]:text-sq-star-ink">
                         <input type="radio" name="rating" value="{{ $star }}" class="sr-only" required>
                         <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5l2.94 6.08 6.56.95-4.75 4.63 1.12 6.54L12 17.6l-5.87 3.1 1.12-6.54L2.5 9.53l6.56-.95L12 2.5z"/></svg>
                         <span class="sr-only">{{ __st('product.reviews.stars', ['count' => $star]) }}</span>

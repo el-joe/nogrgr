@@ -818,6 +818,9 @@
     .sq-home {
         --sq-sale: #ff570f;
         --sq-sale-ink: #fdfdfd;
+        /* Homes keep their Figma weight / star colours too (the inner-page accents are #164). */
+        --sq-weight: #ff4d00;
+        --sq-star: #ffb00a;
     }
 
     .sq-chip-red {

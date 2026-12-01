@@ -165,7 +165,7 @@
                         <h1 data-title>{{ $page->name }}</h1>
                         <div class="sqd-ratingrow">
                             <button type="button" @if ($reviewsUrl && $reviews['count'] > 0) data-sheet-open="sf-reviews" @else disabled @endif>
-                                <x-sf::stars :rating="$reviews['average']" :size="12" class="!text-sq-orange" />
+                                <x-sf::stars :rating="$reviews['average']" :size="12" class="!text-sq-accent" />
                                 <span>{{ __st('souqify_pages.product.reviews_count', ['count' => $reviews['count']]) }}</span>
                             </button>
                             @if ($page->soldCount > 0)

@@ -28,6 +28,9 @@
     --color-sq-primary: var(--sf-accent);
     --color-sq-price: var(--sq-price, var(--sf-accent));
     --color-sq-orange: var(--sq-orange, #ff570f);
+    --color-sq-accent: var(--sq-accent, #ff570f);
+    --color-sq-star: var(--sq-star, #ffb00a);
+    --color-sq-star-ink: var(--sq-star-ink, #b47a00);
     --color-sq-ink: var(--sf-ink);
     --color-sq-muted: var(--sf-muted);
     --color-sq-sub: #747474;
@@ -42,7 +45,7 @@
         display: inline-flex;
         align-items: center;
         gap: 2px;
-        color: #ffb00a;
+        color: var(--sq-star, #ffb00a);
     }
 
     .eco-stars .is-off {
@@ -1505,14 +1508,16 @@
         display: inline-flex;
     }
 
+    /* The Figma star shapes as masks, painted in the variant's star colour (#164). */
     .sqp-star {
         width: 20px;
         height: 19px;
-        background: url('../../images/souqify/listing/star.svg') center / contain no-repeat;
+        background: var(--sq-star-filter);
+        mask: url('../../images/souqify/listing/star.svg') center / contain no-repeat;
     }
 
     .sqp-star-off {
-        background-image: url('../../images/souqify/listing/star-off.svg');
+        mask-image: url('../../images/souqify/listing/star-off.svg');
     }
 
     .sqp-form-sheet {
@@ -1611,7 +1616,7 @@
     .sqd-cell-in { color: #00a63e; }
     .sqd-cell-out { color: var(--sf-danger); }
     .sqd-cell-low { color: #d8000a; }
-    .sqd-cell-weight { color: var(--sq-orange); font-weight: 400; }
+    .sqd-cell-weight { color: var(--sq-accent-ink); font-weight: 400; }
     .sqd-cell-weight .sqp-ico { width: 24px; height: 24px; }
 
     .sqd-est { display: inline-flex; width: fit-content; max-width: 100%; align-items: center; gap: 8px; color: #434655; font-size: 14px; text-align: start; }
@@ -1624,15 +1629,15 @@
     .sqd-more[aria-expanded='true'] .sqp-ico { transform: rotate(180deg); }
 
     /* Free-shipping box (1:74658) */
-    .sqd-ship { display: grid; gap: 8px; padding: 14px 16px; border: 0.8px solid color-mix(in srgb, var(--sq-orange) 30%, #fff); border-radius: 14px; background: color-mix(in srgb, var(--sq-orange) 6%, #fff); text-align: start; transition: box-shadow var(--motion-fast) ease-out; }
-    .sqd-ship:hover { box-shadow: 0 6px 16px color-mix(in srgb, var(--sq-orange) 14%, transparent); }
+    .sqd-ship { display: grid; gap: 8px; padding: 14px 16px; border: 0.8px solid color-mix(in srgb, var(--sq-accent) 30%, #fff); border-radius: 14px; background: color-mix(in srgb, var(--sq-accent) 6%, #fff); text-align: start; transition: box-shadow var(--motion-fast) ease-out; }
+    .sqd-ship:hover { box-shadow: 0 6px 16px color-mix(in srgb, var(--sq-accent) 14%, transparent); }
     .sqd-ship-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
-    .sqd-ship-title { display: inline-flex; align-items: center; gap: 8px; color: var(--sq-orange); font-size: 12px; font-weight: 700; line-height: 20px; }
+    .sqd-ship-title { display: inline-flex; align-items: center; gap: 8px; color: var(--sq-accent-ink); font-size: 12px; font-weight: 700; line-height: 20px; }
     .sqd-ship-count,
     .sqd-ship-note { color: #8f8f8f; font-size: 12px; line-height: 16px; }
     .sqd-ship-note { font-size: 10px; }
     .sqd-ship-bar { display: block; height: 10px; overflow: hidden; border-radius: 999px; background: #d9d9d9; box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.05); }
-    .sqd-ship-bar > span { display: block; width: var(--w, 0%); height: 100%; border-radius: 999px; background: var(--sq-orange); transition: width var(--motion-slow) var(--ease-out); }
+    .sqd-ship-bar > span { display: block; width: var(--w, 0%); height: 100%; border-radius: 999px; background: var(--sq-accent); transition: width var(--motion-slow) var(--ease-out); }
 
     /* Variations */
     .sqd-attr legend { margin-bottom: 8px; color: var(--sq-ink); font-size: 14px; font-weight: 500; }
@@ -1718,8 +1723,8 @@
     .sqd-scorecard { display: grid; justify-items: center; align-content: center; gap: 4px; padding: 16px 8px; border-radius: 16px; background: #fff; text-align: center; }
     .sqd-scorecard p { color: var(--sq-ink); font-size: 32px; font-weight: 700; line-height: 1.1; }
     .sqd-scorecard small { color: var(--sf-muted); font-size: 12px; }
-    .sqd-stars { color: var(--sq-features-bg) !important; }
-    .sqd .sq-review-bar > span { background: var(--sq-features-bg); }
+    .sqd-stars { color: var(--sq-star) !important; }
+    .sqd .sq-review-bar > span { background: var(--sq-star); }
     .sqd-revlist { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
     .sqd-skeleton,
     .sqd-revlist > article { display: grid; gap: 8px; min-width: 0; padding: 16px 20px; border: 1px solid #eceef3; border-radius: 16px; background: #f9fafb; overflow-wrap: anywhere; }
@@ -1836,7 +1841,7 @@
         width: var(--w, 0%);
         height: 100%;
         border-radius: 999px;
-        background: var(--sq-orange, #ff570f);
+        background: var(--sq-accent);
         transition: width var(--motion-slow) var(--ease-out);
     }
 
@@ -1923,7 +1928,7 @@
     .sqk-grid { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 20px; }
     .sqk-aside { display: none; }
 
-    /* Free-shipping bar (1:75046; yellow on phones). */
+    /* Free-shipping bar (1:75046; Market: yellow on phones, orange on desktop; v2–v6 the accent). */
     .sqk-ship {
         position: relative;
         display: flex;
@@ -1945,7 +1950,7 @@
         align-items: center;
     }
 
-    .sqk-ship-start { z-index: 1; inset-inline-start: 10px; color: var(--sq-ink); }
+    .sqk-ship-start { z-index: 1; inset-inline-start: 10px; color: var(--sq-ship-m-ink); }
     .sqk-ship-end { inset-inline-end: 10px; color: #8f8f8f; }
 
     .sqk-ship-fill {
@@ -1956,8 +1961,8 @@
         justify-content: flex-end;
         padding-inline: 44px 8px;
         border-radius: 999px;
-        background: #fdb813;
-        color: #001537;
+        background: var(--sq-ship-m);
+        color: var(--sq-ship-m-ink);
         transition: width var(--motion-slow) var(--ease-out);
     }
 
@@ -2030,11 +2035,11 @@
     .sqk-bar .sqk-ico { width: 18px; height: 18px; }
 
     /* "Add some items to Get Free Shipping" band (1:75288): only while the threshold is open. */
-    .sqk-band { display: none; padding-block: 16px 20px; overflow: hidden; background: var(--sq-orange, #ff570f); }
+    .sqk-band { display: none; padding-block: 16px 20px; overflow: hidden; background: var(--sq-band); }
     .sqk:has([data-cart-body][data-free-open]) .sqk-band { display: block; }
     .sqk-band > .sq-wrap { position: relative; }
     .sqk-band h2 { margin-bottom: 14px; padding-inline-end: 84px; color: #fff; font-size: 14px; font-weight: 500; }
-    .sqk-band h2 span { color: #001537; }
+    .sqk-band h2 span { color: var(--sq-band-em); }
     .sqk-band-off { position: absolute; inset-inline-end: 0; top: -8px; color: transparent; font-size: 48px; line-height: 1; -webkit-text-stroke: 1.5px #fff; pointer-events: none; user-select: none; }
     .sqk-band-slide { width: 150px !important; height: auto !important; }
 
@@ -2068,7 +2073,7 @@
         .sqk-ship-flat { height: auto; min-height: 44px; font-size: 18px; }
         .sqk-ship-start { inset-inline-start: 14px; color: #fdfdfd; }
         .sqk-ship-end { inset-inline-end: 14px; }
-        .sqk-ship-fill { padding-inline: 70px 14px; background: var(--sq-orange, #ff570f); color: #fdfdfd; }
+        .sqk-ship-fill { padding-inline: 70px 14px; background: var(--sq-accent); color: #fdfdfd; }
         .sqk-ship-left { order: 0; }
         .sqk-ship .sqk-ico-truck { width: 74px; height: 30px; }
         .sqk-line { gap: 24px; padding: 24px; }

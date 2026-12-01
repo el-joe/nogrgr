@@ -1,6 +1,6 @@
 {{--
     Souqify free-shipping bar (Figma 1:75046 · m 1:76392): "0 g" at the start, the fill ending in
-    "( remaining ) Free Shipping!" + truck, the threshold at the end (orange on desktop, yellow on
+    "( remaining ) Free Shipping!" + truck, the threshold at the end (Market: orange on desktop, yellow on
     phones). Reached → green "unlocked". As the Elora cart box (#136) it is never dropped: without a
     weight threshold it states what shipping really costs there (free / fee / not available).
 --}}
