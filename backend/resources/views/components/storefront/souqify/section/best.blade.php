@@ -63,6 +63,7 @@
                            tilted -12° at the start, upright on top, tilted 9° at the end; the next group starts under the first. */
                         'layout' => 'left',
                         'loop' => count($cards) >= 13,
+                        'hideQueued' => true,
                         'slots' => [[0.48659, 0.44030, 1, -12, 4], [1.34995, 0, 1, 0, 6], [2.39719, 0.21897, 1, 9, 5], [2.82680, 0.36161, 1, -12, 1], [3.65078, 0.03712, 1, 0, 3], [4.60477, 0.32611, 1, 9, 2]],
                         'endGap' => 30,
                         'mobile' => ['slots' => [[0.15519, 0.40013, 1, -12, 1], [0.5875, 0, 1, 0, 3], [1.25569, 0.23688, 1, 9, 2]], 'endGap' => 0],

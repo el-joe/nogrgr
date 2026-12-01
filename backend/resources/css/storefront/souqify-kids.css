@@ -966,9 +966,10 @@
     }
 
     [data-theme-variant='5'] .sq-home .sq-flash-cards .sq-side-clock > span {
-        display: grid;
+        display: flex;
         width: calc(46.77px * var(--sqk-f));
-        place-items: center;
+        justify-content: center;
+        white-space: pre;
         padding: calc(9.35px * var(--sqk-f)) 0;
         border-radius: calc(9.35px * var(--sqk-f));
         background: #f2f2f2;
@@ -1246,6 +1247,10 @@
         line-height: 1.5;
         letter-spacing: 0.67px;
         text-align: center;
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
     }
 
     [data-theme-variant='5'] .sq-home .sq-shop-dots .sq-outline-btn {

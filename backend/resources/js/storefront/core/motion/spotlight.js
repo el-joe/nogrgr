@@ -36,6 +36,7 @@ const DEFAULTS = {
      * (never above `maxFit`). null = the scale / tuck maths below (Elora, other Souqify fans).
      */
     slots: null,
+    hideQueued: false,
     endGap: 30,
     maxFit: 1,
 };
@@ -123,7 +124,8 @@ function renderSlots(swiper, config) {
 
         height = Math.max(height, card.offsetHeight);
         card.style.transform = `translate3d(${(x * fit - distance) * width * end}px, ${y * width * fit}px, 0) scale(${scale * fit})${rotate ? ` rotate(${rotate * end}deg)` : ''}`;
-        card.style.opacity = '';
+        /* hideQueued: cards waiting under the last slot are not drawn (their shadows would pile up). */
+        card.style.opacity = config.hideQueued ? String(Math.max(0, Math.min(1, config.slots.length - distance))) : '';
         /* A Figma z per slot (groups whose middle card is on top); else the first card is on top. */
         slide.style.zIndex = String(z !== null && distance > -1 && distance < config.slots.length ? 100 + z : 100 - Math.round(distance * 10));
         slide.dataset.spotlight = Math.abs(distance) < 0.5 ? 'active' : Math.abs(distance) < 1.5 ? 'near' : 'far';
