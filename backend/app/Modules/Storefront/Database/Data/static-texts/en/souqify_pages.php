@@ -153,6 +153,14 @@ return [
         'empty_title' => 'No favorites yet',
         'empty_body' => 'Tap the heart on any product to save it here.',
     ],
+    'orders' => [
+        'empty_title' => 'No Orders yet !?',
+        'empty_body' => "You don't have any orders at the moment.",
+        'view' => 'View',
+        'settings' => 'Settings',
+        'edit' => 'edit',
+        'no_review' => 'Reviews open once the order is delivered',
+    ],
     'success' => [
         'title' => 'Congratulations',
         'paid' => 'Your payment has been completed successfully.',

@@ -79,6 +79,16 @@
     .sqa-ico-search { --ico: url('../../images/souqify/listing/search.svg'); }
     .sqa-ico-arrow { --ico: url('../../images/souqify/icons/arrow-right.svg'); --s: 18px; }
 
+    .sqa-ico-search-lg { --ico: url('../../images/souqify/account/search.svg'); --s: 24px; }
+    .sqa-ico-chevron { --ico: url('../../images/souqify/account/chevron.svg'); --s: 16px; }
+    .sqa-ico-track { --ico: url('../../images/souqify/account/track.svg'); --s: 16px; }
+    .sqa-ico-trash { --ico: url('../../images/souqify/account/trash.svg'); --s: 14px; }
+    .sqa-ico-eye { --ico: url('../../images/souqify/account/eye.svg'); }
+    .sqa-ico-delivered { --ico: url('../../images/souqify/account/delivered.svg'); }
+    .sqa-ico-shipped { --ico: url('../../images/souqify/account/shipped.svg'); }
+    .sqa-ico-processing { --ico: url('../../images/souqify/account/processing.svg'); }
+    .sqa-ico-cancelled { --ico: url('../../images/souqify/account/trash.svg'); --s: 16px; }
+
     /* ---------- Search pill ---------- */
     .sqa-search {
         display: flex;
@@ -203,6 +213,525 @@
         .sqa-fav,
         .sqa-btn {
             transition: none;
+        }
+    }
+
+    /* ---------- Account shell (side bar 1:75742) ---------- */
+    .sqa-shell {
+        display: grid;
+        width: 100%;
+        max-width: 1440px;
+        grid-template-columns: minmax(0, 1fr);
+        align-items: start;
+        margin-inline: auto;
+        padding: 16px 16px 48px;
+    }
+
+    .sqa-side {
+        display: none;
+    }
+
+    .sqa-main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-content: start;
+        gap: 16px;
+        min-width: 0;
+    }
+
+    .sqa-box {
+        display: grid;
+        gap: 4px;
+        padding: 8px 16px;
+        border: 1px solid #d4d4d4;
+        border-radius: 8px;
+        background: #fff;
+        color: #121212;
+        overflow-wrap: anywhere;
+    }
+
+    .sqa-user-name {
+        font-size: 16px;
+    }
+
+    .sqa-user-mail {
+        color: #8f8f8f;
+        font-size: 14px;
+        letter-spacing: 0.5px;
+        text-align: left;
+    }
+
+    [dir='rtl'] .sqa-user-mail {
+        text-align: right;
+    }
+
+    .sqa-user-edit {
+        justify-self: start;
+        min-width: 44px;
+        padding: 2px 8px;
+        border-radius: 9px;
+        background: var(--sf-accent);
+        color: #fdfdfd;
+        font-size: 12px;
+        text-align: center;
+    }
+
+    .sqa-menu {
+        gap: 16px;
+        padding-bottom: 16px;
+    }
+
+    .sqa-menu-title {
+        display: flex;
+        min-height: 36px;
+        align-items: center;
+        border-bottom: 1px solid #d4d4d4;
+        font-size: 16px;
+    }
+
+    .sqa-menu ul {
+        display: grid;
+        gap: 8px;
+    }
+
+    .sqa-menu li a,
+    .sqa-logout {
+        display: block;
+        width: 100%;
+        padding-inline: 8px;
+        border-inline-start: 2px solid transparent;
+        color: var(--sf-ink);
+        font-size: 12px;
+        letter-spacing: 0.5px;
+        text-align: start;
+        transition: color var(--motion-fast) ease, border-color var(--motion-base) ease;
+    }
+
+    .sqa-menu li a:hover {
+        color: var(--sf-accent);
+    }
+
+    .sqa-menu li a[aria-current] {
+        padding-block: 4px;
+        border-color: var(--sf-accent);
+        color: var(--sf-accent);
+    }
+
+    .sqa-logout {
+        color: #de1709;
+    }
+
+    /* ---------- Orders: search + status filters ---------- */
+    .sqa-tools {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .sqa-search-orders {
+        width: 100%;
+        height: 48px;
+        padding-inline: 8px 16px;
+        border: 1px solid #d4d4d4;
+        border-radius: 24px;
+    }
+
+    .sqa-search-orders button {
+        order: -1;
+        color: #989898;
+    }
+
+    .sqa-strip {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+        cursor: grab;
+        user-select: none;
+    }
+
+    .sqa-strip::-webkit-scrollbar {
+        display: none;
+    }
+
+    .sqa-strip a {
+        display: inline-flex;
+        min-height: 34px;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        padding-inline: 12px;
+        border-radius: 999px;
+        color: #808080;
+        font-size: 12px;
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+        transition: background-color var(--motion-base) ease, color var(--motion-base) ease;
+    }
+
+    .sqa-strip a[aria-current] {
+        min-width: 59px;
+        background: var(--sf-accent);
+        color: #fff;
+        font-size: 14px;
+    }
+
+    /* ---------- Order cards (1:75749 / m 1:77131) ---------- */
+    .sqa-orders {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+        gap: 12px;
+        align-items: start;
+    }
+
+    .sqa-order {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+        padding: 16px 12px;
+        border: 1px solid #e5e7eb;
+        border-radius: 16px;
+        background: #fff;
+        transition: box-shadow var(--motion-base) ease, translate var(--motion-base) ease;
+    }
+
+    .sqa-order-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .sqa-order-head h2 {
+        color: #242424;
+        font-size: 16px;
+        font-weight: 500;
+        overflow-wrap: anywhere;
+        text-align: start;
+    }
+
+    [dir='rtl'] .sqa-order-head h2 {
+        text-align: right;
+    }
+
+    .sqa-order-head p {
+        color: #808080;
+        font-size: 12px;
+        letter-spacing: 0.5px;
+    }
+
+    .sqa-status {
+        display: inline-flex;
+        min-width: 95px;
+        min-height: 34px;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 4px 12px;
+        border: 1px solid currentColor;
+        border-radius: 999px;
+        font-size: 12px;
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+    }
+
+    .sqa-status[data-tone='success'] { background: #dcfce7; color: #008236; }
+    .sqa-status[data-tone='info'] { background: #dbeafe; color: #1447e6; }
+    .sqa-status[data-tone='warning'] { background: #fef9c2; color: #a65f00; }
+    .sqa-status[data-tone='danger'] { background: #fee2e2; color: #de1709; }
+
+    .sqa-order-body {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+    }
+
+    .sqa-order-item {
+        display: flex;
+        min-width: 0;
+        flex: 1;
+        align-self: stretch;
+        gap: 12px;
+    }
+
+    .sqa-thumbs {
+        position: relative;
+        display: block;
+        width: 80px;
+        height: 80px;
+        flex: none;
+    }
+
+    .sqa-thumb {
+        display: grid;
+        width: 80px;
+        height: 80px;
+        place-items: center;
+        overflow: hidden;
+        border-radius: 8px;
+        background: var(--color-media, #f5f5f5);
+        color: #808080;
+    }
+
+    .sqa-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+    }
+
+    .sqa-thumbs-stack .sqa-thumb {
+        position: absolute;
+        inset-inline-start: 0;
+        top: 0;
+        width: 60px;
+        height: 60px;
+        box-shadow: 0 1px 4px rgb(0 0 0 / 0.12);
+    }
+
+    .sqa-thumbs-stack .sqa-thumb:first-child {
+        z-index: 1;
+    }
+
+    .sqa-thumbs-stack .sqa-thumb:nth-child(2) {
+        inset-inline-start: 20px;
+        top: 20px;
+    }
+
+    .sqa-order-text {
+        display: grid;
+        min-width: 0;
+        align-content: start;
+        gap: 4px;
+    }
+
+    .sqa-order-name {
+        overflow: hidden;
+        color: #242424;
+        font-size: 16px;
+        line-height: 24px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .sqa-order-meta {
+        color: #808080;
+        font-size: 12px;
+        letter-spacing: 0.5px;
+    }
+
+    .sqa-order-price {
+        color: #242424;
+        font-size: 16px;
+    }
+
+    .sqa-order-view {
+        display: inline-flex;
+        min-height: 32px;
+        flex: none;
+        align-items: center;
+        gap: 4px;
+        color: var(--sf-accent);
+        font-size: 16px;
+    }
+
+    .sqa-order-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .sqa-act {
+        display: inline-flex;
+        min-height: 34px;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 4px 14px;
+        border: 1px solid #c4c4c4;
+        border-radius: 40px;
+        background: #fff;
+        color: #242424;
+        font-size: 13px;
+        text-align: center;
+        transition: background-color var(--motion-fast) ease, border-color var(--motion-fast) ease, color var(--motion-fast) ease, transform var(--motion-fast) ease;
+    }
+
+    .sqa-act:hover:not(:disabled) {
+        border-color: #242424;
+    }
+
+    .sqa-act-view {
+        display: none;
+        border-color: #242424;
+        background: #242424;
+        color: #fff;
+    }
+
+    .sqa-act-view:hover:not(:disabled) {
+        border-color: var(--sf-accent);
+        background: var(--sf-accent);
+    }
+
+    .sqa-act-danger,
+    .sqa-act-danger:hover:not(:disabled) {
+        border-color: #de1709;
+        color: #de1709;
+    }
+
+    .sqa-act-danger:hover:not(:disabled) {
+        background: #fdecec;
+    }
+
+    .sqa-act:disabled {
+        cursor: not-allowed;
+        color: #c4c4c4;
+    }
+
+    .sqa-act-off {
+        display: none;
+    }
+
+    .sqa-btn-ink {
+        background: #242424;
+        color: #fff;
+    }
+
+    .sqa-btn-ink:hover {
+        background: var(--sf-accent);
+    }
+
+    .sqa-btn-pill {
+        border-radius: 40px;
+    }
+
+    /* ---------- Orders empty state (1:76132 / m 1:77298) ---------- */
+    .sqa-none {
+        display: grid;
+        justify-items: center;
+        gap: 4px;
+        padding: 48px 16px;
+        text-align: center;
+    }
+
+    .sqa-none-art {
+        width: 131px;
+        height: 131px;
+        margin-bottom: 12px;
+        background: url('../../images/souqify/account/empty-orders.png') center / contain no-repeat;
+    }
+
+    .sqa-none h2 {
+        color: #242424;
+        font-size: 18px;
+        font-weight: 500;
+    }
+
+    .sqa-none p {
+        color: #8f8f8f;
+        font-size: 14px;
+        letter-spacing: 0.5px;
+    }
+
+    .sqa-none .sqa-btn {
+        margin-top: 12px;
+        padding-inline: 32px;
+    }
+
+    @media (min-width: 1024px) {
+        .sqa-shell {
+            grid-template-columns: 234px minmax(0, 1fr);
+            gap: 38px;
+            padding: 23px 26px 78px;
+        }
+
+        .sqa-side {
+            display: grid;
+            gap: 16px;
+        }
+
+        .sqa-main {
+            gap: 24px;
+        }
+
+        .sqa-search-orders {
+            padding-inline: 16px 8px;
+        }
+
+        .sqa-search-orders button {
+            order: 0;
+        }
+
+        .sqa-strip {
+            display: none;
+        }
+
+        .sqa-orders {
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .sqa-order:hover {
+            translate: 0 -3px;
+            box-shadow: var(--motion-card-shadow);
+        }
+
+        .sqa-order-head {
+            padding: 16px 16px 16px;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .sqa-order-head h2 {
+            font-size: 14px;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+        }
+
+        .sqa-status {
+            min-width: 122px;
+            min-height: 36px;
+            font-size: 14px;
+        }
+
+        .sqa-status[data-tone='info'],
+        .sqa-status[data-tone='warning'] {
+            border-color: transparent;
+        }
+
+        .sqa-order-body {
+            padding-inline: 16px;
+        }
+
+        .sqa-order-view {
+            display: none;
+        }
+
+        .sqa-order-actions {
+            display: grid;
+            gap: 12px;
+        }
+
+        .sqa-act {
+            min-height: 46px;
+            font-size: 16px;
+        }
+
+        .sqa-act-view,
+        .sqa-act-off {
+            display: inline-flex;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .sqa-order,
+        .sqa-act,
+        .sqa-strip a {
+            transition: none;
+        }
+
+        .sqa-order:hover {
+            translate: none;
         }
     }
 }
