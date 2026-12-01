@@ -1,0 +1,1473 @@
+/*
+ * Souqify Style (souqify-6) home, Figma "Souqify Variants" Theme #5 1:83936 / m 1:79691
+ * (decision #169). Only the v6 home, its phone head and footer: every rule is scoped to
+ * [data-theme-variant='6'] (and .sq-home for the sections), so Market (v1), Fresh (v2), Tech (v3),
+ * Home (v4) and Kids (v5) keep their own look. Sizes are the Figma frame values; images are whole
+ * (100% x 100%, object-fit: contain), product photo boxes square except the two card compositions
+ * (flash fan, staggered Best Seller), which keep the Figma 160 x 183.14 Deal Card photo (as v4 /
+ * v5). The Best Seller band (Figma Union + 20% "Water caustic" shader) is baked into
+ * images/souqify/style/best-band*.webp; the category / shop arches and the menu lines are the
+ * Figma SVGs. Motion stays on the shared mo-* layer.
+ */
+@layer components {
+    .sq-ico-style-menu { --ico: url('../../images/souqify/style/head-menu.svg'); --s: 17.5px; --sh: 15.5px; color: #ff1a90; }
+
+    /* ---------- Frame: 48px between sections, 190 above the footer (Figma); 16 on phones ---------- */
+    [data-theme-variant='6'] .sq-home {
+        padding-bottom: 59px;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-section,
+    [data-theme-variant='6'] .sq-home .sq-cats,
+    [data-theme-variant='6'] .sq-home .sq-flash,
+    [data-theme-variant='6'] .sq-home .sq-shop,
+    [data-theme-variant='6'] .sq-home .sq-best,
+    [data-theme-variant='6'] .sq-home .sq-features {
+        margin-top: 48px;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-heading-title {
+        color: #000;
+        font-size: 40px;
+        font-weight: 800;
+        line-height: 1.25;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-see-all {
+        color: #ff1a90;
+        font-size: 20px;
+        letter-spacing: 0.5px;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-heading {
+        margin-bottom: 24px;
+    }
+
+    /* Whole images everywhere on the Style home: 100% x 100%, contain (client rule). */
+    [data-theme-variant='6'] .sq-home .sq-fill,
+    [data-theme-variant='6'] .sq-home .sq-pc-media > img,
+    [data-theme-variant='6'] .sq-home .sq-shop-img img,
+    [data-theme-variant='6'] .sq-home .sq-hcat-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    /* Latin names in Arabic are cut at their end (the visual right), not the start. */
+    [dir='rtl'] [data-theme-variant='6'] .sq-home .sq-hcat-name,
+    [dir='rtl'] [data-theme-variant='6'] .sq-home .sq-shop-name {
+        unicode-bidi: plaintext;
+    }
+
+    /* ---------- Deal Card (New In 1:84343, Recommended 1:84278, flash 1:84333, Best 1:84372): the 160 phone card x k ---------- */
+    [data-theme-variant='6'] .sq-home {
+        --sq-pc-w: 160px;
+        --sqt-k: 1;
+    }
+
+    @media (min-width: 1024px) {
+        [data-theme-variant='6'] .sq-home {
+            --sq-pc-w: 266.09px;
+            --sqt-k: 1.6631;
+        }
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-pc:not(.sq-pc-wide) {
+        --sq-pc-name: calc(14px * var(--sqt-k)) !important;
+        --sq-pc-price: calc(16px * var(--sqt-k)) !important;
+        border-radius: calc(4.87px * var(--sqt-k));
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-body {
+        grid-template-columns: minmax(0, 1fr);
+        gap: calc(3.25px * var(--sqt-k));
+        min-width: 0;
+        padding: calc(6.5px * var(--sqt-k)) calc(3.25px * var(--sqt-k));
+    }
+
+    /* Every text stays inside its own card: rows never grow past the body, the title ellipses. */
+    [data-theme-variant='6'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-body > * {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-body > :first-child > :first-child {
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-name {
+        color: #191b23;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-weight,
+    [data-theme-variant='6'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-price {
+        flex-shrink: 0;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-weight {
+        color: #ff4d00;
+        font-size: calc(12px * var(--sqt-k));
+        font-weight: 600;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-price {
+        color: #ff1a90;
+        font-weight: 700;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-rating {
+        min-width: 0;
+        overflow: hidden;
+        color: #adadad;
+        font-size: calc(12px * var(--sqt-k));
+        letter-spacing: 0.3px;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-body .eco-stars svg {
+        width: calc(9px * var(--sqt-k));
+        height: calc(9px * var(--sqt-k));
+    }
+
+    /* Price row of the Figma card on one line: price 16, struck price 10, gaps 4, "% off" chip 20.46
+       (x k); a longer local price shrinks the struck price first (souqify/home.js fitPriceRows). */
+    [data-theme-variant='6'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-body > p:has(.sq-pc-price) {
+        flex-wrap: nowrap !important;
+        column-gap: var(--sqb-gap, calc(4px * var(--sqt-k))) !important;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-compare {
+        min-width: 0;
+        overflow: hidden;
+        flex-shrink: 1;
+        color: #8f8f8f;
+        font-size: calc(10px * var(--sqt-k));
+        text-overflow: ellipsis;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-chip {
+        flex-shrink: 0;
+        height: calc(20.46px * var(--sqt-k));
+        margin-inline-start: auto;
+        padding-inline: calc(4px * var(--sqt-k));
+        font-size: calc(8.77px * var(--sqt-k));
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-heart {
+        top: calc(4.74px * var(--sqt-k));
+        inset-inline-end: calc(4.47px * var(--sqt-k));
+        width: calc(32px * var(--sqt-k));
+        height: calc(32px * var(--sqt-k));
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-heart svg {
+        width: calc(16.84px * var(--sqt-k));
+        height: calc(16.84px * var(--sqt-k));
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-cart {
+        inset-inline-end: calc(4px * var(--sqt-k));
+        bottom: calc(7.4px * var(--sqt-k));
+        width: calc(38px * var(--sqt-k));
+        height: calc(38px * var(--sqt-k));
+        border-radius: calc(5.24px * var(--sqt-k));
+        color: #ff1a90;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-cart .sq-ico {
+        --s: calc(26px * var(--sqt-k));
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-tag {
+        height: calc(17.33px * var(--sqt-k));
+        min-width: calc(100.4px * var(--sqt-k));
+        padding: 0 calc(10px * var(--sqt-k)) 0 calc(8px * var(--sqt-k));
+        background-color: #ff1a90;
+        font-size: calc(8px * var(--sqt-k));
+        line-height: calc(17.33px * var(--sqt-k));
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-strip {
+        gap: calc(2px * var(--sqt-k));
+        max-width: calc(112px * var(--sqt-k));
+        height: calc(16px * var(--sqt-k));
+        padding-inline: calc(4px * var(--sqt-k)) calc(10px * var(--sqt-k));
+        border-start-end-radius: calc(16px * var(--sqt-k));
+        font-size: calc(8px * var(--sqt-k));
+        line-height: calc(16px * var(--sqt-k));
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-strip .sq-ico {
+        --s: calc(12px * var(--sqt-k));
+        --sh: calc(12px * var(--sqt-k));
+    }
+
+    /* ---------- Wide "Mobile Card" (Trending 1:84089 / m 1:79880): photo at the start, x --sqt-wr of the 161 base ---------- */
+    [data-theme-variant='6'] .sq-home {
+        --sqt-wr: 0.559;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-pc-wide {
+        min-height: 0;
+        height: calc(161px * var(--sqt-wr));
+        gap: calc(5.37px * var(--sqt-wr));
+        border-radius: calc(10.74px * var(--sqt-wr));
+        background: #fdfdfd;
+    }
+
+    /* Square photo box at the card height (client rule; Figma 215 x 156), the photo whole. */
+    [data-theme-variant='6'] .sq-home .sq-pc-wide .sq-pc-media {
+        width: calc(161px * var(--sqt-wr));
+        height: calc(161px * var(--sqt-wr));
+        margin: 0;
+        align-self: stretch;
+        border-radius: calc(9px * var(--sqt-wr));
+        background: #f3f3fe;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-pc-wide .sq-pc-heart {
+        top: calc(6.75px * var(--sqt-wr));
+        inset-inline-start: calc(6.75px * var(--sqt-wr));
+        width: calc(36px * var(--sqt-wr));
+        height: calc(36px * var(--sqt-wr));
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-pc-wide .sq-pc-heart svg {
+        width: calc(22.5px * var(--sqt-wr));
+        height: calc(22.5px * var(--sqt-wr));
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-pc-wide .sq-pc-cart {
+        width: calc(64px * var(--sqt-wr)) !important;
+        height: calc(50.6px * var(--sqt-wr)) !important;
+        bottom: calc(5.6px * var(--sqt-wr));
+        inset-inline-end: calc(6.75px * var(--sqt-wr));
+        border-radius: calc(18px * var(--sqt-wr));
+        background: #fdfdfd;
+        color: #ff1a90;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-pc-wide .sq-pc-cart .sq-ico {
+        --s: calc(27px * var(--sqt-wr));
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-pc-wide .sq-pc-sold {
+        padding: calc(5.9px * var(--sqt-wr));
+        border-radius: 0 calc(7.9px * var(--sqt-wr)) 0 calc(7.9px * var(--sqt-wr));
+        background: #ffd428;
+        color: #242424;
+        font-size: calc(13.8px * var(--sqt-wr));
+        line-height: 1;
+        letter-spacing: 0.49px;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-pc-wide .sq-pc-body {
+        gap: calc(4.5px * var(--sqt-wr));
+        min-width: 0;
+        padding: calc(7.16px * var(--sqt-wr));
+        overflow: hidden;
+        --sq-pc-name: calc(21.48px * var(--sqt-wr));
+        --sq-pc-price: calc(21.48px * var(--sqt-wr));
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-pc-wide .sq-pc-name {
+        min-width: 0;
+        overflow: hidden;
+        color: #121212;
+        letter-spacing: 0.56px;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-pc-wide .sq-pc-weight {
+        flex-shrink: 0;
+        color: #ff1a90;
+        font-size: calc(17.9px * var(--sqt-wr));
+        font-weight: 400;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-pc-wide .sq-pc-summary {
+        overflow: hidden;
+        color: #adadad;
+        font-size: calc(17.9px * var(--sqt-wr));
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-pc-wide .sq-pc-rating {
+        color: #adadad;
+        font-size: calc(14.32px * var(--sqt-wr));
+        letter-spacing: 0.56px;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-pc-wide .sq-pc-body .eco-stars svg {
+        width: calc(11.25px * var(--sqt-wr));
+        height: calc(11.25px * var(--sqt-wr));
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-pc-wide .sq-pc-price {
+        color: #ff1a90;
+        font-weight: 500;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-pc-wide .sq-pc-compare {
+        min-width: 0;
+        overflow: hidden;
+        color: #adadad;
+        font-size: calc(15.75px * var(--sqt-wr));
+        font-weight: 300;
+        text-overflow: ellipsis;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-pc-wide .sq-pc-body > p:has(.sq-pc-price) {
+        flex-wrap: nowrap !important;
+        column-gap: calc(9px * var(--sqt-wr));
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-pc-wide .sq-pc-body > p:has(.sq-pc-price) > span:last-child:not(.sq-pc-price, .sq-pc-compare) {
+        /* !important: beats the span's text-xs utility (utilities layer). */
+        flex-shrink: 0;
+        color: #ff522c !important;
+        font-size: calc(14.32px * var(--sqt-wr)) !important;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-pc-wide .sq-pc-delivery {
+        overflow: hidden;
+        color: #2aaf2f;
+        font-size: calc(14.32px * var(--sqt-wr));
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    /* ---------- Hero 1:83938 (m 1:79692): full bleed, 636 tall; one banner per slide (desktop and phone) ---------- */
+    [data-theme-variant='6'] .sq-hero-style {
+        padding-top: 0;
+    }
+
+    [data-theme-variant='6'] .sq-hero-style .sq-hwrap {
+        max-width: none;
+        padding-inline: 0;
+    }
+
+    [data-theme-variant='6'] .sq-hero-style .sq-hero-swiper,
+    [data-theme-variant='6'] .sq-hero-style .sq-hero-slide {
+        border-radius: 0;
+    }
+
+    [data-theme-variant='6'] .sq-hero-style .sq-hero-slide {
+        height: 636px;
+        background: #fff;
+    }
+
+    /* Every slide shows its photo whole over a blurred copy of it, never flat bands. */
+    [data-theme-variant='6'] .sq-hero-style .sq-hero-slide .sq-banner-backdrop {
+        position: absolute;
+        inset: -24px;
+        display: block;
+        width: calc(100% + 48px);
+        height: calc(100% + 48px);
+        object-fit: cover;
+        filter: blur(24px) brightness(0.92);
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-hero-style .sq-hero-slide .sq-fill {
+        background: transparent;
+    }
+
+    [data-theme-variant='6'] .sq-hero-style .sq-hero-slide > picture.block {
+        position: relative;
+    }
+
+    [data-theme-variant='6'] .sq-hero-style .sq-hero-copy {
+        gap: 37.03px;
+        padding: 24px 56px;
+    }
+
+    /* Arabic: the copy keeps the art's free (physical left) side instead of covering the photo. */
+    [dir='rtl'] [data-theme-variant='6'] .sq-hero-style .sq-hero-copy {
+        align-items: flex-end;
+    }
+
+    /* A long banner title never runs out of the fixed-height hero: two lines (phones three). */
+    [data-theme-variant='6'] .sq-hero-style .sq-hero-title {
+        display: -webkit-box;
+        max-width: min(658.83px, 50%);
+        overflow: hidden;
+        color: #000;
+        font-size: 96px;
+        font-weight: 600;
+        line-height: 0.9972;
+        letter-spacing: 2.48px;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+
+    [data-theme-variant='6'] .sq-hero-style .sq-hero-word {
+        color: #ff1a90;
+        font-weight: 700;
+    }
+
+    [data-theme-variant='6'] .sq-hero-style .sq-hero-sub {
+        max-width: 560px;
+        color: #3b3b3b;
+    }
+
+    [data-theme-variant='6'] .sq-hero-style .sq-hero-cta {
+        width: 356.62px;
+        max-width: 100%;
+        height: 74.05px;
+        padding: 15.59px;
+        border-radius: 66.26px;
+        background: #ff1a90;
+        color: #fff;
+        font-size: 27.28px;
+        font-weight: 500;
+        letter-spacing: 0.97px;
+        transition: transform var(--motion-fast) ease, box-shadow var(--motion-base) ease;
+    }
+
+    [data-theme-variant='6'] .sq-hero-style .sq-hero-slide:hover .sq-hero-cta {
+        box-shadow: 0 12px 28px rgb(255 26 144 / 0.38);
+    }
+
+    @media (min-width: 1024px) and (max-width: 1279px) {
+        [data-theme-variant='6'] .sq-hero-style .sq-hero-title {
+            font-size: 76px;
+        }
+    }
+
+    @media (max-width: 1023px) {
+        [data-theme-variant='6'] .sq-hero-style {
+            margin-top: -42px;
+        }
+
+        [data-theme-variant='6'] .sq-hero-style .sq-hero-slide {
+            height: 360px;
+        }
+
+        [data-theme-variant='6'] .sq-hero-style .sq-hero-title {
+            max-width: 52%;
+            font-size: 48px;
+        }
+
+        [data-theme-variant='6'] .sq-hero-style .sq-hero-cta {
+            width: 240px;
+            height: 56px;
+            font-size: 20px;
+        }
+    }
+
+    /* Phone m 1:79692: 375 x 220 starting 42px under the overlapping pill, copy 79 / 16 from the top / start. */
+    @media (max-width: 767px) {
+        [data-theme-variant='6'] .sq-hero-style .sq-hero-slide {
+            height: 220px;
+        }
+
+        [data-theme-variant='6'] .sq-hero-style .sq-hero-copy {
+            justify-content: flex-start;
+            gap: 19px;
+            padding: 79px 16px 16px;
+        }
+
+        [data-theme-variant='6'] .sq-hero-style .sq-hero-title {
+            max-width: min(183px, 50%);
+            font-size: 24px;
+            letter-spacing: 0.69px;
+            -webkit-line-clamp: 3;
+        }
+
+        [data-theme-variant='6'] .sq-hero-style .sq-hero-sub {
+            display: none;
+        }
+
+        [data-theme-variant='6'] .sq-hero-style .sq-hero-cta {
+            width: 183px;
+            min-width: 0;
+            height: 38px;
+            padding: 8px;
+            border-radius: 34px;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+        }
+    }
+
+    /* ---------- Phone head m 1:79693: white, accent logo, Figma menu lines, the bordered pill over the hero ---------- */
+    @media (max-width: 1023px) {
+        [data-theme-variant='6'] .sq-mobile-head-style {
+            position: relative;
+            z-index: 3;
+            padding-bottom: 12px;
+            background: #fff top / 100% calc(100% - 42px) no-repeat;
+            background-image: linear-gradient(#fff, #fff);
+            background-color: transparent;
+            filter: drop-shadow(0 4px 2px rgb(180 180 180 / 0.15));
+        }
+
+        /* m 1:79715: the logo row 12 under the top (30 tall), the pill 18 under it. */
+        [data-theme-variant='6'] .sq-mobile-head-style {
+            padding-top: 12px;
+        }
+
+        [data-theme-variant='6'] .sq-mobile-head-style > div:first-child {
+            min-height: 30px;
+            margin-bottom: 18px;
+        }
+
+        [data-theme-variant='6'] .sq-mobile-head-style .sq-logo,
+        [data-theme-variant='6'] .sq-mobile-head-style .sf-logo-text {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        [data-theme-variant='6'] .sq-mobile-head-style .sq-search-pill {
+            height: 54px;
+            padding-inline: 12px;
+            border: 1px solid #d4d4d4;
+            border-radius: 32px;
+            background: #fff;
+            box-shadow: none;
+        }
+    }
+
+    /* ---------- Features 1:83943 (m 1:79730): #FFD428 strip, the Figma line icons; phones a #FF1A90 strip ---------- */
+    [data-theme-variant='6'] .sq-home .sq-features-style {
+        padding: 13.1px 0;
+        background: #ffd428;
+        filter: drop-shadow(0 13.1px 32.75px rgb(0 38 3 / 0.08));
+    }
+
+    [data-theme-variant='6'] .sq-features-style .sq-features-title {
+        color: #070707;
+        font-size: 19.65px;
+        font-weight: 600;
+        line-height: 1.27;
+        letter-spacing: 0.82px;
+    }
+
+    [data-theme-variant='6'] .sq-features-style .sq-features-body {
+        color: #444;
+        font-size: 19.65px;
+        font-weight: 400;
+        line-height: 1.27;
+        letter-spacing: 0.82px;
+        opacity: 1;
+    }
+
+    [data-theme-variant='6'] .sq-features-style .sq-ico {
+        color: #070707;
+    }
+
+    @media (max-width: 1023px) {
+        [data-theme-variant='6'] .sq-home .sq-features-style {
+            margin-top: 16px;
+            padding: 4px 0;
+            background: #ff1a90;
+            filter: none;
+        }
+
+        [data-theme-variant='6'] .sq-features-style [data-marquee-track] {
+            gap: 19px !important;
+            padding-inline-end: 19px !important;
+        }
+
+        /* Phone order of m 1:79730: shipping, support, money back, secure payment. */
+        [data-theme-variant='6'] .sq-features-style [data-marquee-track] > li:nth-child(3) {
+            order: 4;
+        }
+
+        [data-theme-variant='6'] .sq-features-style [data-marquee-track] > li {
+            gap: 6.24px !important;
+            padding: 6.24px;
+            border-inline-end: 1px solid #fff;
+        }
+
+        [data-theme-variant='6'] .sq-features-style .sq-features-title {
+            color: #fff;
+            font-size: 9.35px;
+            font-weight: 400;
+            line-height: 1.27;
+            letter-spacing: 0.39px;
+        }
+
+        [data-theme-variant='6'] .sq-features-style .sq-features-body {
+            display: none;
+        }
+
+        [data-theme-variant='6'] .sq-features-style .sq-ico {
+            --s: 18.7px;
+            --sh: 18.7px;
+            color: #fff;
+        }
+    }
+
+    /* ---------- Categories 1:84037 (m 1:79820): photo beside the Figma accent arch outline ---------- */
+    [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hwrap {
+        padding-inline: 43px 50px;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-heading {
+        margin-bottom: 24px;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-heading-title {
+        font-size: 32px;
+        font-weight: 500;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat-slide {
+        width: auto !important;
+        min-width: 94.45px;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat {
+        gap: 8.04px;
+    }
+
+    /* Group 53: the arch (70.33 x 84.4, 8.04 stroke) 18.09 after the photo's start, the 78.37 photo 16.08 lower. */
+    [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat-art {
+        margin-top: 7.12px;
+        display: block;
+        width: 88.42px;
+        height: 94.45px;
+        aspect-ratio: auto;
+        overflow: visible;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat-shape {
+        inset: -4.02px auto auto 14.07px;
+        width: 78.37px;
+        height: 92.44px;
+        border: 0;
+        border-radius: 0;
+        background: url('../../images/souqify/style/cat-arch.svg') center / 100% 100% no-repeat;
+        transition: transform var(--motion-base) var(--ease-out);
+    }
+
+    [dir='rtl'] [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat-shape {
+        inset: -4.02px 14.07px auto auto;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat:hover .sq-hcat-shape {
+        transform: translateY(-3px);
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat-img {
+        position: absolute;
+        inset: 16.08px auto auto 0;
+        z-index: 1;
+        width: 78.37px;
+        height: 78.37px;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    [dir='rtl'] [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat-img {
+        inset: 16.08px 0 auto auto;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-cats-outline .eco-cat-ph {
+        background: transparent;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat-name {
+        max-width: 160px;
+        overflow: hidden;
+        color: #000;
+        font-size: 24.12px;
+        font-weight: 600;
+        line-height: 1.5;
+        letter-spacing: 1px;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    @media (max-width: 1023px) {
+        [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hwrap {
+            padding-inline: 16px;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-heading {
+            margin-bottom: 12px;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-heading-title {
+            font-size: 18px;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat-slide {
+            min-width: 47px;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat {
+            gap: 4px;
+        }
+
+        /* m 1:79827: the arch 35 x 42 (stroke 4) 9 after the 39 photo's start, the photo 8 lower. */
+        [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat-art {
+            width: 44px;
+            height: 47px;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat-shape {
+            inset: -2px auto auto 7px;
+            width: 39px;
+            height: 46px;
+        }
+
+        [dir='rtl'] [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat-shape {
+            inset: -2px 7px auto auto;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat-img {
+            inset: 8px auto auto 0;
+            width: 39px;
+            height: 39px;
+        }
+
+        [dir='rtl'] [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat-img {
+            inset: 8px 0 auto auto;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat-name {
+            max-width: 90px;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+    }
+
+    /* ---------- Flash Sale 1:84315 (m 1:79846): accent head bar, white panel, the Figma card fan ---------- */
+    [data-theme-variant='6'] .sq-home .sq-flash-spotlight {
+        --sqf-edge: calc((100% - min(100%, 1440px)) / 2);
+        padding: 0;
+        background: transparent;
+        overflow-x: clip;
+    }
+
+    /* 1:84316: 704 wide from the start edge (the frame's content at 56), 108 tall, round end. */
+    [data-theme-variant='6'] .sq-sflash-head {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        width: min(100%, calc(var(--sqf-edge) + 704px));
+        min-height: 108px;
+        padding: 24px 56px 24px calc(var(--sqf-edge) + 56px);
+        border-radius: 0 67.41px 67.41px 0;
+        background: #ff1a90;
+        color: #fff;
+    }
+
+    [dir='rtl'] [data-theme-variant='6'] .sq-sflash-head {
+        padding: 24px calc(var(--sqf-edge) + 56px) 24px 56px;
+        border-radius: 67.41px 0 0 67.41px;
+    }
+
+    [data-theme-variant='6'] .sq-sflash-title {
+        min-width: 0;
+        overflow: hidden;
+        font-size: 48px;
+        font-weight: 800;
+        line-height: 1.26;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    /* A sale name longer than "Flash Sale" steps down before it would ellipse (the timer keeps its size). */
+    [data-theme-variant='6'] .sq-sflash-title-long {
+        font-size: 40px;
+    }
+
+    [data-theme-variant='6'] .sq-sflash-title-longer {
+        font-size: 32px;
+    }
+
+    [data-theme-variant='6'] .sq-sflash-timer {
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        gap: 4.07px;
+    }
+
+    [data-theme-variant='6'] .sq-sflash-timer .sq-flash-ends {
+        color: #fff;
+        font-size: 16.27px;
+        font-weight: 600;
+        line-height: 1.5;
+        letter-spacing: 0.68px;
+        white-space: nowrap;
+    }
+
+    [data-theme-variant='6'] .sq-sflash-timer .sq-countdown-round {
+        gap: 4.07px;
+        direction: ltr;
+    }
+
+    [data-theme-variant='6'] .sq-sflash-timer .sq-countdown-round .sq-countdown-box {
+        width: auto;
+        min-width: 62.36px;
+        height: 59.65px;
+        padding-inline: 10.85px;
+        border: 1.36px solid #ff1a90;
+        border-radius: 168.53px;
+        background: #fff;
+        color: #ff1a90;
+        font-size: 32.54px;
+        font-weight: 600;
+        line-height: 1.5;
+        letter-spacing: 0.68px;
+    }
+
+    /* 1:84326: white, round top-end corner, the fan 28.85 under its top, "Shop now" 24 under the fan. */
+    [data-theme-variant='6'] .sq-sflash-panel {
+        padding-block: 28.85px;
+        border-start-end-radius: 67.41px;
+        background: #fff;
+    }
+
+    /* The fan of 1:84327: six Figma cards placed by core/motion/spotlight.js (slots); the swiper is
+       six first-card widths wide so the spotlight reaches the card in the last slot (no gap). */
+    [data-theme-variant='6'] .sq-home .sq-flash-spotlight {
+        --sqb-w: 289.73px;
+        --sqb-n: 6;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-flash-spotlight .sq-spot .swiper {
+        width: calc(var(--sqb-w) * var(--sqb-n));
+        max-width: none;
+        padding-block: 0 !important;
+        overflow: visible;
+        clip-path: inset(-80px -100vw -80px 0);
+    }
+
+    [dir='rtl'] [data-theme-variant='6'] .sq-home .sq-flash-spotlight .sq-spot .swiper {
+        clip-path: inset(-80px 0 -80px -100vw);
+    }
+
+    /* !important: the unlayered motion.css sizes spotlight slides by the viewport. */
+    [data-theme-variant='6'] .sq-home .sq-flash-spotlight .sq-spot .swiper-slide {
+        width: var(--sqb-w) !important;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-flash-spotlight .mo-spotlight-left .swiper-slide > * {
+        transform-origin: left top !important;
+    }
+
+    [dir='rtl'] [data-theme-variant='6'] .sq-home .sq-flash-spotlight .mo-spotlight-left .swiper-slide > * {
+        transform-origin: right top !important;
+    }
+
+    /* Figma 1:84327 draws no arrows or dots: swipe / drag and the keys move the fan. */
+    [data-theme-variant='6'] .sq-home .sq-flash-spotlight .sq-spot > .sq-round-btn {
+        display: none;
+    }
+
+    /* Deal Card 1:84333 at 289.73 (texts x 1.8466 as drawn): 289.73 x 338.19 photo (the Figma card
+       proportion, not square), the card clips its content, 0 0 32.3 rgba(0,0,0,.12) shadow. */
+    [data-theme-variant='6'] .sq-home .sq-flash-spotlight .sq-pc {
+        --sqt-k: 1.8466;
+        overflow: hidden;
+        box-shadow: 0 0 32.31px rgb(0 0 0 / 0.12);
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-flash-spotlight .sq-pc .sq-pc-media,
+    [data-theme-variant='6'] .sq-home .sq-best-stagger .sq-pc .sq-pc-media {
+        aspect-ratio: 160 / 183.14;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-flash-spotlight .sq-pc .sq-pc-media {
+        aspect-ratio: 289.73 / 338.19;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-flash-spotlight .sq-pc .sq-pc-body,
+    [data-theme-variant='6'] .sq-home .sq-flash-spotlight .sq-pc .sq-pc-body *,
+    [data-theme-variant='6'] .sq-home .sq-best-stagger .sq-pc .sq-pc-body,
+    [data-theme-variant='6'] .sq-home .sq-best-stagger .sq-pc .sq-pc-body * {
+        line-height: 1.26;
+    }
+
+    [data-theme-variant='6'] .sq-sflash-more {
+        display: flex;
+        justify-content: center;
+        margin-top: 24px;
+    }
+
+    [data-theme-variant='6'] .sq-sflash-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 320.21px;
+        max-width: 100%;
+        height: 67.41px;
+        padding: 12.26px;
+        border: 1.53px solid #ff1a90;
+        border-radius: 85.8px;
+        background: #fff;
+        color: #ff1a90;
+        font-size: 24px;
+        font-weight: 500;
+        line-height: 1.6;
+        letter-spacing: 0.77px;
+        transition: background-color var(--motion-base) ease, color var(--motion-base) ease, transform var(--motion-fast) ease;
+    }
+
+    [data-theme-variant='6'] .sq-sflash-btn:hover {
+        background: #ff1a90;
+        color: #fff;
+    }
+
+    @media (max-width: 1023px) {
+        [data-theme-variant='6'] .sq-home .sq-flash-spotlight {
+            --sqb-w: 160px;
+            --sqb-n: 3;
+            margin-top: 16px;
+        }
+
+        /* m 1:79847: 359 wide (16 / 8 padding), 56 tall, 44 end radius. */
+        [data-theme-variant='6'] .sq-sflash-head {
+            width: calc(100% - 16px);
+            min-height: 56px;
+            gap: 8px;
+            padding: 8px 8px 8px 16px;
+            border-radius: 0 44px 44px 0;
+        }
+
+        [dir='rtl'] [data-theme-variant='6'] .sq-sflash-head {
+            padding: 8px 16px 8px 8px;
+            border-radius: 44px 0 0 44px;
+        }
+
+        [data-theme-variant='6'] .sq-sflash-title {
+            font-size: 32px;
+        }
+
+        [data-theme-variant='6'] .sq-sflash-title-long {
+            font-size: 24px;
+        }
+
+        [data-theme-variant='6'] .sq-sflash-title-longer {
+            font-size: 18px;
+        }
+
+        [data-theme-variant='6'] .sq-sflash-timer {
+            gap: 2.66px;
+        }
+
+        [data-theme-variant='6'] .sq-sflash-timer .sq-flash-ends {
+            font-size: 10.62px;
+            letter-spacing: 0.44px;
+        }
+
+        [data-theme-variant='6'] .sq-sflash-timer .sq-countdown-round {
+            gap: 2.66px;
+        }
+
+        [data-theme-variant='6'] .sq-sflash-timer .sq-countdown-round .sq-countdown-box {
+            min-width: 40.7px;
+            height: 38.94px;
+            padding-inline: 7.08px;
+            border-width: 0.89px;
+            font-size: 21.24px;
+            letter-spacing: 0.44px;
+        }
+
+        /* m 1:79857: the fan 21.95 under the top, centred (319.5 wide), "Shop now" 20 under it. */
+        [data-theme-variant='6'] .sq-sflash-panel {
+            padding-block: 21.95px;
+            border-start-end-radius: 44px;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-flash-spotlight .sq-spot {
+            margin-inline-start: max(0px, calc((100% - 319.52px) / 2));
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-flash-spotlight .sq-pc {
+            --sqt-k: 1;
+            box-shadow: 0 0 17.5px rgb(0 0 0 / 0.12);
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-flash-spotlight .sq-pc .sq-pc-media {
+            aspect-ratio: 160 / 183.14;
+        }
+
+        [data-theme-variant='6'] .sq-sflash-more {
+            margin-top: 20px;
+        }
+
+        [data-theme-variant='6'] .sq-sflash-btn {
+            width: 209px;
+            height: 44px;
+            padding: 8px;
+            border-width: 1px;
+            font-size: 16px;
+            letter-spacing: 0.5px;
+        }
+    }
+
+    /* ---------- New In 1:84336 (m 1:79864): the accent band, Deal Card rail 266.09 (phone 160) ---------- */
+    [data-theme-variant='6'] .sq-home .sq-hband-new {
+        padding-block: 24px;
+        background: #ff1a90;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-hband-new .sq-heading-title,
+    [data-theme-variant='6'] .sq-home .sq-hband-new .sq-see-all {
+        color: #fff;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-section .sq-rail-slide {
+        width: var(--sq-pc-w) !important;
+    }
+
+    /* ---------- Trending Now 1:84082 (m 1:79874): two rows of wide cards 495.09 (phone 285.29) ---------- */
+    [data-theme-variant='6'] .sq-home .sq-section:has(.sq-pc-wide) {
+        padding-block: 24px;
+    }
+
+    @media (min-width: 1024px) {
+        [data-theme-variant='6'] .sq-home .sq-section:has(.sq-pc-wide) {
+            --sqt-wr: 0.97;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-section:has(.sq-pc-wide) .swiper-slide {
+            width: 495.09px !important;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-section:has(.sq-pc-wide) .swiper-slide > .grid {
+            gap: 17.35px;
+        }
+    }
+
+    /* ---------- Shop by Category 1:84235 (m 1:79977): photo over the Figma accent arch, outlined title ---------- */
+    [data-theme-variant='6'] .sq-home .sq-shop-outline {
+        --sqs-s: 1;
+        padding-block: 24px;
+        background: #fff;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-shop-outline .sq-shop-title {
+        margin-bottom: 24px;
+        background: none;
+        color: transparent;
+        font-size: 48px;
+        font-weight: 700;
+        line-height: 1.5;
+        -webkit-text-stroke: 1.5px #ff1a90;
+        -webkit-text-fill-color: transparent;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-shop-outline .sq-shop-slide {
+        width: calc(188.88px * var(--sqs-s)) !important;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-shop-outline .sq-shop-item {
+        gap: 0;
+    }
+
+    /* Group 1:84239: the 96.16 x 104.74 arch 32.62 / 10.3 in, the photo box 168.28 x 157.98 over it. */
+    [data-theme-variant='6'] .sq-home .sq-shop-outline .sq-shop-art {
+        width: calc(168.28px * var(--sqs-s));
+        height: calc(157.98px * var(--sqs-s));
+        aspect-ratio: auto;
+        overflow: visible;
+        border-radius: 0;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-shop-outline .sq-shop-shape {
+        inset: calc(10.3px * var(--sqs-s)) auto auto calc(32.62px * var(--sqs-s));
+        z-index: 0;
+        width: calc(96.16px * var(--sqs-s));
+        height: calc(104.74px * var(--sqs-s));
+        border-radius: 0;
+        background: url('../../images/souqify/style/shop-arch.svg') center / 100% 100% no-repeat;
+        transition: transform var(--motion-base) var(--ease-out);
+    }
+
+    [dir='rtl'] [data-theme-variant='6'] .sq-home .sq-shop-outline .sq-shop-shape {
+        inset: calc(10.3px * var(--sqs-s)) calc(32.62px * var(--sqs-s)) auto auto;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-shop-outline .sq-shop-item:hover .sq-shop-shape {
+        transform: translateY(-4px);
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-shop-outline .sq-shop-img {
+        inset: 0;
+        z-index: 1;
+        overflow: hidden;
+        border-radius: 0 0 0 calc(8.59px * var(--sqs-s));
+        background: transparent;
+    }
+
+    [dir='rtl'] [data-theme-variant='6'] .sq-home .sq-shop-outline .sq-shop-img {
+        border-radius: 0 0 calc(8.59px * var(--sqs-s)) 0;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-shop-outline .eco-cat-ph {
+        background: transparent;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-shop-outline .sq-shop-name {
+        display: -webkit-box;
+        max-width: 100%;
+        overflow: hidden;
+        color: #ff1a90;
+        font-size: calc(22.75px * var(--sqs-s));
+        font-weight: 500;
+        line-height: 1.5;
+        letter-spacing: 0.71px;
+        text-align: center;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-shop-outline .sq-outline-btn {
+        width: 304px;
+        height: 56px;
+        border: 1px solid #121212;
+        border-radius: 34px;
+        color: #121212;
+        font-size: 20px;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+    }
+
+    @media (max-width: 1023px) {
+        [data-theme-variant='6'] .sq-home .sq-shop-outline {
+            --sqs-s: 0.5824;
+            margin-top: 16px;
+            padding-block: 0;
+            background: transparent;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-shop-outline .sq-shop-title {
+            margin-bottom: 12px;
+            font-size: 36px;
+            -webkit-text-stroke-width: 1px;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-shop-outline .sq-shop-slide {
+            width: 110px !important;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-shop-outline .sq-shop-name {
+            font-size: 13.25px;
+            letter-spacing: 0.41px;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-shop-outline .sq-shop-item {
+            align-items: center;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-shop-outline .sq-outline-btn {
+            width: 115px;
+            height: 38px;
+            padding: 6px;
+            font-size: 14px;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-shop-outline .mt-6 {
+            margin-top: 12px;
+        }
+    }
+
+    /* ---------- Best Seller 1:84349 (m 1:79997): the baked scalloped band, the Figma staggered cards ---------- */
+    [data-theme-variant='6'] .sq-home .sq-best-stagger {
+        position: relative;
+        z-index: 1;
+        padding-block: 24px;
+        background: none;
+        mask: none;
+    }
+
+    /* Union 1:84350: 1465.27 x 625 from x -13 / y -52 of the 1440 x 584 frame (the scallops rise above it). */
+    [data-theme-variant='6'] .sq-home .sq-best-stagger::before {
+        content: '';
+        position: absolute;
+        top: -52px;
+        bottom: -1px;
+        left: -0.903%;
+        z-index: -1;
+        width: 101.755%;
+        background: url('../../images/souqify/style/best-band.webp') center top / 100% 100% no-repeat;
+        pointer-events: none;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-best-stagger .sq-heading-title,
+    [data-theme-variant='6'] .sq-home .sq-best-stagger .sq-see-all {
+        color: #fff;
+    }
+
+    /* Deal Card 1:84372 at 235 (= 160 x 1.46875) with the 160 x 183.14 Figma photo. */
+    [data-theme-variant='6'] .sq-home .sq-best-stagger {
+        --sq-pc-w: 235px;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-best-stagger .sq-pc {
+        --sqt-k: 1.46875;
+        overflow: hidden;
+    }
+
+    /* 1:84370: five cards 273 apart, tops 0.5 / 43.16 / 12 / 43.16 / 0 (x k of 1.46875), then again. */
+    [data-theme-variant='6'] .sq-home .sq-rail-stagger .swiper-wrapper {
+        padding-bottom: calc(43.16px * var(--sqt-k, 1));
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-rail-stagger .swiper-slide {
+        width: 235px !important;
+        height: auto !important;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-rail-stagger .swiper-slide:nth-child(5n + 1) {
+        padding-top: 0.5px;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-rail-stagger .swiper-slide:nth-child(5n + 2),
+    [data-theme-variant='6'] .sq-home .sq-rail-stagger .swiper-slide:nth-child(5n + 4) {
+        padding-top: 43.16px;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-rail-stagger .swiper-slide:nth-child(5n + 3) {
+        padding-top: 12px;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-rail-stagger .swiper-slide > .grid,
+    [data-theme-variant='6'] .sq-home .sq-rail-stagger-m .swiper-slide > .grid {
+        height: auto;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-rail-stagger .sq-pc,
+    [data-theme-variant='6'] .sq-home .sq-rail-stagger-m .sq-pc {
+        height: auto !important;
+    }
+
+    /* The band draws no arrows (1:84349): swipe / drag and the keys move the rail. */
+    [data-theme-variant='6'] .sq-home .sq-best-stagger .sq-round-btn {
+        display: none;
+    }
+
+    /* Below 1440 the five Figma cards keep fitting the band: the card scales with the screen. */
+    @media (min-width: 1024px) and (max-width: 1151.98px) {
+        [data-theme-variant='6'] .sq-home .sq-best-stagger .sq-pc {
+            --sqt-k: 0.95;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-rail-stagger .swiper-slide {
+            width: 152px !important;
+        }
+    }
+
+    @media (min-width: 1152px) and (max-width: 1279.98px) {
+        [data-theme-variant='6'] .sq-home .sq-best-stagger .sq-pc {
+            --sqt-k: 1.11;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-rail-stagger .swiper-slide {
+            width: 177.6px !important;
+        }
+    }
+
+    @media (min-width: 1280px) and (max-width: 1439.98px) {
+        [data-theme-variant='6'] .sq-home .sq-best-stagger .sq-pc {
+            --sqt-k: 1.27;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-rail-stagger .swiper-slide {
+            width: 203.2px !important;
+        }
+    }
+
+    @media (max-width: 1023px) {
+        [data-theme-variant='6'] .sq-home .sq-best-stagger {
+            margin-top: 16px;
+            padding-block: 56.4px 56.4px;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-best-stagger::before {
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-image: url('../../images/souqify/style/best-band-mobile.webp');
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-best-stagger .sq-heading {
+            margin-bottom: 13px;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-best-stagger .sq-heading-title {
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-best-stagger .sq-pc {
+            --sqt-k: 1;
+        }
+
+        /* m 1:80010: columns of two cards (160 / 161), 22 apart, 23 between the cards; every other column 36.1 lower. */
+        [data-theme-variant='6'] .sq-home .sq-rail-stagger-m .swiper-slide {
+            width: 160px !important;
+            height: auto !important;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-rail-stagger-m .swiper-slide:nth-child(odd) {
+            padding-top: 36.1px;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-rail-stagger-m .swiper-slide:nth-child(even) {
+            padding-bottom: 36.1px;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-rail-stagger-m .swiper-slide > .grid {
+            gap: 23px;
+        }
+    }
+
+    /* ---------- Recommended For You 1:84270 (m 1:80017) ---------- */
+    [data-theme-variant='6'] .sq-home .sq-recommended .sq-heading-title,
+    [data-theme-variant='6'] .sq-home .sq-recommended .sq-see-all {
+        color: #121212;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-recommended .sq-pc {
+        --sqt-k: 1.566;
+    }
+
+    @media (min-width: 1024px) {
+        [data-theme-variant='6'] .sq-home .sq-rec-grid {
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 24px 18.79px;
+        }
+    }
+
+    /* The five Figma columns stay below 1280, so the Deal Card scales with its column (QA-SQK-006). */
+    @media (min-width: 1024px) and (max-width: 1151.98px) {
+        [data-theme-variant='6'] .sq-home .sq-recommended .sq-pc {
+            --sqt-k: 1.033;
+        }
+    }
+
+    @media (min-width: 1152px) and (max-width: 1279.98px) {
+        [data-theme-variant='6'] .sq-home .sq-recommended .sq-pc {
+            --sqt-k: 1.2;
+        }
+    }
+
+    @media (max-width: 1023px) {
+        [data-theme-variant='6'] .sq-home .sq-recommended {
+            margin-top: 16px;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-rec-grid {
+            gap: 12px;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-recommended .sq-pc {
+            --sqt-k: 1.033;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-recommended .sq-see-all {
+            color: #ff1a90;
+        }
+    }
+
+    /* ---------- Phone section rhythm / headings ---------- */
+    @media (max-width: 1023px) {
+        [data-theme-variant='6'] .sq-home .sq-section,
+        [data-theme-variant='6'] .sq-home .sq-cats,
+        [data-theme-variant='6'] .sq-home .sq-shop,
+        [data-theme-variant='6'] .sq-home .sq-best {
+            margin-top: 16px;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-section:has(.sq-rail):not(.sq-hband, .sq-best, .sq-recommended) {
+            padding-block: 0;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-hband-new {
+            padding-block: 12px;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-heading-title {
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-see-all {
+            font-size: 12px;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-heading {
+            margin-bottom: 12px;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-section:has(.sq-pc-wide) .swiper-slide {
+            width: 285.29px !important;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-section:has(.sq-pc-wide) .swiper-slide > .grid {
+            gap: 10px;
+        }
+    }
+
+    /* ---------- Footer (= Figma footer 1:72775 in 1:83937): no about line, Figma bar colours ---------- */
+    .sf-page[data-theme-variant='6'] .sq-footer-about {
+        display: none;
+    }
+
+    .sf-page[data-theme-variant='6'] .sq-footer {
+        background: #3b3b3b;
+    }
+
+    .sf-page[data-theme-variant='6'] .sq-footer-bar {
+        background: #5b5b5b;
+    }
+
+    .sf-page[data-theme-variant='6'] .sq-footer-bottom {
+        background: #242424;
+    }
+
+    @media (min-width: 1024px) {
+        .sf-page[data-theme-variant='6'] .sq-footer-main {
+            grid-template-columns: minmax(0, 258px) minmax(0, 802px);
+            justify-content: end;
+            gap: 32px 181px;
+            padding-block: 46px 48px;
+            padding-inline: 32px 0;
+        }
+
+        /* Three 220 columns over 802, the first at 640 and the last flush with the frame end (1:72776). */
+        .sf-page[data-theme-variant='6'] .sq-footer-main > :nth-child(2) {
+            grid-row: 1 / span 2;
+            grid-template-columns: repeat(3, minmax(0, 220px)) !important;
+            justify-content: space-between;
+        }
+
+        .sf-page[data-theme-variant='6'] .sq-footer-main > :nth-child(2) > div {
+            width: auto;
+            max-width: 220px;
+            gap: 26px;
+        }
+
+        .sf-page[data-theme-variant='6'] .sq-footer-main > :nth-child(3) {
+            grid-column: 1 !important;
+            grid-row: 2;
+        }
+
+        .sf-page[data-theme-variant='6'] .sq-footer-main > :nth-child(2) ul {
+            gap: 16px;
+        }
+    }
+
+    .sf-page[data-theme-variant='6'] .sq-footer-link {
+        color: #f2f2f2;
+        font-size: 14px;
+        letter-spacing: 0.5px;
+    }
+}

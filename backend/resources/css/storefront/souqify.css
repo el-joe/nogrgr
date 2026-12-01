@@ -1571,13 +1571,13 @@
     /* Fresh / Tech / Home / Kids heroes (v2 / v3 / v4 / v5): their Figma frames draw no dots and no progress
        line (QA-SQH-002), so only swipe / drag and autoplay remain; the pause control (WCAG 2.2.2)
        stays for keyboard users and shows only while it has focus. */
-    :is(.sq-hero-fresh, .sq-hero-tech, .sq-hero-home, .sq-hero-kids) .sq-hero-dots .swiper-pagination,
-    :is(.sq-hero-fresh, .sq-hero-tech, .sq-hero-home, .sq-hero-kids) [data-hero-progress] {
+    :is(.sq-hero-fresh, .sq-hero-tech, .sq-hero-home, .sq-hero-kids, .sq-hero-style) .sq-hero-dots .swiper-pagination,
+    :is(.sq-hero-fresh, .sq-hero-tech, .sq-hero-home, .sq-hero-kids, .sq-hero-style) [data-hero-progress] {
         display: none !important;
     }
 
     /* !important: beats the button's size-6 utility (utilities layer). */
-    :is(.sq-hero-fresh, .sq-hero-tech, .sq-hero-home, .sq-hero-kids) [data-motion-pause]:not(:focus-visible) {
+    :is(.sq-hero-fresh, .sq-hero-tech, .sq-hero-home, .sq-hero-kids, .sq-hero-style) [data-motion-pause]:not(:focus-visible) {
         position: absolute !important;
         width: 1px !important;
         height: 1px !important;

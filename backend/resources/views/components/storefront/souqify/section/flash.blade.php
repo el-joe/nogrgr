@@ -131,7 +131,7 @@
                 ];
             @endphp
             <div class="sq-sflash-head" data-reveal="slide-start">
-                <h2 id="sq-flash-title" class="sq-sflash-title">{{ $title }}</h2>
+                <h2 id="sq-flash-title" @class(['sq-sflash-title', 'sq-sflash-title-long' => mb_strlen($title) > 10, 'sq-sflash-title-longer' => mb_strlen($title) > 16])>{{ $title }}</h2>
                 <div class="sq-sflash-timer">
                     <span class="sq-flash-ends">{{ __st('souqify.flash.ends_in') }}</span>
                     <x-sf::souqify.countdown :ends-at="$sale->endsAt" style="round" total />

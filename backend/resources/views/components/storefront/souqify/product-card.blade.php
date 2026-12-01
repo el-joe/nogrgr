@@ -27,8 +27,8 @@
     $endsAt = $card->flash['ends_at'] ?? null;
     /* "Delivered by …" strip of the v1 Deal Card (1:80154); resolved once per page. */
     $themeVariant = app(\App\Modules\Storefront\Services\StorefrontContext::class)->theme()->variant;
-    /* Souqify Fresh / Tech / Home wide card (1:81755 / 1:82459 / 1:82985): a summary line under the name and "Delivered by …". */
-    $freshWide = $variant === 'wide' && in_array($themeVariant, [2, 3, 4, 5], true);
+    /* Souqify Fresh / Tech / Home / Kids / Style wide card (1:81755 / 1:82459 / 1:82985 / m 1:79535 / 1:84089): a summary line under the name and "Delivered by …". */
+    $freshWide = $variant === 'wide' && in_array($themeVariant, [2, 3, 4, 5, 6], true);
     /* Souqify Kids flash SideProductCard (1:83332 / m 1:79463): category line over the name, no stars, countdown boxes without a label. */
     $kidsSide = $variant === 'side' && $themeVariant === 5;
     $kidsLabel = $kidsSide && $card->categoryIds !== [] ? app(\App\Modules\Storefront\Services\Catalog\CategoryCatalog::class)->primaryFor($card->categoryIds)?->name : null;

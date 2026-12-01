@@ -5,7 +5,8 @@
                 triangle (rounded foot) and the Figma mark, white name at the bottom
       arch      v4: accent arch tiles, photo, white name at the bottom
       dots      v5 (Kids 1:83807 / m 1:79617): photo over the Figma accent shape (local SVG), name under
-      outline   v6: photo over an accent arch, accent name; the title is an outlined gradient
+      outline   v6 (Style 1:84235 / m 1:79977): photo over the Figma accent arch (local SVG), accent
+                name; the title is outlined in the accent (transparent fill)
     Swipeable rail (touch + mouse drag, keys, RTL); hidden without categories.
 --}}
 @props(['categories' => [], 'style' => 'mosaic'])
@@ -22,7 +23,7 @@
             @else
                 <h2 id="sq-shop-title" class="sq-shop-title" data-reveal="fade-up">{{ __st('souqify.home.shop_by_category') }}</h2>
             @endif
-            <div class="swiper !overflow-visible" data-rail='{"spaceBetween":{{ $style === 'mosaic' ? 12 : 16 }}}'>
+            <div class="swiper !overflow-visible" data-rail='{"spaceBetween":{{ $style === 'mosaic' ? 12 : ($style === 'outline' ? 5 : 16) }}@if ($style === 'outline'),"breakpoints":{"1024":{"spaceBetween":36.88}}@endif}'>
                 <div class="swiper-wrapper">
                     @if ($style === 'mosaic')
                         @php
