@@ -6,11 +6,11 @@
     The photo always shows whole (100% x 100%, fill): no zoom, parallax or hover scale on banner
     art (client, decision #146).
 --}}
-@props(['banner', 'size' => 'promo', 'index' => 0, 'tall' => false])
+@props(['banner', 'size' => 'promo', 'index' => 0, 'tall' => false, 'backdrop' => false])
 @php($tag = $banner->url ? 'a' : 'div')
 <{{ $tag }} @if ($banner->url) href="{{ $banner->url }}" @endif {{ $attributes->class(['sq-banner', 'sq-banner-'.$size]) }}>
-    @if ($tall)
-        {{-- Fresh (v2): the tall slot's free space around the contained photo is a soft blur of it. --}}
+    @if ($tall || $backdrop)
+        {{-- Fresh (v2) tall slot / every Tech (v3) hero tile: the free space around the contained photo is a soft blur of it. --}}
         <img src="{{ $banner->imageUrl }}" alt="" width="466" height="600" class="sq-banner-backdrop" loading="lazy" decoding="async" aria-hidden="true">
     @endif
     <picture class="absolute inset-0">

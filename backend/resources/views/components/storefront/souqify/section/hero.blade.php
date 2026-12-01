@@ -51,6 +51,13 @@
                             @endphp
                             <div class="swiper-slide" @if (! $deck) role="group" aria-roledescription="slide" aria-label="{{ $index + 1 }} / {{ count($banners) }}" @endif>
                                 <{{ $tag }} @if ($banner->url) href="{{ $banner->url }}" @endif class="sq-hero-slide">
+                                    @if ($style === 'tech')
+                                        {{-- Tech (v3): the free space around the contained photo is a soft blur of it (QA-SQT-001). --}}
+                                        <picture aria-hidden="true">
+                                            @if ($banner->mobileImageUrl)<source media="(max-width: 767px)" srcset="{{ $banner->mobileImageUrl }}">@endif
+                                            <img src="{{ $banner->imageUrl }}" alt="" width="1440" height="581" class="sq-banner-backdrop" loading="lazy" decoding="async">
+                                        </picture>
+                                    @endif
                                     <picture class="block size-full">
                                         @if ($banner->mobileImageUrl)<source media="(max-width: 767px)" srcset="{{ $banner->mobileImageUrl }}">@endif
                                         <img src="{{ $banner->imageUrl }}" alt="{{ $banner->alt ?? $banner->title ?? '' }}" width="{{ $banner->width ?? ($style === 'deck' ? 813 : 1440) }}" height="{{ $banner->height ?? (['fresh' => 623, 'tech' => 581][$style] ?? 600) }}" class="sq-fill" @if ($index === 0) fetchpriority="high" loading="eager" @else loading="lazy" @endif decoding="async">
@@ -83,7 +90,7 @@
             @if ($tiles !== [])
                 <div @class(['sq-hside', 'sq-hside-'.count($tiles), 'sq-hside-row' => count($side) === 2, 'max-lg:hidden' => $side === []]) data-reveal-stagger>
                     @foreach ($tiles as $index => $banner)
-                        <x-sf::souqify.banner :banner="$banner" size="side" :tall="count($tiles) === 1" data-reveal="slide-start" @class(['max-lg:hidden' => $index >= count($side)]) />
+                        <x-sf::souqify.banner :banner="$banner" size="side" :tall="count($tiles) === 1" :backdrop="$style === 'tech'" data-reveal="slide-start" @class(['max-lg:hidden' => $index >= count($side)]) />
                     @endforeach
                 </div>
             @endif

@@ -78,7 +78,9 @@
         border-radius: 0;
     }
 
-    /* Two banners (285:24066): the tall side tile shows its photo whole over a blurred copy. */
+    /* Every hero tile (big slide and side tiles) shows its photo whole over a blurred copy of it,
+       never flat letterbox bands (QA-SQT-001). */
+    [data-theme-variant='3'] .sq-hero-tech .sq-hero-slide .sq-banner-backdrop,
     [data-theme-variant='3'] .sq-hero-tech .sq-hside .sq-banner-backdrop {
         position: absolute;
         inset: -24px;
@@ -89,8 +91,13 @@
         filter: blur(24px) brightness(0.85);
     }
 
-    [data-theme-variant='3'] .sq-hero-tech .sq-hside .sq-banner-side:has(.sq-banner-backdrop) .sq-fill {
+    [data-theme-variant='3'] .sq-hero-tech .sq-hside .sq-banner-side:has(.sq-banner-backdrop) .sq-fill,
+    [data-theme-variant='3'] .sq-home .sq-hero-tech .sq-hero-slide:has(.sq-banner-backdrop) .sq-fill {
         background: transparent;
+    }
+
+    [data-theme-variant='3'] .sq-hero-tech .sq-hero-slide > picture.block {
+        position: relative;
     }
 
     @media (min-width: 1024px) {
@@ -420,6 +427,12 @@
         letter-spacing: 1px;
     }
 
+    /* A Latin category name on an Arabic page is cut at its end, not its start (QA-SQT-002). */
+    [data-theme-variant='3'] .sq-home .sq-hcat-name,
+    [data-theme-variant='3'] .sq-home .sq-shop-name {
+        unicode-bidi: plaintext;
+    }
+
     @media (max-width: 1023px) {
         [data-theme-variant='3'] .sq-home .sq-cats-pinwheel .sq-hcat-slide {
             width: 68px !important;
@@ -490,8 +503,12 @@
     }
 
     [data-theme-variant='3'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-rating {
+        min-width: 0;
+        overflow: hidden;
         font-size: calc(12px * var(--sqt-k));
         letter-spacing: 0.3px;
+        white-space: nowrap;
+        text-overflow: ellipsis;
     }
 
     [data-theme-variant='3'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-body .eco-stars svg {
