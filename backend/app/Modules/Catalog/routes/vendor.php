@@ -86,6 +86,7 @@ Route::middleware('auth:vendor')->prefix('catalog')->name('catalog.')->group(fun
             Route::patch('{category}/active', 'toggle')->where('category', $ref)->name('active');
             Route::patch('{category}/featured', 'toggle')->where('category', $ref)->name('featured');
             Route::post('sort', 'sortUpdate')->name('sort.update');
+            Route::post('change-request', 'requestChange')->middleware('throttle:10,1')->name('change-request');
             Route::get('products/search', 'search')->name('search');
             Route::post('{category}/products', 'attach')->where('category', $ref)->name('products.attach');
             Route::delete('{category}/products/{product}', 'detach')->where('category', $ref)->whereNumber('product')->name('products.detach');

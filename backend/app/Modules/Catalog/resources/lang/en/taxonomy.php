@@ -115,4 +115,9 @@ return [
         'removed' => 'Product removed from :badge.',
         'category_empty' => 'That category has no products.',
     ],
+    'change_request' => [
+        'categories' => 'categories',
+        'reason' => 'reason',
+        'submitted' => 'Your category change request was sent for approval.',
+    ],
 ];

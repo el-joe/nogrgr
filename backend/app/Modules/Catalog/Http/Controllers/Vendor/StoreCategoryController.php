@@ -2,13 +2,16 @@
 
 namespace App\Modules\Catalog\Http\Controllers\Vendor;
 
+use App\Modules\Catalog\Exceptions\RequestRuleException;
 use App\Modules\Catalog\Http\Concerns\AnswersDomainErrors;
+use App\Modules\Catalog\Http\Requests\Vendor\CategoryChangeRequest;
 use App\Modules\Catalog\Http\Requests\Vendor\CategorySortRequest;
 use App\Modules\Catalog\Http\Requests\Vendor\SortRequest;
 use App\Modules\Catalog\Http\Requests\Vendor\StoreCategoryRequest;
 use App\Modules\Catalog\Http\Requests\Vendor\StoreToggleRequest;
 use App\Modules\Catalog\Http\Requests\Vendor\TaxonomyProductsRequest;
 use App\Modules\Catalog\Models\StoreCategory;
+use App\Modules\Catalog\Services\Vendor\StoreCategoryChangeService;
 use App\Modules\Catalog\Services\Vendor\StoreTaxonomyPageService;
 use App\Modules\Catalog\Services\Vendor\StoreTaxonomyReader;
 use App\Modules\Catalog\Services\Vendor\StoreTaxonomyService;
@@ -23,6 +26,11 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
+ * index() view data: $categories (paged rows), $categoryChange {current (id => name),
+ * options (addable central top-level categories, empty while a request is pending),
+ * pending {id, add, remove, created_at}|null}, $changeRequestUrl (null without manage).
+ * requestChange(): POST {category_ids[], reason?} → tenant change request (admin approval).
+ *
  * Vendor › Products › Categories (VEN-017, decision #74): central categories (hide /
  * order) and store-own categories (create, edit, delete, feature), the category inner
  * page with its products (add, remove, order — VEN-017a) and the category sort (VEN-017c).
@@ -37,11 +45,29 @@ class StoreCategoryController extends Controller
         private readonly StoreTaxonomyPageService $pages,
     ) {}
 
-    public function index(Request $request): View
+    public function index(Request $request, StoreCategoryChangeService $changes): View
     {
+        $canManage = (bool) $request->user('vendor')?->can('catalog.categories.manage');
+
         return view('catalog::vendor.categories.index', [
             'categories' => $this->pages->categoriesPage(max(1, (int) $request->query('page', '1')), vendor_route('catalog.categories.index')),
+            'categoryChange' => $changes->summary(),
+            'changeRequestUrl' => $canManage ? vendor_route('catalog.categories.change-request') : null,
         ]);
+    }
+
+    /**
+     * "Request category change": asks the admin to add central categories to the store.
+     */
+    public function requestChange(CategoryChangeRequest $request, StoreCategoryChangeService $changes): JsonResponse
+    {
+        try {
+            $changes->request($request->toData());
+        } catch (RequestRuleException $exception) {
+            return JsonResponder::error($exception->getMessage(), 422);
+        }
+
+        return JsonResponder::success((string) __('catalog::taxonomy.change_request.submitted'), ['pending' => $changes->summary()['pending']], vendor_route('catalog.categories.index'));
     }
 
     public function products(Request $request, string $category): View

@@ -115,4 +115,9 @@ return [
         'removed' => 'تمت إزالة المنتج من :badge.',
         'category_empty' => 'هذا القسم لا يحتوي على منتجات.',
     ],
+    'change_request' => [
+        'categories' => 'الأقسام',
+        'reason' => 'السبب',
+        'submitted' => 'تم إرسال طلب تغيير الأقسام للموافقة.',
+    ],
 ];
