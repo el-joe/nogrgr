@@ -669,8 +669,9 @@
     }
 
     [data-theme-variant='3'] .sq-home .sq-pc-wide .sq-pc-body > p:has(.sq-pc-price) > span:last-child:not(.sq-pc-price, .sq-pc-compare) {
-        color: #ff522c;
-        font-size: calc(14.32px * var(--sqt-wr));
+        /* !important: beats the span's text-xs utility (utilities layer). */
+        color: #ff522c !important;
+        font-size: calc(14.32px * var(--sqt-wr)) !important;
     }
 
     [data-theme-variant='3'] .sq-home .sq-pc-wide .sq-pc-delivery {
@@ -725,11 +726,25 @@
 
     /* Store sale names longer than the Figma "Flash Sale" step down so they still fit the block. */
     [data-theme-variant='3'] .sq-fstack-title-long {
-        font-size: 84px;
+        font-size: 76px;
     }
 
     [data-theme-variant='3'] .sq-fstack-title-longer {
+        font-size: 56px;
+    }
+
+    /* Arabic glyphs run wider: long sale names step down a little more. */
+    [dir='rtl'] [data-theme-variant='3'] .sq-fstack-title-long {
         font-size: 62px;
+    }
+
+    [dir='rtl'] [data-theme-variant='3'] .sq-fstack-title-longer {
+        font-size: 48px;
+    }
+
+    /* Arabic: the block turns the other way (reads top to bottom), mirroring the Figma. */
+    [dir='rtl'] [data-theme-variant='3'] .sq-fstack-turn {
+        transform: translate(-50%, -50%) rotate(90deg);
     }
 
     [data-theme-variant='3'] .sq-fstack-timer {
@@ -830,7 +845,8 @@
             height: auto;
         }
 
-        [data-theme-variant='3'] .sq-fstack-turn {
+        [data-theme-variant='3'] .sq-fstack-turn,
+        [dir='rtl'] [data-theme-variant='3'] .sq-fstack-turn {
             position: static;
             width: auto;
             height: auto;
