@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth:vendor', 'permission:dashboard.view,vendor'])->group(function (): void {
     Route::get('/', [DashboardController::class, 'home'])->name('home');
     Route::get('dashboard', [DashboardController::class, 'show'])->name('dashboard');
+    Route::get('dashboard/widgets/{widget}', [DashboardController::class, 'widget'])->where('widget', '[a-z_]+')->middleware('throttle:120,1')->name('dashboard.widget');
     Route::get('onboarding', [OnboardingController::class, 'show'])->name('onboarding');
     /* Hide / show the dashboard setup checklist for the signed-in member (decision #159). */
     Route::post('onboarding/checklist/hide', [OnboardingController::class, 'hideChecklist'])->middleware('throttle:30,1')->name('onboarding.checklist.hide');

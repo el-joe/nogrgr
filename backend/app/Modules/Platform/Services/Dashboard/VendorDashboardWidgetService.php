@@ -5,14 +5,22 @@ namespace App\Modules\Platform\Services\Dashboard;
 use App\Modules\Ai\Services\Tools\OpenAiTools;
 use App\Modules\Billing\Services\Finance\FinancePageService;
 use App\Modules\Catalog\DTOs\Vendor\OpportunityInsightData;
+use App\Modules\Catalog\Enums\RequestKind;
 use App\Modules\Catalog\Models\Product;
+use App\Modules\Catalog\Services\Requests\VendorRequestService;
 use App\Modules\Catalog\Services\Vendor\OpportunityInsightService;
 use App\Modules\Catalog\Services\Vendor\StoreCatalogService;
 use App\Modules\Commerce\Services\Promotions\VendorPromotionPageService;
 use App\Modules\Identity\Models\VendorStaff;
+use App\Modules\Inventory\Services\Alerts\StockAlertService;
 use App\Modules\Platform\DTOs\Dashboard\OwedToPlatformData;
+use App\Modules\Platform\DTOs\Dashboard\ProductRequestsSummaryData;
 use App\Modules\Platform\DTOs\Dashboard\StorefrontPreviewData;
+use App\Modules\Platform\DTOs\Dashboard\StoreHealthData;
 use App\Modules\Platform\DTOs\Dashboard\VendorDashboardWidgetsData;
+use App\Modules\Platform\DTOs\SetupProgressData;
+use App\Modules\Platform\Enums\SetupStep;
+use App\Modules\Platform\Enums\SetupStepState;
 use App\Modules\Platform\Models\Tenant;
 use App\Modules\Platform\Services\StoreSettingsService;
 use App\Modules\Storefront\Services\Themes\ThemePageService;
@@ -28,6 +36,8 @@ use Throwable;
  *   opportunities  Today's chances products (Catalog) + hidden central promotions to join (Commerce)
  *   new_in         newest offered central products not in the store (Catalog, decision #65)
  *   storefront     signed theme preview per selling country (Storefront, decision #85)
+ *   health         hero: store power, active products, domain / payment / inventory / profit chips
+ *   requests       "Order a product": product requests in progress / added to the catalog
  * Runs in the store's tenant context; a widget whose data fails renders its error state
  * instead of breaking the whole dashboard.
  */
@@ -39,6 +49,8 @@ class VendorDashboardWidgetService extends BaseService
     private array $failed = [];
 
     public function __construct(
+        private readonly StockAlertService $stockAlerts,
+        private readonly VendorRequestService $requests,
         private readonly FinancePageService $finance,
         private readonly StoreCatalogService $catalog,
         private readonly OpportunityInsightService $opportunityInsights,
@@ -68,6 +80,52 @@ class VendorDashboardWidgetService extends BaseService
             storefront: $staff->can('store.themes.view') ? $this->guard('storefront', fn (): StorefrontPreviewData => $this->storefront($tenant, $staff, $previewScope)) : null,
             failed: array_values(array_unique($this->failed)),
             can: $can,
+        );
+    }
+
+    /**
+     * Hero data; $profit is the formatted profit of the performance period (null when the
+     * member may not see analytics). Links only for the pages the member may open.
+     */
+    public function health(VendorStaff $staff, SetupProgressData $progress, ?string $profit): StoreHealthData
+    {
+        $counts = $staff->can('catalog.products.view')
+            ? $this->catalog->inventoryCounts($this->stockAlerts->storeThreshold())
+            : ['total' => 0, 'active' => 0, 'low_stock' => 0];
+        $done = static fn (SetupStep $step): bool => $progress->step($step)?->state === SetupStepState::Done;
+
+        return new StoreHealthData(
+            storePower: $progress->percent(),
+            activeProducts: $counts['active'],
+            totalProducts: $counts['total'],
+            lowStock: $counts['low_stock'],
+            domainReady: $done(SetupStep::Domain),
+            paymentReady: $done(SetupStep::PaymentReadiness),
+            profit: $profit,
+            productsUrl: $staff->can('catalog.products.view') ? vendor_route('catalog.products.index') : null,
+            inventoryUrl: $staff->can('catalog.own-products.view') ? vendor_route('catalog.own-products.inventory') : null,
+            domainUrl: $progress->step(SetupStep::Domain)?->url,
+            paymentUrl: $progress->step(SetupStep::PaymentReadiness)?->url,
+        );
+    }
+
+    /**
+     * Null when the member may not see product requests.
+     */
+    public function productRequests(VendorStaff $staff): ?ProductRequestsSummaryData
+    {
+        if (! $staff->can(RequestKind::Product->permission('view'))) {
+            return null;
+        }
+
+        $stats = $this->requests->stats(RequestKind::Product);
+
+        return new ProductRequestsSummaryData(
+            inProgress: $stats['open'],
+            added: $stats['completed'],
+            total: $stats['total'],
+            listUrl: vendor_route('requests.product.index'),
+            createUrl: $staff->can(RequestKind::Product->permission('manage')) ? vendor_route('requests.product.create') : null,
         );
     }
 
