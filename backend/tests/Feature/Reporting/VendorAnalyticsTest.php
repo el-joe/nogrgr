@@ -138,8 +138,25 @@ describe('pages, tables and exports of the current store', function (): void {
             ->assertSee('$100.00')
             ->assertSee('$75.00')
             ->assertDontSee('$999.00')
-            ->assertSee(__('reporting::vendor_analytics.funnel_title'))
+            ->assertSee(__('reporting::vendor_analytics.breakdown.title'))
+            ->assertSee(__('reporting::vendor_analytics.charts.status_mix.title'))
+            ->assertSee('data-summary-url', false)
             ->assertSee(vendor_route('analytics.export', ['tab' => 'orders', 'from' => '2026-10-28', 'to' => '2026-11-26'], false));
+    });
+
+    it('renders the CLV tab with top customers, buyer mix, insights and the ranking table', function (): void {
+        $this->actingAsVendor($this->owner, $this->tenant);
+
+        $this->get(($this->url)('analytics?tab=clv&period=30d'))->assertOk()
+            ->assertSee(__('reporting::vendor_analytics.page.headings.clv'))
+            ->assertSee(__('reporting::vendor_analytics.leaders_title'))
+            ->assertSee('Ahmed Ali')
+            ->assertSee(__('reporting::vendor_analytics.charts.buyer_mix.title'))
+            ->assertSee(__('reporting::vendor_analytics.insights_title'))
+            ->assertSee('vnd-analytics-brand-head', false)
+            ->assertSee('data-analytics-config', false)
+            ->assertSee(vendor_route('analytics.export', ['tab' => 'clv', 'period' => '30d'], false))
+            ->assertDontSee('Other Shopper');
     });
 
     it('serves the monthly performance table', function (): void {

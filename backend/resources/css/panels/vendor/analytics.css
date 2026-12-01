@@ -1,0 +1,187 @@
+/*
+ * Vendor › Analytics (Figma 12:16223 / 12:16815, docs/plan/vendor-panel-redesign.md B4) and
+ * Today's chances extras (12:12050). Motion per docs/plan/07-motion-guidelines.md: bars grow
+ * in, the Buyers KPI dot pulses, the body dims while a period loads; all static with
+ * prefers-reduced-motion.
+ */
+/* Swipe rows: grab cursor where a mouse can drag them; no visible scrollbar on the KPI row. */
+.vnd-analytics [data-drag-scroll] {
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+}
+
+.vnd-analytics [data-drag-scroll]::-webkit-scrollbar {
+    display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .vnd-analytics [data-drag-scroll]:is(.is-dragging) {
+        cursor: grabbing;
+        user-select: none;
+    }
+}
+
+/* Period loading: the body dims and ignores clicks until the summary arrives. */
+.vnd-analytics [data-analytics-body] {
+    transition: opacity 200ms ease-out;
+}
+
+.vnd-analytics [data-analytics-body][data-loading] {
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+.vnd-analytics-export {
+    border-radius: 12px;
+}
+
+/* Period select at the Figma 212 × 56 size. */
+.vnd-analytics-period .select2-container .select2-selection--single {
+    min-height: 56px;
+    border-radius: 12px;
+}
+
+/* Buyers KPI (12:16848): live green dot with a soft ring. */
+.vnd-analytics-pulse > span {
+    position: relative;
+    width: 16px;
+    height: 16px;
+    border-radius: 9999px;
+    background-color: #03aa00;
+}
+
+.vnd-analytics-pulse > span::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: #03aa00;
+    animation: vnd-analytics-pulse 1.8s ease-out infinite;
+}
+
+@keyframes vnd-analytics-pulse {
+    from {
+        transform: scale(1);
+        opacity: 0.55;
+    }
+
+    to {
+        transform: scale(2.6);
+        opacity: 0;
+    }
+}
+
+/* Proportion / spend bars grow from the start edge when the card reveals. */
+.vnd-analytics .vnd-analytics-bar {
+    transform-origin: left center;
+    animation: vnd-analytics-grow 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+:root[dir='rtl'] .vnd-analytics .vnd-analytics-bar {
+    transform-origin: right center;
+}
+
+@keyframes vnd-analytics-grow {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+/* CLV Customer ranking (12:16815): brand header row with white text. */
+:root[data-surface='vendor'] .vnd-analytics-brand-head .ui-datatable table.dataTable thead th {
+    background-color: var(--color-primary);
+    color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vnd-analytics-pulse > span::after,
+    .vnd-analytics .vnd-analytics-bar {
+        animation: none;
+    }
+
+    .vnd-analytics [data-analytics-body] {
+        transition: none;
+    }
+}
+
+/* ---------- Today's chances (12:12050) ---------- */
+
+/* Header "Select your country" chip: 294 × 54 #E2E2E2 r8, 20 px text. */
+.vnd-opp-country .select2-container .select2-selection--single {
+    min-height: 54px;
+    border-radius: 8px;
+    background-color: #e2e2e2;
+    font-size: 18px;
+}
+
+:root.dark .vnd-opp-country .select2-container .select2-selection--single {
+    background-color: var(--vnd-box);
+}
+
+/* Select markets modal (12:14756 / 12:14923). */
+.vnd-markets .ui-check {
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+}
+
+.vnd-market-chip {
+    height: 26px;
+    padding-inline: 8px;
+    border-radius: 93px;
+    background-color: #fff1e6;
+    color: #171717;
+    font-size: 16px;
+    line-height: 26px;
+}
+
+:root.dark .vnd-market-chip {
+    background-color: var(--color-primary-subtle);
+    color: var(--vnd-title);
+}
+
+.vnd-market-option label {
+    align-items: center;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--vnd-text-sub);
+}
+
+.vnd-market-option label:has(:checked) {
+    color: var(--color-primary);
+}
+
+.vnd-market-flag {
+    color: var(--vnd-text-faint);
+}
+
+.vnd-market-flag.is-on {
+    color: var(--color-primary);
+}
+
+.vnd-market-box {
+    display: inline-grid;
+    width: 22px;
+    height: 22px;
+    place-items: center;
+    border: 1.5px solid currentColor;
+    border-radius: 5px;
+}
+
+.vnd-market-flag.is-on .vnd-market-box {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+    color: #ffffff;
+}
+
+/* Cards hidden by the header country filter. */
+.vnd-opp-grid tr[data-market-hidden] {
+    display: none;
+}
+
+/* Two 566 columns at 1440 (gap 24, rows 20); wider screens fit a third. */
+:root .vnd-card-grid.vnd-opp-grid table.dataTable tbody,
+.vnd-card-grid.vnd-opp-grid [data-dt-skeleton] {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr));
+    gap: 20px 24px;
+}
