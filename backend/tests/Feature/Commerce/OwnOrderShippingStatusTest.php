@@ -39,3 +39,12 @@ it('needs orders.manage', function (): void {
 
     $this->actingAsVendor($viewer, $this->shop->tenant)->get(($this->url)($this->own->uuid), xhrHeaders())->assertForbidden();
 });
+
+it('offers the update-shipping row action on own-product orders only', function (): void {
+    $this->actingAsVendor($this->owner, $this->shop->tenant);
+    $rows = collect($this->getJson($this->tenantUrl($this->shop->tenant, 'admin/sales/orders/data?draw=1&start=0&length=12'))->assertOk()->json('data'));
+    $actions = fn (string $number): string => (string) $rows->first(fn (array $row): bool => str_contains($row['order'], $number))['actions'];
+
+    expect($actions($this->own->number))->toContain(__('commerce::vendor_orders.update_shipping'))
+        ->and($actions($this->central->number))->not->toContain(__('commerce::vendor_orders.update_shipping'));
+});

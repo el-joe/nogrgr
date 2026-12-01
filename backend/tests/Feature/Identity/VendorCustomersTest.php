@@ -104,7 +104,12 @@ it('lists customers with KPIs, order figures, filters and the CSV report', funct
     $this->get(($this->url)())->assertOk()
         ->assertSee(__('identity::customers.kpi.buyers'))
         ->assertSee('$720.00')
-        ->assertSee(__('identity::customers.add'));
+        ->assertSee(__('identity::customers.add'))
+        ->assertSee(__('identity::customers.list'))
+        ->assertSee('data-queue-count="vendor-customers"', false)
+        ->assertSee('data-export-for="vendor-customers"', false)
+        ->assertSee('kpi-customers', false)
+        ->assertSee('ui-modal-large', false);
 
     $rows = collect(($this->data)()['data'])->keyBy(fn (array $row): string => strip_tags($row['id']));
     expect($rows)->toHaveCount(2)

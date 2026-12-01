@@ -68,3 +68,21 @@ it('passes the KPIs with the owed total and the endpoints to the index view', fu
         ->assertViewHas('dataUrl')
         ->assertViewHas('exportUrl', fn (?string $url): bool => str_contains((string) $url, '/sales/orders/export'));
 });
+
+it('renders the Figma order queue: KPI art, owed note, queue head and filtered report link', function (): void {
+    $this->get(($this->url)())
+        ->assertOk()
+        ->assertSee('kpi-orders', false)
+        ->assertSee(__('commerce::vendor_orders.queue'))
+        ->assertSee('data-queue-count="vendor-orders"', false)
+        ->assertSee('data-export-for="vendor-orders"', false)
+        ->assertSee('vnd-owed', false)->assertSee('$54.20')
+        ->assertSee('vendor-order-modal', false);
+});
+
+it('renders the status pill from OrderStatus tone() and label()', function (): void {
+    $row = $this->getJson(($this->url)('/data?draw=1&start=0&length=12'))->assertOk()->json('data.0');
+
+    expect($row['status'])->toContain('data-tone="'.$this->order->status->tone().'"')
+        ->and($row['status'])->toContain($this->order->status->label());
+});
