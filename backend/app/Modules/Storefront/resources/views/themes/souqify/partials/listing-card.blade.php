@@ -4,7 +4,8 @@
     heart and cart on the photo, red stock strip, name + weight, rating, price + % chip).
     One markup: under 1024px the action row is laid over the photo (css .sqp-actions).
     Same hooks as every storefront card: [data-add-to-cart], [data-variant-picker],
-    [data-favorite]. Inputs: $card, $tag, $rank, $delivery, $eager.
+    [data-favorite]. Inputs: $card, $tag, $rank, $delivery, $eager; optional $removable (favorites
+    page: the filled heart removes the product, [data-wishlist-remove]).
 --}}
 @php
     /** @var \App\Modules\Storefront\DTOs\Catalog\ProductCardData $card */
@@ -76,7 +77,11 @@
             </button>
         @endif
         @if ($favoriteUrl)
-            <button type="button" class="sqp-heart" data-favorite data-favorite-url="{{ $favoriteUrl }}" data-product-id="{{ $card->id }}" aria-pressed="{{ $card->favorited ? 'true' : 'false' }}" aria-label="{{ __st('souqify.card.favorite', ['name' => $card->name]) }}">
+            @if ($removable ?? false)
+                <button type="button" class="sqp-heart" data-wishlist-remove="{{ $card->id }}" aria-pressed="true" aria-label="{{ __st('account.wishlist.remove', ['name' => $card->name]) }}">
+            @else
+                <button type="button" class="sqp-heart" data-favorite data-favorite-url="{{ $favoriteUrl }}" data-product-id="{{ $card->id }}" aria-pressed="{{ $card->favorited ? 'true' : 'false' }}" aria-label="{{ __st('souqify.card.favorite', ['name' => $card->name]) }}">
+            @endif
                 <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path class="mo-heart-fill" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M12.62 20.81C12.28 20.93 11.72 20.93 11.38 20.81C8.48 19.82 2 15.69 2 8.69C2 5.6 4.49 3.1 7.56 3.1C9.38 3.1 10.99 3.98 12 5.34C13.01 3.98 14.63 3.1 16.44 3.1C19.51 3.1 22 5.6 22 8.69C22 15.69 15.52 19.82 12.62 20.81Z"/></svg>
             </button>
         @endif

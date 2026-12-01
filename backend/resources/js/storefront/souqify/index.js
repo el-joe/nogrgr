@@ -13,6 +13,7 @@ import { initSouqifyHome } from './home.js';
 import { initSouqifyOffers } from './offers.js';
 import { initSouqifyPages } from './pages.js';
 import { initSouqifyCheckout } from './checkout.js';
+import { initSouqifyAccount } from './account.js';
 
 export function initSouqify() {
     initCart();
@@ -26,6 +27,7 @@ export function initSouqify() {
     initSouqifyOffers(document);
     initSouqifyPages(document);
     initSouqifyCheckout(document);
+    initSouqifyAccount(document);
 
     if (document.querySelector('[data-product-page]')) {
         import('../catalog/product').then(({ initProduct }) => initProduct(document));

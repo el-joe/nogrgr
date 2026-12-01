@@ -177,3 +177,6 @@ Own shell (`souqify/inner/checkout/*`, `souqify-checkout.css`, all six variants)
 ## #154 — Souqify cart + mini cart = Figma 1:75039 / m 1:76392 with the Elora cart behaviour (2026-12-01)
 One template for all six variants (`souqify/inner/cart/*`, `.sqk-*` in souqify-pages.css; `.sqc-*` belongs to checkout). Beyond Figma, from the Elora cart: select all + "Remove selected" (tablet up and drawer; selection does not change totals), summary hidden on phones, the shipping box is never dropped, and the drawer shows shipping estimate + total from the first render. Phone bar: "Check out" carries the total; its stepper sets the quantity of the next quick add. Rails: free-shipping band (only while the threshold is open; its watermark is the biggest real discount), Collection, Recommended, Hot Deals, Explore (`HomeService::cartRails()` adds the last two for Souqify). No tax row (the store charges none).
 
+
+## #155 — Souqify account pages = Figma 1:75718 / 1:75734 / 1:75862 / 1:75976 / 1:76132 with the Elora account behaviour (2026-12-01)
+One template per page for all six variants (`.sqa-*` in souqify-account.css, `souqify/inner/account/*`, `souqify/account.js`). Favorites use the listing card (filled heart removes) and keep the in-place search that Figma does not draw.

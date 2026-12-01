@@ -148,6 +148,7 @@ return [
     ],
     'favorites' => [
         'title' => 'My Favorite',
+        'title_mobile' => 'My Favorites',
         'search' => 'Search in Favorites…',
         'empty_title' => 'No favorites yet',
         'empty_body' => 'Tap the heart on any product to save it here.',

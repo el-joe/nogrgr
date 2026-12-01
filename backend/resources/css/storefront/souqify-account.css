@@ -1,0 +1,208 @@
+/*
+ * Souqify account pages (Figma "Souqify Variants"): favorites 1:75718 / m 1:76864, orders
+ * 1:75734 / m 1:77130, details 1:75862 / m 1:80745, tracking 1:75976 / m 1:80856, empty
+ * orders 1:76132 / m 1:77298. Colours come from the Souqify tokens, so the six variants
+ * share these rules. Motion via the shared mo-* / data-reveal layer. Prefix `sqa-`.
+ */
+@layer components {
+    .sqa {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-content: start;
+        gap: 16px;
+        padding-block: 16px 48px;
+    }
+
+    /* ---------- Head ---------- */
+    .sqa-head {
+        display: grid;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .sqa-crumbs {
+        display: none;
+        color: #808080;
+        font-size: 14px;
+        letter-spacing: 0.5px;
+        line-height: 25px;
+    }
+
+    .sqa-crumbs ol,
+    .sqa-crumbs li {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .sqa-crumbs a {
+        transition: color var(--motion-fast) ease;
+    }
+
+    .sqa-crumbs a:hover,
+    .sqa-crumbs [aria-current] {
+        color: #1b1b1b;
+    }
+
+    .sqa-titlerow {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .sqa-titlerow h1 {
+        display: none;
+        color: #242424;
+        font-size: 40px;
+        font-weight: 500;
+        line-height: 50px;
+    }
+
+    .sqa-head:not(:has(.sqa-titlerow > :not(h1))) {
+        display: none;
+    }
+
+    /* ---------- Icons (local Figma exports) ---------- */
+    .sqa-ico {
+        display: inline-block;
+        flex: none;
+        width: var(--s, 20px);
+        height: var(--s, 20px);
+        background: currentColor;
+        mask: var(--ico) center / contain no-repeat;
+    }
+
+    .sqa-ico-crumb { --ico: url('../../images/souqify/account/crumb.svg'); --s: 16px; }
+    .sqa-ico-search { --ico: url('../../images/souqify/listing/search.svg'); }
+    .sqa-ico-arrow { --ico: url('../../images/souqify/icons/arrow-right.svg'); --s: 18px; }
+
+    /* ---------- Search pill ---------- */
+    .sqa-search {
+        display: flex;
+        width: 100%;
+        height: 44px;
+        align-items: center;
+        gap: 8px;
+        padding-inline: 16px 8px;
+        border-radius: 8px;
+        background: #fff;
+        transition: box-shadow var(--motion-fast) ease;
+    }
+
+    .sqa-search:focus-within {
+        box-shadow: 0 0 0 1px var(--sf-accent);
+    }
+
+    .sqa-search input {
+        min-width: 0;
+        height: 100%;
+        flex: 1;
+        background: transparent;
+        color: #242424;
+        font-size: 14px;
+        outline: none;
+    }
+
+    .sqa-search button {
+        display: grid;
+        width: 36px;
+        height: 36px;
+        flex: none;
+        place-items: center;
+        color: #4c4c4c;
+    }
+
+    /* ---------- Buttons ---------- */
+    .sqa-btn {
+        display: inline-flex;
+        min-height: 48px;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 8px 24px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 500;
+        text-align: center;
+        transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease, transform var(--motion-fast) ease;
+    }
+
+    .sqa-btn-primary {
+        background: var(--sf-cta);
+        color: #fdfdfd;
+    }
+
+    .sqa-btn-primary:hover {
+        background: var(--sf-cta-hover);
+    }
+
+    .sqa-empty {
+        min-height: 50vh;
+        align-content: center;
+    }
+
+    .sqa-empty .sqa-btn {
+        margin-top: 8px;
+    }
+
+    /* ---------- Favorites ---------- */
+    .sqa-favs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .sqa-fav {
+        min-width: 0;
+        transition: opacity var(--motion-base) ease, scale var(--motion-base) ease;
+    }
+
+    .sqa-fav[data-removing] {
+        scale: 0.94;
+        opacity: 0;
+    }
+
+    @media (min-width: 640px) {
+        .sqa-favs {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .sqa-search {
+            width: 360px;
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .sqa {
+            gap: 32px;
+            padding-block: 24px 64px;
+        }
+
+        .sqa-crumbs {
+            display: block;
+        }
+
+        .sqa-titlerow h1 {
+            display: block;
+        }
+
+        .sqa-head:not(:has(.sqa-titlerow > :not(h1))) {
+            display: grid;
+        }
+
+        .sqa-favs {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .sqa-fav,
+        .sqa-btn {
+            transition: none;
+        }
+    }
+}
