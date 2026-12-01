@@ -17,7 +17,8 @@ use Illuminate\Http\UploadedFile;
 
 /**
  * New vendor request (VEN-050b product: name, link, target markets, notes, files;
- * 050e manufacturing: name, quantity, description, optional store product; 050h brand:
+ * 050e manufacturing: name, quantity, description, optional store product, reference URL,
+ * images / files (BA §3.2); 050h brand:
  * name, category, countries, notes, files). The kind comes from the route.
  */
 class VendorRequestStoreRequest extends FormRequest
@@ -58,6 +59,7 @@ class VendorRequestStoreRequest extends FormRequest
                 'subject' => ['required', 'string', 'max:255'],
                 'quantity' => ['required', 'integer', 'min:1', 'max:10000000'],
                 'notes' => ['required', 'string', 'max:5000'],
+                'url' => ['nullable', 'url:http,https', 'max:2000'],
                 'product_id' => ['nullable', 'integer', 'min:1', $this->storeProduct(...)],
                 ...$files,
             ],

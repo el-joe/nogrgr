@@ -9,6 +9,7 @@ use App\Modules\Catalog\Http\Controllers\Vendor\PriceListController;
 use App\Modules\Catalog\Http\Controllers\Vendor\ProductSortController;
 use App\Modules\Catalog\Http\Controllers\Vendor\Requests\RequestAttachmentController;
 use App\Modules\Catalog\Http\Controllers\Vendor\Requests\RequestPaymentController;
+use App\Modules\Catalog\Http\Controllers\Vendor\Requests\TenantChangeRequestController;
 use App\Modules\Catalog\Http\Controllers\Vendor\Requests\VendorRequestController;
 use App\Modules\Catalog\Http\Controllers\Vendor\StoreBadgeController;
 use App\Modules\Catalog\Http\Controllers\Vendor\StoreCategoryController;
@@ -171,17 +172,17 @@ Route::middleware('auth:vendor')->prefix('requests')->name('requests.')->group(f
         });
     });
 
+    // Store changes tab (tenant change requests): list only; asking stays in Settings › General / Categories.
+    Route::get('tenant-changes/data', [TenantChangeRequestController::class, 'data'])->middleware('permission:requests.tenant-changes.view,vendor')->name('tenant-changes.data');
+
     foreach (RequestKind::cases() as $kind) {
         Route::prefix($kind->value)->name($kind->value.'.')->group(function () use ($kind): void {
-            Route::middleware('permission:'.$kind->permission('view').',vendor')->controller(VendorRequestController::class)->group(function () use ($kind): void {
+            Route::middleware('permission:'.$kind->permission('view').',vendor')->controller(VendorRequestController::class)->group(function (): void {
                 Route::get('/', 'index')->name('index');
                 Route::get('data', 'data')->name('data');
                 Route::get('{id}', 'show')->whereNumber('id')->name('show');
                 Route::get('{id}/messages', 'messages')->whereNumber('id')->name('messages');
-
-                if ($kind === RequestKind::Manufacturing) {
-                    Route::get('export', 'export')->name('export');
-                }
+                Route::get('export', 'export')->name('export');
             });
 
             Route::middleware('permission:'.$kind->permission('manage').',vendor')->group(function () use ($kind): void {
