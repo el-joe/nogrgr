@@ -81,6 +81,8 @@ it('renders the saved addresses as cards with the edit, default and delete hooks
     $this->actingAsCustomer($customer, $tenant)
         ->get($this->tenantUrl($tenant, '/account/addresses'))
         ->assertOk()
+        ->assertSee('sqa-account', false)
+        ->assertSee('sqa-strip', false)
         ->assertSee('data-address-card="'.$address->id.'"', false)
         ->assertSee('data-address-edit="'.$address->id.'"', false)
         ->assertSee('data-address-delete="'.$address->id.'"', false)

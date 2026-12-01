@@ -180,3 +180,6 @@ One template for all six variants (`souqify/inner/cart/*`, `.sqk-*` in souqify-p
 
 ## #155 — Souqify account pages = Figma 1:75718 / 1:75734 / 1:75862 / 1:75976 / 1:76132 with the Elora account behaviour (2026-12-01)
 One template per page for all six variants (`.sqa-*` / `.sqt-*` in souqify-account.css, `souqify/inner/account/*`, `souqify/account.js`). Favorites use the listing card (filled heart removes) and keep the in-place search that Figma does not draw. Order pages keep every Elora action and state (plus the account "Settings" side box); phone details / tracking draw their own app bar instead of the family header. Tracking has no courier or map data, so the carrier card stands where Figma draws them. Order list rows carry `payment_label`.
+
+## #156 — Remaining Souqify pages: account shell, category drawer, parity with Elora (2026-12-01)
+Profile, addresses, notifications, returns and support keep the shared markup (x-sf::account.layout) but render in the Souqify order-page shell (`.sqa-account`; side bar, phones: draggable section strip + log out). The phone home menu button opens a Souqify category drawer. The searchable currency panel and image-search badges now apply to Souqify too. Auth, CMS, error, payment and success pages were already native (shared markup or Souqify tokens) and are unchanged.

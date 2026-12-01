@@ -590,7 +590,7 @@
 
 | ID | Page / screen | Route (new, proposed name) | Key actions & states | Old source | Figma node | Phase | Status |
 |---|---|---|---|---|---|---|---|
-| SF-SQF-010 | Layout: navbar, footer (fix Elora logo), mobile nav bar | layout | | themes.souqify.layout | 1:81293, 1:81428, m 1:80539 | P7 | done |
+| SF-SQF-010 | Layout: navbar, footer (fix Elora logo), mobile nav bar | layout | | themes.souqify.layout | 1:81293, 1:81428, m 1:80539 | P7 | done — phone category drawer on the home header, cart button centred (#156) |
 | SF-SQF-011 | Components: buttons, product cards, side cards, deal card, labels, discount, swatches (36) | components | | themes.souqify | 1:74471, 1:74473, 1:74476, 1:74550, 1:76154, 1:76210, 1:76304, 1:80047, 1:80075, 1:80140, 1:80147, 1:80975, 1:81011, 1:81148, 1:82791, 1:81511–1:81583 | P7 | done |
 | SF-SQF-012 | Search autocomplete | `store.search.autocomplete` | | tenant.storefront.search.autocomplete | designed: Storefront additions 135:112185 · m(ar) 135:112339 | P7 | done |
 | SF-SQF-013 | Image search modal | `storefront.search.image` (+ `store-api.v1.search.image`) | | tenant.storefront.search.image | designed: Storefront additions 135:112388 · results 135:112418 · m(ar) 135:112476 | P10 | done |
@@ -615,7 +615,7 @@
 | SF-SQF-025a | ↳ Forgot password | `store.auth.password.request` | | — (new) | Storefront additions: 99:102459, m 99:102777 | P7 | done |
 | SF-SQF-025b | ↳ Reset password | `store.auth.password.reset` | | — (new) | Storefront additions: 99:102459, m 99:102777 | P7 | done |
 | SF-SQF-025c | ↳ Verify email | `store.auth.verify` | | — (new) | designed: Storefront additions 115:110988 / m(ar) 115:111147 | P7 | done |
-| SF-SQF-026 | Account / profile (info, addresses) | `store.account` | | tenant.storefront.profile | Storefront additions: profile 101:105157, m 101:105423; addresses 101:105556, m 101:105806 | P7 | done |
+| SF-SQF-026 | Account / profile (info, addresses) | `store.account` | | tenant.storefront.profile | Storefront additions: profile 101:105157, m 101:105423; addresses 101:105556, m 101:105806 | P7 | done — profile, addresses, notifications (and returns, support) in the Souqify account shell with section strip (#156) |
 | SF-SQF-027 | Favorites | `store.favorites` | | tenant.storefront.favorites | 1:75718, m 1:76864 | P7 | done |
 | SF-SQF-028 | Orders | `store.orders.index` | | ProfilePage orders | 1:75734, m 1:77130 · Storefront additions: 100:103757, m 100:104358 | P7 | done |
 | SF-SQF-028a | ↳ Orders empty | state | | ProfilePage | 1:76132, m 1:77298 | P7 | done |
