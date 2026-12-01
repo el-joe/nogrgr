@@ -48,7 +48,7 @@ it('prices every vendor row with Commerce\Pricing and keeps the order invariant'
     foreach ($rows as $row) {
         $unit = UnitPricing::unitPrice($row->cost, $row->rule, $row->shipping);
 
-        expect($unit->price->minor)->toBe($row->price->minor)
+        expect($unit->displayPrice()->minor)->toBe($row->price->minor)
             ->and($row->price->minor)->toBe($row->cost->minor + $row->profit->minor + $row->shipping->minor);
 
         foreach ([1, 3] as $quantity) {

@@ -52,7 +52,7 @@ class StoreProductPricingService
     {
         $tenant = tenant();
 
-        return $tenant instanceof Tenant ? $tenant->profit_percent_bps / 100 : 0.0;
+        return $tenant instanceof Tenant ? (float) ($tenant->profit_percent_bps / 100) : 0.0;
     }
 
     /**
@@ -286,8 +286,7 @@ class StoreProductPricingService
      */
     public function summary(StoreProductView $view, array $rows): array
     {
-        $tenant = tenant();
-        $markup = $tenant instanceof Tenant ? $tenant->profit_percent_bps / 100 : 0.0;
+        $markup = $this->defaultPercentage();
         $count = count($rows);
         $average = static fn (callable $pick): ?string => $count > 0
             ? Money::ofMinor((int) round(array_sum(array_map($pick, $rows)) / $count))->format()

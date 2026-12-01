@@ -129,7 +129,9 @@ it('shows the domains, commission and compliance tabs', function (): void {
     $this->get($this->centralUrl("/admin/vendors/{$tenant->id}?tab=commission"))
         ->assertOk()
         ->assertSee('value="62.00"', false)
-        ->assertSee('value="38.00"', false)
+        // Decision #162: the markup is not a split, so no "100 − markup" platform share (38.00).
+        ->assertDontSee('value="38.00"', false)
+        ->assertDontSee('data-platform-share', false)
         ->assertSee('value="10.00"', false);
 
     $this->get($this->centralUrl("/admin/vendors/{$tenant->id}?tab=compliance"))

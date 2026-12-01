@@ -6,21 +6,29 @@ use App\Modules\Localization\Models\TenantLanguage;
 use App\Modules\Platform\Enums\DomainType;
 use App\Modules\Platform\Models\Tenant;
 use App\Modules\Platform\Repositories\Contracts\SetupSignalsRepositoryContract;
+use App\Shared\Repositories\BaseRepository;
 
 /**
- * Setup checklist signals: tenant `tenant_languages`, central `domains`.
+ * Setup checklist signals: tenant `tenant_languages` (the repository model), central `domains`.
+ *
+ * @extends BaseRepository<TenantLanguage>
  */
-class SetupSignalsRepository implements SetupSignalsRepositoryContract
+class SetupSignalsRepository extends BaseRepository implements SetupSignalsRepositoryContract
 {
+    protected function model(): string
+    {
+        return TenantLanguage::class;
+    }
+
     public function hasEnabledLanguage(): bool
     {
-        return TenantLanguage::query()->where('is_enabled', true)->exists();
+        return $this->query()->where('is_enabled', true)->exists();
     }
 
     public function enabledLanguageCodes(): array
     {
         /** @var list<string> $codes */
-        $codes = TenantLanguage::query()
+        $codes = $this->query()
             ->where('is_enabled', true)
             ->orderBy('sort_order')
             ->pluck('language_code')

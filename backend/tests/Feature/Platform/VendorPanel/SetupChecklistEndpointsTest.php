@@ -84,6 +84,10 @@ describe('fresh vendor checklist', function (): void {
             ->assertSee('data-nav-badge="setup"', false);
 
         $this->store->update([Tenant::LAUNCH_PENDING => null]);
+        // The test app keeps the first request's tenant model (stancl skips re-initialising
+        // the same tenant); end tenancy so the next request resolves the launched store,
+        // like a real new request does.
+        $this->endTenancy();
 
         ($this->as)()->get(($this->url)('dashboard'))
             ->assertOk()
@@ -228,6 +232,7 @@ describe('soft-gate banners', function (): void {
             ->assertSee(($this->url)('store/themes'), false);
 
         $this->store->forceFill(['theme_family' => 'souqify'])->save();
+        $this->endTenancy(); // next request resolves the store with its theme (see above)
 
         ($this->as)()->get(($this->url)('catalog/products'))->assertOk()->assertDontSee('data-setup-banner="theme"', false);
     });

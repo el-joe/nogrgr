@@ -60,7 +60,9 @@ it('shows every widget to the owner with the golden owed amount', function (): v
         ->assertOk()
         ->assertSee('$130.00')
         ->assertDontSee('$999.99')
-        ->assertSee(trans_choice('platform::dashboard_vendor.pay.orders', 2, ['count' => 2]))
+        // Figma pay banner copy (f9d7bf11): "2 orders wait to pay" + "Pay $130.00 to the platform…".
+        ->assertSee(trans_choice('platform::dashboard_home.pay.title', 2, ['count' => 2]))
+        ->assertSee(__('platform::dashboard_home.pay.body', ['amount' => '<bdi dir="ltr">$130.00</bdi>']), false)
         ->assertSee(vendor_route('finance.purchases.index'), false)
         ->assertSee(__('platform::dashboard_vendor.opportunities.title'))
         ->assertSee('Hot Blender')

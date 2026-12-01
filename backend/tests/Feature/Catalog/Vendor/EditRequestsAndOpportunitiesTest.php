@@ -103,9 +103,14 @@ it('lists today\'s chances with the already-added state', function (): void {
         ->assertSee('markets-modal', false);
     $cards = collect($this->actingAsVendor($this->owner, $this->tenant)->getJson(($this->url)('/opportunities/data?draw=1&start=0&length=12'))->assertOk()->json('data'))->pluck('card');
 
-    expect($cards[0])->toContain('Trending Lamp')->not->toContain(__('catalog::vendor.opportunities.already'))
-        ->and($cards[0])->toContain(e(__('catalog::opportunity_card.add_and_ad')))->toContain('data-markets=')
-        ->and($cards[1])->toContain(__('catalog::vendor.opportunities.already'))->toContain('data-trending')->toContain('data-ad-studio-open');
+    // The "Already added" ribbon is always rendered (opportunities/dashboard JS reveals it after
+    // the markets modal adds the product), hidden until the product is in the store.
+    $hiddenRibbon = '/\bhidden\s+data-added-ribbon>/';
+
+    expect($cards[0])->toContain('Trending Lamp')->toMatch($hiddenRibbon)
+        ->and($cards[0])->toContain(e(__('catalog::opportunity_card.add_and_ad')))->toContain('data-markets=')->not->toContain('data-ad-studio-open')
+        ->and($cards[1])->toContain(__('catalog::opportunity_card.already'))->toContain('data-added-ribbon>')->not->toMatch($hiddenRibbon)
+        ->and($cards[1])->toContain('data-trending')->toContain('data-ad-studio-open');
 
     expect($this->actingAsVendor($this->owner, $this->tenant)->getJson(($this->url)('/opportunities/data?draw=1&start=0&length=12&added=no'))->json('recordsFiltered'))->toBe(1);
 });

@@ -124,7 +124,7 @@ it('previews unsaved pricing rows without writing them', function (): void {
         ->assertOk()
         ->assertJsonFragment(['iso2' => 'SA', 'price' => '$36.00', 'profit' => '$10.80'])
         // Decision #162: the summary shows the store's markup %, not a "100 − profit" platform share.
-        ->assertJsonPath('data.summary.markup', fn ($markup): bool => (float) $markup === $this->tenant->profit_percent_bps / 100)
+        ->assertJsonPath('data.summary.markup', fn ($markup): bool => (float) $markup === (float) ($this->tenant->profit_percent_bps / 100))
         ->assertJsonMissingPath('data.summary.platform_share');
 
     expect($this->tenant->run(fn () => StoreProduct::query()->find($this->product->id)->markup))->toBeNull();
