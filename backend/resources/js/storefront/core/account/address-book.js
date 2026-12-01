@@ -50,6 +50,10 @@ function buildCard(template, address) {
     text('[data-field-full-name]', address.full_name);
     text('[data-field-phone]', address.phone);
     text('[data-field-one-line]', address.one_line);
+    const email = text('[data-field-email]', address.email);
+    if (email) {
+        email.hidden = !address.email;
+    }
     const label = text('[data-field-label]', address.label);
     if (label) {
         label.hidden = !address.label;
@@ -174,6 +178,7 @@ export function initAddressBook(root) {
         if (country) {
             country.value = address?.country_id ? String(address.country_id) : '';
             country.closest('[data-sf-combobox]')?.__combobox?.render();
+            country.dispatchEvent(new CustomEvent('sf:country-set'));
         }
         const isDefault = form.querySelector('input[type="checkbox"][name="is_default"]');
         if (isDefault) {

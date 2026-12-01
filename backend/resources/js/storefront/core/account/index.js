@@ -20,6 +20,11 @@ export function initAccount(root = document) {
     initAddressBooks(root);
     initPhones(document);
     initComboboxes(document);
+
+    /* Souqify checkout modal: a Select2 country list instead of the combobox. */
+    if (document.querySelector('[data-sf-select2]')) {
+        import('./country-select2').then(({ initCountrySelect2 }) => initCountrySelect2(document));
+    }
     initCities(document);
     document.querySelectorAll('form[data-address-form]').forEach(initMap);
     initOrders(root);

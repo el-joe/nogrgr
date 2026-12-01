@@ -37,17 +37,17 @@
         ],
     ];
 @endphp
-<div id="{{ $id }}" class="elc" data-checkout-address data-address-book data-mode="select" data-modal="{{ $id }}-modal" data-elc-step {{ $attributes }}>
+<div id="{{ $id }}" class="elc" data-checkout-address data-address-book data-mode="select" data-modal="{{ $id }}-modal" data-elc-step data-fold-step {{ $attributes }}>
     <script type="application/json" data-checkout-config>@json($config)</script>
     <input type="hidden" name="shipping_address_id" value="{{ $selected }}" data-shipping-id>
     <input type="hidden" name="billing_address_id" value="{{ $selected }}" data-billing-id>
     <input type="hidden" name="billing_same_as_shipping" value="1" data-billing-same-value>
 
     <div class="elc-main">
-        <section class="elc-ship" aria-labelledby="{{ $id }}-shipping-title" data-address-group="shipping" data-elc-addresses data-collapsed>
+        <section class="elc-ship" aria-labelledby="{{ $id }}-shipping-title" data-address-group="shipping" data-elc-addresses data-fold-addresses data-collapsed>
             <div class="elc-head">
                 <h2 id="{{ $id }}-shipping-title">{{ __st('elora_pages.checkout.shipping_info') }}</h2>
-                <button type="button" class="elc-change" data-elc-change aria-expanded="false" @if (count($addresses) === 0) hidden @endif>
+                <button type="button" class="elc-change" data-elc-change data-fold-toggle aria-expanded="false" @if (count($addresses) === 0) hidden @endif>
                     <span>{{ __st('elora_pages.checkout.change_address') }}</span><x-ui::icon name="elo-chevron-right" :size="24" />
                 </button>
             </div>

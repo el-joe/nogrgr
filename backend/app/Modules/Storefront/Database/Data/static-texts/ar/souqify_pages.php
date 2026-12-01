@@ -135,6 +135,10 @@ return [
     ],
     'checkout' => [
         'total_due' => 'المبلغ المستحق',
+        'delivery_options' => 'خيارات التوصيل',
+        'phone_hint' => 'نحتاج إلى رقم هاتف صحيح للتوصيل',
+        'delivery' => 'التوصيل',
+        'delivery_unavailable' => 'غير متاح لهذا العنوان',
     ],
     'favorites' => [
         'title' => 'مفضلتي',

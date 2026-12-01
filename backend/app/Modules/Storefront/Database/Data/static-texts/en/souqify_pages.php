@@ -135,6 +135,10 @@ return [
     ],
     'checkout' => [
         'total_due' => 'Total due',
+        'delivery_options' => 'Delivery Options',
+        'phone_hint' => 'Need correct phone number for delivery',
+        'delivery' => 'Delivery',
+        'delivery_unavailable' => 'Not available for this address',
     ],
     'favorites' => [
         'title' => 'My Favorite',

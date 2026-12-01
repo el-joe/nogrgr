@@ -5,7 +5,7 @@
     data-phone-input / data-phone-country-field, data-country-select,
     data-city-suggestions-url). The address-book script switches action/method for edits.
 --}}
-@props(['id' => 'sf-address-form', 'countries' => [], 'phoneCountry' => null, 'address' => null, 'urls' => []])
+@props(['id' => 'sf-address-form', 'countries' => [], 'phoneCountry' => null, 'address' => null, 'urls' => [], 'select2' => false, 'phoneHelper' => null])
 @php
     $v = fn (string $field, mixed $default = null) => $address[$field] ?? $default;
 @endphp
@@ -22,7 +22,7 @@
     <div class="grid gap-4 sm:grid-cols-2">
         <x-sf::form.input name="full_name" :id="$id.'-full_name'" :label="__('identity::addresses.fields.full_name')" :value="$v('full_name')" autocomplete="name" required maxlength="120" :use-old="false" />
         <x-sf::form.input name="label" :id="$id.'-label'" :label="__('identity::addresses.fields.label')" :value="$v('label')" maxlength="50" :placeholder="__('identity::addresses.label_hint')" :use-old="false" />
-        <x-sf::form.phone :id="$id.'-phone'" :label="__('identity::addresses.fields.phone')" :value="$v('phone')" :country="$v('phone_country', $phoneCountry)" required :use-old="false" />
+        <x-sf::form.phone :id="$id.'-phone'" :label="__('identity::addresses.fields.phone')" :value="$v('phone')" :country="$v('phone_country', $phoneCountry)" :helper="$phoneHelper" required :use-old="false" />
         <x-sf::form.input name="email" type="email" :id="$id.'-email'" :label="__('identity::addresses.fields.email')" :value="$v('email')" autocomplete="email" maxlength="120" dir="ltr" placeholder="name@example.com" :use-old="false" />
     </div>
 
@@ -53,7 +53,7 @@
         <x-sf::form.input name="state" :id="$id.'-state'" :label="__('identity::addresses.fields.state')" :value="$v('state')" autocomplete="address-level1" maxlength="100" :use-old="false" />
     </div>
 
-    <x-sf::form.country-select :id="$id.'-country'" :label="__('identity::addresses.fields.country_id')" :countries="$countries" :value="$v('country_id')" required :use-old="false" />
+    <x-sf::form.country-select :id="$id.'-country'" :label="__('identity::addresses.fields.country_id')" :countries="$countries" :value="$v('country_id')" :select2="$select2" required :use-old="false" />
 
     <input type="hidden" name="latitude" value="{{ $v('latitude') }}">
     <input type="hidden" name="longitude" value="{{ $v('longitude') }}">

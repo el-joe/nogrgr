@@ -14,6 +14,7 @@
  */
 import { applyDataVars } from '../catalog/ui';
 import { notify } from '../../core/notify';
+import { bindFoldingAddresses } from '../core/account/fold-addresses';
 import { initEloraAccount } from './pages/account';
 import { initEloraListing } from './pages/listing';
 import { initEloraMiniCart } from './pages/mini-cart';
@@ -160,51 +161,12 @@ function watchFragments(root) {
     });
 }
 
-/**
- * Checkout address box: "Change Address" expands the saved addresses (radio cards + add), picking
- * one (or the list re-rendering after an add / edit) folds it back to the selected-address box.
- */
-function bindCheckoutAddresses(root) {
-    root.querySelectorAll('[data-elc-addresses]:not([data-ready])').forEach((group) => {
-        group.dataset.ready = '';
-        const toggle = group.querySelector('[data-elc-change]');
-        const step = group.closest('[data-elc-step]');
-        const fold = (collapsed) => {
-            group.toggleAttribute('data-collapsed', collapsed);
-            toggle?.setAttribute('aria-expanded', String(!collapsed));
-        };
-        const sync = () => {
-            const has = group.querySelector('[data-address-list] [data-address-card]') !== null;
-
-            if (toggle) {
-                toggle.hidden = !has;
-            }
-
-            if (!has) {
-                fold(true);
-            }
-        };
-
-        toggle?.addEventListener('click', () => fold(!group.hasAttribute('data-collapsed')));
-        group.addEventListener('change', (event) => {
-            if (event.target.matches('[data-address-radio]')) {
-                fold(true);
-            }
-        });
-        step?.addEventListener('address-book:change', () => {
-            sync();
-            fold(true);
-        });
-        new MutationObserver(sync).observe(group.querySelector('[data-address-list]'), { childList: true });
-    });
-}
-
 export function initEloraPages(root = document) {
     bindAutosubmit(root);
     bindFacetSearch(root);
     initEloraListing(root);
     bindSteppers();
-    bindCheckoutAddresses(root);
+    bindFoldingAddresses(root);
     bindShare();
     watchFragments(root);
     initEloraAccount(root);

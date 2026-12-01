@@ -57,7 +57,7 @@ class CheckoutPage
      * no_country / unavailable / not_sold (with the product names).
      *
      * @param  array<string, mixed>  $cart
-     * @return array{state: string, label: string|null, products: list<string>}
+     * @return array{state: string, label: string|null, products: list<string>, option?: array{name: string|null, price: string, note: string, free: bool}}
      */
     public function shippingState(array $cart): array
     {
@@ -94,6 +94,14 @@ class CheckoutPage
             $shipping['free'] ? __st('checkout.free') : StorefrontCart::price($shipping['amount']),
         ]));
 
-        return ['state' => 'ok', 'label' => $label !== '' ? $label : null, 'products' => []];
+        // The same quote in parts, for themes that draw it as a delivery option card.
+        $option = [
+            'name' => $delivery['company_name'] ?? $shipping['rate'] ?? $shipping['zone'] ?? null,
+            'price' => $shipping['free'] ? __st('checkout.free') : StorefrontCart::price($shipping['amount']),
+            'note' => implode(' · ', array_filter([$days, $shipping['zone'] ?? null])),
+            'free' => (bool) $shipping['free'],
+        ];
+
+        return ['state' => 'ok', 'label' => $label !== '' ? $label : null, 'products' => [], 'option' => $option];
     }
 }

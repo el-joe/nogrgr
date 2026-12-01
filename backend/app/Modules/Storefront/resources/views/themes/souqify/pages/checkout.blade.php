@@ -1,11 +1,9 @@
 {{--
-    Souqify checkout (Figma 1:75299 / m 1:76569; canonical Storefront additions 98:101297 +
-    states 98:101571 / m 98:101659 + m states 98:101756 in Souqify mode; address modal
-    97:102061, select address m 1:80503). Same inputs and hooks as the Ecommet checkout
-    (CheckoutPage::data, commerce/checkout.js): the shared canonical address step (radio cards,
-    add / select address modals, billing, pay button) with the payment section in its slot,
-    inside the white "Shipping information" card; right column = the Souqify "Order Summary"
-    card (items, totals, trust cards, payment badges).
+    Souqify checkout (Figma 1:75299 / m 1:76569; address modal 1:76266, phones 1:80503).
+    One template for the six variants (variant tokens). Same inputs, logic and hooks as the
+    Elora checkout (CheckoutPage::data, commerce/checkout.js): the Souqify address step with
+    the payment section in its slot; the right card = summary, pay button, powered-by and
+    trust cards. Phones: own header (back, search, favorites, share) and a fixed pay bar.
 --}}
 @use('App\Modules\Storefront\Services\Checkout\StorefrontCart')
 @php
@@ -18,6 +16,10 @@
         'ip' => route('storefront.geo.ip'),
     ];
     $payTotal = StorefrontCart::price($cart['totals']['grand_total']);
+    $payBlocked = ($addresses === []) || ($shipping['state'] ?? 'ok') !== 'ok' || $gateways === [];
+    $storeName = \App\Modules\Storefront\Support\StorefrontTheme::storeName();
+    $termsUrl = Route::has('storefront.pages.show') ? route('storefront.pages.show', ['slug' => \App\Modules\Storefront\Enums\SystemStorePage::Terms->value]) : null;
+    $privacyUrl = Route::has('storefront.pages.show') ? route('storefront.pages.show', ['slug' => \App\Modules\Storefront\Enums\SystemStorePage::Privacy->value]) : null;
     $config = [
         'fragment' => route('storefront.checkout.fragment'),
         'place' => route('store-api.v1.checkout.place'),
@@ -44,10 +46,26 @@
         ],
     ];
 @endphp
-<x-sf::layout :seo="$seo" :title="__st('checkout.title')" :mobile-title="__st('checkout.title')" :back="route('storefront.cart')" page="checkout">
-    <div class="sq-wrap pb-16 pt-4 lg:pt-6" data-checkout-page>
+<x-sf::layout :seo="$seo" :title="__st('checkout.title')" page="checkout">
+    {{-- Phone bar of the frame (m 1:76842), the product page's: back, search, favorites, share. --}}
+    <div class="sqp-mbar sqc-mbar lg:hidden">
+        <a href="{{ route('storefront.cart') }}" class="sqp-round mo-press" aria-label="{{ __st('shell.back') }}"><span class="sqp-ico sqp-ico-back ltr:rotate-180" aria-hidden="true"></span></a>
+        <form method="GET" action="{{ route('storefront.search') }}" role="search" class="sqp-search">
+            <span class="sqp-ico sqp-ico-search" aria-hidden="true"></span>
+            <label for="sqc-search" class="sr-only">{{ __st('shell.search_submit') }}</label>
+            <input id="sqc-search" type="search" name="q" placeholder="{{ __st('shell.search') }}" enterkeyhint="search" autocomplete="off" required>
+            @if (\App\Modules\Ai\Services\Tools\OpenAiTools::storefrontImageSearch())
+                <button type="button" class="sqp-camera" data-image-search-open aria-label="{{ __st('search.image.open') }}"><span class="sqp-ico sqp-ico-camera" aria-hidden="true"></span></button>
+            @endif
+        </form>
+        @if (Route::has('storefront.favorites'))
+            <a href="{{ route('storefront.favorites') }}" class="sqp-round mo-press" aria-label="{{ __st('shell.nav.favorites') }}"><span class="sqp-ico sqp-ico-heart" aria-hidden="true"></span></a>
+        @endif
+        <button type="button" class="sqp-round mo-press" data-sq-share data-share-title="{{ $storeName }}" data-share-url="{{ route('storefront.home') }}" data-share-done="{{ __st('souqify_pages.product.link_copied') }}" aria-label="{{ __st('souqify_pages.product.share') }}"><span class="sqp-ico sqp-ico-share" aria-hidden="true"></span></button>
+    </div>
+    <div class="sq-wrap sqc-page" data-checkout-page>
         <script type="application/json" data-checkout-page-config>@json($config)</script>
-        <nav aria-label="{{ __st('shell.breadcrumb') }}" class="mb-4 hidden lg:block">
+        <nav aria-label="{{ __st('shell.breadcrumb') }}" class="sqc-crumbs">
             <ol class="sq-crumbs">
                 <li class="inline-flex items-center gap-1.5"><a href="{{ route('storefront.home') }}">{{ __st('shell.home') }}</a><x-ui::icon name="chevron-right" :size="12" class="rtl:-scale-x-100" /></li>
                 <li class="inline-flex items-center gap-1.5"><a href="{{ route('storefront.cart') }}">{{ __st('cart.title') }}</a><x-ui::icon name="chevron-right" :size="12" class="rtl:-scale-x-100" /></li>
@@ -56,28 +74,35 @@
         </nav>
         <h1 class="sr-only">{{ __st('checkout.title') }}</h1>
 
-        <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_420px] xl:grid-cols-[minmax(0,740px)_524px] lg:justify-between lg:gap-10">
-            <form class="sq-card min-w-0 p-4 lg:p-6" data-checkout-form novalidate data-reveal="fade-up">
-                <x-sf::checkout.address-step :addresses="$addresses" :countries="$countries" :phone-country="$phoneCountry" :urls="$urls"
-                    :shipping="$shipping" :gateway-available="$gateways !== []" :pay-label="__st('checkout.pay_total', ['total' => $payTotal])">
-                    <x-slot:payment>
-                        <div class="lg:hidden" data-checkout-summary-region>
-                            <x-sf::souqify.inner.checkout.summary :cart="$cart" />
-                        </div>
-                        <x-sf::checkout.payment :gateways="$gateways" :charge="$cart['totals']['grand_total']" />
+        <form data-checkout-form novalidate>
+            <x-sf::souqify.inner.checkout.address-step :addresses="$addresses" :countries="$countries" :phone-country="$phoneCountry" :urls="$urls"
+                :shipping="$shipping" :gateway-available="$gateways !== []">
+                <x-slot:payment>
+                    <div class="sqc-payment">
+                        <x-sf::checkout.payment :gateways="$gateways" :charge="$cart['totals']['grand_total']" elora />
                         @if ($addresses === [])
                             <p class="text-center text-sm font-medium text-red-600" data-no-address-note>{{ __st('checkout.no_address') }}</p>
                         @endif
-                    </x-slot:payment>
-                </x-sf::checkout.address-step>
-            </form>
-
-            <aside class="hidden lg:sticky lg:top-28 lg:block" aria-label="{{ __st('checkout.summary') }}" data-reveal="fade-up">
-                <div data-checkout-summary-region>
-                    <x-sf::souqify.inner.checkout.summary :cart="$cart" />
-                </div>
-            </aside>
-        </div>
+                    </div>
+                </x-slot:payment>
+                <x-slot:aside>
+                    <div class="sqc-summary-region" data-checkout-summary-region>
+                        <x-sf::souqify.inner.checkout.summary :cart="$cart" />
+                    </div>
+                    <div class="sqc-pay">
+                        <button type="submit" class="sqc-pay-btn mo-press" data-pay-button aria-describedby="sf-checkout-address-pay-reason" @disabled($payBlocked)>{{ __st('checkout.pay_total', ['total' => $payTotal]) }}</button>
+                        <p id="sf-checkout-address-pay-reason" class="sqc-pay-reason" data-pay-reason hidden><x-ui::icon name="info" :size="14" /><span></span></p>
+                    </div>
+                    <p class="sqc-powered">
+                        <span>{{ __st('elora_pages.checkout.powered_by') }}</span> <strong>{{ $storeName }}</strong>
+                        <span aria-hidden="true">|</span>
+                        @if ($termsUrl)<a href="{{ $termsUrl }}">{{ __st('elora_pages.checkout.terms') }}</a>@endif
+                        @if ($privacyUrl)<a href="{{ $privacyUrl }}">{{ __st('elora_pages.checkout.privacy') }}</a>@endif
+                    </p>
+                    <x-sf::souqify.inner.checkout.trust :shipping="$shipping" />
+                </x-slot:aside>
+            </x-sf::souqify.inner.checkout.address-step>
+        </form>
 
         <div id="checkout-overlay" class="fixed inset-0 z-[80] grid cursor-wait place-items-center bg-white/70 backdrop-blur-[2px]" data-checkout-overlay hidden>
             <div class="grid justify-items-center gap-3 text-sm font-medium text-sf-ink" role="status">
@@ -86,4 +111,5 @@
             </div>
         </div>
     </div>
+    @include('storefront::themes.souqify.partials.privacy-popup')
 </x-sf::layout>
