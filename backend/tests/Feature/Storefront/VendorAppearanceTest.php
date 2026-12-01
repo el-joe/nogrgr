@@ -244,6 +244,28 @@ it('replaces the store logo', function (): void {
     $this->get(($this->url)())->assertOk()->assertSee('data-logo-preview', false);
 });
 
+it('contains the logo preview and shows it in the upload tile, keeps or removes it', function (): void {
+    Storage::fake('public');
+    $this->actingAsVendor($this->owner, $this->tenant);
+
+    $this->post(($this->url)('/logo'), [], ['Accept' => 'application/json'])->assertUnprocessable()->assertJsonValidationErrors(['logo']);
+    $this->post(($this->url)('/logo'), ['logo' => [UploadedFile::fake()->image('logo.png', 443, 443)]], ['Accept' => 'application/json'])->assertOk();
+
+    $html = $this->get(($this->url)())->assertOk()->getContent();
+    expect($html)->toMatch('/<div class="ui-checker flex h-40 w-full items-center justify-center overflow-hidden[^"]*" data-logo-box>/')
+        ->and($html)->toMatch('/<img src="[^"]+" alt="[^"]*" class="block h-full max-h-full w-full max-w-full object-contain" data-logo-preview>/')
+        ->and($html)->toContain('name="logo_keep[]" value="current"');
+
+    $path = ($this->setting)(StoreSettingKey::LogoPath);
+    $this->post(($this->url)('/logo'), ['logo_keep' => ['current']], ['Accept' => 'application/json'])->assertOk();
+    expect(($this->setting)(StoreSettingKey::LogoPath))->toBe($path);
+
+    $this->post(($this->url)('/logo'), [], ['Accept' => 'application/json'])->assertOk()->assertJsonPath('data.url', null);
+    expect(($this->setting)(StoreSettingKey::LogoPath))->toBeNull();
+    Storage::disk('public')->assertMissing($path);
+    $this->get(($this->url)())->assertOk()->assertSee(__('content::store_appearance.logo.empty'));
+});
+
 it('keeps each store to its own links', function (): void {
     $other = $this->createTenant('app-o-'.Str::lower(Str::random(6)));
     $foreign = $other->run(fn (): StoreMenuLink => StoreMenuLink::query()->forceCreate(['id' => 700, 'placement' => 'header', 'label' => json_encode(['en' => 'Foreign']), 'url' => '/x']));

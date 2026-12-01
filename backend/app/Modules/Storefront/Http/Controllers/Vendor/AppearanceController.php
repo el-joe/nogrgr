@@ -57,9 +57,17 @@ class AppearanceController extends Controller
 
     public function logo(StoreLogoRequest $request): JsonResponse
     {
-        $this->appearance->replaceLogo($request->logoFile());
+        $file = $request->logoFile();
 
-        return JsonResponder::success(__('content::store_appearance.logo.saved'), ['url' => $this->appearance->logoUrl()]);
+        if ($file !== null) {
+            $this->appearance->replaceLogo($file);
+        } elseif ($request->removesLogo()) {
+            $this->appearance->removeLogo();
+
+            return JsonResponder::success(__('content::store_appearance.logo.removed'), ['url' => null], redirect: vendor_route('store.appearance', ['tab' => 'logo']));
+        }
+
+        return JsonResponder::success(__('content::store_appearance.logo.saved'), ['url' => $this->appearance->logoUrl()], redirect: vendor_route('store.appearance', ['tab' => 'logo']));
     }
 
     public function colors(AppearanceColorsRequest $request): JsonResponse

@@ -67,6 +67,21 @@ class StoreSettingsService extends BaseService
         return $path;
     }
 
+    /**
+     * Clears the store logo (the storefront falls back to the store name) and deletes the file.
+     */
+    public function removeLogo(): void
+    {
+        $previous = $this->logoPath();
+
+        if ($previous === null) {
+            return;
+        }
+
+        $this->settings->forget(StoreSettingKey::LogoPath);
+        Storage::disk('public')->delete($previous);
+    }
+
     public function timestamp(StoreSettingKey $key): ?string
     {
         $value = $this->settings->get($key);

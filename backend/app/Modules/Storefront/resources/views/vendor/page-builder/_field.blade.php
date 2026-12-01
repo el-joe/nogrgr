@@ -82,7 +82,7 @@
             <span class="text-[13px] font-medium text-ink">{{ $label }}</span>
             <input type="hidden" name="{{ $prefix }}[{{ $name }}]" value="{{ $path }}" data-image-path>
             <div class="flex items-center gap-3">
-                <span class="grid size-20 shrink-0 place-items-center overflow-hidden rounded-control bg-subtle">
+                <span class="ui-checker flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-control">
                     <img src="{{ $path !== '' ? \App\Modules\Storefront\Services\Layouts\PageBuilderImageStore::url($path) : '' }}" alt="" @class(['size-full object-contain', 'hidden' => $path === '']) data-image-preview>
                     <x-ui::icon name="image" :size="24" @class(['text-ink-muted', 'hidden' => $path !== '']) data-image-empty />
                 </span>

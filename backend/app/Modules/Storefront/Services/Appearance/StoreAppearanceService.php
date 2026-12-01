@@ -88,6 +88,11 @@ class StoreAppearanceService
         $this->storeSettings->replaceLogo($file);
     }
 
+    public function removeLogo(): void
+    {
+        $this->storeSettings->removeLogo();
+    }
+
     /**
      * @return Collection<int, StoreMenuLink>
      */

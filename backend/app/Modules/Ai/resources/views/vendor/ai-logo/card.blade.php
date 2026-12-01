@@ -34,8 +34,8 @@
             <template data-ai-logo-option>
                 <label class="group grid cursor-pointer gap-2">
                     <input type="radio" name="ai_logo_option" class="peer sr-only">
-                    <span class="grid aspect-square place-items-center overflow-hidden rounded-card bg-media p-3 ring-2 ring-transparent transition peer-checked:ring-primary peer-focus-visible:ring-focus">
-                        <img alt="" class="max-h-full max-w-full object-contain" data-option-image>
+                    <span class="ui-checker flex aspect-square items-center justify-center overflow-hidden rounded-card p-3 ring-2 ring-transparent transition peer-checked:ring-primary peer-focus-visible:ring-focus">
+                        <img alt="" class="block h-full max-h-full w-full max-w-full object-contain" data-option-image>
                     </span>
                     <span class="flex items-center justify-between gap-2 text-sm font-medium text-ink">
                         <span data-option-label></span>

@@ -60,7 +60,7 @@
                     <ul class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" role="list">
                         @foreach (array_merge([$defaultRow], $shownRows) as $row)
                             <li class="vnd-theme-scope flex min-w-0 items-center gap-3 rounded-card border border-line bg-surface p-3" data-scope="{{ $row->scope() }}">
-                                <span class="grid h-11 w-16 shrink-0 place-items-center overflow-hidden rounded-chip border border-line bg-media">
+                                <span class="flex h-11 w-16 shrink-0 items-center justify-center overflow-hidden rounded-chip border border-line bg-subtle">
                                     @if ($row->theme?->preview_url)
                                         <img src="{{ $row->theme->preview_url }}" alt="" loading="lazy" decoding="async" class="size-full object-contain">
                                     @else

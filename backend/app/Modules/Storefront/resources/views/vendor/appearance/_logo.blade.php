@@ -3,8 +3,9 @@
     @include('ai::vendor.ai-logo.card')
     <x-ui::card :title="__('content::store_appearance.logo.title')" :subtitle="__('content::store_appearance.logo.help')">
         @if ($logoUrl)
-            <div class="grid h-40 place-items-center rounded-control bg-media p-4">
-                <img src="{{ $logoUrl }}" alt="{{ __('content::store_appearance.logo.file') }}" class="max-h-full max-w-full object-contain" data-logo-preview>
+            {{-- Fixed-height, clipped box: any logo (square, wide, tall) is contained and centred; the checkerboard shows transparent areas in light and dark. --}}
+            <div class="ui-checker flex h-40 w-full items-center justify-center overflow-hidden rounded-control border border-line p-4" data-logo-box>
+                <img src="{{ $logoUrl }}" alt="{{ __('content::store_appearance.logo.file') }}" class="block h-full max-h-full w-full max-w-full object-contain" data-logo-preview>
             </div>
         @else
             <x-ui::empty-state compact icon="image" :title="__('content::store_appearance.logo.empty')" />
@@ -14,7 +15,7 @@
         <x-ui::card :title="__('content::store_appearance.logo.upload')">
             <form method="POST" action="{{ vendor_route('store.appearance.logo') }}" enctype="multipart/form-data" data-ajax data-appearance-form="logo" novalidate class="grid gap-5">
                 @csrf
-                <x-ui::image-upload name="logo[]" :label="__('content::store_appearance.logo.file')" :max="1" accept="image/png,image/jpeg,image/webp,image/svg+xml" :helper="__('content::store_appearance.logo.help')" required />
+                <x-ui::image-upload name="logo[]" :label="__('content::store_appearance.logo.file')" :max="1" :main="false" :images="$logoUrl ? [['id' => 'current', 'url' => $logoUrl, 'alt' => __('content::store_appearance.logo.file')]] : []" accept="image/png,image/jpeg,image/webp,image/svg+xml" :helper="__('content::store_appearance.logo.upload_help')" :required="! $logoUrl" />
                 <div class="flex justify-end">
                     <x-ui::button type="submit" icon="check">{{ __('content::store_appearance.save') }}</x-ui::button>
                 </div>

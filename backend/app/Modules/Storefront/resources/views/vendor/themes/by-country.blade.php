@@ -45,7 +45,7 @@
                                     <td class="px-5 py-3">
                                         @if ($theme)
                                             <span class="flex items-center gap-3">
-                                                <span class="grid h-10 w-16 shrink-0 place-items-center overflow-hidden rounded-chip border border-line bg-media">
+                                                <span class="flex h-10 w-16 shrink-0 items-center justify-center overflow-hidden rounded-chip border border-line bg-subtle">
                                                     @if ($theme->preview_url)
                                                         <img src="{{ $theme->preview_url }}" alt="" loading="lazy" decoding="async" class="size-full object-contain">
                                                     @else

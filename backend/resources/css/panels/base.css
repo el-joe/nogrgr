@@ -56,6 +56,17 @@
 }
 
 @layer components {
+    /* Neutral checkerboard behind logo / image previews so transparent artwork stays
+       visible in light and dark mode (tokens follow the panel theme). */
+    .ui-checker {
+        background-color: var(--color-surface);
+        background-image:
+            linear-gradient(45deg, var(--color-subtle) 25%, transparent 25%, transparent 75%, var(--color-subtle) 75%),
+            linear-gradient(45deg, var(--color-subtle) 25%, transparent 25%, transparent 75%, var(--color-subtle) 75%);
+        background-position: 0 0, 8px 8px;
+        background-size: 16px 16px;
+    }
+
     /* ---------- Form controls (Input / Textarea / Select / Phone / Date) ---------- */
     .ui-control {
         display: flex;

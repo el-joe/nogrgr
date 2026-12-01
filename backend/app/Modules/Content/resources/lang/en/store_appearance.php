@@ -23,6 +23,8 @@ return [
         'empty' => 'No logo yet: your store name is shown instead.',
         'upload' => 'Upload logo',
         'saved' => 'Logo updated.',
+        'removed' => 'Logo removed: your store name is shown instead.',
+        'upload_help' => 'Remove the current logo to replace it with a new file, or remove it and save to show your store name.',
     ],
     'colors' => [
         'title' => 'Colors & fonts',
