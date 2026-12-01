@@ -36,7 +36,7 @@
         object-fit: contain;
     }
 
-    /* ---------- Hero 1:81587: full bleed, 623 tall; 1 / 2 / 3 banners ---------- */
+    /* ---------- Hero 1:81587: full bleed, 623 tall; one banner per slide (desktop and phone) ---------- */
     [data-theme-variant='2'] .sq-hero-fresh {
         padding-top: 0;
     }
@@ -46,10 +46,9 @@
         padding-inline: 0;
     }
 
-    [data-theme-variant='2'] .sq-hero-fresh .sq-hgrid {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: 8px;
+    [data-theme-variant='2'] .sq-hero-fresh .sq-hero-swiper,
+    [data-theme-variant='2'] .sq-hero-fresh .sq-hero-slide {
+        border-radius: 0;
     }
 
     [data-theme-variant='2'] .sq-hero-fresh .sq-hero-slide {
@@ -57,72 +56,42 @@
         background: #fff;
     }
 
-    [data-theme-variant='2'] .sq-hero-fresh .sq-hside {
-        gap: 8px;
-    }
-
-    /* The Figma art sits on white: the contained banner's free space stays white. */
-    [data-theme-variant='2'] .sq-home .sq-hero-fresh .sq-hero-slide .sq-fill {
-        background-color: #fff;
-    }
-
-    [data-theme-variant='2'] .sq-hero-fresh .sq-hside .sq-banner-side {
-        border-radius: 0;
-    }
-
-    /* Two banners (285:24066): the one tall side tile shows its photo whole (contain) over a
-       blurred, slightly dimmed copy of itself instead of flat bands. */
+    /* Every slide shows its banner whole (contain) over a blurred, slightly dimmed copy of
+       itself instead of flat bands (the Figma art is white, so its blur stays white). */
     .sq-banner-backdrop {
         display: none;
     }
 
-    [data-theme-variant='2'] .sq-hero-fresh .sq-hside .sq-banner-backdrop {
+    [data-theme-variant='2'] .sq-hero-fresh .sq-hero-slide .sq-banner-backdrop {
         position: absolute;
         inset: -24px;
         display: block;
         width: calc(100% + 48px);
         height: calc(100% + 48px);
         object-fit: cover;
-        filter: blur(24px) brightness(0.85);
+        filter: blur(24px) brightness(0.92);
     }
 
-    [data-theme-variant='2'] .sq-hero-fresh .sq-hside .sq-banner-side:has(.sq-banner-backdrop) .sq-fill {
+    [data-theme-variant='2'] .sq-home .sq-hero-fresh .sq-hero-slide .sq-fill {
         background: transparent;
     }
 
-    @media (min-width: 1024px) {
-        [data-theme-variant='2'] .sq-hero-fresh .sq-hgrid-side {
-            grid-template-columns: minmax(0, 813fr) minmax(0, 466fr);
-        }
+    [data-theme-variant='2'] .sq-hero-fresh .sq-hero-slide > picture.block {
+        position: relative;
+    }
 
-        [data-theme-variant='2'] .sq-hero-fresh .sq-hside {
-            grid-auto-rows: minmax(0, 1fr);
-            height: 623px;
-        }
+    /* White art: grey idle dots and a purple active pill stay visible on it. */
+    [data-theme-variant='2'] .sq-hero-fresh .sq-hero-dots .swiper-pagination-bullet {
+        background: #9a9a9a;
+        opacity: 1;
+    }
 
-        [data-theme-variant='2'] .sq-hero-fresh .sq-hside .sq-banner-side {
-            height: 100%;
-        }
+    [data-theme-variant='2'] .sq-hero-fresh .sq-hero-dots .swiper-pagination-bullet-active {
+        background: var(--sf-accent);
+    }
 
-        /* The static split: the swiper is switched off from lg (souqify/home.js). */
-        [data-theme-variant='2'] .sq-hero-fresh .sq-hero-swiper {
-            cursor: auto !important;
-        }
-
-        [data-theme-variant='2'] .sq-hero-fresh .sq-hero-swiper .swiper-wrapper {
-            transform: none !important;
-        }
-
-        [data-theme-variant='2'] .sq-hero-fresh .sq-hero-swiper .swiper-slide {
-            width: 100% !important;
-            margin: 0 !important;
-        }
-
-        [data-theme-variant='2'] .sq-hero-fresh .sq-hero-swiper .swiper-slide:not(:first-child),
-        [data-theme-variant='2'] .sq-hero-fresh .sq-hero-dots,
-        [data-theme-variant='2'] .sq-hero-fresh [data-hero-progress] {
-            display: none !important;
-        }
+    [data-theme-variant='2'] .sq-hero-fresh [data-hero-progress] {
+        background: var(--sf-accent);
     }
 
     [data-theme-variant='2'] .sq-hero-fresh .sq-hero-copy {
@@ -174,19 +143,6 @@
         box-shadow: 0 12px 28px rgb(139 3 189 / 0.35);
     }
 
-    /* Two or three banners: the big slot keeps the copy, a little smaller. */
-    @media (min-width: 1024px) {
-        [data-theme-variant='2'] .sq-hero-fresh .sq-hgrid-side .sq-hero-title {
-            font-size: 72px;
-            max-width: 520px;
-        }
-
-        [data-theme-variant='2'] .sq-hero-fresh .sq-hgrid-side .sq-hero-cta {
-            width: 300px;
-            height: 64px;
-            font-size: 24px;
-        }
-    }
 
     @media (min-width: 1024px) and (max-width: 1279px) {
         [data-theme-variant='2'] .sq-hero-fresh .sq-hero-title {

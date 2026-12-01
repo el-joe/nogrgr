@@ -45,7 +45,7 @@
         object-fit: contain;
     }
 
-    /* ---------- Hero 1:82290: full bleed, 581 tall; 1 / 2 / 3 banners ---------- */
+    /* ---------- Hero 1:82290: full bleed, 581 tall; one banner per slide (desktop and phone) ---------- */
     [data-theme-variant='3'] .sq-hero-tech {
         padding-top: 0;
     }
@@ -100,40 +100,6 @@
         position: relative;
     }
 
-    @media (min-width: 1024px) {
-        [data-theme-variant='3'] .sq-hero-tech .sq-hgrid-side {
-            grid-template-columns: minmax(0, 813fr) minmax(0, 466fr);
-        }
-
-        [data-theme-variant='3'] .sq-hero-tech .sq-hside {
-            grid-auto-rows: minmax(0, 1fr);
-            height: 581px;
-        }
-
-        [data-theme-variant='3'] .sq-hero-tech .sq-hside .sq-banner-side {
-            height: 100%;
-        }
-
-        /* The static split: the swiper is switched off from lg (souqify/home.js). */
-        [data-theme-variant='3'] .sq-hero-tech .sq-hero-swiper {
-            cursor: auto !important;
-        }
-
-        [data-theme-variant='3'] .sq-hero-tech .sq-hero-swiper .swiper-wrapper {
-            transform: none !important;
-        }
-
-        [data-theme-variant='3'] .sq-hero-tech .sq-hero-swiper .swiper-slide {
-            width: 100% !important;
-            margin: 0 !important;
-        }
-
-        [data-theme-variant='3'] .sq-hero-tech .sq-hero-swiper .swiper-slide:not(:first-child),
-        [data-theme-variant='3'] .sq-hero-tech .sq-hero-dots,
-        [data-theme-variant='3'] .sq-hero-tech [data-hero-progress] {
-            display: none !important;
-        }
-    }
 
     /* The Figma photo sits under a 67% black scrim; the copy is centred. */
     [data-theme-variant='3'] .sq-hero-tech .sq-hero-copy {
@@ -186,24 +152,6 @@
         box-shadow: 0 12px 28px rgb(25 147 135 / 0.45);
     }
 
-    /* Two or three banners: the big slot keeps the copy, a little smaller. */
-    @media (min-width: 1024px) {
-        [data-theme-variant='3'] .sq-hero-tech .sq-hgrid-side .sq-hero-title {
-            font-size: 44px;
-            max-width: 640px;
-        }
-
-        [data-theme-variant='3'] .sq-hero-tech .sq-hgrid-side .sq-hero-copy {
-            gap: 32px;
-            padding-inline: 40px;
-        }
-
-        [data-theme-variant='3'] .sq-hero-tech .sq-hgrid-side .sq-hero-cta {
-            width: 320px;
-            height: 68px;
-            font-size: 26px;
-        }
-    }
 
     @media (max-width: 1023px) {
         [data-theme-variant='3'] .sq-hero-tech .sq-hside {

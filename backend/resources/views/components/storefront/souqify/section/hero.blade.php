@@ -5,20 +5,17 @@
               Three 813 + 466 stacked (1:72836), two 813 + 466 full height (285:24066), one full
               width (285:23975), all 600 tall. Below lg: a swiper of every home.hero banner
               (m 1:77894, souqify/home.js starts it); tablet adds the home.side row below.
-      fresh   v2 (Souqify Fresh 1:81587 / m 1:78203): the deck's static split, full bleed (100%
-              wide, 623 tall; phone 220 under the search pill). One banner = the Figma frame, two
-              = big + one full-height side (285:24066), three = big + two stacked sides (1:72836),
-              in the Fresh copy style (first word in the accent, purple pill). Below lg a swiper of
-              every home.hero banner.
-      tech    v3 (Souqify Tech 1:82290 / m 1:78652): the same static split at full bleed (581 tall;
-              phone 185), one / two / three banners as above; the photo under a 67% black scrim,
-              the copy centred (first word in the accent, big accent pill). Below lg a swiper of
-              every home.hero banner.
-      home    v4 (Souqify Home 1:82798 / m 1:78997): one full-width banner per slide, desktop and
-              phone (client): every home.hero banner, then the home.side banners, in one swiper
-              (slide + swipe / mouse drag, autoplay, dots + pause; no split). 629 tall (phone 220
-              under the overlapping search pill), each photo whole over a blurred copy of it,
-              copy at the start (first word in the accent, big accent pill).
+      fresh / tech / home  v2 / v3 / v4 (client): like their Figma frames, one full-width banner
+              per slide on desktop AND phone — every home.hero banner, then the home.side banners,
+              in one swiper (slide + swipe / mouse drag, keys, autoplay + progress, dots + pause,
+              rewind; no split, no arrows: the frames draw none). Each photo whole over a blurred
+              copy of it (no bars), at each frame's fixed height:
+              fresh  1:81587 / m 1:78203: 623 (phone 220 under the search pill), copy at the start,
+                     first word in the accent, purple pill.
+              tech   1:82290 / m 1:78652: 581 (phone 185), 67% black scrim, centred copy, first
+                     word in the accent, big accent pill.
+              home   1:82798 / m 1:78997: 629 (phone 220 under the search pill), copy at the start,
+                     first word in the accent, big accent pill.
       split   v5 / v6: full-width banner, copy at the start — the title's first word in
               the variant accent, big pill "Shop Now".
       center  full-width dark banner, centred copy (page-builder option).
@@ -30,15 +27,16 @@
 @if ($banners !== [])
     @php
         $banners = array_values($banners);
-        /* Home (v4): the side banners are further slides of the one full-width swiper. */
-        if ($style === 'home') {
+        /* Fresh / Tech / Home: one full-width swiper; the side banners are further slides. */
+        $slider = in_array($style, ['fresh', 'tech', 'home'], true);
+        if ($slider) {
             $banners = [...$banners, ...array_values($side)];
         }
         $many = count($banners) > 1;
-        /* Market (deck), Fresh and Tech share the static split from lg and the phone swiper. */
-        $deck = in_array($style, ['deck', 'fresh', 'tech'], true);
-        /* Tech / Home: the free space around a contained photo is a soft blur of it (QA-SQT-001). */
-        $backdrop = in_array($style, ['tech', 'home'], true);
+        /* Market (deck): the static split from lg and the phone swiper. */
+        $deck = $style === 'deck';
+        /* Fresh / Tech / Home: the free space around a contained photo is a soft blur of it (QA-SQT-001). */
+        $backdrop = $slider;
         $side = $deck ? array_slice(array_values($side), 0, 2) : [];
         /* Desktop only: hero banners 2 and 3 take the side slots home.side leaves free. */
         $fill = $deck ? array_slice($banners, 1, 2 - count($side)) : [];
@@ -46,7 +44,7 @@
         /* v1: sliding hero (swipe); other styles cross-fade. Banners always show whole. */
         $config = match (true) {
             $deck => ['delay' => 6000, 'effect' => 'slide', 'swiper' => ['slidesPerView' => 1, 'spaceBetween' => 16, 'loop' => false, 'rewind' => true]],
-            $style === 'home' => ['delay' => 6000, 'effect' => 'slide', 'swiper' => ['slidesPerView' => 1, 'spaceBetween' => 0, 'loop' => false, 'rewind' => true]],
+            $slider => ['delay' => 6000, 'effect' => 'slide', 'swiper' => ['slidesPerView' => 1, 'spaceBetween' => 0, 'loop' => false, 'rewind' => true]],
             default => ['delay' => 6000],
         };
     @endphp
@@ -67,7 +65,7 @@
                                     @if ($backdrop)
                                         <picture aria-hidden="true">
                                             @if ($banner->mobileImageUrl)<source media="(max-width: 767px)" srcset="{{ $banner->mobileImageUrl }}">@endif
-                                            <img src="{{ $banner->imageUrl }}" alt="" width="1440" height="{{ $style === 'home' ? 629 : 581 }}" class="sq-banner-backdrop" loading="lazy" decoding="async">
+                                            <img src="{{ $banner->imageUrl }}" alt="" width="1440" height="{{ ['fresh' => 623, 'tech' => 581, 'home' => 629][$style] }}" class="sq-banner-backdrop" loading="lazy" decoding="async">
                                         </picture>
                                     @endif
                                     <picture class="block size-full">

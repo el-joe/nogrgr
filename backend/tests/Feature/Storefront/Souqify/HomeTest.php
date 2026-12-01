@@ -227,7 +227,7 @@ it('lists exactly the Figma sections of Souqify Fresh in the Figma order (deskto
         ->and(collect(SouqifyVariants::sections(5))->firstWhere('type', 'hero')['style'])->toBe('split');
 });
 
-it('draws the Souqify Fresh home: static hero split, Figma feature icons, Recommended For You', function (int $sides, bool $split): void {
+it('draws the Souqify Fresh home: full-width hero swiper, Figma feature icons, Recommended For You', function (int $sides): void {
     $this->shop->tenant->run(function () use ($sides): void {
         app(StoreThemeService::class)->activate('souqify-2');
         souqifyStoreBanner(BannerPlacement::HomeHero, 1);
@@ -242,7 +242,7 @@ it('draws the Souqify Fresh home: static hero split, Figma feature icons, Recomm
     $html = $this->withSession($this->sa)->get(($this->url)('/'))
         ->assertOk()
         ->assertSee('sq-hero sq-hero-fresh', false)
-        ->assertSee('data-sq-hero=', false)
+        ->assertSee('data-hero=', false)
         ->assertSee('sq-features-fresh', false)
         ->assertSee('sq-ico-fresh-headphones', false)
         ->assertSee('Recommended For You')
@@ -250,11 +250,13 @@ it('draws the Souqify Fresh home: static hero split, Figma feature icons, Recomm
         ->assertSee('sq-mobile-head-fresh', false)
         ->getContent();
 
-    expect(str_contains($html, 'sq-hgrid-side'))->toBeTrue()
-        ->and(substr_count($html, 'sq-banner-side'))->toBe($split ? max(1, $sides) : 0);
+    /* One banner per slide (client): no split, the side banners are further slides. */
+    expect(str_contains($html, 'sq-hgrid-side'))->toBeFalse()
+        ->and(substr_count($html, 'sq-banner-side'))->toBe(0)
+        ->and(substr_count($html, 'aria-roledescription="slide"'))->toBeGreaterThanOrEqual(2 + $sides);
 })->with([
-    'two banners (big + one side)' => [0, true],
-    'three banners (big + two sides)' => [2, true],
+    'two hero banners' => [0],
+    'two hero + two side banners' => [2],
 ]);
 
 it('seeds the Figma Fresh hero first for a store on Souqify Fresh', function (): void {
