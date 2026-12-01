@@ -2544,6 +2544,34 @@
         font-size: 18px;
     }
 
+    /* The portrait desktop panel art (320 x 800) only suits the tall >= 1024 deal panel; the strip
+       gets its own wide art per breakpoint (decision #172): tablet 2048 x 320 from 560 px, phone
+       1200 x 420 below it. Both are an even tone-on-tone SALE pattern, so cover keeps the letters
+       in proportion and never crops anything meaningful (unlike 100% 100%, which stretched it). */
+    .sq-deal-strip {
+        background-image: url('../../images/storefront-demo/sq-band-sale-tablet.webp');
+        background-position: center;
+        background-size: cover;
+    }
+
+    @media (max-width: 559px) {
+        .sq-deal-strip {
+            background-image: url('../../images/storefront-demo/sq-band-sale-mobile.webp');
+        }
+    }
+
+    @media (max-width: 374px) {
+        .sq-deal-strip {
+            gap: 8px;
+            padding-inline: 12px;
+        }
+
+        .sq-deal-strip .sq-deal-btn {
+            min-width: 120px;
+            font-size: 16px;
+        }
+    }
+
     /* ---------- Shop by Category ---------- */
     .sq-shop {
         margin-top: 64px;

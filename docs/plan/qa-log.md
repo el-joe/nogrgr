@@ -611,3 +611,7 @@ Sections listed again from Figma and live, in order (desktop 1:83936 and phone 1
 
 ### 2026-12-01 — Souqify deal cards, struck-price 9 px floor (decision #170; Claude in Chrome, own tab, souqify-6 via a signed theme preview, EGP, iframes at 1024 / 1280 / 1440 / 375, en + ar)
 - QA-SQP-001 (Medium, fixed): long local prices (EGP / "ج.م.") shrank the struck old price to 60 % (5.7 px at 1024, 6 px at 375). Now ≥ 9 px everywhere (measured min 9–10 px, real and synthetic "EGP 12,499.00" prices); rows that still cannot fit wrap the "% off" chip onto its own line under the price (real data, rows wrapped of 42: en 30 / 13 / 4 / 42, ar 31 / 23 / 9 / 42 at 1024 / 1280 / 1440 / 375 — only rows that were below 9 px before); 0 rows outside their card, 0 chips clipped, 0 ellipsed struck prices. Listing grids use `.sqp-*` cards (13–16 px, unchanged; unused `.sqp-prices-long` struck size 8 → 9 px).
+
+
+### 2026-12-01 — Souqify deal strip responsive backdrop (decision #172; Claude in Chrome, own tab, souqify-1 via a cookie-less signed theme preview in iframes at 375 / 768 / 1024 / 1440, en + ar)
+- QA-SQD-001 (Medium, fixed): the "Premium picks" strip stretched the portrait desktop art across tablet / phone widths. Now 375: mobile art, 768: tablet art, both cover, 136 high, text 16–148 and button 194–344 (en) / mirrored in ar, no overlap, no horizontal scroll; 1024 / 1440: strip hidden, tall panel keeps sq-band-sale.webp at 100% 100% (138 x 521). Screenshots: release-qa/souqify-deal-strip-phone-375-en-ar.png, release-qa/souqify-deal-strip-tablet-768-en.png.
