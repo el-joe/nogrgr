@@ -45,6 +45,10 @@
                     {{-- Colour facet: round swatches (shared .sf-swatch), merged per colour; JS adds every value of a merged colour. --}}
                     <div class="sf-swatch-grid pb-4" role="group" aria-label="{{ $attribute['name'] }}">
                         @foreach ($attribute['swatches'] as $swatch)
+                            @php
+                                /* ListingQuery reads 20 values per attribute; more would only overflow the URL (414, #148). */
+                                $swatch['values'] = array_slice($swatch['values'], 0, 20);
+                            @endphp
                             @php($selected = count(array_intersect($swatch['values'], $query->options[$attribute['id']] ?? [])) > 0)
                             @php($tip = $swatch['label'].' ('.$swatch['count'].')')
                             <label class="sf-swatch-opt" title="{{ $tip }}">
