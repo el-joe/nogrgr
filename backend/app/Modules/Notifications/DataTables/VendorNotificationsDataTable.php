@@ -15,6 +15,8 @@ use Yajra\DataTables\EloquentDataTable;
 /**
  * Vendor › Notifications (VEN-090, Figma 12:17282): the signed-in staff member's rows of
  * the store's `notifications` table, newest first, server-side. Filters: category, state.
+ * Each row: id, notification (rendered row HTML), item (VendorNotificationInboxService::item
+ * data), created_at.
  *
  * @extends BaseDataTable<PanelNotificationRecord>
  */
@@ -55,7 +57,8 @@ final class VendorNotificationsDataTable extends BaseDataTable
             ->filter(static fn (): null => null)
             ->orderColumn('created_at', static fn (Builder $query, string $order) => $query->orderBy('created_at', $order === 'asc' ? 'asc' : 'desc'))
             ->addColumn('notification', static fn (PanelNotificationRecord $notification): string => view('notifications::vendor._row', ['notification' => $notification])->render())
+            ->addColumn('item', fn (PanelNotificationRecord $notification): array => $this->inbox->item($notification))
             ->rawColumns(['notification'])
-            ->only(['id', 'notification', 'created_at']);
+            ->only(['id', 'notification', 'item', 'created_at']);
     }
 }

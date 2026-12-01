@@ -17,6 +17,7 @@ Route::middleware(['auth:vendor', 'permission:notifications.view,vendor'])
         Route::get('/', 'index')->name('index');
         Route::get('data', 'data')->name('data');
         Route::get('latest', 'latest')->name('latest');
+        Route::get('counts', 'counts')->name('counts');
         Route::post('read-all', 'markAll')->name('read-all');
         Route::post('broadcasting/auth', 'broadcastAuth')->middleware('throttle:60,1')->withoutMiddleware('audit.requests')->name('broadcast-auth');
         Route::get('{notification}/open', 'open')->whereUuid('notification')->name('open');

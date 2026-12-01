@@ -10,6 +10,12 @@ return [
     'vendor_subtitle' => 'View all notifications from the admin team including order updates and product assignments.',
     'unread_count' => '{0} All read|{1} 1 unread|[2,*] :count unread',
     'inbox' => [
+        'meta' => [
+            'order' => 'order: :value',
+            'product' => 'product id: :value',
+            'request' => 'request: #:value',
+            'customer' => 'customer id: :value',
+        ],
         'all' => 'All',
         'filter_label' => 'Filter notifications by type',
         'state' => 'Status',

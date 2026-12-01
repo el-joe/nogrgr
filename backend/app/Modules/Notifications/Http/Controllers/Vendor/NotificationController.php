@@ -5,6 +5,7 @@ namespace App\Modules\Notifications\Http\Controllers\Vendor;
 use App\Modules\Identity\Models\VendorStaff;
 use App\Modules\Notifications\DataTables\VendorNotificationsDataTable;
 use App\Modules\Notifications\Enums\NotificationCategory;
+use App\Modules\Notifications\Enums\ReadState;
 use App\Modules\Notifications\Http\Requests\Vendor\MarkNotificationRequest;
 use App\Modules\Notifications\Services\VendorNotificationInboxService;
 use App\Shared\Http\Controller;
@@ -20,6 +21,13 @@ use Symfony\Component\HttpFoundation\Response;
  * Vendor notifications: the inbox page (VEN-090, Figma 12:17282: feed, mark read /
  * unread, mark all read), the topbar bell (VEN-006: latest rows, open = mark read + go)
  * and the Reverb channel auth of `tenant.{tenant}.vendor.{id}`. Own rows only.
+ *
+ * index view data: $unread (header "3 unread"), $counts {all, unread, read, categories:
+ * {orders, vendors, payments, requests, system, support} unread per category}, $categories
+ * (NotificationCategory filter chips), $states (ReadState filter: unread / read).
+ * data (Yajra, ?category=&state=, infinite paging via start/length): rows {id, notification
+ * HTML, item {title, body, meta, category, icon, tone, unread, time, open_url, mark_url}}.
+ * counts → JSON filter counts; mark / read-all → JSON {unread}.
  */
 class NotificationController extends Controller
 {
@@ -29,10 +37,22 @@ class NotificationController extends Controller
     {
         $staff = $this->staff($request);
 
+        $counts = $this->inbox->filterCounts($staff);
+
         return view('notifications::vendor.index', [
-            'unread' => $this->inbox->unreadCount($staff),
+            'unread' => $counts['unread'],
+            'counts' => $counts,
             'categories' => NotificationCategory::cases(),
+            'states' => ReadState::cases(),
         ]);
+    }
+
+    /**
+     * Filter chip counts (refreshed after mark read / mark all / a live notification).
+     */
+    public function counts(Request $request): JsonResponse
+    {
+        return JsonResponder::success(data: $this->inbox->filterCounts($this->staff($request)));
     }
 
     public function data(Request $request, VendorNotificationsDataTable $table): JsonResponse
