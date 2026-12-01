@@ -93,6 +93,15 @@ class StoreCatalogService extends BaseService
             $query->whereNotIn('products.id', $this->store->importedCentralIds());
         }
 
+        // Today's chances country chip: every central product sells in every store country
+        // (decision #115), so a selling country keeps all chances (their cards lead with it)
+        // and any other country has none.
+        $country = filter_var($filters['country'] ?? null, FILTER_VALIDATE_INT);
+
+        if ($country !== false && $country !== null && ! array_key_exists($country, $this->sellingCountryOptions())) {
+            $query->whereRaw('1 = 0');
+        }
+
         return $query;
     }
 

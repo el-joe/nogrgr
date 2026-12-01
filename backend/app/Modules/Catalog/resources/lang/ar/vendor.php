@@ -288,7 +288,6 @@ return [
         'load_error' => 'تعذر تحميل الأسواق.',
         'country_filter' => 'دولة السوق',
         'country_placeholder' => 'اختر دولتك',
-        'country_none' => 'لا توجد فرصة في هذه الصفحة تضم هذه الدولة ضمن أفضل أسواقها. جرّب الصفحة التالية أو دولة أخرى.',
         'create_ad' => 'إنشاء إعلان',
         'insight' => [
             'below_market_range' => 'أرخص من السوق بنسبة :low%–:high%',

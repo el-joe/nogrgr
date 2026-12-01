@@ -174,11 +174,6 @@
     color: #ffffff;
 }
 
-/* Cards hidden by the header country filter. */
-.vnd-opp-grid tr[data-market-hidden] {
-    display: none;
-}
-
 /* Two 566 columns at 1440 (gap 24, rows 20); wider screens fit a third. */
 :root .vnd-card-grid.vnd-opp-grid table.dataTable tbody,
 .vnd-card-grid.vnd-opp-grid [data-dt-skeleton] {

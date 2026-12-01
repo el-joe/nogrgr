@@ -3,8 +3,8 @@
 namespace App\Modules\Catalog\Http\Controllers\Vendor;
 
 use App\Modules\Catalog\DataTables\Vendor\OpportunitiesDataTable;
-use App\Modules\Catalog\Http\Requests\Vendor\ListFilterRequest;
 use App\Modules\Catalog\Http\Requests\Vendor\MarketSelectionRequest;
+use App\Modules\Catalog\Http\Requests\Vendor\OpportunityFilterRequest;
 use App\Modules\Catalog\Services\Vendor\StoreCatalogService;
 use App\Shared\Http\Controller;
 use App\Shared\Http\JsonResponder;
@@ -36,7 +36,7 @@ class OpportunityController extends Controller
         ]);
     }
 
-    public function data(ListFilterRequest $request, OpportunitiesDataTable $table): JsonResponse
+    public function data(OpportunityFilterRequest $request, OpportunitiesDataTable $table): JsonResponse
     {
         return $table->toJson($request->filters());
     }

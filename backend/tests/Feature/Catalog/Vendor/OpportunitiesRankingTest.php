@@ -13,6 +13,7 @@ use App\Modules\Commerce\Enums\PaymentStatus;
 use App\Modules\Commerce\Models\Order;
 use App\Modules\Commerce\Models\OrderItem;
 use App\Modules\Identity\Models\VendorStaff;
+use App\Modules\Localization\Models\Country;
 use App\Shared\Money\Money;
 use Illuminate\Support\Str;
 
@@ -124,6 +125,31 @@ it('serves the insight with every row and marks added products', function (): vo
         ->and($rows[0]['insight']['added'])->toBeFalse()
         ->and($rows[1]['insight']['added'])->toBeTrue()
         ->and($rows[1]['insight']['store_product_id'])->toBeInt();
+});
+
+it('filters today\'s chances by one of the store\'s selling countries on the server', function (): void {
+    $countries = $this->tenant->selling_country_ids;
+    $ae = (int) end($countries);
+    $other = Country::factory()->create();
+
+    $rows = $this->actingAsVendor($this->owner, $this->tenant)
+        ->getJson(($this->url)("/opportunities/data?draw=1&start=0&length=1&country={$ae}"))->assertOk();
+
+    // Every central product sells in every store country (#115): all chances stay, paged on
+    // the server, and each card leads its markets with the chosen country.
+    expect($rows->json('recordsFiltered'))->toBe(2)
+        ->and($rows->json('data'))->toHaveCount(1)
+        ->and($rows->json('data.0.insight.markets.0.id'))->toBe($ae);
+
+    $this->actingAsVendor($this->owner, $this->tenant)
+        ->getJson(($this->url)("/opportunities/data?draw=1&country={$other->id}"))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('country');
+
+    $this->actingAsVendor($this->owner, $this->tenant)
+        ->getJson(($this->url)('/opportunities/data?draw=1&country=abc'))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('country');
 });
 
 it('keeps today\'s chances behind catalog.products.view', function (): void {

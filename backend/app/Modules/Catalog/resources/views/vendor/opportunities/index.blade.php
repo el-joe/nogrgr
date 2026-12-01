@@ -1,7 +1,7 @@
 {{--
     Today's chances (VEN-015, Tenant Panel Layout 12:12050, mobile 12:18958): "Welcome back"
-    header with the "Select your country" chip (294 × 54 #E2E2E2 r8: shows the chances whose
-    best markets include that country), then central products ranked by margin as
+    header with the "Select your country" chip (294 × 54 #E2E2E2 r8: server-side `country`
+    filter of the data endpoint, one of the store's selling countries), then central products ranked by margin as
     opportunity cards (2 × 566, gap 24 / rows 20; one column on phones) and the pager. "Add
     to store & create your Ad" opens the select markets modal (VEN-015a, 12:14756); added
     products offer flash sale / trending / Create your Ad and the markets view (VEN-015b,
@@ -22,7 +22,7 @@
             </div>
             @if ($countryOptions !== [])
                 <x-ui::select
-                    name="market_country"
+                    name="country"
                     id="opportunities-country"
                     :label="__('catalog::vendor.opportunities.country_filter')"
                     label-hidden
@@ -31,11 +31,11 @@
                     allow-clear
                     class="vnd-opp-country w-full sm:w-[294px]"
                     data-opportunities-country
+                    data-filter
+                    data-filter-for="opportunities"
                 />
             @endif
         </header>
-
-        <p class="rounded-[12px] bg-surface px-4 py-3 text-sm text-ink-muted" data-opportunities-none hidden>{{ __('catalog::vendor.opportunities.country_none') }}</p>
 
         <x-ui::datatable
             id="opportunities"

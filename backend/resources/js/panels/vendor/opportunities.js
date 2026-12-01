@@ -1,8 +1,8 @@
 /**
  * Today's chances (VEN-015, Figma 12:12050). Runs beside the vendor-catalog module (remote
  * markets / flash sale modals) and adds:
- *  - header "Select your country": shows only the cards whose best markets include it
- *    (data-markets on each card) on the drawn page, with a note when none match;
+ *  - header "Select your country" (name=country, data-filter-for="opportunities"): sent
+ *    to the server with every DataTable request by filters.js, which reloads on change;
  *  - "Add to trending" (PATCH featured) on added cards;
  *  - AI Advertising Studio openers ([data-studio-only]) shown only when the studio modal is
  *    on the page, otherwise their fallback ([data-studio-fallback]) stays and the
@@ -30,26 +30,6 @@ function syncStudio(root) {
     }
 }
 
-function applyCountry(page) {
-    const select = page.querySelector('[data-opportunities-country] select, select[data-opportunities-country]');
-    const country = select?.value ?? '';
-    let visible = 0;
-    const rows = [...page.querySelectorAll('#opportunities tbody tr')].filter((row) => row.querySelector('[data-opportunity-card]'));
-
-    rows.forEach((row) => {
-        const ids = (row.querySelector('[data-opportunity-card]').dataset.markets || '').split(',').filter(Boolean);
-        const match = country === '' || ids.includes(country);
-        row.toggleAttribute('data-market-hidden', !match);
-        visible += match ? 1 : 0;
-    });
-
-    const none = page.querySelector('[data-opportunities-none]');
-
-    if (none) {
-        none.hidden = country === '' || rows.length === 0 || visible > 0;
-    }
-}
-
 async function toggleTrending(button) {
     if (button.hasAttribute('data-loading') || button.getAttribute('aria-pressed') === 'true') {
         return;
@@ -74,14 +54,10 @@ async function toggleTrending(button) {
 
 export default function initOpportunities(page) {
     const card = page.querySelector('#opportunities')?.closest('[data-datatable-card]');
-    const select = page.querySelector('[data-opportunities-country] select, select[data-opportunities-country]');
 
     card?.addEventListener('datatable:drawn', () => {
         syncStudio(card);
-        applyCountry(page);
     });
-
-    select?.addEventListener('change', () => applyCountry(page));
 
     page.addEventListener('click', (event) => {
         const trending = event.target.closest('[data-trending]');
