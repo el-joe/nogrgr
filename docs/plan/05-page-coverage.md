@@ -480,7 +480,10 @@
 | SF-SQF-003a | ↳ Souqify Tech hero with 1 / 2 / 3 banners | `store.home` | home.hero + home.side | tenant.home (souqify hero tech) | 1:82290, m 1:78652; 285:23975 / 285:24066 (Market split) | P7 | done (#163) |
 | SF-SQF-003b | ↳ Souqify Tech Recommended For You: loading / error / empty / end | `store.home` | home.tab | tenant.home.tab | 1:82730, m 1:78915 | P7 | done (#163) |
 | SF-SQF-003c | ↳ Souqify Tech phone category tabs | `store.home` | category menu | tenant.home (souqify header) | m 1:78634 | P7 | done (#163) |
-| SF-SQF-004 | Home — Souqify v4 (Theme #3) | `store.home` | | tenant.home (souqify home-v4) | 1:82796, m 1:78957 | P7 | done |
+| SF-SQF-004 | Home — Souqify v4 (Theme #3) | `store.home` | | tenant.home (souqify home-v4) | 1:82796, m 1:78957 | P7 | done — Souqify Home Figma pass (#167): Figma sections only, in order; full-bleed hero swiper, one banner per slide on desktop and phone (white art, copy at the start, blurred backdrop); phone greeting head; Figma feature icons; arch categories; baked ring flash band + card fan; mesh-gradient New In; one-row wide Trending; arch shop tiles; nebula Best Seller spotlight with dots; Recommended For You (scroll-paged, skeleton, retry, empty / end); Figma footer layout |
+| SF-SQF-004a | ↳ Souqify Home hero swiper (every home.hero + home.side banner a full-width slide) | `store.home` | home.hero + home.side | tenant.home (souqify hero home) | 1:82798, m 1:78997 | P7 | done (#167) |
+| SF-SQF-004b | ↳ Souqify Home Recommended For You: loading / error / empty / end | `store.home` | home.tab | tenant.home.tab | 1:83096, m 1:79236 | P7 | done (#167) |
+| SF-SQF-004c | ↳ Souqify Home phone greeting head (account, delivery place → preferences, cart) | `store.home` | preferences | tenant.home (souqify header) | m 1:78958 | P7 | done (#167) |
 | SF-SQF-005 | Home — Souqify v5 (Theme #4) | `store.home` | | tenant.home (souqify home-v5) | 1:83157, m 1:79266 | P7 | done |
 | SF-SQF-006 | Home — Souqify v6 (Theme #5) | `store.home` | | tenant.home (souqify home-v6) | 1:83936, m 1:79691 | P7 | done |
 | SF-SQF-007 | Home — Souqify alternate | — | — | — (Figma) | 1:73212 | — | post-launch (01-modules §D: seasonal skin, not part of the 13) |

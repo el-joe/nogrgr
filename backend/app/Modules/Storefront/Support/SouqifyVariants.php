@@ -14,7 +14,7 @@ namespace App\Modules\Storefront\Support;
  *
  * Section types: hero (deck = slider + two side banners | fresh = v2 full-bleed static split of
  * one, two or three banners | tech = v3 the same split, dimmed photo, centred copy | home = v4
- * the same split on white, copy at the start | split =
+ * a full-width swiper of every hero + side banner, copy at the start | split =
  * full-width banner with the copy at the start | center = dark banner, centred copy), features
  * (icons | marquee | fresh / tech / home = marquee with the Figma icons),
  * categories (squares | arch | pinwheel | dots | outline), flash (deck | rail | stack | fan |
@@ -27,9 +27,9 @@ namespace App\Modules\Storefront\Support;
  * flash, New In, Trending Now, Shop by Category, Best Seller, Recommended For You (#157).
  * v3 (Souqify Tech) likewise: hero, features, categories, flash, New In, Trending Now, Shop by
  * Category, Best Seller, Recommended For You (#163).
- * v4 (Souqify Home) likewise: hero (home = the same split, white art, copy at the start),
+ * v4 (Souqify Home) likewise: hero (home = one full-width banner per slide, desktop and phone),
  * features (home), categories (arch), flash (fan), New In, Trending Now, Shop by Category (arch),
- * Best Seller (spotlight), Recommended For You (#166).
+ * Best Seller (spotlight), Recommended For You (#167).
  */
 final class SouqifyVariants
 {

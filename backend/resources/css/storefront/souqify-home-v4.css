@@ -1,6 +1,6 @@
 /*
  * Souqify Home (souqify-4) home, Figma "Souqify Variants" Theme #3 1:82796 / m 1:78957
- * (decision #166). Only the v4 home, its phone header and footer: every rule is scoped to
+ * (decision #167). Only the v4 home, its phone header and footer: every rule is scoped to
  * [data-theme-variant='4'] (and .sq-home for the sections), so Souqify Market (v1), Fresh (v2),
  * Tech (v3) and v5 / v6 keep their own look. Sizes are the Figma frame values; images are whole
  * (100% x 100%, object-fit: contain), product photo boxes square. The band fills (flat green +
@@ -280,7 +280,7 @@
         margin-top: 48px;
     }
 
-    /* ---------- Hero 1:82798: full bleed, 629 tall; 1 / 2 / 3 banners ---------- */
+    /* ---------- Hero 1:82798: full bleed, 629 tall; one banner per slide (desktop and phone) ---------- */
     [data-theme-variant='4'] .sq-hero-home {
         padding-top: 0;
     }
@@ -288,12 +288,6 @@
     [data-theme-variant='4'] .sq-hero-home .sq-hwrap {
         max-width: none;
         padding-inline: 0;
-    }
-
-    [data-theme-variant='4'] .sq-hero-home .sq-hgrid {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: 8px;
     }
 
     [data-theme-variant='4'] .sq-hero-home .sq-hero-swiper,
@@ -306,17 +300,8 @@
         background: #fff;
     }
 
-    [data-theme-variant='4'] .sq-hero-home .sq-hside {
-        gap: 8px;
-    }
-
-    [data-theme-variant='4'] .sq-hero-home .sq-hside .sq-banner-side {
-        border-radius: 0;
-    }
-
     /* Every hero tile shows its photo whole over a blurred copy of it, never flat bands. */
-    [data-theme-variant='4'] .sq-hero-home .sq-hero-slide .sq-banner-backdrop,
-    [data-theme-variant='4'] .sq-hero-home .sq-hside .sq-banner-backdrop {
+    [data-theme-variant='4'] .sq-hero-home .sq-hero-slide .sq-banner-backdrop {
         position: absolute;
         inset: -24px;
         display: block;
@@ -326,8 +311,7 @@
         filter: blur(24px) brightness(0.92);
     }
 
-    [data-theme-variant='4'] .sq-home .sq-hero-home .sq-hero-slide .sq-fill,
-    [data-theme-variant='4'] .sq-hero-home .sq-hside .sq-banner-side:has(.sq-banner-backdrop) .sq-fill {
+    [data-theme-variant='4'] .sq-home .sq-hero-home .sq-hero-slide .sq-fill {
         background: transparent;
     }
 
@@ -335,44 +319,23 @@
         position: relative;
     }
 
-    @media (min-width: 1024px) {
-        [data-theme-variant='4'] .sq-hero-home .sq-hgrid-side {
-            grid-template-columns: minmax(0, 813fr) minmax(0, 466fr);
-        }
-
-        [data-theme-variant='4'] .sq-hero-home .sq-hside {
-            grid-auto-rows: minmax(0, 1fr);
-            height: 629px;
-        }
-
-        [data-theme-variant='4'] .sq-hero-home .sq-hside .sq-banner-side {
-            height: 100%;
-        }
-
-        /* The static split: the swiper is switched off from lg (souqify/home.js). */
-        [data-theme-variant='4'] .sq-hero-home .sq-hero-swiper {
-            cursor: auto !important;
-        }
-
-        [data-theme-variant='4'] .sq-hero-home .sq-hero-swiper .swiper-wrapper {
-            transform: none !important;
-        }
-
-        [data-theme-variant='4'] .sq-hero-home .sq-hero-swiper .swiper-slide {
-            width: 100% !important;
-            margin: 0 !important;
-        }
-
-        [data-theme-variant='4'] .sq-hero-home .sq-hero-swiper .swiper-slide:not(:first-child),
-        [data-theme-variant='4'] .sq-hero-home .sq-hero-dots,
-        [data-theme-variant='4'] .sq-hero-home [data-hero-progress] {
-            display: none !important;
-        }
-    }
-
     [data-theme-variant='4'] .sq-hero-home .sq-hero-copy {
         gap: 38px;
         padding: 24px 56px;
+    }
+
+    /* The art is often white: grey idle dots and a green active pill stay visible on it. */
+    [data-theme-variant='4'] .sq-hero-home .sq-hero-dots .swiper-pagination-bullet {
+        background: #9a9a9a;
+        opacity: 1;
+    }
+
+    [data-theme-variant='4'] .sq-hero-home .sq-hero-dots .swiper-pagination-bullet-active {
+        background: #5a9b00;
+    }
+
+    [data-theme-variant='4'] .sq-hero-home [data-hero-progress] {
+        background: #5a9b00;
     }
 
     /* Arabic: the copy keeps the art's free (physical left) side instead of covering the photo. */
@@ -422,20 +385,6 @@
         box-shadow: 0 12px 28px rgb(90 155 0 / 0.38);
     }
 
-    @media (min-width: 1024px) {
-        [data-theme-variant='4'] .sq-hero-home .sq-hgrid-side .sq-hero-title {
-            max-width: 54%;
-            font-size: 64px;
-            letter-spacing: 1.8px;
-        }
-
-        [data-theme-variant='4'] .sq-hero-home .sq-hgrid-side .sq-hero-cta {
-            width: 300px;
-            height: 64px;
-            font-size: 24px;
-        }
-    }
-
     @media (min-width: 1024px) and (max-width: 1279px) {
         [data-theme-variant='4'] .sq-hero-home .sq-hero-title {
             font-size: 80px;
@@ -443,10 +392,6 @@
     }
 
     @media (max-width: 1023px) {
-        [data-theme-variant='4'] .sq-hero-home .sq-hside {
-            display: none;
-        }
-
         [data-theme-variant='4'] .sq-hero-home .sq-hero-slide {
             height: 360px;
         }

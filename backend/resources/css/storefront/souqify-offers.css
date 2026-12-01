@@ -233,7 +233,7 @@
         text-decoration: underline;
     }
 
-    /* Product photos: square box, the photo 100% x 100% and whole (contain), never cropped (#144, #166). */
+    /* Product photos: square box, the photo 100% x 100% and whole (contain), never cropped (#144, #167). */
     .sqo .sq-pc-media > img {
         width: 100%;
         height: 100%;

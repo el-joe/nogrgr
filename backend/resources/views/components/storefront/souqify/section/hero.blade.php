@@ -14,10 +14,11 @@
               phone 185), one / two / three banners as above; the photo under a 67% black scrim,
               the copy centred (first word in the accent, big accent pill). Below lg a swiper of
               every home.hero banner.
-      home    v4 (Souqify Home 1:82798 / m 1:78997): the same static split at full bleed (629 tall;
-              phone 220 under the overlapping search pill), the art on white, copy at the start
-              (first word in the accent, big accent pill); every tile shows its photo whole over a
-              blurred copy of it. Below lg a swiper of every home.hero banner.
+      home    v4 (Souqify Home 1:82798 / m 1:78997): one full-width banner per slide, desktop and
+              phone (client): every home.hero banner, then the home.side banners, in one swiper
+              (slide + swipe / mouse drag, autoplay, dots + pause; no split). 629 tall (phone 220
+              under the overlapping search pill), each photo whole over a blurred copy of it,
+              copy at the start (first word in the accent, big accent pill).
       split   v5 / v6: full-width banner, copy at the start — the title's first word in
               the variant accent, big pill "Shop Now".
       center  full-width dark banner, centred copy (page-builder option).
@@ -29,9 +30,13 @@
 @if ($banners !== [])
     @php
         $banners = array_values($banners);
+        /* Home (v4): the side banners are further slides of the one full-width swiper. */
+        if ($style === 'home') {
+            $banners = [...$banners, ...array_values($side)];
+        }
         $many = count($banners) > 1;
         /* Market (deck), Fresh and Tech share the static split from lg and the phone swiper. */
-        $deck = in_array($style, ['deck', 'fresh', 'tech', 'home'], true);
+        $deck = in_array($style, ['deck', 'fresh', 'tech'], true);
         /* Tech / Home: the free space around a contained photo is a soft blur of it (QA-SQT-001). */
         $backdrop = in_array($style, ['tech', 'home'], true);
         $side = $deck ? array_slice(array_values($side), 0, 2) : [];
@@ -39,9 +44,11 @@
         $fill = $deck ? array_slice($banners, 1, 2 - count($side)) : [];
         $tiles = [...$side, ...$fill];
         /* v1: sliding hero (swipe); other styles cross-fade. Banners always show whole. */
-        $config = $deck
-            ? ['delay' => 6000, 'effect' => 'slide', 'swiper' => ['slidesPerView' => 1, 'spaceBetween' => 16, 'loop' => false, 'rewind' => true]]
-            : ['delay' => 6000];
+        $config = match (true) {
+            $deck => ['delay' => 6000, 'effect' => 'slide', 'swiper' => ['slidesPerView' => 1, 'spaceBetween' => 16, 'loop' => false, 'rewind' => true]],
+            $style === 'home' => ['delay' => 6000, 'effect' => 'slide', 'swiper' => ['slidesPerView' => 1, 'spaceBetween' => 0, 'loop' => false, 'rewind' => true]],
+            default => ['delay' => 6000],
+        };
     @endphp
     <section @class(['sq-hero', 'sq-hero-'.$style]) @if (! $deck) aria-roledescription="carousel" @endif aria-label="{{ __st('catalog.home.hero_label') }}">
         <div @class(['sq-hwrap sq-hgrid' => $deck, 'sq-hgrid-side' => $tiles !== []])>
