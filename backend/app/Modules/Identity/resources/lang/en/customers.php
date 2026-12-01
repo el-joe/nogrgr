@@ -32,6 +32,9 @@ return [
     'load_error' => 'This form could not be loaded.',
     'retry' => 'Retry',
     'empty_title' => 'No customers yet',
+    'list' => 'Customer List',
+    'list_count' => ':count customers matched the current CRM filters.',
+    'kpi_label' => 'Customer summary',
     'empty_description' => 'Customers appear here when they register on your store, check out, or when you add them.',
     'kpi' => [
         'customers' => 'Customers',

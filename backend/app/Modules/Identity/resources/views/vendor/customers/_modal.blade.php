@@ -1,5 +1,5 @@
 {{-- Remote modal shell of the customers pages: skeleton, error with retry, fetched form, Cancel / Save. --}}
-<x-ui::modal :id="$id" :title="$title">
+<x-ui::modal :id="$id" :title="$title" size="xl">
     <div data-remote-loading class="grid gap-4" aria-busy="true">
         <x-ui::skeleton shape="rect" class="h-10 w-full" />
         <x-ui::skeleton shape="rect" class="h-10 w-full" />

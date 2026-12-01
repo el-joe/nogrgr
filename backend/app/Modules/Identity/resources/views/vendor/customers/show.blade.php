@@ -1,7 +1,7 @@
 {{--
     Vendor › Customers › detail (VEN-025b, Figma Vendor Panel 84:105854): name + status,
-    Deactivate / Activate and Edit (VEN-025a modal), KPI cards (orders, spent, returns,
-    last order), orders & payments (server-side table), profile (e-mail, phone, language,
+    Deactivate / Activate and Edit (VEN-025a large modal), vendor KPI cards (orders, spent,
+    returns, last order), orders & payments (server-side table), profile (e-mail, phone, language,
     newsletter) and addresses (add / edit modal VEN-025c, make default, delete).
 --}}
 @php
@@ -9,7 +9,7 @@
     $languages = \App\Shared\Support\Locale::enabled();
 @endphp
 <x-vendor::layout :title="$customer->name" page="vendor-customers">
-    <div class="grid gap-6">
+    <div class="vnd-sales vnd-sales-detail grid gap-6">
         <x-ui::page-header :title="$customer->name" :breadcrumbs="[__('identity::customers.title') => vendor_route('sales.customers.index'), $customer->name => null]">
             <x-slot:status>
                 @include('identity::vendor.customers._status', ['customer' => $customer])
@@ -39,18 +39,19 @@
             @endif
         </x-ui::page-header>
 
-        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <x-ui::kpi-card :label="__('identity::customers.detail.orders')" :value="number_format($summary['orders'])" icon="cart" :comparison="__('identity::customers.detail.orders_hint')" />
-            <x-ui::kpi-card :label="__('identity::customers.detail.spent')" :value="$summary['spent']->format()" icon="wallet" :comparison="__('identity::customers.detail.spent_hint')" />
-            <x-ui::kpi-card :label="__('identity::customers.detail.returns')" :value="number_format($summary['returns'])" icon="return" :comparison="__('identity::customers.detail.returns_hint')" />
-            <x-ui::kpi-card :label="__('identity::customers.detail.last_order')" :value="$summary['last_order_at']?->translatedFormat('d M') ?? '—'" icon="clock" :comparison="$summary['last_order_at'] ? __('identity::customers.detail.last_order_hint') : __('identity::customers.detail.no_orders')" />
-        </div>
+        <x-vendor::stat-cards :label="__('identity::customers.kpi_label')" :items="[
+            ['key' => 'orders', 'label' => __('identity::customers.detail.orders'), 'value' => \Illuminate\Support\Number::format($summary['orders'], locale: \App\Shared\Support\Locale::numberLocale()), 'note' => __('identity::customers.detail.orders_hint'), 'art' => 'kpi-orders.gif', 'size' => 72],
+            ['key' => 'spent', 'label' => __('identity::customers.detail.spent'), 'value' => $summary['spent']->format(), 'note' => __('identity::customers.detail.spent_hint'), 'art' => 'kpi-collected.gif', 'size' => 42],
+            ['key' => 'returns', 'label' => __('identity::customers.detail.returns'), 'value' => \Illuminate\Support\Number::format($summary['returns'], locale: \App\Shared\Support\Locale::numberLocale()), 'note' => __('identity::customers.detail.returns_hint'), 'icon' => 'return'],
+            ['key' => 'last_order', 'label' => __('identity::customers.detail.last_order'), 'value' => $summary['last_order_at']?->translatedFormat('d M') ?? '—', 'note' => $summary['last_order_at'] ? __('identity::customers.detail.last_order_hint') : __('identity::customers.detail.no_orders'), 'art' => 'kpi-outstanding.gif', 'size' => 72],
+        ]" />
 
         <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
             <div class="grid min-w-0 content-start gap-3">
-                <h2 class="text-base font-semibold text-ink">{{ __('identity::customers.detail.orders_payments') }}</h2>
+                <h2 class="vnd-section-title">{{ __('identity::customers.detail.orders_payments') }}</h2>
                 <x-ui::datatable
                     id="vendor-customer-orders"
+                    class="vnd-queue"
                     :url="vendor_route('sales.customers.orders', ['customer' => $customer->id])"
                     :columns="[
                         ['data' => 'order', 'title' => __('identity::customers.detail.order')],

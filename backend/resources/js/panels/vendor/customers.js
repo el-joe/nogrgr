@@ -1,12 +1,14 @@
 /**
  * Vendor customers / newsletter pages (VEN-025…026): remote-modal forms get their
  * intl-tel-input phones once loaded, and the address modal (VEN-025c) reloads the
- * city options (Select2, remote) whenever the country changes.
+ * city options (Select2, remote) whenever the country changes. The list uses the shared
+ * queue head (live matched count, filtered report, KPI drag row).
  */
 import { initPhoneInputs } from '../../core/phone';
 import { $ } from '../../core/select2-lib.js';
 import { bindRemoteModals } from '../remote-modal.js';
 import { initSelect2 } from '../select2';
+import { initQueue } from './queue.js';
 
 function wirePhones() {
     document.querySelectorAll('[data-remote-body]').forEach((body) => {
@@ -54,6 +56,7 @@ function onCountryChange(event) {
 
 export default function init(root) {
     bindRemoteModals(root ?? document);
+    initQueue(root ?? document);
     wirePhones();
     document.addEventListener('change', onCountryChange);
 }
