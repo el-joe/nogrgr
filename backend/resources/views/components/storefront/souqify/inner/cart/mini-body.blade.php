@@ -49,7 +49,7 @@
                             @endif
                         </a>
                         <div class="grid min-w-0 flex-1 gap-0.5">
-                            <p class="truncate text-sm text-sq-ink">{{ $line['name'] }}</p>
+                            <p class="truncate text-sm text-sq-ink" dir="auto">{{ $line['name'] }}</p>
                             <p class="truncate text-xs text-sf-muted">{{ collect([$line['variant'], __st('cart.qty', ['qty' => $line['quantity']])])->filter()->implode(' · ') }}</p>
                             @if ($line['issue'] !== null)
                                 <p class="text-xs text-sf-danger">{{ $line['message'] }}</p>

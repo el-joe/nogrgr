@@ -2033,7 +2033,7 @@
     .sqk-band { display: none; padding-block: 16px 20px; overflow: hidden; background: var(--sq-orange, #ff570f); }
     .sqk:has([data-cart-body][data-free-open]) .sqk-band { display: block; }
     .sqk-band > .sq-wrap { position: relative; }
-    .sqk-band h2 { margin-bottom: 14px; color: #fff; font-size: 14px; font-weight: 500; }
+    .sqk-band h2 { margin-bottom: 14px; padding-inline-end: 84px; color: #fff; font-size: 14px; font-weight: 500; }
     .sqk-band h2 span { color: #001537; }
     .sqk-band-off { position: absolute; inset-inline-end: 0; top: -8px; color: transparent; font-size: 48px; line-height: 1; -webkit-text-stroke: 1.5px #fff; pointer-events: none; user-select: none; }
     .sqk-band-slide { width: 150px !important; height: auto !important; }

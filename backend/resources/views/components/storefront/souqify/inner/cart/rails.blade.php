@@ -25,7 +25,7 @@
         <div class="sq-wrap">
             <h2 id="sqk-band-title" data-reveal="fade-up">{!! __st('souqify_pages.cart.band_title', ['highlight' => '<span>'.e(__st('souqify_pages.cart.band_highlight')).'</span>']) !!}</h2>
             @if ($off > 0)
-                <p class="sqk-band-off" aria-hidden="true" dir="ltr">{{ $off }}%</p>
+                <p class="sqk-band-off" aria-hidden="true"><bdi dir="ltr">{{ $off }}%</bdi></p>
             @endif
             <div class="swiper sqk-band-rail" data-rail='{"spaceBetween":12,"breakpoints":{"1024":{"spaceBetween":24}}}' data-reveal="fade-up">
                 <ul class="swiper-wrapper" role="list">
