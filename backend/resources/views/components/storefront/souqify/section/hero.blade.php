@@ -14,7 +14,11 @@
               phone 185), one / two / three banners as above; the photo under a 67% black scrim,
               the copy centred (first word in the accent, big accent pill). Below lg a swiper of
               every home.hero banner.
-      split   v4 / v5 / v6: full-width banner, copy at the start — the title's first word in
+      home    v4 (Souqify Home 1:82798 / m 1:78997): the same static split at full bleed (629 tall;
+              phone 220 under the overlapping search pill), the art on white, copy at the start
+              (first word in the accent, big accent pill); every tile shows its photo whole over a
+              blurred copy of it. Below lg a swiper of every home.hero banner.
+      split   v5 / v6: full-width banner, copy at the start — the title's first word in
               the variant accent, big pill "Shop Now".
       center  full-width dark banner, centred copy (page-builder option).
     Photos fill their box (object-fit: fill, whole banner, #146). Swiper hero: autoplay + progress
@@ -27,7 +31,9 @@
         $banners = array_values($banners);
         $many = count($banners) > 1;
         /* Market (deck), Fresh and Tech share the static split from lg and the phone swiper. */
-        $deck = in_array($style, ['deck', 'fresh', 'tech'], true);
+        $deck = in_array($style, ['deck', 'fresh', 'tech', 'home'], true);
+        /* Tech / Home: the free space around a contained photo is a soft blur of it (QA-SQT-001). */
+        $backdrop = in_array($style, ['tech', 'home'], true);
         $side = $deck ? array_slice(array_values($side), 0, 2) : [];
         /* Desktop only: hero banners 2 and 3 take the side slots home.side leaves free. */
         $fill = $deck ? array_slice($banners, 1, 2 - count($side)) : [];
@@ -51,16 +57,15 @@
                             @endphp
                             <div class="swiper-slide" @if (! $deck) role="group" aria-roledescription="slide" aria-label="{{ $index + 1 }} / {{ count($banners) }}" @endif>
                                 <{{ $tag }} @if ($banner->url) href="{{ $banner->url }}" @endif class="sq-hero-slide">
-                                    @if ($style === 'tech')
-                                        {{-- Tech (v3): the free space around the contained photo is a soft blur of it (QA-SQT-001). --}}
+                                    @if ($backdrop)
                                         <picture aria-hidden="true">
                                             @if ($banner->mobileImageUrl)<source media="(max-width: 767px)" srcset="{{ $banner->mobileImageUrl }}">@endif
-                                            <img src="{{ $banner->imageUrl }}" alt="" width="1440" height="581" class="sq-banner-backdrop" loading="lazy" decoding="async">
+                                            <img src="{{ $banner->imageUrl }}" alt="" width="1440" height="{{ $style === 'home' ? 629 : 581 }}" class="sq-banner-backdrop" loading="lazy" decoding="async">
                                         </picture>
                                     @endif
                                     <picture class="block size-full">
                                         @if ($banner->mobileImageUrl)<source media="(max-width: 767px)" srcset="{{ $banner->mobileImageUrl }}">@endif
-                                        <img src="{{ $banner->imageUrl }}" alt="{{ $banner->alt ?? $banner->title ?? '' }}" width="{{ $banner->width ?? ($style === 'deck' ? 813 : 1440) }}" height="{{ $banner->height ?? (['fresh' => 623, 'tech' => 581][$style] ?? 600) }}" class="sq-fill" @if ($index === 0) fetchpriority="high" loading="eager" @else loading="lazy" @endif decoding="async">
+                                        <img src="{{ $banner->imageUrl }}" alt="{{ $banner->alt ?? $banner->title ?? '' }}" width="{{ $banner->width ?? ($style === 'deck' ? 813 : 1440) }}" height="{{ $banner->height ?? (['fresh' => 623, 'tech' => 581, 'home' => 629][$style] ?? 600) }}" class="sq-fill" @if ($index === 0) fetchpriority="high" loading="eager" @else loading="lazy" @endif decoding="async">
                                     </picture>
                                     @if ($banner->title || $banner->ctaLabel)
                                         <span class="sq-hero-copy">
@@ -90,7 +95,7 @@
             @if ($tiles !== [])
                 <div @class(['sq-hside', 'sq-hside-'.count($tiles), 'sq-hside-row' => count($side) === 2, 'max-lg:hidden' => $side === []]) data-reveal-stagger>
                     @foreach ($tiles as $index => $banner)
-                        <x-sf::souqify.banner :banner="$banner" size="side" :tall="count($tiles) === 1" :backdrop="$style === 'tech'" data-reveal="slide-start" @class(['max-lg:hidden' => $index >= count($side)]) />
+                        <x-sf::souqify.banner :banner="$banner" size="side" :tall="count($tiles) === 1" :backdrop="$backdrop" data-reveal="slide-start" @class(['max-lg:hidden' => $index >= count($side)]) />
                     @endforeach
                 </div>
             @endif

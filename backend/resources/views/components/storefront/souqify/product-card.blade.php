@@ -27,8 +27,8 @@
     $endsAt = $card->flash['ends_at'] ?? null;
     /* "Delivered by …" strip of the v1 Deal Card (1:80154); resolved once per page. */
     $themeVariant = app(\App\Modules\Storefront\Services\StorefrontContext::class)->theme()->variant;
-    /* Souqify Fresh / Tech wide card (1:81755 / 1:82459): a summary line under the name and "Delivered by …". */
-    $freshWide = $variant === 'wide' && in_array($themeVariant, [2, 3], true);
+    /* Souqify Fresh / Tech / Home wide card (1:81755 / 1:82459 / 1:82985): a summary line under the name and "Delivered by …". */
+    $freshWide = $variant === 'wide' && in_array($themeVariant, [2, 3, 4], true);
     $delivery = ($variant === 'card' && $themeVariant <= 1) || $freshWide
         ? once(static fn (): ?string => app(\App\Modules\Storefront\Services\Catalog\HomeService::class)->deliveryBy())
         : null;

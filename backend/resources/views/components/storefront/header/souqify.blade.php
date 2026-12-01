@@ -21,6 +21,8 @@
     $fresh = $context->theme()->variant === 2;
     /* Souqify Tech phone head (m 1:78600): patterned teal band, store name + round cart, then the category tabs (1:78634). */
     $tech = $context->theme()->variant === 3;
+    /* Souqify Home phone head (m 1:78958): avatar, greeting + delivery place (preferences), round accent cart; the search pill overlaps the hero. */
+    $greet = $context->theme()->variant === 4;
 @endphp
 <header data-sticky-header class="sq-header sticky top-0 z-40 bg-white max-lg:static">
     <div class="hidden lg:block">
@@ -92,6 +94,24 @@
     <div class="lg:hidden">
         @if ($mobileTitle)
             <x-sf::mobile-bar :title="$mobileTitle" :back="$back" />
+        @elseif ($home && $greet)
+            <div class="sq-mobile-head sq-mobile-head-home px-4 pb-3 pt-4">
+                <div class="mb-3 flex items-center gap-[7px]">
+                    @if ($account)
+                        <a href="{{ $account }}" class="sq-mhead-avatar mo-press" aria-label="{{ __st('shell.account') }}"><x-ui::icon name="user" :size="22" /></a>
+                    @else
+                        <span class="sq-mhead-avatar" aria-hidden="true"><x-ui::icon name="user" :size="22" /></span>
+                    @endif
+                    <div class="grid min-w-0 flex-1 gap-[3px]">
+                        <p class="sq-mhead-hi truncate">{{ $customer ? __st('elora.mobile.hi', ['name' => \Illuminate\Support\Str::of((string) $customer->name)->before(' ')]) : __st('shell.welcome') }} <span aria-hidden="true">&#128075;</span></p>
+                        <button type="button" data-sheet-open="sf-preferences" class="sq-mhead-place" aria-haspopup="dialog">
+                            <span class="truncate">{{ $country?->name ? __st('elora.mobile.deliver_to', ['place' => $country->name]) : __st('shell.preferences.title') }}</span><span class="sq-ico sq-ico-v4-chevron" aria-hidden="true"></span>
+                        </button>
+                    </div>
+                    <x-sf::header.cart compact class="sq-mhead-cart ms-auto size-10 justify-center !gap-0 rounded-full" />
+                </div>
+                <x-sf::header.search variant="souqify-mobile" />
+            </div>
         @elseif ($home)
             <div @class(['sq-mobile-head px-4 pb-5 pt-4', 'sq-mobile-head-fresh' => $fresh, 'sq-mobile-head-tech' => $tech])>
                 <div class="mb-4 flex items-center gap-3 text-white">
