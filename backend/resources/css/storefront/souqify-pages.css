@@ -2525,3 +2525,23 @@
         transition: none;
     }
 }
+
+/* ---------- Phone category drawer (x-sf::souqify.menu-drawer); unlayered to beat the sheet rules. ---------- */
+.mo-sheet[data-sheet-mode='side']:has(.sq-mdrawer) { align-items: stretch; justify-content: flex-start; padding: 0; }
+.mo-sheet[data-sheet-mode='side'] .mo-sheet-panel.sq-mdrawer { display: flex; width: min(88vw, 360px); height: 100%; max-height: 100dvh; flex-direction: column; padding: 0; overflow: hidden; border-radius: 0; background: #fff; opacity: 1; transform: translateX(-100%); transition: transform var(--motion-slow) cubic-bezier(0.32, 0.72, 0, 1); }
+[dir='rtl'] .mo-sheet[data-sheet-mode='side'] .mo-sheet-panel.sq-mdrawer { transform: translateX(100%); }
+.mo-sheet[data-sheet-mode='side'][data-open] .mo-sheet-panel.sq-mdrawer,
+[dir='rtl'] .mo-sheet[data-sheet-mode='side'][data-open] .mo-sheet-panel.sq-mdrawer { transform: none; }
+.sq-mdrawer-head { display: flex; min-height: 56px; flex: none; align-items: center; justify-content: space-between; gap: 12px; padding-inline: 16px 8px; background: var(--sf-accent); color: #fff; }
+.sq-mdrawer-head h2 { font-size: 18px; font-weight: 600; }
+.sq-mdrawer-close { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 999px; }
+.sq-mdrawer-body { display: flex; min-height: 0; flex: 1; }
+.sq-mdrawer-list { display: grid; width: 46%; flex: none; align-content: start; gap: 2px; overflow-y: auto; padding: 8px; border-inline-end: 1px solid #e5e7eb; }
+.sq-mdrawer-list .sq-mega-tab { min-height: 44px; }
+.sq-mdrawer-panel { display: grid; min-width: 0; flex: 1; align-content: start; overflow-y: auto; padding: 8px 12px; background: #f1f1f1; font-size: 14px; }
+.sq-mdrawer-panel[hidden] { display: none; }
+.sq-mdrawer-panel a { display: flex; min-height: 44px; align-items: center; overflow-wrap: anywhere; }
+.sq-mdrawer-all { display: flex; min-height: 52px; flex: none; align-items: center; justify-content: center; gap: 8px; border-top: 1px solid #e5e7eb; color: var(--sf-accent); font-weight: 500; }
+@media (prefers-reduced-motion: reduce) {
+    .mo-sheet[data-sheet-mode='side'] .mo-sheet-panel.sq-mdrawer { transition: none; }
+}

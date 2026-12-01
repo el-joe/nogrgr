@@ -92,7 +92,7 @@
             <div class="sq-mobile-head px-4 pb-5 pt-4">
                 <div class="mb-4 flex items-center gap-3 text-white">
                     @if (Route::has('storefront.categories.index'))
-                        <a href="{{ route('storefront.categories.index') }}" class="grid size-9 place-items-center" aria-label="{{ __st('shell.nav.categories') }}"><span class="sq-ico sq-ico-h-menu-mobile" aria-hidden="true"></span></a>
+                        <a href="{{ route('storefront.categories.index') }}" data-sheet-open="sq-cat-drawer" aria-haspopup="dialog" class="grid size-9 place-items-center" aria-label="{{ __st('shell.nav.categories') }}"><span class="sq-ico sq-ico-h-menu-mobile" aria-hidden="true"></span></a>
                     @endif
                     <x-sf::logo tone="light" size="md" />
                     <x-sf::header.cart compact tone="light" class="ms-auto grid size-10 place-items-center rounded-full bg-white !text-sf-accent" />
@@ -108,4 +108,7 @@
         @endif
     </div>
 </header>
+@if ($home && ! $mobileTitle)
+    <x-sf::souqify.menu-drawer />
+@endif
 <x-sf::preferences />
