@@ -186,7 +186,7 @@ export function initDataTable(table, options = {}) {
             syncSelection(card);
             showState(card, instance, instance.page.info().recordsDisplay === 0 ? 'empty' : 'ready');
             delete card.dataset.quietReload;
-            card.dispatchEvent(new CustomEvent('datatable:drawn'));
+            card.dispatchEvent(new CustomEvent('datatable:drawn', { detail: instance.page.info() }));
         },
         language: { processing: '', emptyTable: '', zeroRecords: '' },
         ...options,

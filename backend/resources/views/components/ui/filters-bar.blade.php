@@ -3,11 +3,12 @@
     "More filters" (opens a Drawer with the `more` slot) + optional column chooser.
     Active filters show as chips with "Clear all". Everything is synced to the URL.
     chips=false hides the active-filter chips (e.g. a lone period picker).
+    more-icon renders "More filters" as a square primary icon button (vendor queues, Figma 12:15233).
     target = datatable id; reload=true instead reloads the page with the new query
     (pages without a table, e.g. the dashboard date range).
     Quick filter fields need data-filter (+ data-filter-label for the chip).
 --}}
-@props(['target' => '', 'search' => true, 'searchPlaceholder' => null, 'columns' => [], 'reload' => false, 'chips' => true])
+@props(['target' => '', 'search' => true, 'searchPlaceholder' => null, 'columns' => [], 'reload' => false, 'chips' => true, 'moreIcon' => false])
 @php
     $drawerId = ($target ?: 'page').'-filters';
 @endphp
@@ -21,12 +22,16 @@
             </div>
         @endif
         {{ $slot }}
-        @isset($more)
+        @if (isset($more) && $moreIcon)
+            <x-ui::icon-button icon="filter-horizontal" variant="primary" :icon-size="24" :label="__('ui.filters.more')" class="ui-filters-more relative" data-overlay-open="{{ $drawerId }}" aria-haspopup="dialog">
+                <span data-filters-count="{{ $target }}" class="absolute -end-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-inverse px-1.5 text-xs font-semibold text-on-inverse" hidden>0</span>
+            </x-ui::icon-button>
+        @elseif (isset($more))
             <x-ui::button variant="ghost" icon="filter" data-overlay-open="{{ $drawerId }}" aria-haspopup="dialog">
                 {{ __('ui.filters.more') }}
                 <span data-filters-count="{{ $target }}" class="ms-1 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-xs font-semibold text-on-primary" hidden>0</span>
             </x-ui::button>
-        @endisset
+        @endif
         <div class="ms-auto flex items-center gap-2">
             {{ $end ?? '' }}
             @if ($columns)
