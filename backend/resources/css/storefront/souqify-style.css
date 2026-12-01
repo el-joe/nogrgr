@@ -274,6 +274,12 @@
         --sq-pc-price: calc(21.48px * var(--sqt-wr));
     }
 
+    /* Figma texts are "leading normal" (1.26 for Outfit): the rows fit the 156 card like 1:84098. */
+    [data-theme-variant='6'] .sq-home .sq-pc-wide .sq-pc-body,
+    [data-theme-variant='6'] .sq-home .sq-pc-wide .sq-pc-body * {
+        line-height: 1.26;
+    }
+
     [data-theme-variant='6'] .sq-home .sq-pc-wide .sq-pc-name {
         min-width: 0;
         overflow: hidden;
@@ -804,6 +810,13 @@
         white-space: nowrap;
     }
 
+    /* Arabic "Ends in" is longer: it stays within the 59.65 box height when turned. */
+    [dir='rtl'] [data-theme-variant='6'] .sq-sflash-timer .sq-flash-ends {
+        max-height: 62px;
+        font-size: 12.5px;
+        line-height: 1.2;
+    }
+
     [data-theme-variant='6'] .sq-sflash-timer .sq-countdown-round {
         gap: 4.07px;
         direction: ltr;
@@ -1215,8 +1228,9 @@
     }
 
     /* 1:84370: five cards 273 apart, tops 0.5 / 43.16 / 12 / 43.16 / 0 (x k of 1.46875), then again. */
+    /* The row of 1:84370 is 462 tall (the cards 375.67, the lowest 43.16 down). */
     [data-theme-variant='6'] .sq-home .sq-rail-stagger .swiper-wrapper {
-        padding-bottom: calc(43.16px * var(--sqt-k, 1));
+        min-height: 462px;
     }
 
     [data-theme-variant='6'] .sq-home .sq-rail-stagger .swiper-slide {
@@ -1237,9 +1251,10 @@
         padding-top: 12px;
     }
 
+    /* !important: beats the slide grid's h-full / gap utilities (utilities layer). */
     [data-theme-variant='6'] .sq-home .sq-rail-stagger .swiper-slide > .grid,
     [data-theme-variant='6'] .sq-home .sq-rail-stagger-m .swiper-slide > .grid {
-        height: auto;
+        height: auto !important;
     }
 
     [data-theme-variant='6'] .sq-home .sq-rail-stagger .sq-pc,
@@ -1325,7 +1340,7 @@
         }
 
         [data-theme-variant='6'] .sq-home .sq-rail-stagger-m .swiper-slide > .grid {
-            gap: 23px;
+            gap: 23px !important;
         }
     }
 
@@ -1356,6 +1371,13 @@
     @media (min-width: 1152px) and (max-width: 1279.98px) {
         [data-theme-variant='6'] .sq-home .sq-recommended .sq-pc {
             --sqt-k: 1.2;
+        }
+    }
+
+    /* 1280-1439: five columns of 215-246 (Figma 250.6 at 1440). */
+    @media (min-width: 1280px) and (max-width: 1439.98px) {
+        [data-theme-variant='6'] .sq-home .sq-recommended .sq-pc {
+            --sqt-k: 1.34;
         }
     }
 
