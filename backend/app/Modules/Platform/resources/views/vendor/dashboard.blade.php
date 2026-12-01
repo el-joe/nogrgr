@@ -1,40 +1,39 @@
 {{--
-    Vendor dashboard (Tenant Panel Layout, Dashboard 12:11267): welcome header (Customize
-    store / View store), the store hero with "Store power" = setup progress and the
-    readiness chips around the ring, the setup progress widget (VEN-008) and store status
-    card, then the permission-aware widgets (VendorDashboardWidgetService): pay the
-    platform (009a), opportunities + flash-sale modal (009c), new-in products (009d), AI ads
-    "Successful advertisements" + AI Advertising Studio (009e / 010c), "Your store's
-    performance" KPIs / period / charts / latest orders (009, analytics.view), live
-    store preview by country (009f) and the partner banner (009b).
+    Vendor dashboard (Tenant Panel Layout, Dashboard 12:11267 / mobile 12:18171): welcome
+    header (Customize store / View store; on phones the title sits in the black header and
+    the hero continues it), the store hero — "Your store is full of products" copy with the
+    active product count (StoreHealthData) and the "Store Power" ring (setup progress %)
+    with the Domain · Payment · Inventory · Profit chips, plus "Complete your store now"
+    (12:40689) while setup is below 100 % — the setup progress widget (VEN-008, hideable,
+    decision #159), then the permission-aware widgets: "Your store's performance" (009,
+    analytics.view), pay the platform (009a), opportunities (009c), new-in (009d), AI ads
+    (009e), Build your brand, live store preview (009f), Order a product and the partner
+    banner (009b). Rails swipe (Swiper: touch + mouse drag).
 --}}
-@use('App\Modules\Platform\Enums\SetupStep')
 @php
     /** @var \App\Modules\Platform\DTOs\SetupProgressData $progress */
-    $steps = collect($progress->steps)->keyBy(fn ($item) => $item->step->value);
+    /** @var \App\Modules\Platform\DTOs\Dashboard\StoreHealthData $health */
     $customizeUrl = \App\Modules\Platform\Services\OnboardingService::accessibleVendorUrl('store.appearance');
+    $categoriesUrl = \App\Modules\Platform\Services\OnboardingService::accessibleVendorUrl('catalog.categories.index');
     $checklistUrl = vendor_route('onboarding', ['tab' => 'checklist']);
-    $chip = function (SetupStep $step) use ($steps): array {
-        $item = $steps[$step->value];
-
-        return [
-            'label' => __('platform::dashboard_vendor.chips.'.$step->value),
-            'state' => $item->state->isComplete() ? __('platform::dashboard_vendor.chip_states.'.$item->state->value) : __('platform::dashboard_vendor.chip_states.open'),
-            'ready' => $item->state->isComplete(),
-        ];
-    };
+    $ready = fn (bool $done): string => __('platform::dashboard_home.hero.states.'.($done ? 'ready' : 'todo'));
     $chips = [
-        'top' => $chip(SetupStep::Domain),
-        'end' => $chip(SetupStep::PaymentReadiness),
-        'start' => $chip(SetupStep::Theme),
-        'bottom' => $chip(SetupStep::Logo),
+        'top' => ['label' => __('platform::dashboard_home.hero.chips.domain'), 'url' => $health->domainUrl, 'state' => $ready($health->domainReady), 'ready' => $health->domainReady],
+        'end' => ['label' => __('platform::dashboard_home.hero.chips.payment'), 'url' => $health->paymentUrl, 'state' => $ready($health->paymentReady), 'ready' => $health->paymentReady],
+        'start' => [
+            'label' => __('platform::dashboard_home.hero.chips.inventory'),
+            'url' => $health->inventoryUrl,
+            'state' => $health->inventoryHealthy() ? __('platform::dashboard_home.hero.states.healthy') : __('platform::dashboard_home.hero.states.low', ['count' => \Illuminate\Support\Number::format($health->lowStock, locale: \App\Shared\Support\Locale::numberLocale())]),
+            'ready' => $health->inventoryHealthy(),
+        ],
+        'bottom' => ['label' => __('platform::dashboard_home.hero.chips.profit'), 'url' => null, 'state' => $health->profit ?? '—', 'ready' => true, 'ltr' => true],
     ];
-    $highlights = collect($progress->steps)->filter(fn ($item) => $item->state->isComplete())->take(3);
     $radius = 62;
     $circumference = round(2 * M_PI * $radius, 2);
+    $power = $health->storePower;
 @endphp
-<x-vendor::layout :title="__('platform::panel.dashboard')" page="vendor-dashboard">
-    <header class="flex flex-wrap items-center justify-between gap-4" data-reveal="fade-up">
+<x-vendor::layout :title="__('platform::panel.dashboard')" :heading="__('platform::dashboard_vendor.welcome', ['store' => $tenant->name])" page="vendor-dashboard">
+    <header class="flex flex-wrap items-center justify-between gap-4 max-lg:hidden" data-reveal="fade-up">
         <div class="grid min-w-0 gap-1">
             <h1 class="text-[26px] font-bold leading-[1.5] text-ink sm:text-[32px]">{{ __('platform::dashboard_vendor.welcome', ['store' => $tenant->name]) }}</h1>
             <p class="text-sm text-ink-muted">{{ __('platform::dashboard_vendor.subtitle') }}</p>
@@ -47,83 +46,69 @@
         </div>
     </header>
 
-    <section class="vnd-hero relative isolate overflow-hidden rounded-[24px] p-4 text-[#f5f5f5]" aria-labelledby="hero-title" data-reveal="fade-up">
-        <div class="relative flex min-h-[372px] flex-col items-center justify-end gap-10 px-2 py-6 sm:px-6 lg:flex-row lg:py-0 xl:px-10">
+    <section class="vnd-hero relative isolate overflow-hidden rounded-[24px] p-4 text-[#f5f5f5]" aria-labelledby="hero-title" data-reveal="fade-up" data-dashboard-widget="health">
+        <div class="relative flex min-h-[372px] flex-col-reverse items-center justify-end gap-6 px-0 py-6 sm:px-6 lg:flex-row lg:gap-10 lg:py-0 xl:px-10">
             <div class="flex w-full max-w-[426px] flex-col justify-center gap-[15px]">
-                <h2 id="hero-title" class="text-lg font-bold leading-[1.5] sm:text-xl">{{ $progress->isComplete() ? __('platform::dashboard_vendor.hero.ready_title') : __('platform::dashboard_vendor.hero.setup_title') }}</h2>
-                <p class="text-sm leading-[1.5] text-[#a3a3a3]">{{ $progress->isComplete() ? __('platform::dashboard_vendor.hero.ready_body') : trans_choice('platform::dashboard_vendor.hero.setup_body', $progress->remaining(), ['count' => $progress->remaining()]) }}</p>
-                @if ($highlights->isNotEmpty())
-                    <ul class="flex flex-wrap gap-x-[19px] gap-y-2 text-xs">
-                        @foreach ($highlights as $item)
-                            <li class="flex items-center gap-1"><x-ui::icon name="check-circle" :size="16" class="text-success" />{{ $item->title }}</li>
-                        @endforeach
-                    </ul>
+                <h2 id="hero-title" class="text-lg font-bold leading-[1.5] sm:text-xl">{{ __('platform::dashboard_home.hero.title') }}</h2>
+                <p class="text-sm leading-[1.5] text-[#a3a3a3]">{{ __('platform::dashboard_home.hero.body') }}</p>
+                <ul class="flex flex-wrap gap-x-[19px] gap-y-3 text-xs">
+                    <li class="flex items-center gap-1"><x-ui::icon name="check-circle" :size="16" class="text-success" /><span data-active-products>{{ trans_choice('platform::dashboard_home.hero.active_products', $health->activeProducts, ['count' => \Illuminate\Support\Number::format($health->activeProducts, locale: \App\Shared\Support\Locale::numberLocale())]) }}</span></li>
+                    <li class="flex items-center gap-1"><x-ui::icon name="check-circle" :size="16" class="text-success" />{{ __('platform::dashboard_home.hero.auto_inventory') }}</li>
+                    <li class="flex items-center gap-1"><x-ui::icon name="check-circle" :size="16" class="text-success" />{{ __('platform::dashboard_home.hero.direct_prices') }}</li>
+                </ul>
+                @if ($health->productsUrl || $categoriesUrl)
+                    <div class="mt-2 flex gap-4 sm:gap-6">
+                        @if ($health->productsUrl)
+                            <a href="{{ $health->productsUrl }}" class="vnd-cta vnd-cta-outline min-w-0 flex-1 rounded-[12px] px-3"><x-ui::icon name="eye" :size="24" />{{ __('platform::dashboard_home.hero.view_products') }}</a>
+                        @endif
+                        @if ($categoriesUrl)
+                            <a href="{{ $categoriesUrl }}" class="vnd-cta vnd-cta-primary min-w-0 flex-1 rounded-[12px] px-3">{{ __('platform::dashboard_home.hero.all_categories') }}<x-ui::icon name="arrow-right" :size="22" data-flip /></a>
+                        @endif
+                    </div>
                 @endif
-                <div class="mt-2 flex flex-wrap gap-4 sm:flex-nowrap sm:gap-6">
-                    <a href="{{ $storeUrl }}" target="_blank" rel="noopener" class="vnd-cta vnd-cta-outline flex-1 rounded-[12px]"><x-ui::icon name="eye" :size="24" />{{ __('platform::vendor.view_store') }}</a>
-                    <a href="{{ $checklistUrl }}" class="vnd-cta vnd-cta-primary flex-1 rounded-[12px]">{{ $progress->isComplete() ? __('platform::dashboard_vendor.hero.checklist') : __('platform::onboarding.widget.continue') }}<x-ui::icon name="chevron-right" :size="22" data-flip /></a>
-                </div>
+                @unless ($progress->isComplete())
+                    <a href="{{ $checklistUrl }}" class="vnd-complete-cta self-start" data-complete-store>{{ __('platform::dashboard_home.hero.complete_now') }}<x-ui::icon name="arrow-right" :size="22" data-flip /></a>
+                @endunless
             </div>
 
-            <div class="vnd-power relative my-8 grid size-[232px] shrink-0 place-items-center rounded-full border-2 border-primary lg:my-0" data-power="{{ $progress->percent() }}">
+            <div class="vnd-power relative my-8 grid size-[232px] shrink-0 place-items-center rounded-full border-2 border-primary lg:my-0" data-power="{{ $power }}">
                 <svg class="vnd-power-ring absolute inset-[42px] size-[148px] -rotate-90" viewBox="0 0 148 148" aria-hidden="true">
                     <circle cx="74" cy="74" r="{{ $radius }}" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="3" />
-                    <circle class="vnd-power-arc" cx="74" cy="74" r="{{ $radius }}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="{{ $circumference }}" stroke-dashoffset="{{ round($circumference * (1 - $progress->percent() / 100), 2) }}" />
+                    <circle class="vnd-power-arc" cx="74" cy="74" r="{{ $radius }}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="{{ $circumference }}" stroke-dashoffset="{{ round($circumference * (1 - $power / 100), 2) }}" />
                 </svg>
                 @foreach (['top', 'end', 'bottom', 'start'] as $dot)
                     <span class="vnd-power-dot vnd-power-dot-{{ $dot }}" aria-hidden="true"></span>
                 @endforeach
                 <p class="relative text-center leading-[1.5]">
-                    <span class="block text-[44px] font-bold text-white" dir="ltr">{{ $progress->percent() }}%</span>
+                    <span class="block text-[44px] font-bold text-white" dir="ltr">{{ $power }}%</span>
                     <span class="block text-[13px] text-white">{{ __('platform::dashboard_vendor.hero.power') }}</span>
                 </p>
-                @foreach ($chips as $position => $data)
-                    <span class="vnd-power-chip vnd-power-chip-{{ $position }}">
-                        <span class="block text-center text-[8px] text-white">{{ $data['label'] }}</span>
-                        <span @class(['flex items-center gap-1 whitespace-nowrap text-xs', 'text-success' => $data['ready'], 'text-primary' => ! $data['ready']])><span class="size-[7px] rounded-full bg-current" aria-hidden="true"></span>{{ $data['state'] }}</span>
-                    </span>
+                @foreach ($chips as $position => $chip)
+                    @php($tag = $chip['url'] ? 'a' : 'span')
+                    <{{ $tag }} @if ($chip['url']) href="{{ $chip['url'] }}" @endif class="vnd-power-chip vnd-power-chip-{{ $position }}" data-health-chip="{{ $position }}">
+                        <span class="block text-center text-[8px] text-white">{{ $chip['label'] }}</span>
+                        <span @class(['flex items-center gap-1 whitespace-nowrap text-xs', 'text-success' => $chip['ready'], 'text-primary' => ! $chip['ready']])><span class="size-[7px] shrink-0 rounded-full bg-current" aria-hidden="true"></span><span @if ($chip['ltr'] ?? false) dir="ltr" @endif>{{ $chip['state'] }}</span></span>
+                    </{{ $tag }}>
                 @endforeach
             </div>
         </div>
     </section>
 
+    @if ($showChecklist)
+        <x-vendor::setup-progress :progress="$progress" hideable />
+    @endif
+
     @if ($performance !== null)
         @include('platform::vendor.dashboard._performance')
     @endif
-
-    <div @class(['grid items-start gap-6', 'lg:grid-cols-[350px_minmax(0,1fr)]' => $showChecklist])>
-        @if ($showChecklist)
-            <x-vendor::setup-progress :progress="$progress" hideable />
-        @endif
-
-        <section class="rounded-card border border-line bg-surface p-5 shadow-card" aria-labelledby="store-status-title" data-reveal="fade-up">
-            <h2 id="store-status-title" class="text-base font-semibold text-ink">{{ __('platform::dashboard_vendor.status.title') }}</h2>
-            <dl class="mt-4 grid gap-4 text-sm sm:grid-cols-2">
-                <div class="grid gap-1">
-                    <dt class="text-xs text-ink-muted">{{ __('platform::dashboard_vendor.status.state') }}</dt>
-                    <dd><x-ui::status :status="$tenant->status" /></dd>
-                </div>
-                <div class="grid min-w-0 gap-1">
-                    <dt class="text-xs text-ink-muted">{{ __('platform::dashboard_vendor.status.address') }}</dt>
-                    <dd class="truncate"><a href="{{ $storeUrl }}" target="_blank" rel="noopener" class="font-medium text-ink-brand hover:underline" dir="ltr">{{ $tenant->subdomainHost() }}</a></dd>
-                </div>
-                <div class="grid gap-1">
-                    <dt class="text-xs text-ink-muted">{{ __('platform::dashboard_vendor.status.since') }}</dt>
-                    <dd class="text-ink">{{ $tenant->created_at?->locale(app()->getLocale())->translatedFormat('j M Y') }}</dd>
-                </div>
-                <div class="grid gap-1">
-                    <dt class="text-xs text-ink-muted">{{ __('platform::dashboard_vendor.status.setup') }}</dt>
-                    <dd class="text-ink" dir="ltr">{{ __('platform::onboarding.widget.steps', ['done' => $progress->completed, 'total' => $progress->total]) }}</dd>
-                </div>
-            </dl>
-        </section>
-    </div>
 
     @include('platform::vendor.dashboard._pay-alert', ['owed' => $widgets->owed, 'failed' => $widgets->failed('owed')])
     @include('platform::vendor.dashboard._opportunities')
     @include('platform::vendor.dashboard._new-in')
     @include('ai::vendor.ad-studio.dashboard-widget')
+    @include('platform::vendor.dashboard._brand')
     @include('platform::vendor.dashboard._storefront')
+    @include('platform::vendor.dashboard._order-product')
 
     @include('affiliates::vendor._partner')
 
