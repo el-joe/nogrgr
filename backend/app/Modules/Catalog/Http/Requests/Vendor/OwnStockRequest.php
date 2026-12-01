@@ -2,10 +2,13 @@
 
 namespace App\Modules\Catalog\Http\Requests\Vendor;
 
+use App\Modules\Catalog\DTOs\Vendor\InventoryUpdateData;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Inventory stock edit (VEN-016b): product stock, or stock per variant id.
+ * Inventory row edit (VEN-016b, Figma 12:17880): product stock or stock per variant id,
+ * the low-stock minimum (min_stock, 0 = use the store threshold) and the manage-stock
+ * switch. At least one field is required; missing fields stay unchanged.
  */
 class OwnStockRequest extends FormRequest
 {
@@ -20,9 +23,11 @@ class OwnStockRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'stock' => ['required_without:variants', 'nullable', 'integer', 'min:0', 'max:10000000'],
+            'stock' => ['required_without_all:variants,min_stock,manage_stock', 'nullable', 'integer', 'min:0', 'max:10000000'],
             'variants' => ['nullable', 'array'],
             'variants.*' => ['integer', 'min:0', 'max:10000000'],
+            'min_stock' => ['nullable', 'integer', 'min:0', 'max:10000000'],
+            'manage_stock' => ['nullable', 'boolean'],
         ];
     }
 
@@ -38,5 +43,15 @@ class OwnStockRequest extends FormRequest
         }
 
         return $result;
+    }
+
+    public function toData(): InventoryUpdateData
+    {
+        return new InventoryUpdateData(
+            stock: $this->filled('stock') ? (int) $this->validated('stock') : null,
+            variantStock: $this->variantStock(),
+            minStock: $this->filled('min_stock') ? (int) $this->validated('min_stock') : null,
+            manageStock: $this->has('manage_stock') && $this->input('manage_stock') !== null ? $this->boolean('manage_stock') : null,
+        );
     }
 }
