@@ -1497,3 +1497,91 @@
         }
     }
 }
+
+/*
+ * Account section pages (profile, addresses, notifications, returns, support): the shared
+ * account markup in the Souqify order-page language (1:75734 boxes, 8px corners).
+ */
+@layer utilities {
+    .sqa-account .sf-card {
+        border-color: #d4d4d4;
+        border-radius: 8px;
+    }
+
+    .sqa-account a.sf-card:hover,
+    .sqa-account article.sf-card:hover {
+        border-color: var(--sf-accent);
+    }
+
+    .sqa-account .sf-btn {
+        border-radius: 8px;
+    }
+
+    .sqa-account .sf-pill-tab {
+        border-color: transparent;
+        border-radius: 999px;
+        background: #fff;
+        color: #808080;
+    }
+
+    .sqa-account .sf-pill-tab[aria-selected='true'],
+    .sqa-account .sf-pill-tab[aria-current] {
+        background: var(--sf-accent);
+        color: #fff;
+    }
+
+    .sqa-account .sf-add-dashed {
+        border-radius: 8px;
+        background: #fff;
+    }
+
+    .sqa-subhead {
+        display: grid;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .sqa-subhead .sqa-head {
+        display: none;
+    }
+
+    @media (min-width: 1024px) {
+        .sqa-subhead .sqa-head {
+            display: grid;
+        }
+    }
+
+    /* Below lg the family header already names a return or a ticket. */
+    @media (max-width: 1023.98px) {
+        .sqa-subhead h1 {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+        }
+    }
+}
+
+/* Account pages: address cards, switches and return progress take the Souqify corners / accent. */
+@layer utilities {
+    .sqa-account .sf-address-card {
+        border-color: #d4d4d4;
+        border-radius: 8px;
+        background: #fff;
+    }
+
+    .sqa-account .sqa-subhead ol .bg-sf-danger-bg {
+        background: var(--sf-accent-subtle);
+        color: var(--sf-accent);
+    }
+}
+
+/* Phones: the notification switches fit without sideways scrolling. */
+@layer utilities {
+    @media (max-width: 639.98px) {
+        .sqa-account [data-notification-preferences-form] .sf-card { padding-inline: 12px; }
+        .sqa-account [data-notification-preferences-form] table { min-width: 0; }
+        .sqa-account [data-notification-preferences-form] th.w-20 { width: 56px; font-size: 11px; overflow-wrap: anywhere; }
+    }
+}

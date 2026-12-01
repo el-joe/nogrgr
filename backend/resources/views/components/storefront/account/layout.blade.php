@@ -21,7 +21,10 @@
     $home = Route::has('storefront.home') ? route('storefront.home') : null;
     $accountHome = Route::has('storefront.account.profile') ? route('storefront.account.profile') : null;
 @endphp
-@if (\App\Modules\Storefront\Support\StorefrontTheme::family() === 'elora')
+@if (\App\Modules\Storefront\Support\StorefrontTheme::family() === 'souqify')
+{{-- Souqify family: the account shell of its order pages (x-sf::souqify.inner.account.layout). --}}
+<x-sf::souqify.inner.account.layout :title="$title" :section="$active" :current="$crumb ?? $title" :trail="$accountHome && $active !== 'profile' ? [[__('identity::account.nav.label'), $accountHome]] : []" :page="$page" :seo="$seo" :back="$back" :header="$header ?? null" :actions="$actions ?? null">{{ $slot }}</x-sf::souqify.inner.account.layout>
+@elseif (\App\Modules\Storefront\Support\StorefrontTheme::family() === 'elora')
 {{-- Elora family: the client's own account design, same links and blocks (x-sf::elora.account.layout). --}}
 <x-sf::elora.account.layout :title="$title" :active="$active" :page="$page" :crumb="$crumb" :seo="$seo" :back="$back" :header="$header ?? null" :actions="$actions ?? null">{{ $slot }}</x-sf::elora.account.layout>
 @else

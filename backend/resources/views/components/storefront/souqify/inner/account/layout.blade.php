@@ -4,8 +4,12 @@
     account) beside breadcrumbs + title; phones and tablets show the "‹ Title" app bar instead.
     $trail: [label, url] pairs between Home and the current page; $orderTab marks a status.
     $appbar: the page draws its own heading and phone app bar (order details).
+    $section marks an account page (profile, addresses, notifications, returns, support — they
+    arrive through x-sf::account.layout): its side link is current, phones get the draggable
+    section strip and a log out button. $header replaces the title row, $actions fills it.
 --}}
-@props(['title', 'current' => null, 'trail' => [], 'page' => null, 'seo' => null, 'back' => null, 'orderTab' => null, 'appbar' => false])
+@props(['title', 'current' => null, 'trail' => [], 'page' => null, 'seo' => null, 'back' => null, 'orderTab' => null, 'appbar' => false,
+    'section' => null, 'header' => null, 'actions' => null])
 @php
     $customer = auth('customer')->user();
     $has = static fn (string $route): bool => \Illuminate\Support\Facades\Route::has($route);
@@ -18,9 +22,27 @@
         'storefront.support.index' => 'elora_pages.account.help',
     ])->filter(static fn (string $label, string $route): bool => $has($route));
     $profile = $has('storefront.account.profile') ? route('storefront.account.profile') : null;
+    $currentRoute = [
+        'profile' => 'storefront.account.profile',
+        'addresses' => 'storefront.account.addresses',
+        'returns' => 'storefront.returns.index',
+        'wishlist' => 'storefront.favorites',
+        'notifications' => 'storefront.account.notifications',
+        'support' => 'storefront.support.index',
+    ][$section] ?? null;
+    $strip = collect([
+        'storefront.account.profile' => 'identity::account.nav.profile',
+        'storefront.orders.index' => 'account.nav.orders',
+        'storefront.returns.index' => 'account.nav.returns',
+        'storefront.account.addresses' => 'identity::account.nav.addresses',
+        'storefront.favorites' => 'account.nav.wishlist',
+        'storefront.account.notifications' => 'identity::account.nav.notifications',
+        'storefront.support.index' => 'support.tickets.nav',
+    ])->filter(static fn (string $label, string $route): bool => $has($route));
+    $hasHeader = $header !== null && trim((string) $header) !== '';
 @endphp
-<x-sf::layout :title="$title" :mobile-title="$appbar ? null : $title" :back="$back" nav="orders" :page="$page" :seo="$seo">
-    <div class="sqa-shell" data-sf-account>
+<x-sf::layout :title="$title" :mobile-title="$appbar ? null : $title" :back="$back ?? ($section ? route('storefront.home') : null)" :nav="$section ? 'account' : 'orders'" :page="$page" :seo="$seo">
+    <div @class(['sqa-shell', 'sqa-account' => $section]) data-sf-account>
         <aside class="sqa-side" aria-label="{{ __('identity::account.nav.label') }}">
             @if ($customer)
                 <div class="sqa-box sqa-user">
@@ -41,7 +63,7 @@
                 <p class="sqa-menu-title" id="sqa-settings-title">{{ __st('souqify_pages.orders.settings') }}</p>
                 <ul>
                     @foreach ($settings as $route => $label)
-                        <li><a href="{{ route($route) }}">{{ __st($label) }}</a></li>
+                        <li><a href="{{ route($route) }}" @if ($route === $currentRoute) aria-current="page" @endif>{{ __st($label) }}</a></li>
                     @endforeach
                     <li>
                         <form method="POST" action="{{ route('storefront.account.logout') }}">
@@ -54,11 +76,23 @@
         </aside>
 
         <div class="sqa-main">
-            @unless ($appbar)
+            @if ($section)
+                <nav class="sqa-strip" aria-label="{{ __st('elora_pages.account.sections') }}" data-elo-drag>
+                    @foreach ($strip as $route => $label)
+                        <a href="{{ route($route) }}" class="mo-press" @if ($route === $currentRoute) aria-current="page" @endif>{{ __st($label) }}</a>
+                    @endforeach
+                </nav>
+            @endif
+            @if ($hasHeader)
+                <div class="sqa-subhead">
+                    <x-sf::souqify.inner.account.head :title="$title" :current="$current ?? $title" :trail="$trail" :heading="false" />
+                    {{ $header }}
+                </div>
+            @elseif (! $appbar)
                 <x-sf::souqify.inner.account.head :title="$title" :current="$current ?? $title" :trail="$trail">
                     {{ $actions ?? '' }}
                 </x-sf::souqify.inner.account.head>
-            @endunless
+            @endif
             @if (session('status'))
                 <x-sf::alert tone="success">{{ session('status') }}</x-sf::alert>
             @endif
@@ -70,6 +104,12 @@
                 </div>
             @endif
             {{ $slot }}
+            @if ($section)
+                <form method="POST" action="{{ route('storefront.account.logout') }}" class="lg:hidden">
+                    @csrf
+                    <button type="submit" class="sf-btn sf-btn-danger-outline w-full"><x-ui::icon name="log-out" :size="18" />{{ __('identity::auth.logout') }}</button>
+                </form>
+            @endif
         </div>
     </div>
 </x-sf::layout>

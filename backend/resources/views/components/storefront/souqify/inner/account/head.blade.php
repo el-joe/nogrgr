@@ -3,7 +3,7 @@
     over the 40px page title; the slot sits at the end of the title row (search, actions).
     $trail: list of [label, url] before the current page; phones show the title in the app bar.
 --}}
-@props(['title', 'current', 'trail' => []])
+@props(['title', 'current', 'trail' => [], 'heading' => true])
 <header class="sqa-head">
     <nav aria-label="{{ __st('shell.breadcrumb') }}" class="sqa-crumbs">
         <ol>
@@ -13,8 +13,10 @@
             <li><span aria-current="page">{{ $current }}</span></li>
         </ol>
     </nav>
-    <div class="sqa-titlerow">
-        <h1>{{ $title }}</h1>
-        {{ $slot }}
-    </div>
+    @if ($heading)
+        <div class="sqa-titlerow">
+            <h1>{{ $title }}</h1>
+            {{ $slot }}
+        </div>
+    @endif
 </header>
