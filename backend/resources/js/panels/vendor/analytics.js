@@ -38,7 +38,7 @@ function compactMoney(value) {
 
 function lineBarConfig(spec, animate) {
     const colors = config.palette[spec.id] ?? ['#FD6F04', '#10B981'];
-    const bar = spec.type === 'bar';
+    const bar = spec.type === 'bar' && !(config.lines ?? []).includes(spec.id);
     const money = config.money.includes(spec.id);
     const muted = css('--vnd-text-faint') || '#9ca3af';
     const grid = css('--vnd-table-line') || '#f0f0f0';

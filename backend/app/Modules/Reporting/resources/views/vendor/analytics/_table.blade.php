@@ -21,6 +21,7 @@
         :columns="$columns"
         :order="[$order]"
         :page-length="12"
+        :per-page="[12, 24, 48]"
         :empty-title="__('reporting::vendor_analytics.table_empty_title')"
         :empty-description="__('reporting::vendor_analytics.table_empty_description')"
     />

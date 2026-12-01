@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Reporting\DTOs\ReportSummary;
 use Illuminate\Support\Str;
 
 return [
@@ -132,6 +133,9 @@ return [
     |
     */
 
-    'serializable_classes' => false,
+    'serializable_classes' => [
+        // Vendor analytics summary (VendorAnalyticsService::summary, 60 s cache): a readonly DTO of arrays.
+        ReportSummary::class,
+    ],
 
 ];

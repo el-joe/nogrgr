@@ -36,6 +36,20 @@
         'clv_momentum' => ['#3B82F6', '#FD6F04'],
     ];
     $tones = ['success' => '#10B981', 'warning' => '#F59E0B', 'info' => '#3B82F6', 'danger' => '#EF4444', 'brand' => '#FD6F04', 'muted' => '#9CA3AF', 'ink' => '#525252'];
+    $analyticsConfig = [
+        'palette' => $palette,
+        'tones' => $tones,
+        'money' => ['gross_vs_collected'],
+        /* Figma draws the second momentum card (12:16382) as a line chart. */
+        'lines' => ['orders_vs_paid'],
+        'texts' => [
+            'loading' => __('reporting::vendor_analytics.page.loading'),
+            'empty' => __('reporting::vendor_analytics.page.chart_empty'),
+            'breakdownEmpty' => __('reporting::vendor_analytics.page.breakdown_empty'),
+            'leadersEmpty' => __('reporting::vendor_analytics.page.leaders_empty'),
+        ],
+        'summary' => $summary,
+    ];
 @endphp
 <x-vendor::layout
     :title="__('reporting::vendor_analytics.title').' · '.$tab->label()"
@@ -98,13 +112,7 @@
                 </div>
                 @include('reporting::vendor.analytics._'.$tab->value)
             </div>
-            <script type="application/json" data-analytics-config>@json([
-                'palette' => $palette,
-                'tones' => $tones,
-                'money' => ['gross_vs_collected'],
-                'texts' => ['loading' => __('reporting::vendor_analytics.page.loading'), 'empty' => __('reporting::vendor_analytics.page.chart_empty'), 'breakdownEmpty' => __('reporting::vendor_analytics.page.breakdown_empty'), 'leadersEmpty' => __('reporting::vendor_analytics.page.leaders_empty')],
-                'summary' => $summary,
-            ])</script>
+            <script type="application/json" data-analytics-config>@json($analyticsConfig)</script>
         @else
             @include('reporting::vendor._body', ['dataUrl' => vendor_route('analytics.data', ['tab' => $tab->value, ...$query])])
         @endif
