@@ -12,14 +12,14 @@
 @if ($widgets->failed('opportunities'))
     @include('platform::vendor.dashboard._widget-error')
 @elseif ($opportunities !== null || $offers !== null)
-    <section class="grid gap-5" aria-labelledby="opportunities-title" data-reveal="fade-up" data-dashboard-widget="opportunities">
-        <div class="flex flex-wrap items-end justify-between gap-3">
-            <div class="grid gap-1">
-                <h2 id="opportunities-title" class="text-[22px] font-bold leading-[1.4] text-ink sm:text-[26px]">{{ __('platform::dashboard_vendor.opportunities.title') }}</h2>
-                <p class="text-sm leading-[1.5] text-ink-muted">{{ __('platform::dashboard_vendor.opportunities.subtitle') }}</p>
+    <section class="grid gap-5" aria-labelledby="opportunities-title" data-reveal="fade-up" data-dashboard-widget="opportunities" data-added-label="{{ __('platform::dashboard_vendor.widgets.added') }}" @isset($widgetUrls['opportunities']) data-widget-url="{{ $widgetUrls['opportunities'] }}" @endisset>
+        <div class="flex items-end justify-between gap-3">
+            <div class="grid min-w-0 max-w-[700px] gap-1">
+                <h2 id="opportunities-title" class="text-[22px] font-bold leading-[1.4] text-ink sm:text-[32px]">{{ __('platform::dashboard_vendor.opportunities.title') }}</h2>
+                <p class="text-sm leading-[1.5] text-ink-muted max-sm:hidden">{{ __('platform::dashboard_vendor.opportunities.subtitle') }}</p>
             </div>
             @if ($opportunities !== null)
-                <a href="{{ vendor_route('catalog.opportunities.index') }}" class="inline-flex items-center gap-1 text-base text-ink-secondary hover:text-ink">{{ __('platform::dashboard_vendor.widgets.see_all') }}<x-ui::icon name="chevron-right" :size="20" data-flip /></a>
+                <a href="{{ vendor_route('catalog.opportunities.index') }}" class="inline-flex shrink-0 items-center gap-1 text-sm text-ink-secondary hover:text-ink sm:text-xl">{{ __('platform::dashboard_vendor.widgets.see_all') }}<x-ui::icon name="chevron-right" :size="20" data-flip /></a>
             @endif
         </div>
 
@@ -31,7 +31,7 @@
             @else
                 <div class="vnd-rail" tabindex="0" aria-label="{{ __('platform::dashboard_vendor.opportunities.title') }}">
                     @foreach ($opportunities as $item)
-                        @include('platform::vendor.dashboard._opportunity-card', ['product' => $item['product'], 'storeProductId' => $item['storeProductId']])
+                        @include('platform::vendor.dashboard._opportunity-card', ['product' => $item['product'], 'storeProductId' => $item['storeProductId'], 'insight' => $item['insight']])
                     @endforeach
                 </div>
             @endif
