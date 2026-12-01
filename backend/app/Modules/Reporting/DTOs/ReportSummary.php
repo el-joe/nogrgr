@@ -10,6 +10,9 @@ namespace App\Modules\Reporting\DTOs;
  * charts — x-ui::chart-card specs: id, title, subtitle, type, labels, series, total?, wide
  * funnel — label / value / display / percent bars (affiliates funnel)
  * leaders — ranked rows: name, slug, value, detail (vendor leaderboard)
+ * breakdown — share table: rows {key, label, count, display, percent, percent_label, tone} + footer
+ *             (vendor Order analytics "Status" table, Figma 12:16223)
+ * insights — "what to watch" facts: key, label, value, detail (vendor CLV, Figma 12:16815)
  */
 final readonly class ReportSummary
 {
@@ -19,6 +22,8 @@ final readonly class ReportSummary
      * @param  list<array{id: string, title: string, subtitle: string|null, type: string, labels: list<string>, series: list<array<string, mixed>>, total?: string|null, wide?: bool}>  $charts
      * @param  list<array{label: string, display: string, percent: float}>  $funnel
      * @param  list<array{rank: int, name: string, slug: string, value: string, detail: string, percent: float}>  $leaders
+     * @param  array{rows: list<array{key: string, label: string, count: int, display: string, percent: float, percent_label: string, tone: string}>, total: int, footer: string}|null  $breakdown
+     * @param  list<array{key: string, label: string, value: string, detail: string}>  $insights
      */
     public function __construct(
         public array $kpis = [],
@@ -26,6 +31,8 @@ final readonly class ReportSummary
         public array $charts = [],
         public array $funnel = [],
         public array $leaders = [],
+        public ?array $breakdown = null,
+        public array $insights = [],
     ) {}
 
     /**

@@ -29,6 +29,14 @@ interface VendorAnalyticsRepositoryContract extends RepositoryContract
     public function collectedDaily(ReportFilterData $filters): array;
 
     /**
+     * Booked orders and the paid ones among them per placed day, keyed `Y-m-d`
+     * (Order analytics "Orders vs paid orders").
+     *
+     * @return array<string, array{orders: int, paid: int}>
+     */
+    public function ordersDaily(ReportFilterData $filters): array;
+
+    /**
      * Per month (`Y-m`): placed orders, paid orders, booked orders, gross, collected.
      */
     public function monthly(ReportFilterData $filters): Builder;

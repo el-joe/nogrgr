@@ -58,6 +58,21 @@ class VendorAnalyticsRepository extends BaseRepository implements VendorAnalytic
             ->all();
     }
 
+    public function ordersDaily(ReportFilterData $filters): array
+    {
+        $days = [];
+
+        foreach ($this->placed($filters)
+            ->whereRaw(self::BOOKED)
+            ->selectRaw('DATE(placed_at) AS day, COUNT(*) AS orders, SUM(CASE WHEN paid_at IS NOT NULL THEN 1 ELSE 0 END) AS paid')
+            ->groupByRaw('DATE(placed_at)')
+            ->get() as $row) {
+            $days[(string) $row->day] = ['orders' => (int) $row->orders, 'paid' => (int) $row->paid];
+        }
+
+        return $days;
+    }
+
     public function monthly(ReportFilterData $filters): Builder
     {
         $month = SqlDialect::month('placed_at');

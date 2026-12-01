@@ -10,12 +10,14 @@ use App\Modules\Reporting\Repositories\Contracts\ReportFactRepositoryContract;
 use App\Modules\Reporting\Repositories\Contracts\VendorAnalyticsRepositoryContract;
 use App\Modules\Reporting\Support\ReportFormat;
 use App\Modules\Reporting\Support\ReportMath;
+use App\Modules\Reporting\Support\StatusBreakdown;
 use Illuminate\Database\Query\Builder;
 
 /**
  * VEN-045a Order analytics (old tenant.analytics.orders.data.monthly / .status, Figma
  * 12:16223): gross sales, collected (paid), outstanding (booked, not yet paid — COD),
- * average order; gross vs collected, status mix, customer momentum, status proportions;
+ * average order; gross vs collected, status mix, customer momentum, orders vs paid orders,
+ * status proportions and the status table (Status · Orders · Proportion · Share + footer);
  * monthly performance table.
  */
 final class OrdersAnalytics extends VendorReport
@@ -46,6 +48,8 @@ final class OrdersAnalytics extends VendorReport
 
         arsort($statuses);
         $placed = array_sum($statuses);
+        $breakdown = StatusBreakdown::of($this->facts->statusCounts($filters));
+        $ordersDaily = $this->analytics->ordersDaily($filters);
         $funnel = [];
 
         foreach ($statuses as $label => $count) {
@@ -70,8 +74,20 @@ final class OrdersAnalytics extends VendorReport
                     ['label' => __('reporting::vendor_analytics.series.new_customers'), 'data' => ReportMath::series($filters, $newDaily), 'tone' => 'brand'],
                     ['label' => __('reporting::vendor_analytics.series.repeat_buyers'), 'data' => ReportMath::series($filters, $repeatDaily), 'tone' => 'success'],
                 ], false),
+                $this->seriesChart('orders_vs_paid', 'bar', $filters, [
+                    ['label' => __('reporting::vendor_analytics.series.orders'), 'data' => ReportMath::series($filters, $this->pick($ordersDaily, 'orders')), 'tone' => 'brand'],
+                    ['label' => __('reporting::vendor_analytics.series.paid_orders'), 'data' => ReportMath::series($filters, $this->pick($ordersDaily, 'paid')), 'tone' => 'success'],
+                ], false),
             ],
             funnel: $funnel,
+            breakdown: [
+                'rows' => $breakdown['rows'],
+                'total' => $breakdown['total'],
+                'footer' => trans_choice('reporting::vendor_analytics.breakdown.footer', $breakdown['total'], [
+                    'count' => ReportFormat::number($breakdown['total']),
+                    'statuses' => ReportFormat::number(count($breakdown['rows'])),
+                ]),
+            ],
         );
     }
 

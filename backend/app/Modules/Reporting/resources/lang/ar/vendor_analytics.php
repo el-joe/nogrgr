@@ -32,6 +32,20 @@ return [
     'no_carrier' => 'بدون شركة شحن',
     'orders_count' => '{1} طلب واحد|{2} طلبان|[3,10] :count طلبات|[11,*] :count طلباً',
     'funnel_title' => 'نسب الحالات',
+    'breakdown' => [
+        'title' => 'الطلبات حسب الحالة',
+        'footer' => '{0} لا توجد طلبات في هذه الفترة|{1} طلب واحد عبر :statuses حالات|[2,*] :count طلب إجمالًا عبر :statuses حالات',
+        'columns' => ['status' => 'الحالة', 'orders' => 'الطلبات', 'proportion' => 'النسبة', 'share' => 'الحصة'],
+    ],
+    'insights_title' => 'ما يجب متابعته',
+    'insights' => [
+        'top_customer' => 'أفضل عميل',
+        'top_customer_detail' => '{0} لا يوجد مشترون بعد|{1} طلب واحد|[2,*] :count طلبات',
+        'top_spend' => 'أعلى إنفاق',
+        'top_spend_detail' => ':share من إجمالي الإنفاق',
+        'repeat_rate' => 'المشترون المتكررون',
+        'repeat_rate_detail' => ':repeat من :buyers مشترين طلبوا أكثر من مرة',
+    ],
     'leaders_title' => 'أعلى العملاء إنفاقاً',
     'mix' => [
         'new' => 'جدد',
@@ -62,6 +76,7 @@ return [
         'avg_resolution_days' => 'متوسط المعالجة (أيام)',
     ],
     'charts' => [
+        'orders_vs_paid' => ['title' => 'الطلبات مقابل الطلبات المدفوعة', 'subtitle' => 'الطلبات المسجلة مقارنة بالطلبات المدفوعة'],
         'gross_vs_collected' => ['title' => 'الإجمالي مقابل المحصّل', 'subtitle' => 'قيمة الطلبات الإجمالية مقارنة بالتحصيلات المدفوعة'],
         'status_mix' => ['title' => 'توزيع الحالات', 'subtitle' => 'الطلبات المقدمة في الفترة حسب الحالة'],
         'customer_momentum' => ['title' => 'زخم العملاء', 'subtitle' => 'العملاء الجدد مقابل المشترين المتكررين'],
@@ -74,6 +89,8 @@ return [
         'refunds_per_period' => ['title' => 'المبالغ المستردة عبر الزمن', 'subtitle' => 'المبالغ المستردة المكتملة (دولار)'],
     ],
     'series' => [
+        'orders' => 'الطلبات',
+        'paid_orders' => 'الطلبات المدفوعة',
         'gross' => 'إجمالي المبيعات',
         'collected' => 'المحصّل',
         'new_customers' => 'عملاء جدد',

@@ -32,6 +32,20 @@ return [
     'no_carrier' => 'No carrier',
     'orders_count' => '{1} :count order|[2,*] :count orders',
     'funnel_title' => 'Status proportions',
+    'breakdown' => [
+        'title' => 'Orders by status',
+        'footer' => '{0} No orders in this period|{1} :count total order across :statuses statuses|[2,*] :count total orders across :statuses statuses',
+        'columns' => ['status' => 'Status', 'orders' => 'Orders', 'proportion' => 'Proportion', 'share' => 'Share'],
+    ],
+    'insights_title' => 'What to watch',
+    'insights' => [
+        'top_customer' => 'Top customer',
+        'top_customer_detail' => '{0} No buyers yet|{1} :count order|[2,*] :count orders',
+        'top_spend' => 'Top spend',
+        'top_spend_detail' => ':share of lifetime spend',
+        'repeat_rate' => 'Repeat buyers',
+        'repeat_rate_detail' => ':repeat of :buyers buyers ordered more than once',
+    ],
     'leaders_title' => 'Top customer spend',
     'mix' => [
         'new' => 'New',
@@ -62,6 +76,7 @@ return [
         'avg_resolution_days' => 'Avg resolution (days)',
     ],
     'charts' => [
+        'orders_vs_paid' => ['title' => 'Orders vs paid orders', 'subtitle' => 'Orders placed compared with the ones already paid'],
         'gross_vs_collected' => ['title' => 'Gross vs collected', 'subtitle' => 'Gross order value compared with paid collections'],
         'status_mix' => ['title' => 'Status mix', 'subtitle' => 'Orders placed in the period by status'],
         'customer_momentum' => ['title' => 'Customer momentum', 'subtitle' => 'New customers versus repeat buyers'],
@@ -74,6 +89,8 @@ return [
         'refunds_per_period' => ['title' => 'Refunds over time', 'subtitle' => 'Completed refunds (USD)'],
     ],
     'series' => [
+        'orders' => 'Orders',
+        'paid_orders' => 'Paid orders',
         'gross' => 'Gross sales',
         'collected' => 'Collected',
         'new_customers' => 'New customers',

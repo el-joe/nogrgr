@@ -15,7 +15,8 @@ use Illuminate\Database\Query\Builder;
  * VEN-045c Customer lifetime value (old tenant.analytics.clv.data, Figma 12:16815): lifetime
  * = every booked order placed up to the period end. Customers (anyone who placed an order),
  * buyers, repeat buyers, average lifetime spend; top spenders, buyer mix, momentum; the
- * customer ranking table.
+ * "What to watch" facts (top customer, top spend and its share of lifetime spend, repeat
+ * rate = repeat buyers / buyers); the customer ranking table.
  */
 final class ClvAnalytics extends VendorReport
 {
@@ -74,7 +75,39 @@ final class ClvAnalytics extends VendorReport
                 ]),
             ],
             leaders: $leaders,
+            insights: $this->insights($top->first(), $now),
         );
+    }
+
+    /**
+     * @param  array{customers: int, buyers: int, repeat: int, spent: int}  $totals
+     * @return list<array{key: string, label: string, value: string, detail: string}>
+     */
+    private function insights(?object $top, array $totals): array
+    {
+        $topSpend = (int) ($top->spent ?? 0);
+        $repeatRate = ReportMath::percent($totals['repeat'], $totals['buyers']);
+
+        return [
+            [
+                'key' => 'top_customer',
+                'label' => __('reporting::vendor_analytics.insights.top_customer'),
+                'value' => $top !== null ? (string) ($top->customer_name ?: $top->customer_email ?: __('reporting::vendor_analytics.guest')) : '—',
+                'detail' => trans_choice('reporting::vendor_analytics.insights.top_customer_detail', (int) ($top->orders ?? 0), ['count' => ReportFormat::number((int) ($top->orders ?? 0))]),
+            ],
+            [
+                'key' => 'top_spend',
+                'label' => __('reporting::vendor_analytics.insights.top_spend'),
+                'value' => ReportFormat::money($topSpend),
+                'detail' => __('reporting::vendor_analytics.insights.top_spend_detail', ['share' => ReportFormat::percent(ReportMath::percent($topSpend, $totals['spent']))]),
+            ],
+            [
+                'key' => 'repeat_rate',
+                'label' => __('reporting::vendor_analytics.insights.repeat_rate'),
+                'value' => ReportFormat::percent($repeatRate),
+                'detail' => __('reporting::vendor_analytics.insights.repeat_rate_detail', ['repeat' => ReportFormat::number($totals['repeat']), 'buyers' => ReportFormat::number($totals['buyers'])]),
+            ],
+        ];
     }
 
     public function tableTitle(): string

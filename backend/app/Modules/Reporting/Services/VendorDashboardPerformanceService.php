@@ -2,7 +2,6 @@
 
 namespace App\Modules\Reporting\Services;
 
-use App\Modules\Commerce\Enums\OrderStatus;
 use App\Modules\Localization\Models\Currency;
 use App\Modules\Localization\Repositories\Contracts\CountryRepositoryContract;
 use App\Modules\Localization\Repositories\Contracts\CurrencyRepositoryContract;
@@ -14,6 +13,7 @@ use App\Modules\Reporting\Repositories\Contracts\ReportFactRepositoryContract;
 use App\Modules\Reporting\Repositories\Contracts\VendorAnalyticsRepositoryContract;
 use App\Modules\Reporting\Support\ReportFormat;
 use App\Modules\Reporting\Support\ReportMath;
+use App\Modules\Reporting\Support\StatusBreakdown;
 use App\Shared\Money\Money;
 use App\Shared\Services\BaseService;
 use Carbon\CarbonImmutable;
@@ -31,18 +31,6 @@ use Carbon\CarbonImmutable;
 class VendorDashboardPerformanceService extends BaseService
 {
     public const LATEST = 5;
-
-    /** Status => chart tone (Figma Status Mix: Paid green, Pending amber, Processing blue, Cancelled red). */
-    private const TONES = [
-        'paid' => 'success',
-        'completed' => 'success',
-        'delivered' => 'success',
-        'processing' => 'info',
-        'shipped' => 'brand',
-        'cancelled' => 'danger',
-        'refunded' => 'muted',
-        'returned' => 'muted',
-    ];
 
     public function __construct(
         private readonly VendorAnalyticsRepositoryContract $analytics,
@@ -139,24 +127,17 @@ class VendorDashboardPerformanceService extends BaseService
      */
     private function statusMix(ReportFilterData $filters): array
     {
-        $counts = array_filter($this->facts->statusCounts($filters), static fn (int $count): bool => $count > 0);
-        arsort($counts);
-        $placed = array_sum($counts);
-        $rows = [];
+        $breakdown = StatusBreakdown::of($this->facts->statusCounts($filters));
+        $rows = array_map(static fn (array $row): array => [
+            'status' => $row['key'],
+            'label' => $row['label'],
+            'count' => $row['count'],
+            'percent' => $row['percent'],
+            'percent_label' => $row['percent_label'],
+            'tone' => $row['tone'],
+        ], $breakdown['rows']);
 
-        foreach ($counts as $status => $count) {
-            $percent = ReportMath::percent($count, $placed);
-            $rows[] = [
-                'status' => (string) $status,
-                'label' => OrderStatus::tryFrom((string) $status)?->label() ?? (string) $status,
-                'count' => $count,
-                'percent' => $percent,
-                'percent_label' => ReportFormat::percent($percent),
-                'tone' => self::TONES[$status] ?? 'warning',
-            ];
-        }
-
-        return [$rows, $placed];
+        return [$rows, $breakdown['total']];
     }
 
     /**
