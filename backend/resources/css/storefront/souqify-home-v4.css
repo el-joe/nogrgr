@@ -1131,27 +1131,86 @@
         color: #fff;
     }
 
-    /* !important: the unlayered motion.css sizes spotlight slides by the viewport. */
-    [data-theme-variant='4'] .sq-home .sq-best-spotlight .sq-spot .swiper-slide {
-        width: 295.45px !important;
+    /* The fan of 1:83145: six Figma cards placed by core/motion/spotlight.js (slots); the swiper is
+       six first-card widths wide so the spotlight can reach the card that fills the last slot (no
+       gap after the last card). It clips only at its start edge: the leaving card slides out
+       there, the fan's end runs into the band like the frame (the band clips the rest). */
+    [data-theme-variant='4'] .sq-home .sq-best-spotlight {
+        --sqb-w: 295.447px;
+        --sqb-n: 6;
+        overflow-x: clip;
     }
 
-    /* Figma centres the shrinking cards on the first one (1:83145). */
+    [data-theme-variant='4'] .sq-home .sq-best-spotlight .sq-spot .swiper {
+        width: calc(var(--sqb-w) * var(--sqb-n));
+        max-width: none;
+        padding-block: 0 !important;
+        overflow: visible;
+        clip-path: inset(-80px -100vw -80px 0);
+    }
+
+    [dir='rtl'] [data-theme-variant='4'] .sq-home .sq-best-spotlight .sq-spot .swiper {
+        clip-path: inset(-80px 0 -80px -100vw);
+    }
+
+    /* !important: the unlayered motion.css sizes spotlight slides by the viewport. */
+    [data-theme-variant='4'] .sq-home .sq-best-spotlight .sq-spot .swiper-slide {
+        width: var(--sqb-w) !important;
+    }
+
+    /* Each card is scaled from its top-start corner, as the Figma instances are laid out. */
     [data-theme-variant='4'] .sq-home .sq-best-spotlight .mo-spotlight-left .swiper-slide > * {
-        transform-origin: left center !important;
+        transform-origin: left top !important;
     }
 
     [dir='rtl'] [data-theme-variant='4'] .sq-home .sq-best-spotlight .mo-spotlight-left .swiper-slide > * {
-        transform-origin: right center !important;
+        transform-origin: right top !important;
     }
 
+    /* Figma 1:83145 draws no arrows: swipe / drag, the dots and the keys move the fan. */
+    [data-theme-variant='4'] .sq-home .sq-best-spotlight .sq-spot > .sq-round-btn {
+        display: none;
+    }
+
+    /* Deal Card 1:83151 at 295.45 (= 160 x 1.8466): 160 x 183.14 photo (not square), the card
+       clips its content, 0 0 17.5 rgba(0,0,0,.12) shadow; every card full colour. */
     [data-theme-variant='4'] .sq-home .sq-best-spotlight .sq-pc {
         --sqt-k: 1.8466;
+        overflow: hidden;
+        box-shadow: 0 0 calc(17.5px * var(--sqt-k)) rgb(0 0 0 / 0.12);
     }
 
+    [data-theme-variant='4'] .sq-home .sq-best-spotlight .sq-pc .sq-pc-media {
+        aspect-ratio: 160 / 183.14;
+    }
 
-    [data-theme-variant='4'] .sq-home .sq-best-spotlight .sq-spot .swiper {
-        padding-block: 0 !important;
+    /* Price row of 1:83151 at the Figma sizes (QA-SQH-005 undone here): price 16, struck price 10,
+       gaps 4, "% off" chip 20.46 high with 4 padding, all on one row; the name row 3.25 apart.
+       A local price longer than "$149.00" first shrinks only the struck price, then the gaps
+       (souqify/home.js fitPriceRows); the chip never moves under the price. */
+    [data-theme-variant='4'] .sq-home .sq-best-spotlight .sq-pc .sq-pc-body > :first-child {
+        gap: calc(3.25px * var(--sqt-k));
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-best-spotlight .sq-pc .sq-pc-body > p:has(.sq-pc-price) {
+        flex-wrap: nowrap !important;
+        column-gap: var(--sqb-gap, calc(4px * var(--sqt-k))) !important;
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-best-spotlight .sq-pc .sq-pc-body > p:has(.sq-pc-price) .sq-pc-compare {
+        flex-shrink: 1;
+        font-size: calc(10px * var(--sqt-k));
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-best-spotlight .sq-pc .sq-chip {
+        padding-inline: calc(4px * var(--sqt-k));
+    }
+
+    /* Figma texts are "leading normal" = 1.26 for Outfit (134.7 body under the 338.19 photo,
+       472.89 card); the same line box in Arabic keeps the card at the Figma height. */
+    [data-theme-variant='4'] .sq-home .sq-best-spotlight .sq-pc .sq-pc-body,
+    [data-theme-variant='4'] .sq-home .sq-best-spotlight .sq-pc .sq-pc-body * {
+        line-height: 1.26;
     }
 
     /* Pagination 1:83152: 24 x 8 #ffe100 active pill, 8px #f3f3f3 dots, 3 apart. */
@@ -1178,12 +1237,14 @@
     }
 
     @media (max-width: 1023px) {
-        [data-theme-variant='4'] .sq-home .sq-best-spotlight .sq-spot .swiper-slide {
-            width: 170px !important;
+        /* Phone fan 1:79228: three cards, the first 171.76 wide (160 x 1.0735). */
+        [data-theme-variant='4'] .sq-home .sq-best-spotlight {
+            --sqb-w: 171.76px;
+            --sqb-n: 3;
         }
 
         [data-theme-variant='4'] .sq-home .sq-best-spotlight .sq-pc {
-            --sqt-k: 1.0625;
+            --sqt-k: 1.0735;
         }
 
         .sq-spot-dots {

@@ -46,8 +46,18 @@
                     <div class="sq-dots mt-5"><div class="swiper-pagination !static" data-motion-pagination></div></div>
                 </div>
             @elseif ($style === 'spotlight' || $style === 'fan')
-                {{-- v4 1:83145: 295 / 284 / 255 / 229 / 210 / 192 cards, each tucked under the one before; dots 1:83152. --}}
-                <x-sf::souqify.spotlight :cards="$cards" :layout="$style === 'fan' ? 'fan' : 'left'" :tune="$style === 'spotlight' ? ['step' => 0.07, 'overlap' => 0.2, 'minScale' => 0.6, 'chain' => 0.06, 'fade' => 0] : []" :dots="$style === 'spotlight'" />
+                @php
+                    /* v4 fan 1:83145 (m 1:79228): [x, y, scale] of each Figma card in first-card widths
+                       (295.45 / 283.96 / 255.24 / 229.29 / 210.06 / 192.21 at 0 / 273 / 524.18 / 755 / 965 / 1162;
+                       phone 171.76 / 156.94 / 134.22 at 0 / 120.13 / 208.78), each tucked under the one before; dots 1:83152. */
+                    $fan = $style === 'spotlight' ? [
+                        'loop' => count($cards) >= 13,
+                        'slots' => [[0, 0, 1], [0.92402, 0.03046, 0.96111], [1.77419, 0.10493, 0.86391], [2.55545, 0.19293, 0.77608], [3.26624, 0.25385, 0.71099], [3.93302, 0.32155, 0.65057]],
+                        'endGap' => 30,
+                        'mobile' => ['slots' => [[0, 0, 1], [0.69941, 0.10625, 0.91373], [1.21553, 0.25, 0.78145]], 'endGap' => 16, 'maxFit' => 1.2],
+                    ] : [];
+                @endphp
+                <x-sf::souqify.spotlight :cards="$cards" :layout="$style === 'fan' ? 'fan' : 'left'" :tune="$fan" :dots="$style === 'spotlight'" />
             @else
                 <x-sf::souqify.rail :cards="$cards" :label="$title" :class="$style === 'stagger' ? 'sq-rail-stagger' : ''" />
                 @if ($style === 'rail' && $more)

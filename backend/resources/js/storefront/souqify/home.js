@@ -134,9 +134,66 @@ function initRecommendedState(root) {
     });
 }
 
+/** Struck price of a row that does not fit: smallest share of its Figma size it may shrink to. */
+const COMPARE_FLOOR = 0.6;
+
+/** Then the row's gaps: smallest share of the Figma 4 (x k) they may shrink to. */
+const GAP_FLOOR = 0.25;
+
+/**
+ * Souqify Home (v4) Best Seller fan (1:83141): price, struck price and "% off" chip stay on one
+ * row at the Figma sizes. A local price longer than "$149.00" shrinks only the struck price,
+ * step by step down to 60 %, then the row's gaps, before the struck price is ellipsed; the chip
+ * never moves under the price.
+ */
+function fitPriceRows(root) {
+    const section = root.querySelector('[data-theme-variant="4"] .sq-home .sq-best-spotlight');
+
+    if (!section) {
+        return;
+    }
+
+    const fit = () => {
+        section.querySelectorAll('.sq-pc .sq-pc-compare').forEach((compare) => {
+            const row = compare.parentElement;
+            const cut = () => compare.scrollWidth > compare.clientWidth + 0.5;
+
+            compare.style.fontSize = '';
+            row.style.removeProperty('--sqb-gap');
+
+            const base = parseFloat(getComputedStyle(compare).fontSize);
+            let size = base;
+
+            while (cut() && size > base * COMPARE_FLOOR) {
+                size = Math.max(base * COMPARE_FLOOR, size - 0.5);
+                compare.style.fontSize = `${size}px`;
+            }
+
+            const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+            let space = gap;
+
+            while (cut() && space > gap * GAP_FLOOR) {
+                space = Math.max(gap * GAP_FLOOR, space - 0.5);
+                row.style.setProperty('--sqb-gap', `${space}px`);
+            }
+        });
+    };
+
+    let queued = 0;
+    const schedule = () => {
+        cancelAnimationFrame(queued);
+        queued = requestAnimationFrame(fit);
+    };
+
+    schedule();
+    document.fonts?.ready.then(schedule);
+    window.addEventListener('resize', schedule, { passive: true });
+}
+
 export function initSouqifyHome(root = document) {
     initMegaMenu(root);
     initDeckHero(root);
     initAutoMore(root);
     initRecommendedState(root);
+    fitPriceRows(root);
 }

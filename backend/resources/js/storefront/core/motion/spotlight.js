@@ -27,34 +27,17 @@ const DEFAULTS = {
     /* Cards further than this from the spotlight stop tucking further (Noir fan: 6). */
     cap: 4,
     /*
-     * Left layout only: when set, every card after the spotlight starts this share of a card
-     * width before the end of the (scaled) card in front of it, so the overlap stays the same
-     * however small the cards get (v4 Best Seller 1:83141; the fixed tuck opened a gap once the
-     * cards shrank, QA-SQH-004). null = the fixed `overlap` tuck.
+     * Figma fan (Souqify Home Best Seller 1:83141 / m 1:79224): when set, the card `d` slots
+     * after the spotlight sits exactly where the Figma frame draws it — `[x, y, scale]` per slot,
+     * x / y in first-card widths from its top-start corner — linear between slots while dragging.
+     * Cards past the last slot wait under it, cards before the spotlight slide out at full size;
+     * no fading. `fit` scales the whole fan so it ends `endGap` px before the viewport edge
+     * (never above `maxFit`). null = the scale / tuck maths below (Elora, other Souqify fans).
      */
-    chain: null,
+    slots: null,
+    endGap: 30,
+    maxFit: 1,
 };
-
-/** Scale of a card `distance` slots after the spotlight. */
-function scaleAt(config, distance) {
-    return Math.max(config.minScale, config.maxScale - distance * config.step);
-}
-
-/**
- * Start of a card `distance` slots after the spotlight, in card widths, when each card sits
- * `chain` card widths under the one in front: the sum of the scaled widths before it (linear
- * between whole slots, so dragging stays smooth) minus the overlaps.
- */
-function chainedStart(config, distance) {
-    const whole = Math.floor(distance);
-    let start = 0;
-
-    for (let index = 0; index < whole; index += 1) {
-        start += scaleAt(config, index) - config.chain;
-    }
-
-    return start + (distance - whole) * (scaleAt(config, whole) - config.chain);
-}
 
 /**
  * Continuous position of the spotlight (slide index, fractional while dragging) from the
@@ -86,8 +69,69 @@ function active(config) {
     return config.mobile && window.matchMedia('(max-width: 1023px)').matches ? { ...config, ...config.mobile } : config;
 }
 
+/** [x, y, scale] of a card `distance` slots after the spotlight (fractional while dragging). */
+function slotAt(slots, distance) {
+    if (distance <= 0) {
+        return [distance, 0, 1];
+    }
+
+    const last = slots.length - 1;
+
+    if (distance >= last) {
+        return slots[last];
+    }
+
+    const whole = Math.floor(distance);
+    const part = distance - whole;
+    const [from, to] = [slots[whole], slots[whole + 1]];
+
+    return from.map((value, index) => value + (to[index] - value) * part);
+}
+
+/** Share of the Figma size the fan is drawn at: its end stays `endGap` px before the viewport edge. */
+function fitOf(swiper, config) {
+    const width = swiper.slides[0]?.offsetWidth || 1;
+    const rect = swiper.el.getBoundingClientRect();
+    const page = document.documentElement;
+    const start = page.getBoundingClientRect().left;
+    const room = swiper.rtlTranslate ? rect.right - start : start + page.clientWidth - rect.left;
+    const extent = Math.max(...config.slots.map(([x, , scale]) => x + scale)) * width;
+
+    return Math.min(config.maxFit, Math.max(0.4, (room - config.endGap) / extent));
+}
+
+function renderSlots(swiper, config) {
+    const end = swiper.rtlTranslate ? -1 : 1;
+    const spot = position(swiper);
+    const fit = fitOf(swiper, config);
+    let height = 0;
+
+    swiper.slides.forEach((slide, index) => {
+        const distance = index - spot;
+        const [x, y, scale] = slotAt(config.slots, distance);
+        const width = slide.offsetWidth;
+        const card = slide.firstElementChild ?? slide;
+
+        height = Math.max(height, card.offsetHeight);
+        card.style.transform = `translate3d(${(x * fit - distance) * width * end}px, ${y * width * fit}px, 0) scale(${scale * fit})`;
+        card.style.opacity = '';
+        slide.style.zIndex = String(100 - Math.round(distance * 10));
+        slide.dataset.spotlight = Math.abs(distance) < 0.5 ? 'active' : Math.abs(distance) < 1.5 ? 'near' : 'far';
+    });
+
+    /* The slides keep the Figma size for Swiper; a smaller fan gives the space below back. */
+    swiper.el.style.marginBottom = `${-(1 - fit) * height}px`;
+}
+
 function render(swiper, base) {
     const config = active(base);
+
+    if (config.slots) {
+        renderSlots(swiper, config);
+
+        return;
+    }
+
     const rtl = swiper.rtlTranslate ? -1 : 1;
     const spot = position(swiper);
 
@@ -96,12 +140,9 @@ function render(swiper, base) {
         const progress = spot - index;
         /* Left layout: only cards after the spotlight shrink; cards before it fade out. */
         const distance = config.layout === 'left' ? Math.max(progress * -1, 0) + Math.max(progress, 0) * 3 : Math.abs(progress);
-        const scale = scaleAt(config, distance);
+        const scale = Math.max(config.minScale, config.maxScale - distance * config.step);
         /* Swiper progress: 0 = active, negative = after it, positive = before it. Cards tuck toward the spotlight. */
-        const chained = config.layout === 'left' && config.chain !== null && progress < 0;
-        const tuck = chained
-            ? -rtl * (distance - chainedStart(config, distance)) * 100
-            : Math.sign(progress) * rtl * Math.min(distance, config.cap) * config.overlap * 100;
+        const tuck = Math.sign(progress) * rtl * Math.min(distance, config.cap) * config.overlap * 100;
         const opacity = config.layout === 'left' && progress > 0 ? Math.max(0, 1 - progress * 1.5) : Math.max(0.25, 1 - Math.max(distance - 1, 0) * config.fade);
         const card = slide.firstElementChild ?? slide;
 
@@ -147,7 +188,11 @@ export function initSpotlight(element) {
         },
     });
 
-    bindDots(element, swiper);
+    if (config.slots) {
+        bindPages(element, swiper, config.loop);
+    } else {
+        bindDots(element, swiper);
+    }
 
     return bindKeys(swiper);
 }
@@ -174,4 +219,47 @@ function bindDots(element, swiper) {
     const sync = () => holder.querySelectorAll('.noir-fan-dot').forEach((dot, index) => dot.toggleAttribute('data-active', index === Math.min(swiper.activeIndex, count - 1)));
     swiper.on('slideChange', sync);
     sync();
+}
+
+/**
+ * Dots of the Figma fan: one per position the spotlight can take (each slide when looping,
+ * otherwise each snap), up to 5, clickable; loop-aware (realIndex / slideToLoop).
+ */
+function bindPages(element, swiper, loop) {
+    const holder = element.parentElement?.querySelector('[data-spotlight-dots]');
+
+    if (!holder) {
+        return;
+    }
+
+    const build = () => {
+        const count = Math.min(loop ? swiper.slides.length : swiper.snapGrid.length, 5);
+
+        if (count < 2) {
+            holder.replaceChildren();
+
+            return;
+        }
+
+        holder.replaceChildren(...Array.from({ length: count }, (_, index) => {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = 'noir-fan-dot';
+            dot.setAttribute('aria-label', String(index + 1));
+            dot.addEventListener('click', () => (loop ? swiper.slideToLoop(index) : swiper.slideTo(index)));
+
+            return dot;
+        }));
+        sync();
+    };
+
+    const sync = () => {
+        const dots = holder.querySelectorAll('.noir-fan-dot');
+        const current = Math.min(loop ? swiper.realIndex : swiper.snapIndex, dots.length - 1);
+        dots.forEach((dot, index) => dot.toggleAttribute('data-active', index === current));
+    };
+
+    swiper.on('slideChange', sync);
+    swiper.on('snapGridLengthChange', build);
+    build();
 }
