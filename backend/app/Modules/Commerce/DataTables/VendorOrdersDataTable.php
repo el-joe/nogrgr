@@ -3,6 +3,7 @@
 namespace App\Modules\Commerce\DataTables;
 
 use App\Modules\Commerce\Models\Order;
+use App\Modules\Commerce\Pricing\SettlementFigures;
 use App\Modules\Commerce\Repositories\Contracts\OrderRepositoryContract;
 use App\Modules\Commerce\Services\Orders\OrderFinanceService;
 use App\Modules\Commerce\Support\TenantRunner;
@@ -14,7 +15,8 @@ use Yajra\DataTables\EloquentDataTable;
 
 /**
  * Vendor › Orders (VEN-020, Figma 12:15191 "Order Queue"): product thumbnail + name,
- * customer, value, commission (vendor share), status, gateway, placed at, actions.
+ * customer, value, commission (vendor share), owed (what the store still owes the platform
+ * on a vendor-collected order, BA "vendor owes platform"), status, gateway, placed at, actions.
  * Filters: search, status, payment, gateway, kind, dates. Pending-payment checkouts
  * are hidden until the status filter asks for them.
  *
@@ -23,6 +25,11 @@ use Yajra\DataTables\EloquentDataTable;
 final class VendorOrdersDataTable extends BaseDataTable
 {
     public const FILTERS = ['search', 'status', 'payment', 'gateway', 'kind', 'from', 'to'];
+
+    /**
+     * @var array<int, SettlementFigures> per-row memo (commission + owed share one ledger read)
+     */
+    private array $figures = [];
 
     public function __construct(
         private readonly OrderRepositoryContract $orders,
@@ -58,12 +65,18 @@ final class VendorOrdersDataTable extends BaseDataTable
             ->addColumn('customer', fn (Order $order): string => e((string) $order->customer_name))
             ->addColumn('value', fn (Order $order): string => '<span dir="ltr">'.e($order->money('grand_total')->format()).'</span>')
             // Same figures as the order detail (OrderSettlement): void → 0, refunds lower it (QA-P5-010).
-            ->addColumn('commission', fn (Order $order): string => '<span dir="ltr">'.e($this->finance->figures($order, (int) $this->tenants->currentTenantId())->vendorShare->format()).'</span>')
+            ->addColumn('commission', fn (Order $order): string => '<span dir="ltr">'.e($this->figures($order)->vendorShare->format()).'</span>')
+            ->addColumn('owed', fn (Order $order): string => '<span dir="ltr">'.e($this->figures($order)->owedToPlatform->format()).'</span>')
             ->addColumn('status', fn (Order $order): string => view('commerce::partials.status-badge', ['value' => $order->status])->render())
             ->addColumn('gateway', fn (Order $order): string => e(self::gatewayLabel($order->payment_gateway)))
             ->addColumn('placed', fn (Order $order): string => e((string) $order->placed_at?->translatedFormat('D, d M Y')))
             ->addColumn('actions', fn (Order $order): string => view('commerce::vendor.orders._actions-cell', ['order' => $order])->render())
-            ->rawColumns(['order', 'value', 'commission', 'status', 'actions']);
+            ->rawColumns(['order', 'value', 'commission', 'owed', 'status', 'actions']);
+    }
+
+    private function figures(Order $order): SettlementFigures
+    {
+        return $this->figures[$order->id] ??= $this->finance->figures($order, (int) $this->tenants->currentTenantId());
     }
 
     public static function gatewayLabel(PaymentGatewayCode|string|null $gateway): string

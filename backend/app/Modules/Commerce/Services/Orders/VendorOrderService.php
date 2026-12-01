@@ -87,24 +87,41 @@ class VendorOrderService extends BaseService
     }
 
     /**
+     * The shipping status modal is for own-product orders only (the platform ships central
+     * products): 403 otherwise.
+     */
+    public function assertShippingManageable(Order $order): void
+    {
+        $this->fulfilment->assertStoreManageable($order);
+    }
+
+    /**
+     * CSV report of the list (same filters). Shares are the settlement figures of the list
+     * and the detail (OrderSettlement: void → 0, refunds lower them) plus what the store
+     * still owes the platform on vendor-collected orders (ORDER_FORMULAS §3).
+     *
      * @param  array<string, mixed>  $filters
      */
     public function export(array $filters): StreamedResponse
     {
         $query = $this->orders->listing($filters)->orderByDesc('id');
+        $finance = $this->finance;
+        $tenantId = $this->tenantId();
 
-        return response()->streamDownload(static function () use ($query): void {
+        return response()->streamDownload(static function () use ($query, $finance, $tenantId): void {
             $out = fopen('php://output', 'wb');
 
             if ($out === false) {
                 return;
             }
 
-            fputcsv($out, ['order', 'customer', 'status', 'payment', 'gateway', 'total_usd', 'your_share_usd', 'platform_share_usd', 'placed_at']);
+            fputcsv($out, ['order', 'customer', 'status', 'payment', 'gateway', 'total_usd', 'your_share_usd', 'platform_share_usd', 'owed_to_platform_usd', 'placed_at']);
 
-            $query->chunk(500, static function ($orders) use ($out): void {
+            $query->chunk(500, static function ($orders) use ($out, $finance, $tenantId): void {
                 /** @var Order $order */
                 foreach ($orders as $order) {
+                    $figures = $finance->figures($order, $tenantId);
+
                     fputcsv($out, [
                         $order->number,
                         (string) $order->customer_name,
@@ -112,8 +129,9 @@ class VendorOrderService extends BaseService
                         $order->payment_status->value,
                         (string) $order->payment_gateway,
                         $order->money('grand_total')->toDecimal(),
-                        $order->money('vendor_profit')->toDecimal(),
-                        $order->money('platform_profit')->toDecimal(),
+                        $figures->vendorShare->toDecimal(),
+                        $figures->platformShare->toDecimal(),
+                        $figures->owedToPlatform->toDecimal(),
                         (string) $order->placed_at?->toDateTimeString(),
                     ]);
                 }
