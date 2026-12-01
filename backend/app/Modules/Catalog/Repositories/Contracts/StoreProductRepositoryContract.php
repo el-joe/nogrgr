@@ -60,6 +60,25 @@ interface StoreProductRepositoryContract extends RepositoryContract
     public function offeredCentral(int $tenantId): Builder;
 
     /**
+     * Today's chances ranking (BA §3.2): only products the platform sells above its cost
+     * (cost_price < cost basis), by margin = (basis − cost_price) / basis, highest first;
+     * basis = sale_price when > 0, else base_price (Product::costBasis()).
+     *
+     * @param  Builder<Product>  $query
+     * @return Builder<Product>
+     */
+    public function rankByMargin(Builder $query): Builder;
+
+    /**
+     * Category saturation: per central product id, how many other offered products share
+     * its primary category (lowest category id it belongs to); 0 without a category.
+     *
+     * @param  list<int>  $productIds
+     * @return array<int, int>
+     */
+    public function categoryPeers(int $tenantId, array $productIds): array;
+
+    /**
      * Offered central products not in the store yet. Filters: search, category_id.
      *
      * @param  array<string, mixed>  $filters

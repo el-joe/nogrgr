@@ -44,6 +44,16 @@ interface OrderRepositoryContract extends RepositoryContract
      */
     public function countSince(DateTimeInterface $since): int;
 
+    /**
+     * Today's chances sales velocity: per central product id, the store's booked orders
+     * (not awaiting payment, not cancelled) containing it, by placed_at, in [$recentFrom, now]
+     * ("recent") and in [$priorFrom, $recentFrom) ("prior").
+     *
+     * @param  list<int>  $centralProductIds
+     * @return array<int, array{recent: int, prior: int}>
+     */
+    public function centralProductOrderWindows(array $centralProductIds, DateTimeInterface $recentFrom, DateTimeInterface $priorFrom): array;
+
     public function nextNumber(): string;
 
     /**

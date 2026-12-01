@@ -41,4 +41,7 @@ return [
     'price_list_run_status' => ['queued' => 'Queued', 'running' => 'Applying', 'completed' => 'Applied', 'failed' => 'Failed'],
     'own_product_section' => ['new-in' => 'New in products', 'featured' => 'Featured products', 'best-sellers' => 'Best seller products'],
     'store_product_filter' => ['active' => 'Active', 'inactive' => 'Hidden', 'featured' => 'Featured', 'out_of_stock' => 'Out of stock'],
+    'opportunity_trend' => ['rising' => 'Rising', 'stable' => 'Stable', 'falling' => 'Falling'],
+    'opportunity_heat' => ['hot' => 'Hot', 'warm' => 'Warm', 'cool' => 'Cool'],
+    'competition_level' => ['low' => 'Low competition', 'medium' => 'Medium competition', 'high' => 'High competition'],
 ];

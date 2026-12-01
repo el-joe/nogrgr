@@ -41,4 +41,7 @@ return [
     'price_list_run_status' => ['queued' => 'في الانتظار', 'running' => 'جارٍ التطبيق', 'completed' => 'تم التطبيق', 'failed' => 'فشل'],
     'own_product_section' => ['new-in' => 'منتجات وصلت حديثًا', 'featured' => 'منتجات مميزة', 'best-sellers' => 'الأكثر مبيعًا'],
     'store_product_filter' => ['active' => 'نشط', 'inactive' => 'مخفي', 'featured' => 'مميز', 'out_of_stock' => 'نفد المخزون'],
+    'opportunity_trend' => ['rising' => 'صاعد', 'stable' => 'مستقر', 'falling' => 'هابط'],
+    'opportunity_heat' => ['hot' => 'رائج', 'warm' => 'نشط', 'cool' => 'هادئ'],
+    'competition_level' => ['low' => 'منافسة منخفضة', 'medium' => 'منافسة متوسطة', 'high' => 'منافسة عالية'],
 ];

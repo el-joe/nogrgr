@@ -2,11 +2,13 @@
 
 namespace App\Modules\Commerce\Repositories\Eloquent;
 
+use App\Modules\Catalog\Enums\StoreProductSource;
 use App\Modules\Commerce\Enums\ActorType;
 use App\Modules\Commerce\Enums\FulfilmentStatus;
 use App\Modules\Commerce\Enums\OrderStatus;
 use App\Modules\Commerce\Enums\PaymentStatus;
 use App\Modules\Commerce\Models\Order;
+use App\Modules\Commerce\Models\OrderItem;
 use App\Modules\Commerce\Models\OrderStatusHistory;
 use App\Modules\Commerce\Models\OrderTrackingEvent;
 use App\Modules\Commerce\Repositories\Contracts\OrderRepositoryContract;
@@ -78,6 +80,33 @@ class OrderRepository extends BaseRepository implements OrderRepositoryContract
     public function countSince(DateTimeInterface $since): int
     {
         return $this->query()->where('created_at', '>=', $since)->count();
+    }
+
+    public function centralProductOrderWindows(array $centralProductIds, DateTimeInterface $recentFrom, DateTimeInterface $priorFrom): array
+    {
+        if ($centralProductIds === []) {
+            return [];
+        }
+
+        $rows = OrderItem::query()
+            ->join('orders', 'orders.id', '=', 'order_items.order_id')
+            ->where('order_items.product_source', StoreProductSource::Central->value)
+            ->whereIn('order_items.product_id', $centralProductIds)
+            ->whereNotIn('orders.status', [OrderStatus::PendingPayment->value, OrderStatus::Cancelled->value])
+            ->where('orders.placed_at', '>=', $priorFrom)
+            ->selectRaw('order_items.product_id AS product_id,'
+                .' COUNT(DISTINCT CASE WHEN orders.placed_at >= ? THEN orders.id END) AS recent,'
+                .' COUNT(DISTINCT CASE WHEN orders.placed_at < ? THEN orders.id END) AS prior', [$recentFrom, $recentFrom])
+            ->groupBy('order_items.product_id')
+            ->toBase()
+            ->get();
+        $windows = [];
+
+        foreach ($rows as $row) {
+            $windows[(int) $row->product_id] = ['recent' => (int) $row->recent, 'prior' => (int) $row->prior];
+        }
+
+        return $windows;
     }
 
     /**

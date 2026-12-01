@@ -95,6 +95,50 @@ class StoreProductRepository extends BaseRepository implements StoreProductRepos
         return Product::query()->published()->offeredTo($tenantId);
     }
 
+    public function rankByMargin(Builder $query): Builder
+    {
+        $basis = 'CASE WHEN products.sale_price > 0 THEN products.sale_price ELSE products.base_price END';
+
+        return $query
+            ->whereNotNull('products.cost_price')
+            ->whereRaw("products.cost_price < {$basis}")
+            ->orderByRaw("({$basis} - products.cost_price) * 1.0 / ({$basis}) DESC")
+            ->orderByDesc('products.sold_count')
+            ->orderByDesc('products.id');
+    }
+
+    public function categoryPeers(int $tenantId, array $productIds): array
+    {
+        if ($productIds === []) {
+            return [];
+        }
+
+        $connection = Product::query()->getConnection();
+        $primary = $connection->table('category_product')
+            ->whereIn('product_id', $productIds)
+            ->groupBy('product_id')
+            ->selectRaw('product_id, MIN(category_id) AS category_id')
+            ->pluck('category_id', 'product_id')
+            ->map(static fn ($id): int => (int) $id)
+            ->all();
+        $counts = $primary === [] ? [] : $connection->table('category_product')
+            ->whereIn('category_id', array_values(array_unique($primary)))
+            ->whereIn('product_id', $this->offeredCentral($tenantId)->select('products.id'))
+            ->groupBy('category_id')
+            ->selectRaw('category_id, COUNT(DISTINCT product_id) AS total')
+            ->pluck('total', 'category_id')
+            ->map(static fn ($total): int => (int) $total)
+            ->all();
+        $peers = [];
+
+        foreach ($productIds as $id) {
+            $category = $primary[$id] ?? null;
+            $peers[$id] = $category === null ? 0 : max(0, ($counts[$category] ?? 1) - 1);
+        }
+
+        return $peers;
+    }
+
     public function newCentral(int $tenantId, array $filters = []): Builder
     {
         $query = $this->offeredCentral($tenantId)->whereNotIn('products.id', $this->importedCentralIds());
