@@ -253,3 +253,20 @@ it('keeps customers of other stores out of reach', function (): void {
 
     $this->tenant->run(fn () => expect(Customer::query()->where('name', 'Other Store Customer')->exists())->toBeFalse());
 });
+
+it('validates the list / export filters and passes the endpoints to the index view', function (string $query, string $field): void {
+    ($this->as)();
+
+    $this->getJson(($this->url)('/data?draw=1'.$query))->assertUnprocessable()->assertJsonValidationErrors($field);
+    $this->getJson(($this->url)('/export?'.ltrim($query, '&')))->assertUnprocessable()->assertJsonValidationErrors($field);
+
+    $this->get(($this->url)())->assertOk()
+        ->assertViewHas('dataUrl')
+        ->assertViewHas('exportUrl', fn (?string $url): bool => str_contains((string) $url, '/sales/customers/export'))
+        ->assertViewHas('createUrl', fn (?string $url): bool => str_contains((string) $url, '/sales/customers/create'));
+})->with([
+    'unknown status' => ['&status=banned', 'status'],
+    'unknown segment' => ['&segment=vip', 'segment'],
+    'bad date' => ['&from=01/12/2026', 'from'],
+    'to before from' => ['&from=2026-12-10&to=2026-12-01', 'to'],
+]);

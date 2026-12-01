@@ -8,6 +8,7 @@ use App\Modules\Identity\Enums\AccountStatus;
 use App\Modules\Identity\Enums\CustomerSegment;
 use App\Modules\Identity\Http\Requests\Vendor\CustomerCitiesRequest;
 use App\Modules\Identity\Http\Requests\Vendor\CustomerRequest;
+use App\Modules\Identity\Http\Requests\Vendor\VendorCustomerListRequest;
 use App\Modules\Identity\Models\Customer;
 use App\Modules\Identity\Models\VendorStaff;
 use App\Modules\Identity\Services\CustomerAddressService;
@@ -29,6 +30,14 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * KPI cards + customer list (filters, CSV report, delete), create / edit in a modal,
  * detail with order figures, orders & payments, profile, addresses and activate /
  * deactivate. Runs in the store's tenant context (customers live in the tenant DB).
+ *
+ * index() view data: $stats {customers, active, buyers, average Money (avg lifetime of
+ *   buyers)}, $statuses (AccountStatus), $segments (CustomerSegment), $dataUrl,
+ *   $exportUrl (null without customers.export), $createUrl (modal, null without manage).
+ * data(): VendorCustomerListRequest filters; columns id, customer, contact, orders, status,
+ *   lifetime, last_order, actions.
+ * show() view data: $customer, $summary {orders, spent, returns, last_order_at},
+ *   $subscribed, $addresses, $canManage; payment history = orders() endpoint.
  */
 class CustomerController extends Controller
 {
@@ -40,23 +49,26 @@ class CustomerController extends Controller
         private readonly StoreCountries $countries,
     ) {}
 
-    public function index(): View
+    public function index(Request $request): View
     {
         return view('identity::vendor.customers.index', [
             'stats' => $this->customers->stats(),
+            'dataUrl' => vendor_route('sales.customers.data'),
+            'exportUrl' => $this->can($request, 'customers.export') ? vendor_route('sales.customers.export') : null,
+            'createUrl' => $this->can($request, 'customers.manage') ? vendor_route('sales.customers.create') : null,
             'statuses' => AccountStatus::options(),
             'segments' => CustomerSegment::options(),
         ]);
     }
 
-    public function data(Request $request, VendorCustomersDataTable $table): JsonResponse
+    public function data(VendorCustomerListRequest $request, VendorCustomersDataTable $table): JsonResponse
     {
-        return $table->withManage($this->can($request, 'customers.manage'))->toJsonFromRequest($request, VendorCustomersDataTable::FILTERS);
+        return $table->withManage($this->can($request, 'customers.manage'))->toJson($request->filters());
     }
 
-    public function export(Request $request): StreamedResponse
+    public function export(VendorCustomerListRequest $request): StreamedResponse
     {
-        return $this->customers->export($request->only(VendorCustomersDataTable::FILTERS));
+        return $this->customers->export($request->filters());
     }
 
     public function create(Request $request): View
