@@ -26,14 +26,15 @@
                     }
                 @endphp
                 <div class="relative">
-                    <div class="swiper !overflow-visible lg:!overflow-hidden" data-rail='{"spaceBetween":16}' aria-label="{{ $title }}">
+                    {{-- Fresh 1:82089 / m 1:78489: a 251 card + a column of three 401 wide cards per group, two groups per view (phone: 178 + 285, one group and a peek). --}}
+                    <div class="swiper !overflow-visible lg:!overflow-hidden" data-rail='{"spaceBetween":12,"breakpoints":{"1024":{"spaceBetween":18}}}' aria-label="{{ $title }}">
                         <div class="swiper-wrapper">
                             @foreach ($groups as $group)
-                                <div class="swiper-slide !h-auto !w-[300px] lg:!w-[calc(50%-8px)]" data-reveal="fade-up">
-                                    <div class="grid h-full gap-3 lg:grid-cols-[minmax(0,206px)_minmax(0,1fr)]">
+                                <div class="swiper-slide !h-auto sq-best-slide" data-reveal="fade-up">
+                                    <div class="sq-best-group">
                                         <x-sf::souqify.product-card :card="$group[0]" class="h-full" />
                                         @if (count($group) > 1)
-                                            <div class="grid content-start gap-3 max-lg:hidden">
+                                            <div class="sq-best-list">
                                                 @foreach (array_slice($group, 1) as $card)<x-sf::souqify.product-card :card="$card" variant="wide" />@endforeach
                                             </div>
                                         @endif

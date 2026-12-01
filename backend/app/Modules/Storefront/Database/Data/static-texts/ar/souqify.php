@@ -77,5 +77,7 @@ return [
         'top_rated' => 'الأعلى تقييمًا',
         'best_seller' => 'الأكثر مبيعًا',
         'recommended' => 'منتجات موصى بها',
+        'recommended_for_you' => 'مختارات لك',
+        'recommended_empty' => 'لا توجد توصيات بعد. منتجات جديدة في الطريق.',
     ],
 ];

@@ -6,7 +6,8 @@
     categories), grey search box with an "All Category" scope (cat[] filter) + autocomplete,
     Cart (count pill, mini cart) and ACCOUNT.
     Phone home (m 1:77852 …): accent gradient header — categories menu, logo, round cart,
-    white search pill. Other phone pages: compact logo + search + cart bar, or the "‹ Title"
+    white search pill. Fresh (v2, m 1:78208): logo at the start, menu at the end (the cart is in
+    the tab bar), the pill overlapping the hero below. Other phone pages: compact logo + search + cart bar, or the "‹ Title"
     app bar when $mobileTitle is set.
 --}}
 @props(['mobileTitle' => null, 'back' => null])
@@ -17,6 +18,7 @@
     $home = request()->routeIs('storefront.home');
     $account = $customer ? (Route::has('storefront.account.profile') ? route('storefront.account.profile') : null) : (Route::has('storefront.account.login') ? route('storefront.account.login') : null);
     $country = $context->country();
+    $fresh = $context->theme()->variant === 2;
 @endphp
 <header data-sticky-header class="sq-header sticky top-0 z-40 bg-white max-lg:static">
     <div class="hidden lg:block">
@@ -89,13 +91,18 @@
         @if ($mobileTitle)
             <x-sf::mobile-bar :title="$mobileTitle" :back="$back" />
         @elseif ($home)
-            <div class="sq-mobile-head px-4 pb-5 pt-4">
+            <div @class(['sq-mobile-head px-4 pb-5 pt-4', 'sq-mobile-head-fresh' => $fresh])>
                 <div class="mb-4 flex items-center gap-3 text-white">
-                    @if (Route::has('storefront.categories.index'))
-                        <a href="{{ route('storefront.categories.index') }}" data-sheet-open="sq-cat-drawer" aria-haspopup="dialog" class="grid size-9 place-items-center" aria-label="{{ __st('shell.nav.categories') }}"><span class="sq-ico sq-ico-h-menu-mobile" aria-hidden="true"></span></a>
+                    @if ($fresh)
+                        <x-sf::logo tone="light" size="md" />
                     @endif
-                    <x-sf::logo tone="light" size="md" />
-                    <x-sf::header.cart compact tone="light" class="ms-auto size-10 justify-center !gap-0 rounded-full bg-white !text-sf-accent" />
+                    @if (Route::has('storefront.categories.index'))
+                        <a href="{{ route('storefront.categories.index') }}" data-sheet-open="sq-cat-drawer" aria-haspopup="dialog" @class(['grid size-9 place-items-center', 'ms-auto' => $fresh]) aria-label="{{ __st('shell.nav.categories') }}"><span class="sq-ico sq-ico-h-menu-mobile" aria-hidden="true"></span></a>
+                    @endif
+                    @unless ($fresh)
+                        <x-sf::logo tone="light" size="md" />
+                        <x-sf::header.cart compact tone="light" class="ms-auto size-10 justify-center !gap-0 rounded-full bg-white !text-sf-accent" />
+                    @endunless
                 </div>
                 <x-sf::header.search variant="souqify-mobile" />
             </div>

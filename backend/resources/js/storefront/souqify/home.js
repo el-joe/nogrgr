@@ -3,7 +3,9 @@
  *  - "Shop By Categories" mega menu (navbar 1:81340): [data-sq-menu-toggle] opens
  *    [data-sq-mega]; hovering / focusing a category tab shows its sub-categories; Esc and an
  *    outside click close it.
- *  - Market hero ([data-sq-hero]): a swiper below lg only; from lg the CSS shows a static split.
+ *  - Market / Fresh hero ([data-sq-hero]): a swiper below lg only; from lg the CSS shows a static split.
+ *  - Fresh "Recommended For You" ([data-sq-rec]): aria-busy follows the load-more link while a
+ *    page loads (skeleton cards show), then clears (error: the link turns into the retry).
  * Rails, other heroes, spotlight sliders, marquee, countdowns and reveals come from core/motion via
  * data-* attributes (no per-theme copies).
  */
@@ -107,8 +109,23 @@ function initMegaMenu(root) {
     });
 }
 
+function initRecommendedState(root) {
+    root.querySelectorAll('[data-sq-rec]').forEach((section) => {
+        const link = section.querySelector('[data-load-more]');
+
+        if (!link) {
+            return;
+        }
+
+        new MutationObserver(() => {
+            section.setAttribute('aria-busy', String(link.dataset.busy !== undefined));
+        }).observe(link, { attributes: true, attributeFilter: ['data-busy'] });
+    });
+}
+
 export function initSouqifyHome(root = document) {
     initMegaMenu(root);
     initDeckHero(root);
     initAutoMore(root);
+    initRecommendedState(root);
 }

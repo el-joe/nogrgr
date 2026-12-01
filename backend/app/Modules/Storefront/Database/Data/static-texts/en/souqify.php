@@ -77,5 +77,7 @@ return [
         'top_rated' => 'Top Rated Products',
         'best_seller' => 'Best Seller',
         'recommended' => 'Recommended Products',
+        'recommended_for_you' => 'Recommended For You',
+        'recommended_empty' => 'No recommendations yet. New products are on their way.',
     ],
 ];

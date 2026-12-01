@@ -5,24 +5,56 @@
     SOUQIFY_RECOMMENDED_PAGE) is server-rendered, the next pages load on scroll from home.tab
     (JSON {html, next_url}, themes/souqify/partials/listing-cards, catalog/auto-more.js); the
     "See more" link stays a real link for crawlers / no-JS. Hidden when empty.
+    Fresh (v2, 1:82242 / m 1:78569) "Recommended For You", as Elora Bloom: five 250 columns
+    (24 / 19 gaps; phones two, 12 gaps), "see all" (phones "Explore all"), skeleton cards while a
+    page loads, the retry link when a page fails, and an empty state when there is nothing to
+    recommend yet.
 --}}
 @props(['cards' => [], 'next' => null])
-@if ($cards !== [])
-    @php($more = Route::has('storefront.new-in') ? route('storefront.new-in') : null)
-    <section class="sq-section sq-recommended" aria-labelledby="sq-rec-title">
+@php
+    $fresh = app(\App\Modules\Storefront\Services\StorefrontContext::class)->theme()->variant === 2;
+    $more = Route::has('storefront.new-in') ? route('storefront.new-in') : null;
+@endphp
+@if ($cards !== [] || ($fresh && $more))
+    <section @class(['sq-section sq-recommended', 'sq-rec-fresh' => $fresh]) aria-labelledby="sq-rec-title" @if ($fresh) aria-busy="false" data-sq-rec @endif>
         <div class="sq-hwrap">
-            <x-sf::souqify.heading id="sq-rec-title" :title="__st('souqify.home.recommended')" :more="$more" class="mb-6 max-lg:mb-4" />
-            <ul class="sq-rec-grid" id="sq-rec-grid" role="list" data-reveal-stagger>
-                @foreach ($cards as $card)
-                    <li class="min-w-0" data-reveal="fade-up"><x-sf::souqify.product-card :card="$card" class="h-full" /></li>
-                @endforeach
-            </ul>
-            @if ($next)
-                <div class="sq-more">
-                    <a href="{{ $next }}" class="sq-outline-btn mo-press" data-load-more data-auto data-target="#sq-rec-grid" data-loading-text="{{ __st('catalog.loading') }}" data-error-text="{{ __st('catalog.load_error') }}" rel="next">
-                        <span data-load-more-label>{{ __st('catalog.see_more') }}</span>
-                    </a>
+            @if ($fresh)
+                <div class="sq-heading mb-6 max-lg:mb-4" data-reveal="fade-up">
+                    <h2 id="sq-rec-title" class="sq-heading-title">{{ __st('souqify.home.recommended_for_you') }}</h2>
+                    @if ($more)
+                        <a href="{{ $more }}" class="sq-see-all"><span class="max-lg:hidden">{{ __st('souqify.home.see_all') }}</span><span class="lg:hidden">{{ __st('souqify.home.explore_all') }}</span></a>
+                    @endif
                 </div>
+            @else
+                <x-sf::souqify.heading id="sq-rec-title" :title="__st('souqify.home.recommended')" :more="$more" class="mb-6 max-lg:mb-4" />
+            @endif
+            @if ($cards === [])
+                <div class="sq-rec-empty" data-reveal="fade-up">
+                    <x-ui::icon name="sparkles" :size="40" class="text-sf-accent" />
+                    <p>{{ __st('souqify.home.recommended_empty') }}</p>
+                    <a href="{{ $more }}" class="sq-outline-btn mo-press">{{ __st('souqify.home.explore_all') }}</a>
+                </div>
+            @else
+                <ul class="sq-rec-grid" id="sq-rec-grid" role="list" data-reveal-stagger>
+                    @foreach ($cards as $card)
+                        <li class="min-w-0" data-reveal="fade-up"><x-sf::souqify.product-card :card="$card" class="h-full" /></li>
+                    @endforeach
+                </ul>
+                @if ($next)
+                    @if ($fresh)
+                        {{-- Shown while the next page loads (aria-busy on the section, souqify/home.js). --}}
+                        <ul class="sq-rec-grid sq-rec-skeleton" role="list" aria-hidden="true">
+                            @foreach (range(1, 5) as $slot)
+                                <li class="sq-rec-ghost"><span class="sq-rec-ghost-media"></span><span class="sq-rec-ghost-line"></span><span class="sq-rec-ghost-line sq-rec-ghost-short"></span></li>
+                            @endforeach
+                        </ul>
+                    @endif
+                    <div class="sq-more">
+                        <a href="{{ $next }}" class="sq-outline-btn mo-press" data-load-more data-auto data-target="#sq-rec-grid" data-loading-text="{{ __st('catalog.loading') }}" data-error-text="{{ __st('catalog.load_error') }}" rel="next">
+                            <span data-load-more-label>{{ __st('catalog.see_more') }}</span>
+                        </a>
+                    </div>
+                @endif
             @endif
         </div>
     </section>
