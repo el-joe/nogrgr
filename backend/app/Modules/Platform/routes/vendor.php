@@ -21,7 +21,15 @@ Route::middleware(['auth:vendor', 'permission:dashboard.view,vendor'])->group(fu
     Route::get('/', [DashboardController::class, 'home'])->name('home');
     Route::get('dashboard', [DashboardController::class, 'show'])->name('dashboard');
     Route::get('onboarding', [OnboardingController::class, 'show'])->name('onboarding');
+    /* Hide / show the dashboard setup checklist for the signed-in member (decision #159). */
+    Route::post('onboarding/checklist/hide', [OnboardingController::class, 'hideChecklist'])->middleware('throttle:30,1')->name('onboarding.checklist.hide');
+    Route::post('onboarding/checklist/show', [OnboardingController::class, 'showChecklist'])->middleware('throttle:30,1')->name('onboarding.checklist.show');
 });
+
+/* Setup checklist "Default pages reviewed" (decision #159), from Store › Pages. */
+Route::middleware(['auth:vendor', 'permission:store.pages.manage,vendor', 'throttle:30,1'])
+    ->post('onboarding/pages-reviewed', [OnboardingController::class, 'markPagesReviewed'])
+    ->name('onboarding.pages-reviewed');
 
 Route::middleware(['auth:vendor', 'permission:onboarding.manage,vendor'])->prefix('onboarding')->name('onboarding.')->group(function (): void {
     Route::post('tour/complete', [OnboardingController::class, 'completeTour'])->name('tour.complete');

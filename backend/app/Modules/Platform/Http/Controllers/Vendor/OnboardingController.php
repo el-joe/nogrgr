@@ -16,8 +16,10 @@ use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 
 /**
- * Vendor onboarding (VEN-007): Tour and Setup checklist tabs, tour complete / dismiss,
- * payment-readiness skip and the logo upload of the checklist.
+ * Vendor onboarding (VEN-007, decision #159): Tour and Setup checklist tabs, tour
+ * complete / dismiss, payment-readiness skip, the logo upload of the checklist, hide /
+ * show the dashboard checklist (per staff member) and "Mark reviewed" of the default
+ * store pages.
  */
 class OnboardingController extends Controller
 {
@@ -46,6 +48,7 @@ class OnboardingController extends Controller
             'logoUrl' => $this->settings->logoUrl(),
             'canManage' => $staff->can('onboarding.manage'),
             'canUploadLogo' => $staff->can('settings.store.manage'),
+            'checklistHidden' => $progress->provisioning ? false : $this->onboarding->checklistHidden($staff->id),
         ]);
     }
 
@@ -70,6 +73,30 @@ class OnboardingController extends Controller
         return redirect()->to(vendor_route('onboarding', ['tab' => 'checklist']))->with('info', __('platform::onboarding.payment.skipped'));
     }
 
+    public function hideChecklist(Request $request): JsonResponse|RedirectResponse
+    {
+        $this->onboarding->hideChecklist($this->staff($request)->id);
+
+        return $this->back($request, __('platform::onboarding.checklist.hidden'));
+    }
+
+    public function showChecklist(Request $request): JsonResponse|RedirectResponse
+    {
+        $this->onboarding->showChecklist($this->staff($request)->id);
+
+        return $this->back($request, __('platform::onboarding.checklist.shown'));
+    }
+
+    public function markPagesReviewed(Request $request): JsonResponse|RedirectResponse
+    {
+        $this->onboarding->markPagesReviewed();
+        $redirect = vendor_route('store.pages.index');
+
+        return $request->expectsJson()
+            ? JsonResponder::success(__('platform::onboarding.pages.reviewed'), [], $redirect)
+            : redirect()->to($redirect)->with('success', __('platform::onboarding.pages.reviewed'));
+    }
+
     public function uploadLogo(UploadStoreLogoRequest $request): JsonResponse|RedirectResponse
     {
         $file = $request->file('logo');
@@ -81,6 +108,23 @@ class OnboardingController extends Controller
         return $request->expectsJson()
             ? JsonResponder::success(__('platform::onboarding.logo.saved'), ['url' => $this->settings->logoUrl()], $redirect)
             : redirect()->to($redirect)->with('success', __('platform::onboarding.logo.saved'));
+    }
+
+    private function back(Request $request, string $message): JsonResponse|RedirectResponse
+    {
+        $redirect = vendor_route('onboarding', ['tab' => 'checklist']);
+
+        return $request->expectsJson()
+            ? JsonResponder::success($message, [], $redirect)
+            : redirect()->to($redirect)->with('success', $message);
+    }
+
+    private function staff(Request $request): VendorStaff
+    {
+        $staff = $request->user('vendor');
+        abort_unless($staff instanceof VendorStaff, 403);
+
+        return $staff;
     }
 
     private function tenant(): Tenant

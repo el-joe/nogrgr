@@ -16,6 +16,10 @@ return [
         'profit_percent' => 'Default profit %',
         'profit_percent_help' => 'Applied to central products without their own profit rule.',
         'timezone' => 'Timezone',
+        'description' => 'Store description',
+        'description_help' => 'A short introduction to your store for shoppers.',
+        'address' => 'Store address',
+        'address_help' => 'Your business address (street, city, country).',
     ],
     'countries' => [
         'title' => 'Countries',

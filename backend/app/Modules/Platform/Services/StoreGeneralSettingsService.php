@@ -42,7 +42,7 @@ class StoreGeneralSettingsService extends BaseService
     ) {}
 
     /**
-     * @return array{store_name: string, support_email: string|null, profit_percent: string, timezone: string}
+     * @return array{store_name: string, support_email: string|null, profit_percent: string, timezone: string, description: string|null, address: string|null}
      */
     public function current(): array
     {
@@ -53,7 +53,16 @@ class StoreGeneralSettingsService extends BaseService
             'support_email' => $this->supportEmail(),
             'profit_percent' => VendorProfileService::percentInput($tenant->profit_percent_bps),
             'timezone' => $this->timezone(),
+            'description' => $this->text(StoreSettingKey::StoreDescription),
+            'address' => $this->text(StoreSettingKey::StoreAddress),
         ];
+    }
+
+    private function text(StoreSettingKey $key): ?string
+    {
+        $value = $this->settings->get($key);
+
+        return is_string($value) && $value !== '' ? $value : null;
     }
 
     public function supportEmail(): ?string
@@ -87,6 +96,10 @@ class StoreGeneralSettingsService extends BaseService
             ? $this->settings->put(StoreSettingKey::SupportEmail, $data->supportEmail)
             : $this->settings->forget(StoreSettingKey::SupportEmail);
         $this->settings->put(StoreSettingKey::Timezone, $data->timezone);
+
+        foreach ([[StoreSettingKey::StoreDescription, $data->description], [StoreSettingKey::StoreAddress, $data->address]] as [$key, $value]) {
+            $value !== null ? $this->settings->put($key, $value) : $this->settings->forget($key);
+        }
 
         $after = $this->current();
         $changed = array_keys(array_diff_assoc(array_map('strval', $after), array_map('strval', $before)));

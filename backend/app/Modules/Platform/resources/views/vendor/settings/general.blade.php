@@ -1,6 +1,7 @@
 {{--
     Vendor › Settings › General (VEN-071, Figma Vendor Panel 90:112042): Store card (name,
-    support e-mail, default profit %, timezone) saved by the header button; Countries and
+    support e-mail, default profit %, timezone, description, address = setup checklist
+    store details) saved by the header button; Countries and
     Categories cards (read-only chips) with "Request change" (VEN-071a / 071b modals,
     91:119876) and the pending request strip until the Nogrgr team reviews it.
 --}}
@@ -24,6 +25,8 @@
                         <x-ui::input name="support_email" type="email" :label="__('platform::vendor_general.fields.support_email')" :value="$settings['support_email']" maxlength="191" dir="ltr" autocomplete="email" :helper="__('platform::vendor_general.fields.support_email_help')" />
                         <x-ui::input name="profit_percent" type="number" :label="__('platform::vendor_general.fields.profit_percent')" :value="$settings['profit_percent']" min="0" max="1000" step="0.01" dir="ltr" required :helper="__('platform::vendor_general.fields.profit_percent_help')" />
                         <x-ui::select name="timezone" :label="__('platform::vendor_general.fields.timezone')" :options="$timezones" :selected="$settings['timezone']" required />
+                        <x-ui::textarea name="description" :label="__('platform::vendor_general.fields.description')" :value="$settings['description']" :maxlength="\App\Modules\Platform\Http\Requests\Vendor\UpdateGeneralSettingsRequest::DESCRIPTION_MAX" :rows="4" :helper="__('platform::vendor_general.fields.description_help')" />
+                        <x-ui::input name="address" :label="__('platform::vendor_general.fields.address')" :value="$settings['address']" :maxlength="\App\Modules\Platform\Http\Requests\Vendor\UpdateGeneralSettingsRequest::ADDRESS_MAX" autocomplete="street-address" :helper="__('platform::vendor_general.fields.address_help')" />
                     </fieldset>
                 </form>
             </x-ui::card>

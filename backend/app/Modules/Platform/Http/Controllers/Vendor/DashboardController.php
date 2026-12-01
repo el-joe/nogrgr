@@ -67,11 +67,15 @@ class DashboardController extends Controller
             )
             : null;
 
+        $progress = $this->onboarding->progress($tenant);
+
         return view('platform::vendor.dashboard', [
             'tenant' => $tenant,
             'staff' => $staff,
             'widgets' => $this->widgets->widgets($tenant, $staff, is_string($country) ? $country : null),
-            'progress' => $this->onboarding->progress($tenant),
+            'progress' => $progress,
+            // The widget hides itself at 100 % or when this member hid it (decision #159).
+            'showChecklist' => ! $progress->isComplete() && ($progress->provisioning || ! $this->onboarding->checklistHidden($staff->id)),
             'storeUrl' => StoreSettingsService::storeUrl($tenant),
             'performance' => $performance,
             'periods' => DashboardPeriod::cases(),

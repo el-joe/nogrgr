@@ -56,10 +56,6 @@ class OnboardingService extends BaseService
         'settings' => 'settings.languages.index',
     ];
 
-    public const DESCRIPTION_MAX = 1000;
-
-    public const ADDRESS_MAX = 255;
-
     public function __construct(
         private readonly StoreSettingsService $settings,
         private readonly StoreSettingRepositoryContract $storeSettings,
@@ -161,16 +157,6 @@ class OnboardingService extends BaseService
             'description' => $this->text(StoreSettingKey::StoreDescription),
             'address' => $this->text(StoreSettingKey::StoreAddress),
         ];
-    }
-
-    public function saveStoreDetails(?string $description, ?string $address): void
-    {
-        foreach ([StoreSettingKey::StoreDescription->value => $description, StoreSettingKey::StoreAddress->value => $address] as $key => $value) {
-            $setting = StoreSettingKey::from($key);
-            $value !== null && trim($value) !== ''
-                ? $this->storeSettings->put($setting, trim($value))
-                : $this->storeSettings->forget($setting);
-        }
     }
 
     /**
