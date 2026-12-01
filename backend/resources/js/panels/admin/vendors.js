@@ -9,7 +9,6 @@
  *  - [data-vendor-post]            menu item that POSTs to data-url, then reloads.
  *  - #assign-plan-form             Billing assign form on the profile: stays on the profile.
  *  - form[data-vendor-impersonate] posts, then opens the returned vendor panel URL.
- *  - [data-commission-form]        platform share = 100 − vendor profit, live.
  *  - form[data-limits-form]        limit overrides (ADM-041h): the number field shows for
  *                                  "custom" only, the effective column follows live and
  *                                  [data-limits-reset] sets every row back to "use plan".
@@ -341,24 +340,6 @@ function bindImpersonate() {
     });
 }
 
-function bindCommission(root) {
-    root.querySelectorAll('[data-commission-form]').forEach((form) => {
-        const profit = form.querySelector('[data-profit-input]');
-        const share = form.querySelector('[data-platform-share]');
-
-        if (!profit || !share) {
-            return;
-        }
-
-        const update = () => {
-            const value = Number.parseFloat(profit.value);
-            share.value = Number.isFinite(value) && value >= 0 && value <= 100 ? (100 - value).toFixed(2) : '';
-        };
-
-        profit.addEventListener('input', update);
-    });
-}
-
 function bindLimitOverrides(root) {
     root.querySelectorAll('form[data-limits-form]').forEach((form) => {
         const formatter = new Intl.NumberFormat(numberLocale());
@@ -433,7 +414,6 @@ export default function initVendors(root) {
     bindReloads();
     bindAssignPlan();
     bindImpersonate();
-    bindCommission(root);
     bindLimitOverrides(root);
     openRequestedOverlay(root);
 }

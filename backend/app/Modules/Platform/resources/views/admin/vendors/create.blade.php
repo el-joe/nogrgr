@@ -87,7 +87,7 @@
                     <x-ui::input name="custom_domain" :label="__('platform::vendors.fields.custom_domain')" :helper="__('platform::vendors.fields.custom_domain_hint')" maxlength="253" autocomplete="off" spellcheck="false" dir="ltr" :placeholder="__('platform::vendors.domains.host_placeholder')" data-summary="custom_domain" />
                     <div class="grid gap-5 sm:grid-cols-2">
                         <x-ui::select name="default_country_id" :label="__('platform::vendors.fields.default_country')" :options="$countries" :placeholder="__('platform::vendors.fields.select_country')" allow-clear data-summary="default_country_id" />
-                        <x-ui::input name="profit_percent" type="number" step="0.01" min="0" max="100" inputmode="decimal" :label="__('platform::vendors.fields.profit_percent')" value="70" required dir="ltr" data-summary="profit_percent">
+                        <x-ui::input name="profit_percent" type="number" step="0.01" min="0" max="1000" inputmode="decimal" :label="__('platform::vendors.fields.profit_percent')" value="70" required dir="ltr" data-summary="profit_percent">
                             <x-slot:suffix><span class="text-sm text-ink-muted">%</span></x-slot:suffix>
                         </x-ui::input>
                     </div>

@@ -70,7 +70,7 @@ it('validates the wizard input', function (): void {
     $this->postJson($this->centralUrl('/admin/vendors'), createVendorInput([
         'slug' => 'Bad Slug!',
         'custom_domain' => 'not a host',
-        'profit_percent' => '120',
+        'profit_percent' => '1001',
         'owner_password' => 'short',
         'owner_phone' => '12',
         'plan_id' => 999999,

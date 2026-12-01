@@ -2,11 +2,13 @@
 
 namespace App\Modules\Platform\Http\Requests\Admin;
 
+use App\Modules\Platform\Http\Requests\Central\CompleteRegistrationStoreRequest;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Vendor profile › Profit & commission: vendor profit % and affiliate commission % on
- * the first payment (0–100, two decimals), stored as basis points.
+ * Vendor profile › Markup & commission: vendor markup % on the product price (0–1000,
+ * decision #162) and affiliate commission % on the first payment (0–100), two decimals,
+ * stored as basis points.
  */
 class VendorCommissionRequest extends FormRequest
 {
@@ -21,7 +23,7 @@ class VendorCommissionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'profit_percent' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:100'],
+            'profit_percent' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:'.CompleteRegistrationStoreRequest::MAX_PROFIT_PERCENT],
             'affiliate_commission_percent' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:100'],
         ];
     }

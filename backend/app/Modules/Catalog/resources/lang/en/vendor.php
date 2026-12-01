@@ -154,7 +154,7 @@ return [
         'summary' => 'Summary',
         'central_price' => 'Central price',
         'avg_price' => 'Your avg price',
-        'platform_share' => 'Platform share',
+        'markup' => 'Markup %',
         'est_profit' => 'Est. profit / unit',
         'live_note' => 'Price changes go live on your storefront as soon as you save.',
         'stock_title' => 'Stock & weight',

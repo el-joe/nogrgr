@@ -172,7 +172,7 @@ it('saves profit and affiliate commission as basis points', function (): void {
     $this->actingAs(vendorsAdmin(), 'admin');
     $tenant = vendorsTenant();
 
-    $this->putJson($this->centralUrl("/admin/vendors/{$tenant->id}/commission"), ['profit_percent' => '101', 'affiliate_commission_percent' => '-1'])
+    $this->putJson($this->centralUrl("/admin/vendors/{$tenant->id}/commission"), ['profit_percent' => '1000.01', 'affiliate_commission_percent' => '-1'])
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['profit_percent', 'affiliate_commission_percent']);
 
@@ -185,6 +185,15 @@ it('saves profit and affiliate commission as basis points', function (): void {
     $tenant->refresh();
     expect($tenant->profit_percent_bps)->toBe(6255)
         ->and($tenant->affiliate_commission_bps)->toBe(1000);
+
+    // Decision #162: the profit % is a markup on price (0–1000 %), not a split capped at 100.
+    $this->putJson($this->centralUrl("/admin/vendors/{$tenant->id}/commission"), ['profit_percent' => '1000', 'affiliate_commission_percent' => '10'])->assertOk();
+    expect($tenant->refresh()->profit_percent_bps)->toBe(100000);
+
+    $this->get($this->centralUrl("/admin/vendors/{$tenant->id}?tab=commission"))
+        ->assertOk()
+        ->assertSee('max="1000"', false)
+        ->assertDontSee('data-platform-share', false);
 });
 
 it('returns 404 for an unknown store', function (): void {

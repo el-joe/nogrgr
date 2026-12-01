@@ -278,16 +278,16 @@ class StoreProductPricingService
     }
 
     /**
-     * Summary card of the pricing tab: central price, average store price, platform share
-     * (100 % − the store's profit %), average profit per unit.
+     * Summary card of the pricing tab: central price, average store price, the store's
+     * default markup % on the price (decision #162, not a split), average profit per unit.
      *
      * @param  list<StorePriceRow>  $rows
-     * @return array{central: string|null, average: string|null, platform_share: float, profit: string|null}
+     * @return array{central: string|null, average: string|null, markup: float, profit: string|null}
      */
     public function summary(StoreProductView $view, array $rows): array
     {
         $tenant = tenant();
-        $share = $tenant instanceof Tenant ? (10000 - $tenant->profit_percent_bps) / 100 : 0.0;
+        $markup = $tenant instanceof Tenant ? $tenant->profit_percent_bps / 100 : 0.0;
         $count = count($rows);
         $average = static fn (callable $pick): ?string => $count > 0
             ? Money::ofMinor((int) round(array_sum(array_map($pick, $rows)) / $count))->format()
@@ -296,7 +296,7 @@ class StoreProductPricingService
         return [
             'central' => $view->costBasis()?->format(),
             'average' => $average(static fn (StorePriceRow $row): int => $row->price->minor),
-            'platform_share' => max(0.0, $share),
+            'markup' => max(0.0, $markup),
             'profit' => $average(static fn (StorePriceRow $row): int => $row->profit->minor),
         ];
     }

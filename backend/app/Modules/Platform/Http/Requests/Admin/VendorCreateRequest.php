@@ -7,6 +7,7 @@ use App\Modules\Billing\Repositories\Contracts\PlanRepositoryContract;
 use App\Modules\Identity\Http\Requests\Concerns\NormalizesPhoneInput;
 use App\Modules\Localization\Models\Country;
 use App\Modules\Platform\Enums\PlanAssignment;
+use App\Modules\Platform\Http\Requests\Central\CompleteRegistrationStoreRequest;
 use App\Modules\Platform\Rules\ValidTenantSlug;
 use App\Modules\Platform\Services\VendorRegistrationService;
 use Closure;
@@ -87,7 +88,7 @@ class VendorCreateRequest extends FormRequest
             'default_country_id' => ['nullable', 'integer', Rule::exists(Country::class, 'id')],
             'selling_country_ids' => ['nullable', 'array', 'max:250'],
             'selling_country_ids.*' => ['integer', 'distinct', Rule::exists(Country::class, 'id')],
-            'profit_percent' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:100'],
+            'profit_percent' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:'.CompleteRegistrationStoreRequest::MAX_PROFIT_PERCENT],
             'plan_id' => ['nullable', 'integer', Rule::in($plans)],
             'term' => ['nullable', 'required_with:plan_id', Rule::enum(BillingTerm::class)],
             'plan_assignment' => ['nullable', 'required_with:plan_id', Rule::enum(PlanAssignment::class)],
