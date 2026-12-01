@@ -212,6 +212,69 @@ it('gives every variant a section list from the hero to the recommended grid, wi
     expect(SouqifyVariants::sections(99))->toBe(SouqifyVariants::sections(1));
 });
 
+it('lists exactly the Figma sections of Souqify Fresh in the Figma order (desktop 1:81585, phone 1:78202)', function (): void {
+    expect(ThemeSectionLibrary::keys(ThemeFamily::Souqify, 2))->toBe([
+        'hero', 'features', 'categories', 'flash', 'wide.newRail', 'rail.trending', 'shop-categories', 'best.best', 'recommended',
+    ]);
+
+    $sections = collect(SouqifyVariants::sections(2))->keyBy('type');
+
+    expect($sections['hero']['style'])->toBe('fresh')
+        ->and($sections['features']['style'])->toBe('fresh')
+        ->and($sections['best']['style'])->toBe('groups')
+        ->and(collect(SouqifyVariants::sections(3))->firstWhere('type', 'hero')['style'])->toBe('center')
+        ->and(collect(SouqifyVariants::sections(4))->firstWhere('type', 'hero')['style'])->toBe('split');
+});
+
+it('draws the Souqify Fresh home: static hero split, Figma feature icons, Recommended For You', function (int $sides, bool $split): void {
+    $this->shop->tenant->run(function () use ($sides): void {
+        app(StoreThemeService::class)->activate('souqify-2');
+        souqifyStoreBanner(BannerPlacement::HomeHero, 1);
+        souqifyStoreBanner(BannerPlacement::HomeHero, 2);
+
+        for ($index = 1; $index <= $sides; $index++) {
+            souqifyStoreBanner(BannerPlacement::HomeSide, 10 + $index);
+        }
+    });
+    tenancy()->end();
+
+    $html = $this->withSession($this->sa)->get(($this->url)('/'))
+        ->assertOk()
+        ->assertSee('sq-hero sq-hero-fresh', false)
+        ->assertSee('data-sq-hero=', false)
+        ->assertSee('sq-features-fresh', false)
+        ->assertSee('sq-ico-fresh-headphones', false)
+        ->assertSee('Recommended For You')
+        ->assertSee('data-sq-rec', false)
+        ->assertSee('sq-mobile-head-fresh', false)
+        ->getContent();
+
+    expect(str_contains($html, 'sq-hgrid-side'))->toBeTrue()
+        ->and(substr_count($html, 'sq-banner-side'))->toBe($split ? max(1, $sides) : 0);
+})->with([
+    'two banners (big + one side)' => [0, true],
+    'three banners (big + two sides)' => [2, true],
+]);
+
+it('seeds the Figma Fresh hero first for a store on Souqify Fresh', function (): void {
+    Storage::fake('public');
+    $this->shop->tenant->run(fn () => app(StoreThemeService::class)->activate('souqify-2'));
+    tenancy()->end();
+
+    foreach (range(1, 2) as $run) {
+        (new SouqifyHomeDemoSeeder)->setContainer(app())->forTenant($this->shop->tenant)->run();
+    }
+
+    $this->shop->tenant->run(function (): void {
+        $heroes = app(BannerCatalog::class)->forPlacement('home.hero', $this->shop->sa->id, 'en');
+
+        expect(collect($heroes)->where('title', 'Explore New Products'))->toHaveCount(1)
+            ->and($heroes[0]->title)->toBe('Explore New Products')
+            ->and($heroes[0]->width)->toBe(2880)
+            ->and($heroes[0]->mobileImageUrl)->not->toBeNull();
+    });
+});
+
 it('seeds one Souqify-shaped demo hero shown first, once', function (): void {
     Storage::fake('public');
     $this->shop->tenant->run(function (): void {

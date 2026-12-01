@@ -110,6 +110,11 @@
         padding-inline: 56px;
     }
 
+    /* Arabic: the copy keeps the art's free (physical left) side instead of covering the photo. */
+    [dir='rtl'] [data-theme-variant='2'] .sq-hero-fresh .sq-hero-copy {
+        align-items: flex-end;
+    }
+
     [data-theme-variant='2'] .sq-hero-fresh .sq-hero-title {
         max-width: 609px;
         color: #000;
@@ -689,6 +694,36 @@
 
     .sf-page[data-theme-variant='2'] .sq-footer-bottom {
         background: #242424;
+    }
+
+    /* Desktop: logo, "Connect with", socials and "We accept" stacked at the start; the three link
+       columns (220 each over 802) at the end, 181 apart (1:72776). */
+    @media (min-width: 1024px) {
+        .sf-page[data-theme-variant='2'] .sq-footer-main {
+            grid-template-columns: minmax(0, 258px) minmax(0, 802px);
+            justify-content: center;
+            gap: 32px 181px;
+            padding: 46px 32px 48px;
+        }
+
+        .sf-page[data-theme-variant='2'] .sq-footer-main > :nth-child(2) {
+            grid-row: 1 / span 2;
+            justify-content: space-between;
+        }
+
+        .sf-page[data-theme-variant='2'] .sq-footer-main > :nth-child(2) > div {
+            width: 220px;
+            gap: 26px;
+        }
+
+        .sf-page[data-theme-variant='2'] .sq-footer-main > :nth-child(3) {
+            grid-column: 1 !important;
+            grid-row: 2;
+        }
+
+        .sf-page[data-theme-variant='2'] .sq-footer-main > :nth-child(2) ul {
+            gap: 16px;
+        }
     }
 
     .sf-page[data-theme-variant='2'] .sq-footer-link {
