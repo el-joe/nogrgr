@@ -32,6 +32,7 @@ Route::middleware('auth:vendor')->prefix('catalog')->name('catalog.')->group(fun
                 Route::get('/', 'index')->name('index');
                 Route::get('data', 'data')->name('data');
                 Route::get('options', 'options')->name('options');
+                Route::post('image-search', 'imageSearch')->middleware('throttle:20,1')->name('image-search');
                 Route::get('{product}/edit', 'edit')->whereNumber('product')->name('edit');
                 Route::get('{product}/shipping', 'shipping')->whereNumber('product')->name('shipping');
             });

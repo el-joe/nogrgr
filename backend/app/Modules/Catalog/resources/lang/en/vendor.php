@@ -45,6 +45,12 @@ return [
         'remove_title' => 'Remove :name from your store?',
         'remove_message' => 'The product disappears from your storefront. You can add it again from New products.',
         'removed' => 'Product removed from your store.',
+        'image_search' => [
+            'found' => ':count matching products found.',
+            'none' => 'No product in your store looks like this photo.',
+            'unavailable' => 'Image search is not available right now. Try again later.',
+            'quota' => 'Your plan\'s image searches for this month are used up.',
+        ],
         'saved' => 'Product saved.',
         'active_saved' => 'Visibility updated.',
         'featured_saved' => 'Featured flag updated.',
