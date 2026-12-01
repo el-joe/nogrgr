@@ -4,7 +4,7 @@
  * 294:39494 (phone drawer); components VNav/Item 292:39379, VNav/Child 292:39404,
  * VNav/Rail item 292:39437. Behaviour: resources/js/panels/ui/sidebar.js (data-nav-multi).
  * Unlayered on purpose: it must beat the shared .ui-sidebar rules of panels/base.css.
- * Elements styled here never carry Tailwind display utilities.
+ * Elements styled unlayered here never carry Tailwind display utilities.
  */
 
 /* ---------- Frame ---------- */
@@ -32,23 +32,26 @@
     display: none;
 }
 
-.vnd-logo {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    border-radius: 8px;
-}
+/* Layered: the logo links carry lg:hidden / dark:hidden utilities. */
+@layer components {
+    .vnd-logo {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border-radius: 8px;
+    }
 
-.vnd-logo-mark {
-    width: 39px;
-    height: 40px;
-    object-fit: contain;
-}
+    .vnd-logo-mark {
+        width: 39px;
+        height: 40px;
+        object-fit: contain;
+    }
 
-.vnd-logo-word {
-    width: 105px;
-    height: 24px;
-    object-fit: contain;
+    .vnd-logo-word {
+        width: 105px;
+        height: 24px;
+        object-fit: contain;
+    }
 }
 
 .vnd-nav-list {
