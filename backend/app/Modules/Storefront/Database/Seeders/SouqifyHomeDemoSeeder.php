@@ -19,7 +19,7 @@ use RuntimeException;
  * only; a placement is only topped up to two (central + store banners count), so existing
  * banners are never changed or duplicated. A store on a Souqify theme also gets one hero shaped
  * for its 813 × 600 slider (1626 × 1200 + phone crop), sorted before the other slides; stores on
- * Souqify Fresh / Tech / Home / Kids also get that variant's Figma hero art first.
+ * Souqify Fresh / Tech / Home / Kids / Style also get that variant's Figma hero art first.
  *
  *   DEMO_STORE=vendor php artisan db:seed --class="App\Modules\Storefront\Database\Seeders\SouqifyHomeDemoSeeder"
  */
@@ -55,6 +55,9 @@ class SouqifyHomeDemoSeeder extends Seeder
     /** Souqify Kids (souqify-5) hero art, Figma 1:83159 (1440 x 627) / m 1:79318 (375 x 200). */
     private const KIDS_HERO = 'souqify-kids-hero';
 
+    /** Souqify Style (souqify-6) hero art, Figma 1:83938 (1440 x 636) / m 1:79692 (375 x 220). */
+    private const STYLE_HERO = 'souqify-style-hero';
+
     private ?Tenant $tenant = null;
 
     public function forTenant(Tenant $tenant): static
@@ -83,6 +86,7 @@ class SouqifyHomeDemoSeeder extends Seeder
             $this->techHero();
             $this->homeHero();
             $this->kidsHero();
+            $this->styleHero();
             $this->variantHeroOnly();
             $this->refreshSideArt();
 
@@ -251,7 +255,39 @@ class SouqifyHomeDemoSeeder extends Seeder
     }
 
     /**
-     * The Fresh / Tech / Home / Kids demo heroes are variant art: only the store's own variant shows its
+     * A store on Souqify Style (souqify-6) gets the Figma Style hero (full width, 1536 x 678 + 750 x
+     * 440 phone crop, the Figma fill on white; the copy is the theme's) as its first slide; the
+     * other demo slides move behind it.
+     */
+    private function styleHero(): void
+    {
+        $theme = app(StoreThemeService::class)->resolveTheme(null);
+        $path = BannerImageStore::DIRECTORY.'/'.self::STYLE_HERO.'.webp';
+
+        if ($theme?->family !== ThemeFamily::Souqify || (int) $theme->variant !== 6 || StoreBanner::query()->where('image_path', $path)->exists()) {
+            return;
+        }
+
+        $images = app(BannerImageStore::class);
+        $image = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::STYLE_HERO.'.webp'));
+        $mobile = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::STYLE_HERO.'-mobile.webp'));
+
+        StoreBanner::query()->create([
+            'placement' => BannerPlacement::HomeHero,
+            'title' => ['en' => 'Explore New Products', 'ar' => 'اكتشف منتجات جديدة'],
+            'cta_label' => ['en' => 'Shop Now', 'ar' => 'تسوق الآن'],
+            'image_path' => $image['path'],
+            'image_width' => $image['width'],
+            'image_height' => $image['height'],
+            'mobile_image_path' => $mobile['path'],
+            'link_url' => '/new-in',
+            'sort_order' => 0,
+            'is_active' => true,
+        ]);
+    }
+
+    /**
+     * The Fresh / Tech / Home / Kids / Style demo heroes are variant art: only the store's own variant shows its
      * one (a Tech store never shows the purple Fresh slide and the other way round); switching
      * back re-activates it and makes it the first slide again (QA-SQH-001: a re-activated hero kept
      * sort 1 and sat behind the Market / Elora demo slides).
@@ -264,7 +300,7 @@ class SouqifyHomeDemoSeeder extends Seeder
             return;
         }
 
-        foreach ([2 => self::FRESH_HERO, 3 => self::TECH_HERO, 4 => self::HOME_HERO, 5 => self::KIDS_HERO] as $variant => $file) {
+        foreach ([2 => self::FRESH_HERO, 3 => self::TECH_HERO, 4 => self::HOME_HERO, 5 => self::KIDS_HERO, 6 => self::STYLE_HERO] as $variant => $file) {
             StoreBanner::query()
                 ->where('image_path', BannerImageStore::DIRECTORY.'/'.$file.'.webp')
                 ->update([
@@ -276,7 +312,7 @@ class SouqifyHomeDemoSeeder extends Seeder
         // The Market demo slide leads again on the variants without their own hero art.
         StoreBanner::query()
             ->where('image_path', BannerImageStore::DIRECTORY.'/'.self::HERO.'.webp')
-            ->update(['sort_order' => in_array((int) $theme->variant, [2, 3, 4, 5], true) ? 1 : 0]);
+            ->update(['sort_order' => in_array((int) $theme->variant, [2, 3, 4, 5, 6], true) ? 1 : 0]);
     }
 
     /**

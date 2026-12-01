@@ -35,6 +35,11 @@ namespace App\Modules\Storefront\Support;
  * banner per slide), features (kids), categories (dots), flash (cards), New In (three wide-card
  * rows on the band), Trending Now (card rail), Shop by Category (dots), Best Seller (fan = the
  * Figma tilted card groups), Recommended For You (#168).
+ * v6 (Souqify Style) likewise, desktop 1:83936 and phone 1:79691: hero (style = one full-width
+ * banner per slide), features (style), categories (outline), flash (spotlight = the Figma card
+ * fan), New In (card rail on the band), Trending Now (two wide-card rows), Shop by Category
+ * (outline), Best Seller (stagger = the Figma staggered cards on the scalloped band),
+ * Recommended For You (#169).
  */
 final class SouqifyVariants
 {
@@ -65,13 +70,13 @@ final class SouqifyVariants
         }
 
         return [
-            ['type' => 'hero', 'style' => [2 => 'fresh', 3 => 'tech', 4 => 'home', 5 => 'kids'][$variant] ?? 'split'],
-            ['type' => 'features', 'style' => [2 => 'fresh', 3 => 'tech', 4 => 'home', 5 => 'kids'][$variant] ?? 'marquee'],
+            ['type' => 'hero', 'style' => [2 => 'fresh', 3 => 'tech', 4 => 'home', 5 => 'kids', 6 => 'style'][$variant]],
+            ['type' => 'features', 'style' => [2 => 'fresh', 3 => 'tech', 4 => 'home', 5 => 'kids', 6 => 'style'][$variant]],
             ['type' => 'categories', 'style' => [2 => 'cutout', 3 => 'pinwheel', 4 => 'arch', 5 => 'dots', 6 => 'outline'][$variant]],
             ['type' => 'flash', 'style' => [2 => 'rail', 3 => 'stack', 4 => 'fan', 5 => 'cards', 6 => 'spotlight'][$variant]],
             in_array($variant, [2, 5], true)
                 ? ['type' => 'wide', 'data' => 'newRail', 'title' => 'souqify.home.new_in', 'rows' => '3', 'band' => 'new', 'more' => 'storefront.new-in', ...($variant === 5 ? ['gap' => '17'] : [])]
-                : ['type' => 'rail', 'data' => 'newRail', 'title' => 'souqify.home.new_in', 'band' => $variant === 3 ? null : 'new', 'more' => 'storefront.new-in'],
+                : ['type' => 'rail', 'data' => 'newRail', 'title' => 'souqify.home.new_in', 'band' => $variant === 3 ? null : 'new', 'more' => 'storefront.new-in', ...($variant === 6 ? ['gap' => '19.96'] : [])],
             in_array($variant, [2, 5], true)
                 ? ['type' => 'rail', 'data' => 'trending', 'title' => 'souqify.home.trending_now', 'more' => 'storefront.best-sellers', ...($variant === 5 ? ['gap' => '12'] : [])]
                 : ['type' => 'wide', 'data' => 'trending', 'title' => 'souqify.home.trending_now', 'rows' => $variant === 4 ? '1' : '2', 'progress' => $variant === 4 ? '1' : '', 'more' => 'storefront.best-sellers'],
