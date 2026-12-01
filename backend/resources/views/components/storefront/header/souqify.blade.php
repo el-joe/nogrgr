@@ -7,7 +7,8 @@
     Cart (count pill, mini cart) and ACCOUNT.
     Phone home (m 1:77852 …): accent gradient header — categories menu, logo, round cart,
     white search pill. Fresh (v2, m 1:78208): logo at the start, menu at the end (the cart is in
-    the tab bar), the pill overlapping the hero below. Other phone pages: compact logo + search + cart bar, or the "‹ Title"
+    the tab bar), the pill overlapping the hero below. Kids (v5, m 1:79267): avatar + greeting,
+    accent search / cart icons, category tabs. Other phone pages: compact logo + search + cart bar, or the "‹ Title"
     app bar when $mobileTitle is set.
 --}}
 @props(['mobileTitle' => null, 'back' => null])
@@ -23,6 +24,8 @@
     $tech = $context->theme()->variant === 3;
     /* Souqify Home phone head (m 1:78958): avatar, greeting + delivery place (preferences), round accent cart; the search pill overlaps the hero. */
     $greet = $context->theme()->variant === 4;
+    /* Souqify Kids phone head (m 1:79289): avatar, greeting + delivery place, the accent search + cart line icons, then the category tabs (1:79300). */
+    $kids = $context->theme()->variant === 5;
 @endphp
 <header data-sticky-header class="sq-header sticky top-0 z-40 bg-white max-lg:static">
     <div class="hidden lg:block">
@@ -94,9 +97,9 @@
     <div class="lg:hidden">
         @if ($mobileTitle)
             <x-sf::mobile-bar :title="$mobileTitle" :back="$back" />
-        @elseif ($home && $greet)
-            <div class="sq-mobile-head sq-mobile-head-home px-4 pb-3 pt-4">
-                <div class="mb-3 flex items-center gap-[7px]">
+        @elseif ($home && ($greet || $kids))
+            <div @class(['sq-mobile-head px-4', 'sq-mobile-head-home pb-3 pt-4' => $greet, 'sq-mobile-head-kids pb-1 pt-3' => $kids])>
+                <div @class(['flex items-center gap-[7px]', 'mb-3' => $greet])>
                     @if ($account)
                         <a href="{{ $account }}" class="sq-mhead-avatar mo-press" aria-label="{{ __st('shell.account') }}"><x-ui::icon name="user" :size="22" /></a>
                     @else
@@ -108,10 +111,34 @@
                             <span class="truncate">{{ $country?->name ? __st('elora.mobile.deliver_to', ['place' => $country->name]) : __st('shell.preferences.title') }}</span><span class="sq-ico sq-ico-v4-chevron" aria-hidden="true"></span>
                         </button>
                     </div>
-                    <x-sf::header.cart compact class="sq-mhead-cart ms-auto size-10 justify-center !gap-0 rounded-full" />
+                    @if ($kids)
+                        <div class="ms-auto flex items-center gap-[21px]">
+                            @if (Route::has('storefront.search'))
+                                <a href="{{ route('storefront.search') }}" class="sq-mhead-search mo-press" aria-label="{{ __st('shell.search') }}"><span class="sq-ico sq-ico-kids-search" aria-hidden="true"></span></a>
+                            @endif
+                            <x-sf::header.cart compact class="sq-mhead-cart size-6 justify-center !gap-0" />
+                        </div>
+                    @else
+                        <x-sf::header.cart compact class="sq-mhead-cart ms-auto size-10 justify-center !gap-0 rounded-full" />
+                    @endif
                 </div>
-                <x-sf::header.search variant="souqify-mobile" />
+                @unless ($kids)
+                    <x-sf::header.search variant="souqify-mobile" />
+                @endunless
             </div>
+            @if ($kids && $menu !== [] && Route::has('storefront.categories.index'))
+                {{-- Category tabs under the head (m 1:79300): "All" + the top categories, a swipeable rail. --}}
+                <nav class="sq-mtabs" aria-label="{{ __st('shell.nav.categories') }}">
+                    <div class="swiper" data-rail='{"spaceBetween":0}'>
+                        <div class="swiper-wrapper">
+                            <a href="{{ route('storefront.categories.index') }}" class="swiper-slide sq-mtab sq-mtab-active">{{ __st('souqify.home.all') }}</a>
+                            @foreach ($menu as $node)
+                                <a href="{{ route('storefront.category', $node['category']->slug) }}" class="swiper-slide sq-mtab">{{ $node['category']->name }}</a>
+                            @endforeach
+                        </div>
+                    </div>
+                </nav>
+            @endif
         @elseif ($home)
             <div @class(['sq-mobile-head px-4 pb-5 pt-4', 'sq-mobile-head-fresh' => $fresh, 'sq-mobile-head-tech' => $tech])>
                 <div class="mb-4 flex items-center gap-3 text-white">

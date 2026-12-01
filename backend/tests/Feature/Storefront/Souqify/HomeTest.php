@@ -224,7 +224,7 @@ it('lists exactly the Figma sections of Souqify Fresh in the Figma order (deskto
         ->and($sections['best']['style'])->toBe('groups')
         ->and(collect(SouqifyVariants::sections(3))->firstWhere('type', 'hero')['style'])->toBe('tech')
         ->and(collect(SouqifyVariants::sections(4))->firstWhere('type', 'hero')['style'])->toBe('home')
-        ->and(collect(SouqifyVariants::sections(5))->firstWhere('type', 'hero')['style'])->toBe('split');
+        ->and(collect(SouqifyVariants::sections(5))->firstWhere('type', 'hero')['style'])->toBe('kids');
 });
 
 it('draws the Souqify Fresh home: full-width hero swiper, Figma feature icons, Recommended For You', function (int $sides): void {

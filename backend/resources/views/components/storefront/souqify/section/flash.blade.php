@@ -7,7 +7,9 @@
                  rail of [Deal Card + three wide cards] groups, "Shop now"
       fan        v4: green ray band — centred title with bolt, vertical countdown, tilted card fan
                  (spotlight, old-system-docs/home-pages-custom-sliders.md), "Shop now"
-      cards      v5: orange band — two-row rail of deal side cards, "Shop now" + countdown
+      cards      v5 (Kids 1:83319 / m 1:79451): orange band (baked colour-dodge photo, 200 corner cuts),
+                 title + bolt bubble, two-row rail of SideProductCards, "Shop now" + vertical
+                 "Ends in" and the hour / minute / second boxes
       spotlight  v6: accent pill title + round countdown, white panel, progressive left
                  spotlight slider, outline "Shop now"
     Hidden without a live sale or without sellable deal products.
@@ -46,8 +48,20 @@
                 <x-sf::souqify.rail :cards="$deals" variant="side" :rows="2" :label="$title" class="lg:hidden" />
             </div>
         @elseif ($style === 'rail' || $style === 'cards')
+            @if ($style === 'cards')
+                {{-- Kids 1:83320 / m 1:79452: the second Figma bolt bubble sits in the band's cut bottom-start corner. --}}
+                <span class="sq-flash-bubble sq-flash-bubble-end" aria-hidden="true"></span>
+            @endif
             <div class="sq-hwrap">
-                <x-sf::souqify.heading id="sq-flash-title" :title="$title" :more="$more" tone="light" class="mb-6 max-lg:mb-3" />
+                @if ($style === 'cards')
+                    {{-- Kids: the Figma head is the title + a bolt bubble (no "see all"; "Shop now" below links the offers). --}}
+                    <div class="sq-heading sq-heading-light mb-6 max-lg:mb-3" data-reveal="fade-up">
+                        <h2 id="sq-flash-title" class="sq-heading-title">{{ $title }}</h2>
+                        <span class="sq-flash-bubble" aria-hidden="true"></span>
+                    </div>
+                @else
+                    <x-sf::souqify.heading id="sq-flash-title" :title="$title" :more="$more" tone="light" class="mb-6 max-lg:mb-3" />
+                @endif
                 @if ($style === 'rail')
                     <x-sf::souqify.rail :cards="$deals" :label="$title" />
                 @else

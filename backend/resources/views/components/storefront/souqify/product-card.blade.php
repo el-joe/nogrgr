@@ -28,7 +28,10 @@
     /* "Delivered by …" strip of the v1 Deal Card (1:80154); resolved once per page. */
     $themeVariant = app(\App\Modules\Storefront\Services\StorefrontContext::class)->theme()->variant;
     /* Souqify Fresh / Tech / Home wide card (1:81755 / 1:82459 / 1:82985): a summary line under the name and "Delivered by …". */
-    $freshWide = $variant === 'wide' && in_array($themeVariant, [2, 3, 4], true);
+    $freshWide = $variant === 'wide' && in_array($themeVariant, [2, 3, 4, 5], true);
+    /* Souqify Kids flash SideProductCard (1:83332 / m 1:79463): category line over the name, no stars, countdown boxes without a label. */
+    $kidsSide = $variant === 'side' && $themeVariant === 5;
+    $kidsLabel = $kidsSide && $card->categoryIds !== [] ? app(\App\Modules\Storefront\Services\Catalog\CategoryCatalog::class)->primaryFor($card->categoryIds)?->name : null;
     $delivery = ($variant === 'card' && $themeVariant <= 1) || $freshWide
         ? once(static fn (): ?string => app(\App\Modules\Storefront\Services\Catalog\HomeService::class)->deliveryBy())
         : null;
@@ -58,15 +61,18 @@
             @endunless
         </div>
         <div class="sq-side-body">
+            @if ($kidsLabel)<span class="sq-side-label" dir="auto">{{ $kidsLabel }}</span>@endif
             <a href="{{ $card->url }}" dir="auto" class="sq-side-name" title="{{ $card->name }}">{{ $card->name }}</a>
             <p class="flex flex-wrap items-baseline gap-x-1 whitespace-nowrap">
                 <span class="sq-side-price"><span class="sr-only">{{ __st('catalog.card.now') }}</span>{{ $card->price }}</span>
                 @if ($card->compare)<span class="text-xs tracking-[0.5px] text-[#99a1af] line-through"><span class="sr-only">{{ __st('catalog.card.was') }}</span>{{ $card->compare }}</span>@endif
             </p>
-            <div class="flex items-center gap-2">
-                <x-sf::stars :rating="$card->rating" :size="$deal ? 14 : 12" />
-                @if ($card->reviewCount > 0)<span class="text-xs text-[#6a7282]">({{ $card->reviewCount }})</span>@endif
-            </div>
+            @unless ($kidsSide)
+                <div class="flex items-center gap-2">
+                    <x-sf::stars :rating="$card->rating" :size="$deal ? 14 : 12" />
+                    @if ($card->reviewCount > 0)<span class="text-xs text-[#6a7282]">({{ $card->reviewCount }})</span>@endif
+                </div>
+            @endunless
             @if ($bullets !== [])
                 <ul class="sq-side-bullets">
                     @foreach ($bullets as $bullet)<li>{{ $bullet }}</li>@endforeach
@@ -83,7 +89,7 @@
             @endif
             @if ($endsAt)
                 <div class="flex items-center justify-between gap-2">
-                    <span class="sq-side-ends">{{ __st('souqify.card.deal_ends') }}</span>
+                    <span @class(['sq-side-ends', 'sr-only' => $kidsSide])>{{ __st('souqify.card.deal_ends') }}</span>
                     <p class="sq-side-clock" dir="ltr" data-countdown="{{ $endsAt }}" data-countdown-label="{{ __st('catalog.card.ends_in') }}">
                         <span><span data-unit="hours">00</span> :</span><span><span data-unit="minutes">00</span> :</span><span data-unit="seconds">00</span>
                     </p>

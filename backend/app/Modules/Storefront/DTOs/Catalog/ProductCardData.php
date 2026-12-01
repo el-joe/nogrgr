@@ -15,6 +15,7 @@ final readonly class ProductCardData
 {
     /**
      * @param  array{key?: string, percentage: float, starts_at: string, ends_at: string}|null  $flash
+     * @param  list<int>  $categoryIds  the product's categories (Souqify Kids flash card label line)
      */
     public function __construct(
         public int $id,
@@ -41,6 +42,7 @@ final readonly class ProductCardData
         public ?string $ribbonKind = null,
         public ?string $summary = null,
         public ?string $badgeType = null,
+        public array $categoryIds = [],
     ) {}
 
     /**

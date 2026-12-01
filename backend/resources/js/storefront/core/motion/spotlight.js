@@ -27,8 +27,9 @@ const DEFAULTS = {
     /* Cards further than this from the spotlight stop tucking further (Noir fan: 6). */
     cap: 4,
     /*
-     * Figma fan (Souqify Home Best Seller 1:83141 / m 1:79224): when set, the card `d` slots
-     * after the spotlight sits exactly where the Figma frame draws it — `[x, y, scale]` per slot,
+     * Figma fan (Souqify Home Best Seller 1:83141 / m 1:79224, Kids 1:83928 / m 1:79657): when set,
+     * the card `d` slots after the spotlight sits exactly where the Figma frame draws it —
+     * `[x, y, scale, rotate?, z?]` per slot (rotate in degrees, mirrored in RTL; z = stacking),
      * x / y in first-card widths from its top-start corner — linear between slots while dragging.
      * Cards past the last slot wait under it, cards before the spotlight slide out at full size;
      * no fading. `fit` scales the whole fan so it ends `endGap` px before the viewport edge
@@ -69,23 +70,31 @@ function active(config) {
     return config.mobile && window.matchMedia('(max-width: 1023px)').matches ? { ...config, ...config.mobile } : config;
 }
 
-/** [x, y, scale] of a card `distance` slots after the spotlight (fractional while dragging). */
+/**
+ * [x, y, scale, rotate, z] of a card `distance` slots after the spotlight (fractional while
+ * dragging). Slots may omit rotate (0°) and z (stacking falls back to "first on top"); cards
+ * before the spotlight slide out from the first slot. z is taken from the nearest slot.
+ */
 function slotAt(slots, distance) {
+    const full = (slot) => [slot[0], slot[1], slot[2], slot[3] ?? 0, slot[4] ?? null];
+
     if (distance <= 0) {
-        return [distance, 0, 1];
+        const [x, y, scale, rotate, z] = full(slots[0]);
+
+        return [x + distance, y, scale, rotate, z];
     }
 
     const last = slots.length - 1;
 
     if (distance >= last) {
-        return slots[last];
+        return full(slots[last]);
     }
 
     const whole = Math.floor(distance);
     const part = distance - whole;
-    const [from, to] = [slots[whole], slots[whole + 1]];
+    const [from, to] = [full(slots[whole]), full(slots[whole + 1])];
 
-    return from.map((value, index) => value + (to[index] - value) * part);
+    return [...from.slice(0, 4).map((value, index) => value + (to[index] - value) * part), part < 0.5 ? from[4] : to[4]];
 }
 
 /** Share of the Figma size the fan is drawn at: its end stays `endGap` px before the viewport edge. */
@@ -108,14 +117,15 @@ function renderSlots(swiper, config) {
 
     swiper.slides.forEach((slide, index) => {
         const distance = index - spot;
-        const [x, y, scale] = slotAt(config.slots, distance);
+        const [x, y, scale, rotate, z] = slotAt(config.slots, distance);
         const width = slide.offsetWidth;
         const card = slide.firstElementChild ?? slide;
 
         height = Math.max(height, card.offsetHeight);
-        card.style.transform = `translate3d(${(x * fit - distance) * width * end}px, ${y * width * fit}px, 0) scale(${scale * fit})`;
+        card.style.transform = `translate3d(${(x * fit - distance) * width * end}px, ${y * width * fit}px, 0) scale(${scale * fit})${rotate ? ` rotate(${rotate * end}deg)` : ''}`;
         card.style.opacity = '';
-        slide.style.zIndex = String(100 - Math.round(distance * 10));
+        /* A Figma z per slot (groups whose middle card is on top); else the first card is on top. */
+        slide.style.zIndex = String(z !== null && distance > -1 && distance < config.slots.length ? 100 + z : 100 - Math.round(distance * 10));
         slide.dataset.spotlight = Math.abs(distance) < 0.5 ? 'active' : Math.abs(distance) < 1.5 ? 'near' : 'far';
     });
 

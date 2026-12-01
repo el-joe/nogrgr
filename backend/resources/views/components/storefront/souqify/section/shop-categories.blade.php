@@ -4,7 +4,7 @@
       slanted   v3 (Tech 1:82703 / m 1:78902): photo tiles 200 / 203 / 258 wide with the Figma accent
                 triangle (rounded foot) and the Figma mark, white name at the bottom
       arch      v4: accent arch tiles, photo, white name at the bottom
-      dots      v5: photo beside accent dot shapes, name under
+      dots      v5 (Kids 1:83807 / m 1:79617): photo over the Figma accent shape (local SVG), name under
       outline   v6: photo over an accent arch, accent name; the title is an outlined gradient
     Swipeable rail (touch + mouse drag, keys, RTL); hidden without categories.
 --}}
@@ -13,11 +13,11 @@
     @php $all = Route::has('storefront.categories.index') ? route('storefront.categories.index') : null; @endphp
     <section @class(['sq-shop', 'sq-shop-'.$style]) aria-labelledby="sq-shop-title">
         <div class="sq-hwrap">
-            @if (in_array($style, ['slanted', 'arch'], true) && $all)
-                {{-- Tech / Home phones (m 1:78899 / 1:79214): title at the start, "Explore all" link at the end. --}}
+            @if (in_array($style, ['slanted', 'arch', 'dots'], true) && $all)
+                {{-- Tech / Home / Kids phones (m 1:78899 / 1:79214 / 1:79618): title at the start, "Explore all" (Kids: "see all") link at the end. --}}
                 <div class="sq-shop-head" data-reveal="fade-up">
                     <h2 id="sq-shop-title" class="sq-shop-title">{{ __st('souqify.home.shop_by_category') }}</h2>
-                    <a href="{{ $all }}" class="sq-see-all lg:hidden">{{ __st('souqify.home.explore_all') }}</a>
+                    <a href="{{ $all }}" class="sq-see-all lg:hidden">{{ $style === 'dots' ? __st('souqify.home.see_all') : __st('souqify.home.explore_all') }}</a>
                 </div>
             @else
                 <h2 id="sq-shop-title" class="sq-shop-title" data-reveal="fade-up">{{ __st('souqify.home.shop_by_category') }}</h2>
@@ -60,7 +60,7 @@
                 </div>
             </div>
             @if ($all)
-                <div @class(['mt-6 flex justify-center', 'max-lg:hidden' => in_array($style, ['slanted', 'arch'], true)])><a href="{{ $all }}" class="sq-outline-btn mo-press">{{ __st('souqify.home.explore_all') }}</a></div>
+                <div @class(['mt-6 flex justify-center', 'max-lg:hidden' => in_array($style, ['slanted', 'arch', 'dots'], true)])><a href="{{ $all }}" class="sq-outline-btn mo-press">{{ __st('souqify.home.explore_all') }}</a></div>
             @endif
         </div>
     </section>

@@ -14,9 +14,10 @@ namespace App\Modules\Storefront\Support;
  *
  * Section types: hero (deck = slider + two side banners | fresh = v2 full-bleed static split of
  * one, two or three banners | tech = v3 the same split, dimmed photo, centred copy | home = v4
- * a full-width swiper of every hero + side banner, copy at the start | split =
+ * a full-width swiper of every hero + side banner, copy at the start | kids = v5 the same swiper
+ * at the Kids frame height | split =
  * full-width banner with the copy at the start | center = dark banner, centred copy), features
- * (icons | marquee | fresh / tech / home = marquee with the Figma icons),
+ * (icons | marquee | fresh / tech / home / kids = marquee with the Figma icons),
  * categories (squares | arch | pinwheel | dots | outline), flash (deck | rail | stack | fan |
  * cards | spotlight), rail (data key, optional band), promos (two `home.promo` banners; the
  * hero's side banners are `home.side`), side (deal
@@ -30,6 +31,10 @@ namespace App\Modules\Storefront\Support;
  * v4 (Souqify Home) likewise: hero (home = one full-width banner per slide, desktop and phone),
  * features (home), categories (arch), flash (fan), New In, Trending Now, Shop by Category (arch),
  * Best Seller (spotlight), Recommended For You (#167).
+ * v5 (Souqify Kids) likewise, desktop 1:83157 and phone 1:79266: hero (kids = one full-width
+ * banner per slide), features (kids), categories (dots), flash (cards), New In (three wide-card
+ * rows on the band), Trending Now (card rail), Shop by Category (dots), Best Seller (fan = the
+ * Figma tilted card groups), Recommended For You (#168).
  */
 final class SouqifyVariants
 {
@@ -60,8 +65,8 @@ final class SouqifyVariants
         }
 
         return [
-            ['type' => 'hero', 'style' => [2 => 'fresh', 3 => 'tech', 4 => 'home'][$variant] ?? 'split'],
-            ['type' => 'features', 'style' => [2 => 'fresh', 3 => 'tech', 4 => 'home'][$variant] ?? 'marquee'],
+            ['type' => 'hero', 'style' => [2 => 'fresh', 3 => 'tech', 4 => 'home', 5 => 'kids'][$variant] ?? 'split'],
+            ['type' => 'features', 'style' => [2 => 'fresh', 3 => 'tech', 4 => 'home', 5 => 'kids'][$variant] ?? 'marquee'],
             ['type' => 'categories', 'style' => [2 => 'cutout', 3 => 'pinwheel', 4 => 'arch', 5 => 'dots', 6 => 'outline'][$variant]],
             ['type' => 'flash', 'style' => [2 => 'rail', 3 => 'stack', 4 => 'fan', 5 => 'cards', 6 => 'spotlight'][$variant]],
             in_array($variant, [2, 5], true)

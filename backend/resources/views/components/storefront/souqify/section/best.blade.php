@@ -3,7 +3,9 @@
       groups     v2: gradient band — slides of [large card + three wide cards], pill pagination
       rail       v3: teal band — centred title, card rail, "Explore all"
       spotlight  v4: green band — progressive left spotlight slider, pagination
-      fan        v5: orange scalloped band — tilted centred card fan
+      fan        v5 (Kids 1:83907 / m 1:79643): the Figma scalloped orange band (local SVG), the
+                 Figma groups of three tilted Deal Cards placed by spotlight slots (swipe / drag,
+                 no dots or arrows: the frame draws none)
       stagger    v6: pink scalloped band — rail with alternating card offsets
     Hidden when there are no best sellers.
 --}}
@@ -55,7 +57,16 @@
                         'slots' => [[0, 0, 1], [0.92402, 0.03046, 0.96111], [1.77419, 0.10493, 0.86391], [2.55545, 0.19293, 0.77608], [3.26624, 0.25385, 0.71099], [3.93302, 0.32155, 0.65057]],
                         'endGap' => 30,
                         'mobile' => ['slots' => [[0, 0, 1], [0.69941, 0.10625, 0.91373], [1.21553, 0.25, 0.78145]], 'endGap' => 16, 'maxFit' => 1.2],
-                    ] : [];
+                    ] : [
+                        /* v5 Kids 1:83928 (m 1:79657): two groups of three Deal Cards (228.76 x 366.14; phone 160 x 256.1)
+                           as the frame draws them — [x, y, scale, rotate°, z] of each card's upright box in first-card widths:
+                           tilted -12° at the start, upright on top, tilted 9° at the end; the next group starts under the first. */
+                        'layout' => 'left',
+                        'loop' => count($cards) >= 13,
+                        'slots' => [[0.48659, 0.44030, 1, -12, 4], [1.34995, 0, 1, 0, 6], [2.39719, 0.21897, 1, 9, 5], [2.82680, 0.36161, 1, -12, 1], [3.65078, 0.03712, 1, 0, 3], [4.60477, 0.32611, 1, 9, 2]],
+                        'endGap' => 30,
+                        'mobile' => ['slots' => [[0.13644, 0.40013, 1, -12, 1], [0.56875, 0, 1, 0, 3], [1.23694, 0.23688, 1, 9, 2]], 'endGap' => 0],
+                    ];
                 @endphp
                 <x-sf::souqify.spotlight :cards="$cards" :layout="$style === 'fan' ? 'fan' : 'left'" :tune="$fan" :dots="$style === 'spotlight'" />
             @else

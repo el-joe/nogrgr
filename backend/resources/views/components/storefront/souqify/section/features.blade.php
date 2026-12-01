@@ -5,20 +5,21 @@
     marquee strip with the Figma line icons, local SVG exports in images/souqify/fresh) or "tech"
     (v3 1:82295 / m 1:78657: the same Figma icons — identical vectors in the Tech frame — on the
     teal strip, dark titles, light sub-lines) or "home" (v4 1:82803 / m 1:79002: the same Figma
-    vectors on the green strip). All run as an infinite marquee
+    vectors on the green strip) or "kids" (v5 1:83164 / m 1:79323: the same Figma vectors on the
+    #FFD428 strip, dark titles, grey sub-lines). All run as an infinite marquee
     (draggable, pauses on hover / touch / focus / off-screen, RTL, static with reduced
     motion). Texts are store static texts (souqify.features.*).
 --}}
 @props(['style' => 'marquee'])
 @php
-    $line = in_array($style, ['fresh', 'tech', 'home'], true);
+    $line = in_array($style, ['fresh', 'tech', 'home', 'kids'], true);
     $items = $style === 'icons'
         ? [['lock', 'privacy'], ['card', 'payments'], ['check', 'recovery'], ['truck', 'shipping']]
         : [['truck', 'shipping'], ['lifebuoy', 'support'], ['shield', 'secure'], ['box', 'money_back']];
     /* Figma icons of the Fresh strip (delivery-truck, headphones, shopping-bag, package). */
     $fresh = ['shipping' => 'truck', 'support' => 'headphones', 'secure' => 'bag', 'money_back' => 'package'];
 @endphp
-<section @class(['sq-features mo-marquee', 'sq-features-icons' => $style === 'icons', 'sq-features-fresh' => $line, 'sq-features-tech' => $style === 'tech', 'sq-features-home' => $style === 'home']) data-marquee='{"speed":34}' aria-label="{{ __st('souqify.features.label') }}">
+<section @class(['sq-features mo-marquee', 'sq-features-icons' => $style === 'icons', 'sq-features-fresh' => $line, 'sq-features-tech' => $style === 'tech', 'sq-features-home' => $style === 'home', 'sq-features-kids' => $style === 'kids']) data-marquee='{"speed":34}' aria-label="{{ __st('souqify.features.label') }}">
     <div class="mo-marquee-lane">
         <ul @class(['flex shrink-0 items-center', 'gap-12 pe-12 max-lg:gap-6 max-lg:pe-6' => $style === 'icons', 'gap-[120px] pe-[120px] max-lg:gap-8 max-lg:pe-8' => $style === 'marquee', 'gap-[52px] pe-[52px] max-lg:gap-8 max-lg:pe-8' => $line]) role="list" data-marquee-track>
             @foreach ($items as [$icon, $key])

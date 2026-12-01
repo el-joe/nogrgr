@@ -10,12 +10,13 @@
     page loads, the retry link when a page fails, an end note after the last page and an empty state when there is nothing to
     recommend yet. Tech (v3, 1:82730 / m 1:78915) uses the same section: five 250 columns (24 / 19
     gaps), phones two columns of 165 (12 gaps). Home (v4, 1:83096 / m 1:79236) likewise: five 250
-    columns (19 gaps, 24 between rows), phones two columns of 165 (12 gaps).
+    columns (19 gaps, 24 between rows), phones two columns of 165 (12 gaps). Kids (v5, 1:83862 /
+    m 1:79661) likewise: five 250.6 columns (18.8 gaps), phones two columns of 165.3 (12 gaps).
 --}}
 @props(['cards' => [], 'next' => null])
 @php
-    /* Fresh (v2), Tech (v3) and Home (v4) share the Bloom-style "Recommended For You" (states, skeleton). */
-    $fresh = in_array(app(\App\Modules\Storefront\Services\StorefrontContext::class)->theme()->variant, [2, 3, 4], true);
+    /* Fresh (v2), Tech (v3), Home (v4) and Kids (v5) share the Bloom-style "Recommended For You" (states, skeleton). */
+    $fresh = in_array(app(\App\Modules\Storefront\Services\StorefrontContext::class)->theme()->variant, [2, 3, 4, 5], true);
     $more = Route::has('storefront.new-in') ? route('storefront.new-in') : null;
 @endphp
 @if ($cards !== [] || ($fresh && $more))

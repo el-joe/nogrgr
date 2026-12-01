@@ -5,7 +5,7 @@
               Three 813 + 466 stacked (1:72836), two 813 + 466 full height (285:24066), one full
               width (285:23975), all 600 tall. Below lg: a swiper of every home.hero banner
               (m 1:77894, souqify/home.js starts it); tablet adds the home.side row below.
-      fresh / tech / home  v2 / v3 / v4 (client): like their Figma frames, one full-width banner
+      fresh / tech / home / kids  v2 / v3 / v4 / v5 (client): like their Figma frames, one full-width banner
               per slide on desktop AND phone — every home.hero banner, then the home.side banners,
               in one swiper (slide + swipe / mouse drag, keys, autoplay, rewind; no split, and no
               dots, progress line or arrows: the frames draw none (QA-SQH-002); the pause control
@@ -17,6 +17,8 @@
                      word in the accent, big accent pill.
               home   1:82798 / m 1:78997: 629 (phone 220 under the search pill), copy at the start,
                      first word in the accent, big accent pill.
+              kids   v5 1:83159 / m 1:79318: 627 (phone 200 under the category tabs), copy at the
+                     start, first word in the accent, 356 x 74 accent pill.
       split   v5 / v6: full-width banner, copy at the start — the title's first word in
               the variant accent, big pill "Shop Now".
       center  full-width dark banner, centred copy (page-builder option).
@@ -29,7 +31,7 @@
     @php
         $banners = array_values($banners);
         /* Fresh / Tech / Home: one full-width swiper; the side banners are further slides. */
-        $slider = in_array($style, ['fresh', 'tech', 'home'], true);
+        $slider = in_array($style, ['fresh', 'tech', 'home', 'kids'], true);
         if ($slider) {
             $banners = [...$banners, ...array_values($side)];
         }
@@ -66,12 +68,12 @@
                                     @if ($backdrop)
                                         <picture aria-hidden="true">
                                             @if ($banner->mobileImageUrl)<source media="(max-width: 767px)" srcset="{{ $banner->mobileImageUrl }}">@endif
-                                            <img src="{{ $banner->imageUrl }}" alt="" width="1440" height="{{ ['fresh' => 623, 'tech' => 581, 'home' => 629][$style] }}" class="sq-banner-backdrop" loading="lazy" decoding="async">
+                                            <img src="{{ $banner->imageUrl }}" alt="" width="1440" height="{{ ['fresh' => 623, 'tech' => 581, 'home' => 629, 'kids' => 627][$style] }}" class="sq-banner-backdrop" loading="lazy" decoding="async">
                                         </picture>
                                     @endif
                                     <picture class="block size-full">
                                         @if ($banner->mobileImageUrl)<source media="(max-width: 767px)" srcset="{{ $banner->mobileImageUrl }}">@endif
-                                        <img src="{{ $banner->imageUrl }}" alt="{{ $banner->alt ?? $banner->title ?? '' }}" width="{{ $banner->width ?? ($style === 'deck' ? 813 : 1440) }}" height="{{ $banner->height ?? (['fresh' => 623, 'tech' => 581, 'home' => 629][$style] ?? 600) }}" class="sq-fill" @if ($index === 0) fetchpriority="high" loading="eager" @else loading="lazy" @endif decoding="async">
+                                        <img src="{{ $banner->imageUrl }}" alt="{{ $banner->alt ?? $banner->title ?? '' }}" width="{{ $banner->width ?? ($style === 'deck' ? 813 : 1440) }}" height="{{ $banner->height ?? (['fresh' => 623, 'tech' => 581, 'home' => 629, 'kids' => 627][$style] ?? 600) }}" class="sq-fill" @if ($index === 0) fetchpriority="high" loading="eager" @else loading="lazy" @endif decoding="async">
                                     </picture>
                                     @if ($banner->title || $banner->ctaLabel)
                                         <span class="sq-hero-copy">
