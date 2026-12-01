@@ -14,6 +14,9 @@ enum StoreSettingKey: string
     /** Path of the store logo on the tenant `public` disk. */
     case LogoPath = 'logo_path';
 
+    /** Logo style (Platform\DTOs\Logo\LogoSettingsData): image or text logo, wordmark per locale, Arabic / Latin font, colour, background, shape. */
+    case LogoStyle = 'logo_style';
+
     /** ISO timestamp: the panel tour was finished. */
     case TourCompletedAt = 'tour_completed_at';
 

@@ -253,7 +253,7 @@ class OnboardingService extends BaseService
             SetupStep::Categories->value => array_filter((array) ($tenant->selling_category_ids ?? []), 'is_numeric') !== [],
             SetupStep::ImportProducts->value => $store(fn (): bool => $this->storeProducts->hasAny()),
             SetupStep::Theme->value => $store(fn (): bool => $this->wizard->themeFamily($tenant) !== null),
-            SetupStep::Logo->value => $store(fn (): bool => $this->settings->logoPath() !== null),
+            SetupStep::Logo->value => $store(fn (): bool => $this->settings->logoIsConfigured()),
             SetupStep::PaymentReadiness->value => ($context['gateways'] ?? []) !== [],
             SetupStep::Compliance->value => $this->complianceMissing($tenant) === 0,
             SetupStep::Pages->value => $store(fn (): bool => $this->pagesReviewed()),

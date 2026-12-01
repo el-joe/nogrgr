@@ -2,6 +2,7 @@
 
 namespace App\Modules\Storefront\Services\Appearance;
 
+use App\Modules\Platform\DTOs\Logo\LogoSettingsData;
 use App\Modules\Platform\Enums\StoreSettingKey;
 use App\Modules\Platform\Repositories\Contracts\StoreSettingRepositoryContract;
 use App\Modules\Platform\Services\StoreSettingsService;
@@ -91,6 +92,16 @@ class StoreAppearanceService
     public function removeLogo(): void
     {
         $this->storeSettings->removeLogo();
+    }
+
+    public function logoStyle(): LogoSettingsData
+    {
+        return $this->storeSettings->logoSettings();
+    }
+
+    public function saveLogoStyle(LogoSettingsData $data): void
+    {
+        $this->storeSettings->saveLogoSettings($data);
     }
 
     /**

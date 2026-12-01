@@ -3,6 +3,7 @@
 namespace App\Modules\Platform\Http\Controllers\Vendor;
 
 use App\Modules\Identity\Models\VendorStaff;
+use App\Modules\Platform\Enums\LogoType;
 use App\Modules\Platform\Http\Requests\Vendor\UploadStoreLogoRequest;
 use App\Modules\Platform\Models\Tenant;
 use App\Modules\Platform\Services\OnboardingService;
@@ -46,6 +47,7 @@ class OnboardingController extends Controller
             'tab' => $tab,
             'tour' => $this->onboarding->tourStops(),
             'logoUrl' => $this->settings->logoUrl(),
+            'logoStyle' => $this->settings->logoSettings(),
             'canManage' => $staff->can('onboarding.manage'),
             'canUploadLogo' => $staff->can('settings.store.manage'),
             'checklistHidden' => $progress->provisioning ? false : $this->onboarding->checklistHidden($staff->id),
@@ -99,10 +101,13 @@ class OnboardingController extends Controller
 
     public function uploadLogo(UploadStoreLogoRequest $request): JsonResponse|RedirectResponse
     {
+        $this->settings->saveLogoSettings($request->logoStyle($this->settings->logoSettings()));
         $file = $request->file('logo');
-        abort_unless($file instanceof UploadedFile, 422);
 
-        $this->settings->replaceLogo($file);
+        if ($file instanceof UploadedFile && $request->logoType() === LogoType::Image) {
+            $this->settings->replaceLogo($file);
+        }
+
         $redirect = vendor_route('onboarding', ['tab' => 'checklist']);
 
         return $request->expectsJson()

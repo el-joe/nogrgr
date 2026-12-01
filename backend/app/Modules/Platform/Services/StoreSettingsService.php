@@ -2,10 +2,14 @@
 
 namespace App\Modules\Platform\Services;
 
+use App\Modules\Platform\DTOs\Logo\LogoSettingsData;
+use App\Modules\Platform\DTOs\Logo\StoreLogoView;
+use App\Modules\Platform\Enums\LogoType;
 use App\Modules\Platform\Enums\StoreSettingKey;
 use App\Modules\Platform\Models\Tenant;
 use App\Modules\Platform\Repositories\Contracts\StoreSettingRepositoryContract;
 use App\Shared\Services\BaseService;
+use App\Shared\Support\Locale;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use LogicException;
@@ -39,6 +43,67 @@ class StoreSettingsService extends BaseService
         }
 
         return self::storeUrl($tenant).'/tenancy/assets/'.$path;
+    }
+
+    public function logoSettings(): LogoSettingsData
+    {
+        return LogoSettingsData::fromSetting($this->settings->get(StoreSettingKey::LogoStyle));
+    }
+
+    public function saveLogoSettings(LogoSettingsData $data): void
+    {
+        $this->settings->put(StoreSettingKey::LogoStyle, $data->toSetting());
+    }
+
+    /**
+     * Switches between the image and the text logo, keeping the other one's data.
+     */
+    public function useLogoType(LogoType $type): void
+    {
+        $settings = $this->logoSettings();
+
+        if ($settings->type !== $type) {
+            $this->saveLogoSettings($settings->withType($type));
+        }
+    }
+
+    /**
+     * The logo shown to shoppers is the text wordmark (text type with a wordmark).
+     */
+    public function usesTextLogo(): bool
+    {
+        $settings = $this->logoSettings();
+
+        return $settings->isText() && $settings->hasText();
+    }
+
+    /**
+     * The logo to show for a language: text wordmark (text type), uploaded image, or the
+     * store name when neither is set.
+     */
+    public function logoView(string $storeName, ?string $locale = null, ?string $direction = null): StoreLogoView
+    {
+        $locale ??= app()->getLocale();
+        $direction ??= Locale::direction($locale);
+        $settings = $this->logoSettings();
+
+        if ($settings->isText() && $settings->hasText()) {
+            return new StoreLogoView(StoreLogoView::TEXT, $settings->textFor($locale, $storeName), font: $settings->fontFor($direction), style: $settings);
+        }
+
+        $url = $this->logoUrl();
+
+        return $url !== null
+            ? new StoreLogoView(StoreLogoView::IMAGE, $storeName, imageUrl: $url)
+            : new StoreLogoView(StoreLogoView::NAME, $storeName);
+    }
+
+    /**
+     * Setup checklist "logo" step: an uploaded image OR a non-empty text logo.
+     */
+    public function logoIsConfigured(): bool
+    {
+        return $this->usesTextLogo() || $this->logoPath() !== null;
     }
 
     /**

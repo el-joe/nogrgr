@@ -4,6 +4,7 @@ namespace App\Modules\Storefront\Http\Controllers\Vendor;
 
 use App\Modules\Catalog\Support\CatalogLocales;
 use App\Modules\Identity\Models\VendorStaff;
+use App\Modules\Platform\Enums\LogoType;
 use App\Modules\Storefront\Enums\FooterColumn;
 use App\Modules\Storefront\Enums\MenuLinkPlacement;
 use App\Modules\Storefront\Enums\StoreFont;
@@ -41,6 +42,7 @@ class AppearanceController extends Controller
             'canManage' => $this->canManage($request),
             'locales' => $this->locales->all(),
             'logoUrl' => $this->appearance->logoUrl(),
+            'logoStyle' => $this->appearance->logoStyle(),
             'colors' => $this->appearance->colors(),
             'palette' => BrandPalette::COLORS,
             'ltrFonts' => StoreFont::ltrOptions(),
@@ -57,6 +59,13 @@ class AppearanceController extends Controller
 
     public function logo(StoreLogoRequest $request): JsonResponse
     {
+        $this->appearance->saveLogoStyle($request->logoStyle($this->appearance->logoStyle()));
+        $redirect = vendor_route('store.appearance', ['tab' => 'logo']);
+
+        if ($request->logoType() === LogoType::Text) {
+            return JsonResponder::success(__('content::store_appearance.logo.saved'), ['url' => $this->appearance->logoUrl()], redirect: $redirect);
+        }
+
         $file = $request->logoFile();
 
         if ($file !== null) {
@@ -64,10 +73,10 @@ class AppearanceController extends Controller
         } elseif ($request->removesLogo()) {
             $this->appearance->removeLogo();
 
-            return JsonResponder::success(__('content::store_appearance.logo.removed'), ['url' => null], redirect: vendor_route('store.appearance', ['tab' => 'logo']));
+            return JsonResponder::success(__('content::store_appearance.logo.removed'), ['url' => null], redirect: $redirect);
         }
 
-        return JsonResponder::success(__('content::store_appearance.logo.saved'), ['url' => $this->appearance->logoUrl()], redirect: vendor_route('store.appearance', ['tab' => 'logo']));
+        return JsonResponder::success(__('content::store_appearance.logo.saved'), ['url' => $this->appearance->logoUrl()], redirect: $redirect);
     }
 
     public function colors(AppearanceColorsRequest $request): JsonResponse
