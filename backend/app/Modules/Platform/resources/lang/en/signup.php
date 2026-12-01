@@ -66,6 +66,16 @@ return [
     ],
 
     'payment' => [
+        'coupon' => [
+            'label' => 'Promo code',
+            'placeholder' => 'Enter a partner promo code',
+            'apply' => 'Apply',
+            'remove' => 'Remove',
+            'applied' => 'Promo code :code applied: you save :amount on the first payment.',
+            'removed' => 'Promo code removed.',
+            'line' => 'Promo code :code',
+            'first_only' => 'The discount applies to the first payment only.',
+        ],
         'title' => 'Complete your',
         'title_accent' => 'payment',
         'method' => 'Payment method',
@@ -129,6 +139,7 @@ return [
     ],
 
     'errors' => [
+        'coupon_changed' => 'Your promo code is no longer valid, so it was removed. Check the new total and pay again.',
         'plan_unavailable' => 'This plan is no longer available. Please choose another one.',
         'trial_unavailable' => 'This plan has no free trial. Choose "Pay now" or another plan.',
         'sign_up_missing' => 'Your sign-up session expired. Please start again.',

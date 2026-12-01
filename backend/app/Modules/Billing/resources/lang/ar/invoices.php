@@ -24,6 +24,7 @@ return [
     'line' => [
         'plan' => 'باقة :plan (:term)',
         'language' => 'لغة مدفوعة: :language',
+        'discount' => '(كود الخصم :code: −:amount)',
     ],
     'columns' => [
         'invoice' => 'الفاتورة',

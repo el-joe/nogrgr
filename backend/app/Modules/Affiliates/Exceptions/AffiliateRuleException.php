@@ -58,4 +58,19 @@ class AffiliateRuleException extends RuntimeException
     {
         return new self(__('affiliates::admin.errors.promo_in_use'));
     }
+
+    public static function promoCodeInvalid(): self
+    {
+        return new self(__('affiliates::admin.errors.promo_invalid'));
+    }
+
+    public static function promoCodeMinSpend(Money $minimum): self
+    {
+        return new self(__('affiliates::admin.errors.promo_min_spend', ['amount' => $minimum->format()]));
+    }
+
+    public static function promoCodeOwn(): self
+    {
+        return new self(__('affiliates::admin.errors.promo_own'));
+    }
 }

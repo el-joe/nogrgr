@@ -67,18 +67,30 @@ class RegistrationFlowService extends BaseService
         return $this->plans->ordered()->filter(static fn (Plan $plan): bool => $plan->status === PlanStatus::Active)->values();
     }
 
-    public function quote(Plan $plan, BillingTerm $term): RegistrationQuoteData
+    /**
+     * Payment-step totals. A promo code discount (USD minor units, capped at the plan
+     * price) lowers the first term before tax, like the prepaid invoice at provisioning.
+     */
+    public function quote(Plan $plan, BillingTerm $term, int $discountMinor = 0, ?string $couponCode = null): RegistrationQuoteData
     {
         $taxRate = (int) config('billing.tax_rate_bp', 0);
-        $totals = InvoiceCalculator::calculate([new InvoiceLineData(description: $plan->name, unitAmountMinor: $plan->priceFor($term)->minor)], $taxRate, Money::BASE_CURRENCY);
+        $price = $plan->priceFor($term)->minor;
+        $discountMinor = min(max(0, $discountMinor), max(0, $price));
+        $totals = InvoiceCalculator::calculate([new InvoiceLineData(description: $plan->name, unitAmountMinor: $price - $discountMinor)], $taxRate, Money::BASE_CURRENCY);
+        $recurring = $discountMinor > 0
+            ? InvoiceCalculator::calculate([new InvoiceLineData(description: $plan->name, unitAmountMinor: $price)], $taxRate, Money::BASE_CURRENCY)['total']
+            : $totals['total'];
 
         return new RegistrationQuoteData(
             plan: $plan,
             term: $term,
-            subtotal: $totals['subtotal'],
+            subtotal: Money::ofMinor($price, Money::BASE_CURRENCY),
             taxRateBp: $taxRate,
             tax: $totals['tax'],
             total: $totals['total'],
+            discount: Money::ofMinor($discountMinor, Money::BASE_CURRENCY),
+            couponCode: $discountMinor > 0 ? $couponCode : null,
+            recurring: $recurring,
         );
     }
 
@@ -86,7 +98,9 @@ class RegistrationFlowService extends BaseService
     {
         $plan = $registration->plan;
 
-        return $plan instanceof Plan ? $this->quote($plan, $registration->term ?? BillingTerm::Monthly) : null;
+        return $plan instanceof Plan
+            ? $this->quote($plan, $registration->term ?? BillingTerm::Monthly, $registration->couponDiscountMinor(), $registration->couponCode())
+            : null;
     }
 
     /**
@@ -262,11 +276,14 @@ class RegistrationFlowService extends BaseService
     {
         $status = $needsPayment ? RegistrationStatus::PaymentPending : $this->registrationService->readyStatus($registration);
 
+        // A promo code was priced against the old plan: the visitor applies it again.
+        $meta = array_diff_key($registration->meta ?? [], array_flip(['affiliate_promo_code', 'coupon_discount_minor']));
+
         $this->registrations->update($registration, [
             'plan_id' => $plan->id,
             'term' => $term,
             'status' => $status,
-            'meta' => [...($registration->meta ?? []), 'plan_choice' => $needsPayment ? PlanChoice::Paid->value : PlanChoice::Trial->value],
+            'meta' => [...$meta, 'plan_choice' => $needsPayment ? PlanChoice::Paid->value : PlanChoice::Trial->value],
         ]);
 
         $registration->setRelation('plan', $plan);

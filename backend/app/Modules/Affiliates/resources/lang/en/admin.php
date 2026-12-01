@@ -15,6 +15,9 @@ return [
         'cannot_reverse' => 'Only approved or paid conversions can be reversed.',
         'cannot_reject' => 'Only pending conversions can be rejected.',
         'promo_in_use' => 'This promo code already brought a conversion. Deactivate it instead of deleting it.',
+        'promo_invalid' => 'This promo code is not valid or has expired.',
+        'promo_min_spend' => 'This promo code needs a plan of at least :amount.',
+        'promo_own' => 'You cannot use your own promo code.',
     ],
     'activity' => [
         'title' => 'Affiliates — activity',

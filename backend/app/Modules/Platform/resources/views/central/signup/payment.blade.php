@@ -1,8 +1,9 @@
 {{--
     WEB-016c Payment step (Figma Central Website additions 125:10606, mobile 125:10779):
     payment method (the platform's active registration gateways, as the old project listed
-    them; Stripe = inline card, decision #78 b) + order summary. Coupons are hidden until
-    Commerce coupons exist (decisions.md). Inputs: $registration, $quote, $gateways.
+    them; Stripe = inline card, decision #78 b) + order summary with the affiliate promo
+    code (decision #160: apply / remove post their own forms, linked by the `form`
+    attribute; re-validated before the charge). Inputs: $registration, $quote, $gateways.
 --}}
 @extends('platform::central.register._page', ['title' => __('platform::signup.page_title'), 'page' => 'register-payment'])
 
@@ -17,6 +18,11 @@
 
         <h1 class="text-center text-[28px] leading-9 font-semibold text-ink sm:text-[40px] sm:leading-[52px]" data-reveal="fade-up">{{ __('platform::signup.payment.title') }} <span class="text-primary">{{ __('platform::signup.payment.title_accent') }}</span></h1>
 
+        @if (session('success'))
+            <p class="reg-pop flex w-full max-w-[1034px] items-start gap-2 rounded-xl bg-success-bg px-3.5 py-2.5 text-sm leading-5 text-success" role="status">
+                <x-ui::icon name="check-circle" :size="18" class="mt-px shrink-0" />{{ session('success') }}
+            </p>
+        @endif
         @if (session('error'))
             <p class="flex w-full max-w-[1034px] items-start gap-2 rounded-xl bg-danger-bg px-3.5 py-2.5 text-sm leading-5 text-danger" role="alert">
                 <x-ui::icon name="x-circle" :size="18" class="mt-px shrink-0" />{{ session('error') }}
@@ -69,6 +75,12 @@
                 @if ($quote)
                     <dl class="grid gap-3 text-sm">
                         <div class="flex justify-between gap-4"><dt class="text-(--reg-gray)">{{ __('platform::signup.payment.plan_line', ['plan' => $quote->plan->name, 'term' => $period]) }}</dt><dd class="font-medium text-ink" dir="ltr">{{ $quote->subtotal->format() }}</dd></div>
+                        @if ($quote->hasDiscount())
+                            <div class="flex justify-between gap-4" data-coupon-line>
+                                <dt class="text-(--reg-gray)">{{ __('platform::signup.payment.coupon.line', ['code' => $quote->couponCode]) }}</dt>
+                                <dd class="font-medium text-success" dir="ltr">−{{ $quote->discount->format() }}</dd>
+                            </div>
+                        @endif
                         <div class="flex justify-between gap-4">
                             <dt class="text-(--reg-gray)">{{ $quote->taxRateBp > 0 ? __('platform::signup.payment.tax', ['rate' => rtrim(rtrim(number_format($quote->taxRateBp / 100, 2), '0'), '.')]) : __('platform::signup.payment.tax_plain') }}</dt>
                             <dd class="font-medium text-ink" dir="ltr">{{ $quote->tax->format() }}</dd>
@@ -78,7 +90,27 @@
                         <span class="text-lg font-semibold text-ink">{{ __('platform::signup.payment.due_today') }}</span>
                         <span class="text-xl font-semibold text-ink" dir="ltr">{{ $quote->total->format() }}</span>
                     </div>
-                    <p class="text-xs text-(--reg-gray)">{{ __('platform::signup.payment.then', ['amount' => $quote->total->format(), 'period' => mb_strtolower($period)]) }}</p>
+                    <p class="text-xs text-(--reg-gray)">{{ __('platform::signup.payment.then', ['amount' => $quote->recurringTotal()->format(), 'period' => mb_strtolower($period)]) }}@if ($quote->hasDiscount()) {{ __('platform::signup.payment.coupon.first_only') }}@endif</p>
+
+                    <div class="grid gap-1.5 border-t border-(--reg-rail) pt-4" data-field="coupon">
+                        <label for="reg-coupon" class="text-sm leading-5 font-medium text-ink">{{ __('platform::signup.payment.coupon.label') }}</label>
+                        @if ($quote->hasDiscount())
+                            <div class="flex items-center justify-between gap-3 rounded-xl bg-success-bg px-3.5 py-2.5">
+                                <span class="flex min-w-0 items-center gap-2 text-sm font-medium text-success" dir="ltr">
+                                    <x-ui::icon name="check-circle" :size="18" class="shrink-0" />{{ $quote->couponCode }}
+                                </span>
+                                <button type="submit" form="reg-coupon-remove" class="text-sm font-medium text-danger hover:underline">{{ __('platform::signup.payment.coupon.remove') }}</button>
+                            </div>
+                        @else
+                            <div class="flex gap-2">
+                                <input id="reg-coupon" type="text" name="coupon" form="reg-coupon-apply" value="{{ old('coupon') }}" maxlength="32" autocomplete="off" dir="ltr"
+                                    placeholder="{{ __('platform::signup.payment.coupon.placeholder') }}" aria-describedby="reg-coupon-message" @error('coupon') aria-invalid="true" @enderror
+                                    class="h-11 min-w-0 flex-1 rounded-xl border border-(--reg-border) bg-white px-3.5 text-sm text-ink uppercase transition outline-none placeholder:normal-case placeholder:text-(--reg-gray) focus:border-primary focus:ring-3 focus:ring-primary/20 aria-invalid:border-danger">
+                                <button type="submit" form="reg-coupon-apply" class="inline-flex h-11 shrink-0 items-center rounded-xl border border-primary px-4 text-sm font-medium text-primary transition hover:bg-(--reg-tint)">{{ __('platform::signup.payment.coupon.apply') }}</button>
+                            </div>
+                            <p id="reg-coupon-message" class="text-[13px] leading-[18px] text-danger" role="alert" @error('coupon') @else hidden @enderror>@error('coupon'){{ $message }}@enderror</p>
+                        @endif
+                    </div>
                 @endif
                 <button type="submit" class="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 text-base font-medium text-white transition hover:bg-primary-hover active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60" data-submit @disabled($gateways->isEmpty() || ! $quote)>
                     <span class="hidden size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" data-spinner aria-hidden="true"></span>
@@ -89,5 +121,10 @@
                 <a href="{{ route('central.register.plan') }}" class="text-center text-sm font-medium text-primary hover:underline">{{ __('platform::signup.payment.change_plan') }}</a>
             </aside>
         </form>
+
+        @if ($quote)
+            <form id="reg-coupon-apply" method="POST" action="{{ route('central.register.payment.coupon') }}" hidden>@csrf</form>
+            <form id="reg-coupon-remove" method="POST" action="{{ route('central.register.payment.coupon.remove') }}" hidden>@csrf @method('DELETE')</form>
+        @endif
     </div>
 @endsection

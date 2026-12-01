@@ -2,20 +2,24 @@
 
 namespace App\Modules\Platform\Http\Controllers\Central;
 
+use App\Modules\Affiliates\Exceptions\AffiliateRuleException;
 use App\Modules\Billing\Enums\PaymentLogStatus;
 use App\Modules\Billing\Models\PaymentLog;
 use App\Modules\Billing\Support\PaymentStartResponse;
 use App\Modules\Integrations\Exceptions\PaymentGatewayException;
 use App\Modules\Integrations\Payments\PaymentDriverRegistry;
 use App\Modules\Platform\Exceptions\PlatformRuleException;
+use App\Modules\Platform\Http\Requests\Central\ApplyRegistrationCouponRequest;
 use App\Modules\Platform\Http\Requests\Central\StartRegistrationPaymentRequest;
 use App\Modules\Platform\Models\VendorRegistration;
 use App\Modules\Platform\Repositories\Contracts\VendorRegistrationRepositoryContract;
+use App\Modules\Platform\Services\RegistrationCouponService;
 use App\Modules\Platform\Services\RegistrationFlowService;
 use App\Modules\Platform\Services\RegistrationPaymentService;
 use App\Modules\Platform\Support\RegistrationSession;
 use App\Shared\Http\Controller;
 use App\Shared\Http\JsonResponder;
+use App\Shared\Money\Money;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -23,7 +27,8 @@ use Illuminate\Http\Request;
 
 /**
  * Paid sign-up:
- *   show     WEB-016c payment step (gateway + order summary; coupon hidden until P5)
+ *   show     WEB-016c payment step (gateway + order summary + affiliate promo code)
+ *   coupon   applies / removes the affiliate promo code (re-validated again at store)
  *   store    starts the hosted checkout → charge
  *   charge   WEB-019 "Redirecting to secure payment…" (signed)
  *   success  WEB-019a gateway return: verify / capture → paid, processing or failed
@@ -37,6 +42,7 @@ class RegistrationPaymentController extends Controller
         private readonly RegistrationFlowService $flow,
         private readonly VendorRegistrationRepositoryContract $registrations,
         private readonly PaymentDriverRegistry $drivers,
+        private readonly RegistrationCouponService $coupons,
     ) {}
 
     public function show(Request $request): View|RedirectResponse
@@ -56,6 +62,45 @@ class RegistrationPaymentController extends Controller
             'quote' => $this->flow->quoteFor($registration),
             'gateways' => $this->payments->gateways(),
         ]);
+    }
+
+    public function applyCoupon(ApplyRegistrationCouponRequest $request): RedirectResponse
+    {
+        $registration = $this->flow->current(new RegistrationSession($request->session()));
+
+        if ($registration === null) {
+            return redirect()->route('central.register');
+        }
+
+        if (! $this->payments->awaitsPayment($registration)) {
+            return redirect()->route('central.register.verify');
+        }
+
+        try {
+            $discount = $this->coupons->apply($registration, $request->code());
+        } catch (AffiliateRuleException|PlatformRuleException $exception) {
+            return redirect()->route('central.register.payment')->withInput()->withErrors(['coupon' => $exception->getMessage()]);
+        }
+
+        return redirect()->route('central.register.payment')->with('success', __('platform::signup.payment.coupon.applied', [
+            'code' => $request->code(),
+            'amount' => Money::ofMinor($discount)->format(),
+        ]));
+    }
+
+    public function removeCoupon(Request $request): RedirectResponse
+    {
+        $registration = $this->flow->current(new RegistrationSession($request->session()));
+
+        if ($registration === null) {
+            return redirect()->route('central.register');
+        }
+
+        if ($this->payments->awaitsPayment($registration)) {
+            $this->coupons->remove($registration);
+        }
+
+        return redirect()->route('central.register.payment')->with('success', __('platform::signup.payment.coupon.removed'));
     }
 
     /**

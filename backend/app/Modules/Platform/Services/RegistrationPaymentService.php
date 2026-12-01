@@ -38,6 +38,7 @@ class RegistrationPaymentService extends BaseService
         private readonly PaymentDriverRegistry $drivers,
         private readonly PaymentLogRepositoryContract $logs,
         private readonly RegistrationFlowService $flow,
+        private readonly RegistrationCouponService $coupons,
     ) {}
 
     /**
@@ -63,6 +64,10 @@ class RegistrationPaymentService extends BaseService
      */
     public function start(VendorRegistration $registration, PaymentGatewayCode $code): array
     {
+        if (! $this->coupons->revalidate($registration)) {
+            throw PlatformRuleException::couponChanged();
+        }
+
         $quote = $this->flow->quoteFor($registration);
 
         if (! $this->awaitsPayment($registration) || $quote === null || ! $quote->requiresPayment()) {
@@ -76,7 +81,13 @@ class RegistrationPaymentService extends BaseService
             description: __('platform::signup.payment.description', ['plan' => $quote->plan->name, 'term' => $quote->term->label(), 'app' => config('app.name')]),
             customerEmail: $registration->email,
             locale: $registration->locale,
-            meta: ['registration_id' => $registration->id, 'plan_id' => $quote->plan->id, 'term' => $quote->term->value],
+            meta: array_filter([
+                'registration_id' => $registration->id,
+                'plan_id' => $quote->plan->id,
+                'term' => $quote->term->value,
+                'coupon' => $quote->couponCode,
+                'discount_minor' => $quote->hasDiscount() ? $quote->discount?->minor : null,
+            ], static fn (mixed $value): bool => $value !== null),
         ), fn (PaymentLog $log): array => [
             'success' => $this->signedUrl('central.register.payment.success', $log),
             'cancel' => $this->signedUrl('central.register.payment.cancel', $log),

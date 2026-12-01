@@ -98,6 +98,11 @@ class PlatformRuleException extends DomainException
         return new self(__('platform::signup.verify.cooldown', ['seconds' => $seconds]));
     }
 
+    public static function couponChanged(): self
+    {
+        return new self(__('platform::signup.errors.coupon_changed'));
+    }
+
     public static function paymentUnavailable(): self
     {
         return new self(__('platform::signup.errors.payment_unavailable'));

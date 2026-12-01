@@ -25,6 +25,8 @@ Route::prefix('register')->name('register.')->group(function (): void {
 
     Route::get('payment', [RegistrationPaymentController::class, 'show'])->name('payment');
     Route::post('payment', [RegistrationPaymentController::class, 'store'])->middleware('throttle:10,1')->name('payment.store');
+    Route::post('payment/coupon', [RegistrationPaymentController::class, 'applyCoupon'])->middleware('throttle:10,1')->name('payment.coupon');
+    Route::delete('payment/coupon', [RegistrationPaymentController::class, 'removeCoupon'])->middleware('throttle:10,1')->name('payment.coupon.remove');
     Route::get('payment/{registration}/{payment}/charge', [RegistrationPaymentController::class, 'charge'])->whereNumber(['registration', 'payment'])->name('payment.charge');
     Route::get('payment/{registration}/{payment}/success', [RegistrationPaymentController::class, 'success'])->whereNumber(['registration', 'payment'])->middleware('throttle:30,1')->name('payment.success');
     Route::get('payment/{registration}/{payment}/cancel', [RegistrationPaymentController::class, 'cancel'])->whereNumber(['registration', 'payment'])->middleware('throttle:30,1')->name('payment.cancel');

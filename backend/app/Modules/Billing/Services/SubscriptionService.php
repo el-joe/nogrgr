@@ -20,6 +20,7 @@ use App\Modules\Billing\Models\Plan;
 use App\Modules\Billing\Models\Subscription;
 use App\Modules\Billing\Repositories\Contracts\PlanRepositoryContract;
 use App\Modules\Billing\Repositories\Contracts\SubscriptionRepositoryContract;
+use App\Shared\Money\Money;
 use App\Shared\Services\BaseService;
 use Illuminate\Support\Carbon;
 
@@ -45,8 +46,10 @@ class SubscriptionService extends BaseService
         ?PaymentGateway $gateway = null,
         bool $withTrial = true,
         ?int $adminId = null,
+        int $firstInvoiceDiscountMinor = 0,
+        ?string $discountLabel = null,
     ): Subscription {
-        return $this->transaction(function () use ($tenantId, $plan, $term, $gateway, $withTrial, $adminId): Subscription {
+        return $this->transaction(function () use ($tenantId, $plan, $term, $gateway, $withTrial, $adminId, $firstInvoiceDiscountMinor, $discountLabel): Subscription {
             $current = $this->subscriptions->currentFor($tenantId);
 
             if ($current !== null) {
@@ -75,7 +78,7 @@ class SubscriptionService extends BaseService
             $subscription->setRelation('plan', $plan);
 
             if (! $trial) {
-                $this->issueInvoice($subscription, InvoiceType::Subscription);
+                $this->issueInvoice($subscription, InvoiceType::Subscription, $firstInvoiceDiscountMinor, $discountLabel);
                 $this->dispatchAfterCommit(new SubscriptionActivated($subscription));
             }
 
@@ -237,17 +240,27 @@ class SubscriptionService extends BaseService
         return $result;
     }
 
-    private function issueInvoice(Subscription $subscription, InvoiceType $type): Invoice
+    /**
+     * A discount (affiliate promo code at registration, first invoice only) lowers the
+     * plan line (item amounts are unsigned), capped at the plan price, and is named in
+     * the line description; the tax is then computed on the discounted subtotal.
+     */
+    private function issueInvoice(Subscription $subscription, InvoiceType $type, int $discountMinor = 0, ?string $discountLabel = null): Invoice
     {
         $plan = $subscription->plan;
+        $discountMinor = min(max(0, $discountMinor), $subscription->amount_minor);
+        $description = __('billing::invoices.line.plan', ['plan' => $plan->name, 'term' => $subscription->term->label()]);
+
+        if ($discountMinor > 0) {
+            $description .= ' '.__('billing::invoices.line.discount', ['code' => $discountLabel ?? '', 'amount' => Money::ofMinor($discountMinor)->format()]);
+        }
+
+        $lines = [new InvoiceLineData(description: $description, unitAmountMinor: $subscription->amount_minor - $discountMinor)];
 
         return $this->invoices->issue(new InvoiceDraftData(
             tenantId: $subscription->tenant_id,
             type: $type,
-            lines: [new InvoiceLineData(
-                description: __('billing::invoices.line.plan', ['plan' => $plan->name, 'term' => $subscription->term->label()]),
-                unitAmountMinor: $subscription->amount_minor,
-            )],
+            lines: $lines,
             billable: $subscription,
             billToName: $subscription->tenant?->getAttribute('name'),
         ));

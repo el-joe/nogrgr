@@ -24,6 +24,7 @@ return [
     'line' => [
         'plan' => ':plan plan (:term)',
         'language' => 'Paid language: :language',
+        'discount' => '(promo code :code: −:amount)',
     ],
     'columns' => [
         'invoice' => 'Invoice',

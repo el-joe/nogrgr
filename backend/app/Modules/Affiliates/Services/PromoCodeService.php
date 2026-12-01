@@ -6,6 +6,7 @@ use App\Modules\Affiliates\DTOs\PromoCodeData;
 use App\Modules\Affiliates\Exceptions\AffiliateRuleException;
 use App\Modules\Affiliates\Models\AffiliatePromoCode;
 use App\Modules\Affiliates\Repositories\Contracts\PromoCodeRepositoryContract;
+use App\Shared\Money\Money;
 use App\Shared\Services\BaseService;
 use Illuminate\Support\Str;
 
@@ -31,6 +32,32 @@ class PromoCodeService extends BaseService
         $updated = $this->codes->update($code, $this->attributes($data));
 
         return $updated;
+    }
+
+    /**
+     * Paid central sign-up (old AffiliateService::validateCoupon): the code exists and is
+     * usable (active, in its dates, uses left), its affiliate is active, the plan price
+     * (USD minor units) reaches min_spend, and it is not the affiliate's own e-mail.
+     *
+     * @throws AffiliateRuleException
+     */
+    public function validateForSignup(string $code, int $amountMinor, string $email): AffiliatePromoCode
+    {
+        $promo = trim($code) === '' ? null : $this->codes->findByCode($code);
+
+        if ($promo === null || ! $promo->isUsable() || $promo->affiliate === null || ! $promo->affiliate->isActive()) {
+            throw AffiliateRuleException::promoCodeInvalid();
+        }
+
+        if ($promo->min_spend > 0 && $amountMinor < $promo->min_spend) {
+            throw AffiliateRuleException::promoCodeMinSpend(Money::ofMinor($promo->min_spend));
+        }
+
+        if ($promo->affiliate->email !== null && Str::lower($promo->affiliate->email) === Str::lower(trim($email))) {
+            throw AffiliateRuleException::promoCodeOwn();
+        }
+
+        return $promo;
     }
 
     public function delete(AffiliatePromoCode $code): void
