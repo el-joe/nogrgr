@@ -64,4 +64,16 @@ enum StoreSettingKey: string
 
     /** Settings › Notifications (Inventory\Services\Alerts\StockAlertService): store-wide low-stock alert threshold (units) for products without their own minimum. */
     case LowStockThreshold = 'low_stock_threshold';
+
+    /** Store details (setup checklist, Settings › General): short store description shown to shoppers (string). */
+    case StoreDescription = 'store_description';
+
+    /** Store details: the store's business address (string). */
+    case StoreAddress = 'store_address';
+
+    /** ISO timestamp: the default pages were reviewed (first page save or "Mark reviewed" on Store › Pages). */
+    case PagesReviewedAt = 'pages_reviewed_at';
+
+    /** Setup checklist hidden on the dashboard, per staff member: {staff id: ISO timestamp}. */
+    case SetupChecklistHidden = 'setup_checklist_hidden';
 }

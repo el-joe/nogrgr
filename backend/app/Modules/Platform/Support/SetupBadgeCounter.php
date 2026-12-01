@@ -8,7 +8,8 @@ use App\Shared\Navigation\Contracts\PanelBadgeCounter;
 use Illuminate\Contracts\Auth\Authenticatable;
 
 /**
- * Vendor sidebar "setup" badge: setup checklist steps still open.
+ * Vendor sidebar "setup" badge: setup checklist steps still open, until the store is
+ * launched (decision #159: the badge stays until launch, even when the widget is hidden).
  */
 final class SetupBadgeCounter implements PanelBadgeCounter
 {
@@ -27,6 +28,8 @@ final class SetupBadgeCounter implements PanelBadgeCounter
             return [];
         }
 
-        return ['setup' => $this->onboarding->progress($tenant)->remaining()];
+        $progress = $this->onboarding->progress($tenant);
+
+        return ['setup' => $progress->launched ? 0 : $progress->remaining()];
     }
 }

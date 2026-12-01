@@ -30,6 +30,7 @@ use App\Modules\Platform\Repositories\Contracts\ComplianceProfileRepositoryContr
 use App\Modules\Platform\Repositories\Contracts\DnsRecordTemplateRepositoryContract;
 use App\Modules\Platform\Repositories\Contracts\DomainRequestRepositoryContract;
 use App\Modules\Platform\Repositories\Contracts\MaintenanceWindowRepositoryContract;
+use App\Modules\Platform\Repositories\Contracts\SetupSignalsRepositoryContract;
 use App\Modules\Platform\Repositories\Contracts\StoreSettingRepositoryContract;
 use App\Modules\Platform\Repositories\Contracts\TenantRepositoryContract;
 use App\Modules\Platform\Repositories\Contracts\VendorRegistrationRepositoryContract;
@@ -39,6 +40,7 @@ use App\Modules\Platform\Repositories\Eloquent\ComplianceProfileRepository;
 use App\Modules\Platform\Repositories\Eloquent\DnsRecordTemplateRepository;
 use App\Modules\Platform\Repositories\Eloquent\DomainRequestRepository;
 use App\Modules\Platform\Repositories\Eloquent\MaintenanceWindowRepository;
+use App\Modules\Platform\Repositories\Eloquent\SetupSignalsRepository;
 use App\Modules\Platform\Repositories\Eloquent\StoreSettingRepository;
 use App\Modules\Platform\Repositories\Eloquent\TenantRepository;
 use App\Modules\Platform\Repositories\Eloquent\VendorRegistrationRepository;
@@ -68,6 +70,7 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
         ComplianceProfileRepositoryContract::class => ComplianceProfileRepository::class,
         DomainRequestRepositoryContract::class => DomainRequestRepository::class,
         StoreSettingRepositoryContract::class => StoreSettingRepository::class,
+        SetupSignalsRepositoryContract::class => SetupSignalsRepository::class,
         DnsRecordTemplateRepositoryContract::class => DnsRecordTemplateRepository::class,
         MaintenanceWindowRepositoryContract::class => MaintenanceWindowRepository::class,
         CacheClearRunRepositoryContract::class => CacheClearRunRepository::class,
