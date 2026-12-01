@@ -82,7 +82,75 @@ it('passes the endpoints and the store changes tab to the index view', function 
         ->assertViewHas('exportUrl', fn (string $url): bool => str_contains($url, '/requests/brand/export'))
         ->assertViewHas('createUrl', fn (?string $url): bool => str_contains((string) $url, '/requests/brand/create'))
         ->assertViewHas('tabs', fn (array $tabs): bool => $tabs['tenant-changes']['count'] === 1
+            && str_contains($tabs['tenant-changes']['href'], '/requests/tenant-changes')
             && str_contains($tabs['tenant-changes']['data_url'], '/requests/tenant-changes/data'));
+});
+
+it('renders the Figma hub list: admin notes column, report link and add request for every kind', function (string $kind): void {
+    ($this->as)()->get(($this->url)('/'.$kind))
+        ->assertOk()
+        ->assertSee(__('catalog::vendor_requests.columns.reply'))
+        ->assertSee(__('catalog::vendor_requests.list.title'))
+        ->assertSee('/requests/'.$kind.'/export', false)
+        ->assertSee('/requests/'.$kind.'/create', false)
+        ->assertSee(__('catalog::vendor_requests.new.'.$kind));
+})->with(['product', 'manufacturing', 'brand']);
+
+it('hides add request without the manage permission but keeps the report', function (): void {
+    $staff = catalogStaff($this->tenant, ['requests.manufacturing.view']);
+
+    $this->actingAsVendor($staff, $this->tenant)->get(($this->url)('/manufacturing'))
+        ->assertOk()
+        ->assertViewHas('createUrl', fn (?string $url): bool => $url === null)
+        ->assertSee('/requests/manufacturing/export', false)
+        ->assertDontSee('/requests/manufacturing/create', false);
+});
+
+it('renders the manufacturing form with the product picker, reference link and files', function (): void {
+    ($this->as)()->get(($this->url)('/manufacturing/create'))
+        ->assertOk()
+        ->assertSee('data-product-picker', false)
+        ->assertSee('/requests/manufacturing/products', false)
+        ->assertSee('name="url"', false)
+        ->assertSee('name="files[]"', false)
+        ->assertSee(__('catalog::vendor_requests.create.back'));
+});
+
+it('renders the product request modal form with the target markets check list', function (): void {
+    ($this->as)()->get(($this->url)('/product/create'), ['X-Requested-With' => 'XMLHttpRequest'])
+        ->assertOk()
+        ->assertSee('data-market-picker', false)
+        ->assertSee('name="country_ids[]"', false);
+});
+
+it('shows the store changes page with its cards and guards it', function (): void {
+    TenantChangeRequest::factory()->create(['tenant_id' => $this->tenant->id, 'type' => TenantChangeType::Countries, 'status' => TenantChangeStatus::Approved]);
+    TenantChangeRequest::factory()->create(['tenant_id' => $this->tenant->id, 'type' => TenantChangeType::Categories, 'status' => TenantChangeStatus::Pending]);
+    TenantChangeRequest::factory()->create(['tenant_id' => $this->other->id, 'type' => TenantChangeType::Countries]);
+
+    ($this->as)()->get(($this->url)('/tenant-changes'))
+        ->assertOk()
+        ->assertViewIs('catalog::vendor.requests.tenant-changes')
+        ->assertViewHas('stats', ['total' => 2, 'pending' => 1, 'approved' => 1])
+        ->assertViewHas('dataUrl', fn (string $url): bool => str_contains($url, '/requests/tenant-changes/data'))
+        ->assertSee(__('catalog::vendor_requests.changes.title'));
+
+    expect(Router::getRoutes()->getByName('vendor.requests.tenant-changes.index')?->gatherMiddleware())
+        ->toContain('permission:requests.tenant-changes.view,vendor');
+
+    $staff = catalogStaff($this->tenant, ['requests.products.view']);
+    $this->actingAsVendor($staff, $this->tenant)->get(($this->url)('/tenant-changes'))->assertForbidden();
+});
+
+it('sends the store changes rows with their table cells', function (): void {
+    TenantChangeRequest::factory()->create(['tenant_id' => $this->tenant->id, 'type' => TenantChangeType::Countries, 'status' => TenantChangeStatus::Pending, 'admin_note' => null]);
+
+    $row = ($this->as)()->getJson(($this->url)('/tenant-changes/data?draw=1&start=0&length=10'))->assertOk()->json('data.0');
+
+    expect($row['status_cell'])->toContain('data-status="pending"')
+        ->and($row['note_cell'])->toBe(__('catalog::vendor_requests.changes.no_note'))
+        ->and($row['change_cell'])->toContain(TenantChangeType::Countries->label())
+        ->and($row['date_cell'])->toContain('<time');
 });
 
 it('lists the store changes of the store only and guards them', function (): void {
