@@ -151,11 +151,11 @@
     color: var(--color-primary);
 }
 
-.vnd-market-flag {
+.vnd-market-placement {
     color: var(--vnd-text-faint);
 }
 
-.vnd-market-flag.is-on {
+.vnd-market-placement.is-on {
     color: var(--color-primary);
 }
 
@@ -168,7 +168,7 @@
     border-radius: 5px;
 }
 
-.vnd-market-flag.is-on .vnd-market-box {
+.vnd-market-placement.is-on .vnd-market-box {
     border-color: var(--color-primary);
     background-color: var(--color-primary);
     color: #ffffff;
@@ -184,4 +184,11 @@
 .vnd-card-grid.vnd-opp-grid [data-dt-skeleton] {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr));
     gap: 20px 24px;
+}
+
+/* The card grid sits on the page background (no table card behind the 566 cards). */
+.vnd-card-grid.vnd-opp-grid.ui-datatable {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
 }

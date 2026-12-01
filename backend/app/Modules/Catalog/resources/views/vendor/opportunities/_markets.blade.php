@@ -28,15 +28,15 @@
                 @php($country = $countries->firstWhere('id', $countryId))
                 <li class="grid gap-2">
                     <span class="vnd-market-chip w-fit">{{ $country?->name ?? '#'.$countryId }}</span>
-                    <ul class="flex flex-wrap gap-x-5 gap-y-2" aria-label="{{ $country?->name }}">
+                    <div class="flex flex-wrap gap-x-5 gap-y-2" role="group" aria-label="{{ $country?->name }}">
                         @foreach ($placements as $placement)
                             @php($on = $market->has($placement))
-                            <li @class(['vnd-market-flag inline-flex items-center gap-2 text-base font-medium', 'is-on' => $on])>
-                                <span class="vnd-market-box" aria-hidden="true">@if ($on)<x-ui::icon name="check" :size="14" />@endif</span>
-                                {{ $placement->label() }}<span class="sr-only">{{ $on ? '✓' : '—' }}</span>
-                            </li>
+                            <span @class(['vnd-market-placement inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-base font-medium', 'is-on' => $on]) role="checkbox" aria-checked="{{ $on ? 'true' : 'false' }}" aria-disabled="true">
+                                <span class="vnd-market-box shrink-0" aria-hidden="true">@if ($on)<x-ui::icon name="check" :size="14" />@endif</span>
+                                <span>{{ $placement->label() }}</span>
+                            </span>
                         @endforeach
-                    </ul>
+                    </div>
                 </li>
             @endforeach
         </ul>
