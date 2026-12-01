@@ -10,9 +10,13 @@
               = big + one full-height side (285:24066), three = big + two stacked sides (1:72836),
               in the Fresh copy style (first word in the accent, purple pill). Below lg a swiper of
               every home.hero banner.
+      tech    v3 (Souqify Tech 1:82290 / m 1:78652): the same static split at full bleed (581 tall;
+              phone 185), one / two / three banners as above; the photo under a 67% black scrim,
+              the copy centred (first word in the accent, big accent pill). Below lg a swiper of
+              every home.hero banner.
       split   v4 / v5 / v6: full-width banner, copy at the start — the title's first word in
               the variant accent, big pill "Shop Now".
-      center  v3: full-width dark banner, centred copy.
+      center  full-width dark banner, centred copy (page-builder option).
     Photos fill their box (object-fit: fill, whole banner, #146). Swiper hero: autoplay + progress
     bar, swipe / drag, keys, pause control, RTL (no Ken Burns / parallax); hidden when the store
     has no hero banners.
@@ -22,8 +26,8 @@
     @php
         $banners = array_values($banners);
         $many = count($banners) > 1;
-        /* Market (deck) and Fresh share the static split from lg and the phone swiper. */
-        $deck = in_array($style, ['deck', 'fresh'], true);
+        /* Market (deck), Fresh and Tech share the static split from lg and the phone swiper. */
+        $deck = in_array($style, ['deck', 'fresh', 'tech'], true);
         $side = $deck ? array_slice(array_values($side), 0, 2) : [];
         /* Desktop only: hero banners 2 and 3 take the side slots home.side leaves free. */
         $fill = $deck ? array_slice($banners, 1, 2 - count($side)) : [];
@@ -49,7 +53,7 @@
                                 <{{ $tag }} @if ($banner->url) href="{{ $banner->url }}" @endif class="sq-hero-slide">
                                     <picture class="block size-full">
                                         @if ($banner->mobileImageUrl)<source media="(max-width: 767px)" srcset="{{ $banner->mobileImageUrl }}">@endif
-                                        <img src="{{ $banner->imageUrl }}" alt="{{ $banner->alt ?? $banner->title ?? '' }}" width="{{ $banner->width ?? ($style === 'deck' ? 813 : 1440) }}" height="{{ $banner->height ?? ($style === 'fresh' ? 623 : 600) }}" class="sq-fill" @if ($index === 0) fetchpriority="high" loading="eager" @else loading="lazy" @endif decoding="async">
+                                        <img src="{{ $banner->imageUrl }}" alt="{{ $banner->alt ?? $banner->title ?? '' }}" width="{{ $banner->width ?? ($style === 'deck' ? 813 : 1440) }}" height="{{ $banner->height ?? (['fresh' => 623, 'tech' => 581][$style] ?? 600) }}" class="sq-fill" @if ($index === 0) fetchpriority="high" loading="eager" @else loading="lazy" @endif decoding="async">
                                     </picture>
                                     @if ($banner->title || $banner->ctaLabel)
                                         <span class="sq-hero-copy">

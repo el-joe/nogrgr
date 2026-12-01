@@ -13,8 +13,9 @@ namespace App\Modules\Storefront\Support;
  *   v5 Theme #4  1:83157 / m 1:79266     v6 Theme #5 1:83936 / m 1:79691
  *
  * Section types: hero (deck = slider + two side banners | fresh = v2 full-bleed static split of
- * one, two or three banners | split = full-width banner with the copy at the start | center =
- * dark banner, centred copy), features (icons | marquee | fresh = marquee with the Figma icons),
+ * one, two or three banners | tech = v3 the same split, dimmed photo, centred copy | split =
+ * full-width banner with the copy at the start | center = dark banner, centred copy), features
+ * (icons | marquee | fresh / tech = marquee with the Figma icons),
  * categories (squares | arch | pinwheel | dots | outline), flash (deck | rail | stack | fan |
  * cards | spotlight), rail (data key, optional band), promos (two `home.promo` banners; the
  * hero's side banners are `home.side`), side (deal
@@ -23,6 +24,8 @@ namespace App\Modules\Storefront\Support;
  * recommended (grid, next pages loaded on scroll). No badge shelves (decision #147).
  * v2 (Souqify Fresh) is exactly the Figma order, desktop and phone: hero, features, categories,
  * flash, New In, Trending Now, Shop by Category, Best Seller, Recommended For You (#157).
+ * v3 (Souqify Tech) likewise: hero, features, categories, flash, New In, Trending Now, Shop by
+ * Category, Best Seller, Recommended For You (#163).
  */
 final class SouqifyVariants
 {
@@ -53,8 +56,8 @@ final class SouqifyVariants
         }
 
         return [
-            ['type' => 'hero', 'style' => [2 => 'fresh', 3 => 'center'][$variant] ?? 'split'],
-            ['type' => 'features', 'style' => $variant === 2 ? 'fresh' : 'marquee'],
+            ['type' => 'hero', 'style' => [2 => 'fresh', 3 => 'tech'][$variant] ?? 'split'],
+            ['type' => 'features', 'style' => [2 => 'fresh', 3 => 'tech'][$variant] ?? 'marquee'],
             ['type' => 'categories', 'style' => [2 => 'cutout', 3 => 'pinwheel', 4 => 'arch', 5 => 'dots', 6 => 'outline'][$variant]],
             ['type' => 'flash', 'style' => [2 => 'rail', 3 => 'stack', 4 => 'fan', 5 => 'cards', 6 => 'spotlight'][$variant]],
             in_array($variant, [2, 5], true)

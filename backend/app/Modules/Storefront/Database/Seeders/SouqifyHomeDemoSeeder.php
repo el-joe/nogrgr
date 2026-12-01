@@ -18,7 +18,8 @@ use RuntimeException;
  * (`home.side`, 932 × 576) and the promo pair (`home.promo`, 1340 × 618). Store (tenant) banners
  * only; a placement is only topped up to two (central + store banners count), so existing
  * banners are never changed or duplicated. A store on a Souqify theme also gets one hero shaped
- * for its 813 × 600 slider (1626 × 1200 + phone crop), sorted before the other slides.
+ * for its 813 × 600 slider (1626 × 1200 + phone crop), sorted before the other slides; stores on
+ * Souqify Fresh / Tech also get that variant's Figma hero art first.
  *
  *   DEMO_STORE=vendor php artisan db:seed --class="App\Modules\Storefront\Database\Seeders\SouqifyHomeDemoSeeder"
  */
@@ -45,6 +46,9 @@ class SouqifyHomeDemoSeeder extends Seeder
     /** Souqify Fresh (souqify-2) hero art, Figma 1:81587 (1440 x 623) / m 1:78203 (375 x 220), at 2x. */
     private const FRESH_HERO = 'souqify-fresh-hero';
 
+    /** Souqify Tech (souqify-3) hero art, Figma 1:82290 (1440 x 581) / m 1:78652 (375 x 185). */
+    private const TECH_HERO = 'souqify-tech-hero';
+
     private ?Tenant $tenant = null;
 
     public function forTenant(Tenant $tenant): static
@@ -70,6 +74,7 @@ class SouqifyHomeDemoSeeder extends Seeder
         $tenant->run(function (): void {
             $this->hero();
             $this->freshHero();
+            $this->techHero();
             $this->refreshSideArt();
 
             foreach (self::BANNERS as $placement => $banners) {
@@ -122,6 +127,39 @@ class SouqifyHomeDemoSeeder extends Seeder
         $images = app(BannerImageStore::class);
         $image = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::FRESH_HERO.'.webp'));
         $mobile = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::FRESH_HERO.'-mobile.webp'));
+
+        StoreBanner::query()->where('image_path', BannerImageStore::DIRECTORY.'/'.self::HERO.'.webp')->where('sort_order', 0)->update(['sort_order' => 1]);
+        StoreBanner::query()->create([
+            'placement' => BannerPlacement::HomeHero,
+            'title' => ['en' => 'Explore New Products', 'ar' => 'اكتشف منتجات جديدة'],
+            'cta_label' => ['en' => 'Shop Now', 'ar' => 'تسوق الآن'],
+            'image_path' => $image['path'],
+            'image_width' => $image['width'],
+            'image_height' => $image['height'],
+            'mobile_image_path' => $mobile['path'],
+            'link_url' => '/new-in',
+            'sort_order' => 0,
+            'is_active' => true,
+        ]);
+    }
+
+    /**
+     * A store on Souqify Tech (souqify-3) gets the Figma Tech hero (full width, 1440 x 581 + 750 x
+     * 370 phone crop; the dark scrim is the theme's) as its first slide; the Market demo slide
+     * moves behind it.
+     */
+    private function techHero(): void
+    {
+        $theme = app(StoreThemeService::class)->resolveTheme(null);
+        $path = BannerImageStore::DIRECTORY.'/'.self::TECH_HERO.'.webp';
+
+        if ($theme?->family !== ThemeFamily::Souqify || (int) $theme->variant !== 3 || StoreBanner::query()->where('image_path', $path)->exists()) {
+            return;
+        }
+
+        $images = app(BannerImageStore::class);
+        $image = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::TECH_HERO.'.webp'));
+        $mobile = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::TECH_HERO.'-mobile.webp'));
 
         StoreBanner::query()->where('image_path', BannerImageStore::DIRECTORY.'/'.self::HERO.'.webp')->where('sort_order', 0)->update(['sort_order' => 1]);
         StoreBanner::query()->create([
