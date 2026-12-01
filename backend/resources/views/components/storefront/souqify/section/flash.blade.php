@@ -65,7 +65,7 @@
                 @if ($style === 'rail')
                     <x-sf::souqify.rail :cards="$deals" :label="$title" />
                 @else
-                    <x-sf::souqify.rail :cards="$deals" variant="side" tone="accent" :rows="2" :label="$title" />
+                    <x-sf::souqify.rail :cards="$deals" variant="side" tone="accent" :rows="2" :label="$title" :desktop-space="30.4" />
                 @endif
                 <div @class(['mt-6 flex items-center gap-6 max-lg:mt-4 max-lg:gap-3', 'flex-row-reverse justify-between' => $style === 'cards'])>
                     <div class="flex items-center gap-2">
