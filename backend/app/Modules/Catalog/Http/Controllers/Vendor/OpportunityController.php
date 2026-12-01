@@ -15,6 +15,13 @@ use Illuminate\Http\Request;
 
 /**
  * Today's chances (VEN-015) and the select markets modal (VEN-015a, already-added state VEN-015b).
+ *
+ * index view data:
+ *   $categoryOptions  central category id => path (filter)
+ *   $countryOptions   the store's selling countries id => name (header "Select your country" chip)
+ *   $dataUrl          Yajra endpoint; each row = {id, card (HTML), insight (OpportunityInsightData::toArray)}
+ * markets view data: $product, $countries (selectable), $markets (already added, keyed by
+ * country id), $editing, $canManage; saveMarkets returns JSON (success / 422 message).
  */
 class OpportunityController extends Controller
 {
@@ -24,6 +31,8 @@ class OpportunityController extends Controller
     {
         return view('catalog::vendor.opportunities.index', [
             'categoryOptions' => $this->catalog->categoryOptions(),
+            'countryOptions' => $this->catalog->sellingCountryOptions(),
+            'dataUrl' => vendor_route('catalog.opportunities.data'),
         ]);
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Platform\DTOs\Dashboard;
 
+use App\Modules\Catalog\DTOs\Vendor\OpportunityInsightData;
 use App\Modules\Catalog\Models\Product;
 use App\Shared\DTOs\BaseDTO;
 
@@ -13,7 +14,7 @@ use App\Shared\DTOs\BaseDTO;
 final class VendorDashboardWidgetsData extends BaseDTO
 {
     /**
-     * @param  list<array{product: Product, storeProductId: int|null}>|null  $opportunities
+     * @param  list<array{product: Product, storeProductId: int|null, insight: OpportunityInsightData}>|null  $opportunities
      * @param  list<array<string, mixed>>|null  $offers  hidden central promotions the store can join
      * @param  list<Product>|null  $newIn
      * @param  list<string>  $failed  widget keys: owed | opportunities | new_in | storefront

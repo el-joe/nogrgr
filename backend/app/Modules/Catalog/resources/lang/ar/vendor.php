@@ -238,6 +238,17 @@ return [
         'go_products' => 'افتح منتجاتي',
         'saved' => 'تم حفظ الأسواق.',
         'load_error' => 'تعذر تحميل الأسواق.',
+        'insight' => [
+            'below_market_range' => 'أرخص من السوق بنسبة :low%–:high%',
+            'score' => 'تقييم الفرصة',
+            'est_profit' => 'الربح المتوقع',
+            'competition' => 'المنافسة',
+            'status' => 'حالة المنتج',
+            'your_cost' => 'تكلفتك',
+            'below_market' => 'أقل من السوق',
+            'suggested_price' => 'السعر المقترح',
+            'best_markets' => 'أفضل الأسواق لهذه الفرصة',
+        ],
     ],
 
     'own' => [

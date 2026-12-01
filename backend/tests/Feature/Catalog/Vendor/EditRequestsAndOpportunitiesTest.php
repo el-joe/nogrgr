@@ -7,6 +7,7 @@ use App\Modules\Catalog\Models\StoreProduct;
 use App\Modules\Catalog\Models\StoreProductMarket;
 use App\Modules\Catalog\Services\Requests\EditRequestService;
 use App\Modules\Identity\Models\Admin;
+use App\Shared\Money\Money;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
@@ -92,7 +93,10 @@ it('lists only the store\'s own requests and shows an approved change on the pro
 });
 
 it('lists today\'s chances with the already-added state', function (): void {
-    $fresh = Product::factory()->create(['name' => ['en' => 'Trending Lamp'], 'sold_count' => 40]);
+    // Ranked by margin (BA §3.2): lamp 60 % above the earbuds' 20 %; no cost = not an opportunity.
+    $fresh = Product::factory()->create(['name' => ['en' => 'Trending Lamp'], 'sold_count' => 40, 'base_price' => Money::ofMinor(10000), 'cost_price' => Money::ofMinor(4000)]);
+    $this->central->update(['base_price' => Money::ofMinor(10000), 'cost_price' => Money::ofMinor(8000)]);
+    Product::factory()->create(['name' => ['en' => 'No Cost Kettle'], 'sold_count' => 99]);
 
     $this->actingAsVendor($this->owner, $this->tenant)->get(($this->url)('/opportunities'))->assertOk();
     $cards = collect($this->actingAsVendor($this->owner, $this->tenant)->getJson(($this->url)('/opportunities/data?draw=1&start=0&length=12'))->assertOk()->json('data'))->pluck('card');

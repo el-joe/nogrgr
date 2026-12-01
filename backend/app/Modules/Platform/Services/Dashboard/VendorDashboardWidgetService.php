@@ -4,7 +4,9 @@ namespace App\Modules\Platform\Services\Dashboard;
 
 use App\Modules\Ai\Services\Tools\OpenAiTools;
 use App\Modules\Billing\Services\Finance\FinancePageService;
+use App\Modules\Catalog\DTOs\Vendor\OpportunityInsightData;
 use App\Modules\Catalog\Models\Product;
+use App\Modules\Catalog\Services\Vendor\OpportunityInsightService;
 use App\Modules\Catalog\Services\Vendor\StoreCatalogService;
 use App\Modules\Commerce\Services\Promotions\VendorPromotionPageService;
 use App\Modules\Identity\Models\VendorStaff;
@@ -39,6 +41,7 @@ class VendorDashboardWidgetService extends BaseService
     public function __construct(
         private readonly FinancePageService $finance,
         private readonly StoreCatalogService $catalog,
+        private readonly OpportunityInsightService $opportunityInsights,
         private readonly VendorPromotionPageService $promotions,
         private readonly ThemePageService $themes,
     ) {}
@@ -76,24 +79,33 @@ class VendorDashboardWidgetService extends BaseService
     }
 
     /**
-     * Top offered products by sales (Today's chances) with the store product when added.
+     * Today's chances rail: offered products ranked by margin (BA §3.2) with their card
+     * insight; when no product has a known margin, the best sellers instead (old dashboard
+     * fallback). storeProductId is set when the product is already in the store.
      *
-     * @return list<array{product: Product, storeProductId: int|null}>
+     * @return list<array{product: Product, storeProductId: int|null, insight: OpportunityInsightData}>
      */
     public function opportunities(): array
     {
-        $imported = $this->catalog->importedCentralIds();
+        $products = $this->opportunityInsights->ranked()->limit(self::RAIL_SIZE)->get();
 
-        return $this->catalog->opportunities()
-            ->with('media')
-            ->orderByDesc('products.sold_count')
-            ->orderByDesc('products.published_at')
-            ->orderByDesc('products.id')
-            ->limit(self::RAIL_SIZE)
-            ->get()
-            ->map(fn (Product $product): array => [
+        if ($products->isEmpty()) {
+            $products = $this->catalog->opportunities()
+                ->with(['media', 'categories'])
+                ->orderByDesc('products.sold_count')
+                ->orderByDesc('products.published_at')
+                ->orderByDesc('products.id')
+                ->limit(self::RAIL_SIZE)
+                ->get();
+        }
+
+        $insights = $this->opportunityInsights->insights($products);
+
+        return $products
+            ->map(static fn (Product $product): array => [
                 'product' => $product,
-                'storeProductId' => in_array($product->id, $imported, true) ? $this->catalog->storeProductFor($product->id)?->id : null,
+                'storeProductId' => $insights[$product->id]->storeProductId,
+                'insight' => $insights[$product->id],
             ])
             ->values()
             ->all();

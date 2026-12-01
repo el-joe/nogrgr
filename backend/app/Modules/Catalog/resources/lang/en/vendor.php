@@ -238,6 +238,17 @@ return [
         'go_products' => 'Open my products',
         'saved' => 'Markets saved.',
         'load_error' => 'The markets could not be loaded.',
+        'insight' => [
+            'below_market_range' => 'Cheaper than market by :low%–:high%',
+            'score' => 'Opp. score',
+            'est_profit' => 'Est. profit',
+            'competition' => 'Competition',
+            'status' => 'Product status',
+            'your_cost' => 'Your cost',
+            'below_market' => 'Below market',
+            'suggested_price' => 'Suggested price',
+            'best_markets' => 'The best markets for this opportunity',
+        ],
     ],
 
     'own' => [

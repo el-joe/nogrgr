@@ -2,7 +2,9 @@
 
 namespace App\Modules\Catalog\DataTables\Vendor;
 
+use App\Modules\Catalog\DTOs\Vendor\OpportunityInsightData;
 use App\Modules\Catalog\Models\Product;
+use App\Modules\Catalog\Services\Vendor\OpportunityInsightService;
 use App\Modules\Catalog\Services\Vendor\StoreCatalogService;
 use App\Shared\DataTables\BaseDataTable;
 use Illuminate\Database\Eloquent\Builder;
@@ -10,8 +12,10 @@ use Illuminate\Http\JsonResponse;
 use Yajra\DataTables\EloquentDataTable;
 
 /**
- * Today's chances (VEN-015): offered central products ranked by sales, then newest;
- * cards show the "already added" state for products in the store.
+ * Today's chances (VEN-015, BA §3.2): offered central products the platform sells above
+ * cost, ranked by margin; every row carries the rendered `card` and its `insight` data
+ * (OpportunityInsightData::toArray: score, trend, heat, competition, velocity, saturation,
+ * your cost / suggested price / est. profit, below-market band, markets, added state).
  *
  * @extends BaseDataTable<Product>
  */
@@ -27,7 +31,13 @@ final class OpportunitiesDataTable extends BaseDataTable
      */
     private ?array $imported = null;
 
-    public function __construct(private readonly StoreCatalogService $catalog) {}
+    /** @var array<int, OpportunityInsightData> */
+    private array $cache = [];
+
+    public function __construct(
+        private readonly StoreCatalogService $catalog,
+        private readonly OpportunityInsightService $insights,
+    ) {}
 
     /**
      * @param  array<string, mixed>  $filters
@@ -41,7 +51,7 @@ final class OpportunitiesDataTable extends BaseDataTable
 
     protected function query(): Builder
     {
-        return $this->catalog->opportunities($this->filters)->with('media')->orderByDesc('products.sold_count')->orderByDesc('products.published_at')->orderByDesc('products.id');
+        return $this->insights->ranked($this->filters);
     }
 
     protected function configure(EloquentDataTable $table): EloquentDataTable
@@ -51,11 +61,18 @@ final class OpportunitiesDataTable extends BaseDataTable
         return $table
             ->filter(static fn (): null => null)
             ->order(static fn (): null => null)
+            ->addColumn('insight', fn (Product $product): array => $this->insight($product)->toArray())
             ->addColumn('card', fn (Product $product): string => view('catalog::vendor.opportunities._card', [
                 'product' => $product,
                 'added' => in_array($product->id, $this->imported ?? [], true),
+                'insight' => $this->insight($product),
             ])->render())
             ->rawColumns(['card'])
-            ->only(['id', 'card']);
+            ->only(['id', 'card', 'insight']);
+    }
+
+    private function insight(Product $product): OpportunityInsightData
+    {
+        return $this->cache[$product->id] ??= $this->insights->insights([$product])[$product->id];
     }
 }

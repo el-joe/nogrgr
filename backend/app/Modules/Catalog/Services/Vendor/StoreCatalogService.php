@@ -301,6 +301,16 @@ class StoreCatalogService extends BaseService
     }
 
     /**
+     * The store's selling countries id => name (Today's chances country chip).
+     *
+     * @return array<int, string>
+     */
+    public function sellingCountryOptions(): array
+    {
+        return $this->pricing->countriesFor(null)->mapWithKeys(static fn (Country $country): array => [(int) $country->id => (string) $country->name])->all();
+    }
+
+    /**
      * Category options (central taxonomy) id => path.
      *
      * @return array<int, string>
