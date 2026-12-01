@@ -3,6 +3,7 @@
 namespace App\Modules\Platform\Http\Requests\Central;
 
 use App\Modules\Platform\Enums\ComplianceAccountType;
+use App\Modules\Platform\Services\VendorRegistrationService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -11,6 +12,7 @@ use Illuminate\Validation\Rules\Password;
  * Complete registration › account step (WEB-018): owner name, password and account type
  * (individual / company, as the old registration asked; carried into the compliance
  * profile at provisioning). The token travels in the body; the controller re-checks it.
+ * The terms box is only required when sign-up did not record the acceptance already.
  */
 class CompleteRegistrationAccountRequest extends FormRequest
 {
@@ -40,7 +42,7 @@ class CompleteRegistrationAccountRequest extends FormRequest
             'name' => ['required', 'string', 'max:120'],
             'password' => ['required', 'string', 'min:8', 'confirmed', Password::defaults()],
             'account_type' => ['required', Rule::enum(ComplianceAccountType::class)],
-            'terms' => ['accepted'],
+            'terms' => $this->termsAlreadyAccepted() ? ['nullable'] : ['accepted'],
         ];
     }
 
@@ -63,5 +65,13 @@ class CompleteRegistrationAccountRequest extends FormRequest
     public function messages(): array
     {
         return ['terms.accepted' => __('platform::register.account.terms_required')];
+    }
+
+    private function termsAlreadyAccepted(): bool
+    {
+        $token = $this->input('token');
+
+        return is_string($token)
+            && app(VendorRegistrationService::class)->resolveToken($token)?->hasAcceptedTerms() === true;
     }
 }

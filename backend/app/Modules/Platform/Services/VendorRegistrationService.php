@@ -222,7 +222,15 @@ class VendorRegistrationService extends BaseService
         $this->registrations->update($registration, [
             'owner_name' => $data->name,
             'password' => $data->password,
-            'meta' => [...($registration->meta ?? []), 'account_type' => $data->accountType->value],
+            'meta' => [
+                ...($registration->meta ?? []),
+                'account_type' => $data->accountType->value,
+                // Sign-up already recorded the terms acceptance: keep it; otherwise the
+                // account step's (validated) checkbox is the acceptance.
+                'compliance_accepted_at' => $registration->hasAcceptedTerms()
+                    ? $registration->meta['compliance_accepted_at']
+                    : now()->toIso8601String(),
+            ],
         ]);
 
         return $registration;

@@ -73,7 +73,7 @@ class CustomerController extends Controller
 
     public function create(Request $request): View
     {
-        return $this->form($request, new Customer, true);
+        return $this->form($request, new Customer, false);
     }
 
     public function store(CustomerRequest $request): JsonResponse

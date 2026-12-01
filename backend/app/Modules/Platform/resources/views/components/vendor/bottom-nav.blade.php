@@ -8,6 +8,7 @@
 @props(['storeUrl' => null, 'user' => null])
 @php
     $panel = app(\App\Shared\Navigation\PanelShell::class);
+    $isActive = fn (string ...$patterns): bool => \App\Shared\Routing\VendorPanel::routeIs(request(), ...$patterns);
     $can = fn (string $permission): bool => $user !== null && method_exists($user, 'can') && $user->can($permission);
     $first = function (array $candidates) use ($panel, $can): ?string {
         foreach ($candidates as [$route, $permission]) {
@@ -20,16 +21,16 @@
     };
 
     $items = array_values(array_filter([
-        ['icon' => 'tp-dashboard', 'label' => __('navigation.vendor.dashboard'), 'url' => $first([['dashboard', 'dashboard.view']]), 'active' => request()->routeIs('vendor.dashboard', 'vendor.onboarding*')],
-        ['icon' => 'tp-analytics', 'label' => __('navigation.vendor.analytics'), 'url' => $first([['analytics', 'analytics.view']]), 'active' => request()->routeIs('vendor.analytics*')],
-        ['icon' => 'tp-shapes', 'label' => __('navigation.vendor.appearance_short'), 'url' => $first([['store.appearance', 'store.appearance.view']]), 'active' => request()->routeIs('vendor.store.appearance*')],
+        ['icon' => 'tp-dashboard', 'label' => __('navigation.vendor.dashboard'), 'url' => $first([['dashboard', 'dashboard.view']]), 'active' => $isActive('vendor.dashboard', 'vendor.onboarding*')],
+        ['icon' => 'tp-analytics', 'label' => __('navigation.vendor.analytics'), 'url' => $first([['analytics', 'analytics.view']]), 'active' => $isActive('vendor.analytics*')],
+        ['icon' => 'tp-shapes', 'label' => __('navigation.vendor.appearance_short'), 'url' => $first([['store.appearance', 'store.appearance.view']]), 'active' => $isActive('vendor.store.appearance*')],
         ['icon' => 'tp-coins', 'label' => __('navigation.vendor.finance'), 'url' => $first([
             ['finance.subscription', 'finance.subscription.view'],
             ['finance.invoices.index', 'finance.invoices.view'],
             ['finance.settlements.index', 'finance.settlements.view'],
             ['finance.payouts.index', 'finance.payouts.view'],
             ['finance.purchases.index', 'finance.purchases.view'],
-        ]), 'active' => request()->routeIs('vendor.finance.*')],
+        ]), 'active' => $isActive('vendor.finance.*')],
     ], fn (array $item): bool => $item['url'] !== null));
 @endphp
 @if ($items !== [] || $storeUrl)

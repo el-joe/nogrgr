@@ -166,6 +166,42 @@ describe('account step', function (): void {
         expect($registration->refresh()->password)->toBeNull();
     });
 
+    it('does not ask for the terms again when sign-up already recorded them, and keeps that acceptance', function (): void {
+        $acceptedAt = now()->subDay()->toIso8601String();
+        [$registration, $token] = completionRegistration([
+            'status' => RegistrationStatus::Incomplete,
+            'meta' => ['compliance_accepted_at' => $acceptedAt],
+        ]);
+
+        $this->get(completionLink($token))->assertOk()->assertDontSee('name="terms"', false);
+
+        $this->post(route('central.register.complete.account'), [
+            'token' => $token,
+            'name' => 'Mohamed Saleh',
+            'password' => 'secret-pass-123',
+            'password_confirmation' => 'secret-pass-123',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        expect($registration->refresh()->owner_name)->toBe('Mohamed Saleh')
+            ->and($registration->meta['compliance_accepted_at'])->toBe($acceptedAt);
+    });
+
+    it('records the terms acceptance on the account step when sign-up did not', function (): void {
+        [$registration, $token] = completionRegistration(['status' => RegistrationStatus::Incomplete, 'meta' => null]);
+
+        $this->get(completionLink($token))->assertOk()->assertSee('name="terms"', false);
+
+        $this->post(route('central.register.complete.account'), [
+            'token' => $token,
+            'name' => 'Mohamed Saleh',
+            'password' => 'secret-pass-123',
+            'password_confirmation' => 'secret-pass-123',
+            'terms' => '1',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        expect($registration->refresh()->hasAcceptedTerms())->toBeTrue();
+    });
+
     it('saves the owner name and a hashed password, then shows the store step', function (): void {
         [$registration, $token] = completionRegistration(['status' => RegistrationStatus::Incomplete]);
 

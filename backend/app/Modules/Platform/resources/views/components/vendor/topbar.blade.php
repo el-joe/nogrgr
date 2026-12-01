@@ -33,7 +33,7 @@
         }
     }
 
-    $currentCountry = request()->routeIs('vendor.dashboard') ? filter_var(request()->query('country'), FILTER_VALIDATE_INT) : false;
+    $currentCountry = \App\Shared\Routing\VendorPanel::routeIs(request(), 'vendor.dashboard') ? filter_var(request()->query('country'), FILTER_VALIDATE_INT) : false;
     $countryLabel = is_int($currentCountry) && isset($countries[$currentCountry]) ? $countries[$currentCountry] : __('platform::vendor.topbar.country');
     $countriesUrl = $link('settings.countries.edit', 'settings.countries.view');
 

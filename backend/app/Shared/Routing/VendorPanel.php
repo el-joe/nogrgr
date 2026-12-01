@@ -130,6 +130,30 @@ final class VendorPanel
         return $name !== null && Str::startsWith($name, [self::TENANT_NAME_PREFIX, self::CENTRAL_NAME_PREFIX]);
     }
 
+    /**
+     * Request::routeIs() for panel navigation in both host modes: patterns are written
+     * against tenant-host names (vendor.*) and also match the central-host twin
+     * (vendor-central.* is read as vendor.*). Non-vendor patterns behave as usual.
+     */
+    public static function routeIs(Request $request, string ...$patterns): bool
+    {
+        if ($patterns === []) {
+            return false;
+        }
+
+        if ($request->routeIs(...$patterns)) {
+            return true;
+        }
+
+        $name = $request->route()?->getName();
+
+        if (! is_string($name) || ! Str::startsWith($name, self::CENTRAL_NAME_PREFIX)) {
+            return false;
+        }
+
+        return Str::is($patterns, self::TENANT_NAME_PREFIX.Str::after($name, self::CENTRAL_NAME_PREFIX));
+    }
+
     public static function currentStore(): ?string
     {
         $slug = tenancy()->initialized ? tenant('slug') : null;

@@ -1,7 +1,8 @@
 {{--
     Customer create / edit (VEN-025a, Figma Vendor Panel 84:107236 "New customer"), loaded
     into #vendor-customer-modal (large modal, two columns): first + last name, e-mail, phone (intl-tel-input, the
-    visitor / customer country pre-selected), language and "Subscribe to newsletter".
+    visitor / customer country pre-selected), language and "Subscribe to newsletter" (unticked by default,
+    disabled until an e-mail is typed: customers.js).
 --}}
 <form
     id="vendor-customer-form"
@@ -27,7 +28,7 @@
     </div>
     <div class="grid items-start gap-5 sm:grid-cols-2">
         <x-ui::select name="locale" :label="__('identity::customers.fields.locale')" :options="$locales" :selected="$customer->locale ?? app()->getLocale()" :search="false" />
-        <div class="sm:pt-7"><x-ui::checkbox name="newsletter" :label="__('identity::customers.fields.newsletter')" :description="__('identity::customers.fields.newsletter_help')" :checked="$subscribed" unchecked-value="0" /></div>
+        <div class="sm:pt-7"><x-ui::checkbox name="newsletter" :label="__('identity::customers.fields.newsletter')" :description="__('identity::customers.fields.newsletter_help')" :checked="$subscribed && filled($customer->email)" :disabled="blank($customer->email)" unchecked-value="0" data-needs-email /></div>
     </div>
     @unless ($customer->exists)
         <p class="flex items-start gap-2 rounded-control bg-info-bg px-3 py-2.5 text-[13px] text-info">

@@ -2,6 +2,7 @@
 
 namespace App\Shared\Navigation;
 
+use App\Shared\Routing\VendorPanel;
 use Illuminate\Contracts\Auth\Access\Authorizable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -215,6 +216,6 @@ final class NavigationBuilder
 
         $pattern ??= Str::endsWith($route, '.index') ? Str::beforeLast($route, '.index').'.*' : $route;
 
-        return $this->request->routeIs(...(array) $pattern);
+        return VendorPanel::routeIs($this->request, ...(array) $pattern);
     }
 }

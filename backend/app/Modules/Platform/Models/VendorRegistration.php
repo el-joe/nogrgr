@@ -118,6 +118,17 @@ class VendorRegistration extends Model
     }
 
     /**
+     * Terms / privacy acceptance recorded at sign-up (meta `compliance_accepted_at`, WEB-016)
+     * or on the account step; the complete-account step does not ask again once set.
+     */
+    public function hasAcceptedTerms(): bool
+    {
+        $at = ($this->meta ?? [])['compliance_accepted_at'] ?? null;
+
+        return is_string($at) && $at !== '';
+    }
+
+    /**
      * Captured registration payment (payment log id), set once the payment step succeeded.
      */
     public function paymentLogId(): ?int

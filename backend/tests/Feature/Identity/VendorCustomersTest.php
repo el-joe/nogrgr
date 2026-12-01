@@ -131,7 +131,10 @@ it('lists customers with KPIs, order figures, filters and the CSV report', funct
 it('creates and edits a customer with an E.164 phone and the newsletter', function (): void {
     ($this->as)();
 
-    $this->get(($this->url)('/create'), $this->ajax)->assertOk()->assertSee('vendor-customer-form', false)->assertSee('data-phone', false);
+    $form = $this->get(($this->url)('/create'), $this->ajax)->assertOk()->assertSee('vendor-customer-form', false)->assertSee('data-phone', false)->getContent();
+    // The newsletter box starts unticked and disabled until an e-mail is typed (QA-VND-007).
+    expect(preg_match('/<input[^>]*name="newsletter"[^>]*data-needs-email[^>]*>/s', (string) $form, $box))->toBe(1)
+        ->and($box[0])->toContain('disabled')->not->toContain('checked');
 
     $this->postJson(($this->url)(), ['first_name' => 'Noor'])->assertUnprocessable()->assertJsonValidationErrors(['phone']);
     $this->postJson(($this->url)(), ['first_name' => 'Noor', 'phone' => '123', 'phone_country' => 'SA'])->assertUnprocessable()->assertJsonValidationErrors(['phone']);

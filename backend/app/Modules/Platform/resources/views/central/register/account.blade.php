@@ -99,29 +99,31 @@
                     'toggle' => true,
                 ])
 
-                <div class="grid gap-1.5" data-field="terms">
-                    <label class="flex cursor-pointer items-start gap-2.5 text-sm leading-5 text-ink">
-                        <input type="checkbox" name="terms" value="1" class="peer sr-only" @checked(old('terms', $accountSaved)) required aria-describedby="reg-terms-message">
-                        <span class="mt-px grid size-5 shrink-0 place-items-center rounded-[5px] border border-(--reg-border) bg-white text-transparent transition peer-checked:border-primary peer-checked:bg-primary peer-checked:text-white peer-focus-visible:ring-3 peer-focus-visible:ring-primary/25" aria-hidden="true">
-                            <x-ui::icon name="check" :size="14" />
-                        </span>
-                        <span>
-                            {{ __('platform::register.account.terms_prefix') }}
-                            @if ($termsUrl)
-                                <a href="{{ $termsUrl }}" class="text-primary hover:underline" target="_blank" rel="noopener">{{ __('platform::register.account.terms') }}</a>
-                            @else
-                                {{ __('platform::register.account.terms') }}
-                            @endif
-                            {{ __('platform::register.account.and') }}
-                            @if ($privacyUrl)
-                                <a href="{{ $privacyUrl }}" class="text-primary hover:underline" target="_blank" rel="noopener">{{ __('platform::register.account.privacy') }}</a>
-                            @else
-                                {{ __('platform::register.account.privacy') }}
-                            @endif
-                        </span>
-                    </label>
-                    <p id="reg-terms-message" class="text-[13px] leading-[18px] text-danger" data-message-for="terms" role="status" @error('terms') @else hidden @enderror>@error('terms'){{ $message }}@enderror</p>
-                </div>
+                @unless ($registration->hasAcceptedTerms())
+                    <div class="grid gap-1.5" data-field="terms">
+                        <label class="flex cursor-pointer items-start gap-2.5 text-sm leading-5 text-ink">
+                            <input type="checkbox" name="terms" value="1" class="peer sr-only" @checked(old('terms', $accountSaved)) required aria-describedby="reg-terms-message">
+                            <span class="mt-px grid size-5 shrink-0 place-items-center rounded-[5px] border border-(--reg-border) bg-white text-transparent transition peer-checked:border-primary peer-checked:bg-primary peer-checked:text-white peer-focus-visible:ring-3 peer-focus-visible:ring-primary/25" aria-hidden="true">
+                                <x-ui::icon name="check" :size="14" />
+                            </span>
+                            <span>
+                                {{ __('platform::register.account.terms_prefix') }}
+                                @if ($termsUrl)
+                                    <a href="{{ $termsUrl }}" class="text-primary hover:underline" target="_blank" rel="noopener">{{ __('platform::register.account.terms') }}</a>
+                                @else
+                                    {{ __('platform::register.account.terms') }}
+                                @endif
+                                {{ __('platform::register.account.and') }}
+                                @if ($privacyUrl)
+                                    <a href="{{ $privacyUrl }}" class="text-primary hover:underline" target="_blank" rel="noopener">{{ __('platform::register.account.privacy') }}</a>
+                                @else
+                                    {{ __('platform::register.account.privacy') }}
+                                @endif
+                            </span>
+                        </label>
+                        <p id="reg-terms-message" class="text-[13px] leading-[18px] text-danger" data-message-for="terms" role="status" @error('terms') @else hidden @enderror>@error('terms'){{ $message }}@enderror</p>
+                    </div>
+                @endunless
 
                 <button type="submit" class="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-7 text-base leading-[22px] font-medium text-white transition hover:bg-primary-hover active:scale-[0.99] disabled:cursor-wait disabled:opacity-80" data-submit>
                     <span class="hidden size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" data-spinner aria-hidden="true"></span>
