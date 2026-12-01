@@ -154,6 +154,8 @@ Backend data (done, 2026-12-01): dashboard view gets `$health` (StoreHealthData)
   - `OwnProductCountriesRuleTest` (null / empty / ids);
   - `ProductMarkupPricingTest` (Pest, invariant `platform_profit + vendor_profit = order_grand_total`).
 
+- Backend data (done, 2026-12-01, decision #161): products index gets `$counts` {total, active, featured, low_stock, out_of_stock}, `$statusOptions`, `$stockOptions` (StockFilter), `$sortOptions` (StoreProductSort), `$dataUrl`, `$imageSearchUrl` (POST photo → `{ids, matches}`; list reloads with `image_ids[]`); data rows carry `meta` {name, sku, image, door_price, door_country, margin_percent, below_market, stock, low_stock, is_active, is_featured, sold, edit/shipping/active/featured urls}. Own products index / section get `$counts`, the three option lists and `$dataUrl`; own rows carry `meta` (table toggle). Full lists in the controller / DataTable docblocks.
+
 ## B6: Inventory + Categories
 
 - **Inventory** (12:17880 / m 12:23071):
@@ -169,6 +171,8 @@ Backend data (done, 2026-12-01): dashboard view gets `$health` (StoreHealthData)
   - `InventoryUpdateTest` (validation, permission, cross-tenant);
   - `VendorCategoryPagesTest` (inner page, change-request path).
 
+- Backend data (done, 2026-12-01): inventory view gets `$counts`, `$lowStockThreshold`, `$settingsUrl`, option lists, `$dataUrl` (view=inventory, `stock=low_stock` filter); `PATCH own-products/{id}/stock` accepts `stock`, `variants[id]`, `min_stock`, `manage_stock` and answers `{stock, min_stock, manage_stock, low_stock}`. Categories index gets `$categoryChange` {current, options, pending} + `$changeRequestUrl` (`POST catalog/categories/change-request` {category_ids[], reason?} → tenant change request).
+
 ## B7: Orders + Customers
 
 - **Orders** (12:15191 / m 12:23476):
@@ -181,6 +185,8 @@ Backend data (done, 2026-12-01): dashboard view gets `$health` (StoreHealthData)
   - `VendorOrdersListTest` (filters, export columns, Money formatting);
   - `OwnOrderShippingStatusTest` (403 on central-product orders);
   - `VendorCustomersTest`.
+
+- Backend data (done, 2026-12-01): orders data/export validated by `VendorOrderListRequest`; new `owed` column (vendor owes platform); CSV adds `owed_to_platform_usd` and uses settlement figures; index gets `$stats.owed` (Money), `$dataUrl`, `$exportUrl`; the shipping modal answers 403 on central-product orders. Customers data/export validated by `VendorCustomerListRequest`; index gets `$dataUrl`, `$exportUrl`, `$createUrl`.
 
 ## B8: Requests + Add request
 
@@ -196,6 +202,8 @@ Backend data (done, 2026-12-01): dashboard view gets `$health` (StoreHealthData)
   - `VendorRequestsHubTest`;
   - `ManufacturingRequestCreateTest` (validation, files);
   - a cross-tenant id test for each request type.
+
+- Backend data (done, 2026-12-01): list rows add `reply` (latest platform reply = Figma "Admin Notes"; internal admin_notes never sent) and `meta` (mobile cards); "download report" on every kind (`requests.<kind>.export`); index gets `$dataUrl`, `$exportUrl`, `$createUrl`, `$tabs['tenant-changes']` {href Settings › General, count pending, data_url `requests.tenant-changes.data`}; manufacturing form accepts `url` (reference URL). Every `vendor.requests.*` route has a vendor permission (sweep test). Open: a dedicated tenant-changes page (`vendor.requests.tenant-changes.index`, nav entry exists) needs a Blade view first.
 
 ---
 
