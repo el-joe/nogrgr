@@ -19,6 +19,8 @@
     $account = $customer ? (Route::has('storefront.account.profile') ? route('storefront.account.profile') : null) : (Route::has('storefront.account.login') ? route('storefront.account.login') : null);
     $country = $context->country();
     $fresh = $context->theme()->variant === 2;
+    /* Souqify Tech phone head (m 1:78600): patterned teal band, store name + round cart, then the category tabs (1:78634). */
+    $tech = $context->theme()->variant === 3;
 @endphp
 <header data-sticky-header class="sq-header sticky top-0 z-40 bg-white max-lg:static">
     <div class="hidden lg:block">
@@ -91,21 +93,37 @@
         @if ($mobileTitle)
             <x-sf::mobile-bar :title="$mobileTitle" :back="$back" />
         @elseif ($home)
-            <div @class(['sq-mobile-head px-4 pb-5 pt-4', 'sq-mobile-head-fresh' => $fresh])>
+            <div @class(['sq-mobile-head px-4 pb-5 pt-4', 'sq-mobile-head-fresh' => $fresh, 'sq-mobile-head-tech' => $tech])>
                 <div class="mb-4 flex items-center gap-3 text-white">
                     @if ($fresh)
                         <x-sf::logo tone="light" size="md" />
                     @endif
-                    @if (Route::has('storefront.categories.index'))
+                    @if ($tech)
+                        <x-sf::logo tone="light" size="md" />
+                        <x-sf::header.cart compact tone="light" class="ms-auto size-10 justify-center !gap-0 rounded-full bg-[#fdfdfd] !text-sf-accent" />
+                    @elseif (Route::has('storefront.categories.index'))
                         <a href="{{ route('storefront.categories.index') }}" data-sheet-open="sq-cat-drawer" aria-haspopup="dialog" @class(['grid size-9 place-items-center', 'ms-auto' => $fresh]) aria-label="{{ __st('shell.nav.categories') }}"><span class="sq-ico sq-ico-h-menu-mobile" aria-hidden="true"></span></a>
                     @endif
-                    @unless ($fresh)
+                    @unless ($fresh || $tech)
                         <x-sf::logo tone="light" size="md" />
                         <x-sf::header.cart compact tone="light" class="ms-auto size-10 justify-center !gap-0 rounded-full bg-white !text-sf-accent" />
                     @endunless
                 </div>
                 <x-sf::header.search variant="souqify-mobile" />
             </div>
+            @if ($tech && $menu !== [] && Route::has('storefront.categories.index'))
+                {{-- Category tabs under the search pill (m 1:78634): "All" + the top categories, a swipeable rail. --}}
+                <nav class="sq-mtabs" aria-label="{{ __st('shell.nav.categories') }}">
+                    <div class="swiper" data-rail='{"spaceBetween":0}'>
+                        <div class="swiper-wrapper">
+                            <a href="{{ route('storefront.categories.index') }}" class="swiper-slide sq-mtab sq-mtab-active">{{ __st('souqify.home.all') }}</a>
+                            @foreach ($menu as $node)
+                                <a href="{{ route('storefront.category', $node['category']->slug) }}" class="swiper-slide sq-mtab">{{ $node['category']->name }}</a>
+                            @endforeach
+                        </div>
+                    </div>
+                </nav>
+            @endif
         @else
             <div class="flex h-14 items-center gap-3 border-b border-sf-border bg-white px-4">
                 <x-sf::logo tone="accent" size="sm" />

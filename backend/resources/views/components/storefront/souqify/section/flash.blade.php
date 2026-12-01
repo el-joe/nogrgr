@@ -3,8 +3,8 @@
       deck       v1 1:72860: amber band — "Today's Flash Sale", "Ends in" hour / minute / second
                  tiles, side deal cards around one featured deal card (phone: side-card rail)
       rail       v2: dark striped band — card rail, vertical "Ends in" + boxes, "Shop now" pill
-      stack      v3: teal band — vertical title + countdown at the start, rail of [large card +
-                 three wide cards] groups, "Shop now"
+      stack      v3 (Tech): teal band — the title + countdown block turned a quarter at the start,
+                 rail of [Deal Card + three wide cards] groups, "Shop now"
       fan        v4: green ray band — centred title with bolt, vertical countdown, tilted card fan
                  (spotlight, old-system-docs/home-pages-custom-sliders.md), "Shop now"
       cards      v5: orange band — two-row rail of deal side cards, "Shop now" + countdown
@@ -69,23 +69,28 @@
                     $groups[] = array_splice($rest, 0, 4);
                 }
             @endphp
-            <div class="sq-hwrap grid items-center gap-8 lg:grid-cols-[auto_minmax(0,1fr)]">
-                <div class="flex items-center gap-6 lg:flex-col-reverse lg:items-center max-lg:justify-between">
-                    <h2 id="sq-flash-title" class="sq-flash-vertical">{{ $title }}</h2>
-                    <div class="flex items-center gap-3 lg:flex-col-reverse">
-                        <span class="sq-flash-ends text-[#ffd428]">{{ __st('souqify.flash.ends_in') }}</span>
-                        <x-sf::souqify.countdown :ends-at="$sale->endsAt" vertical />
+            {{-- Tech 1:82442 / m 1:78693: the head is the Figma block turned a quarter (title + "Ends in"
+                 + boxes) at the start; phones keep it upright above the rail. Groups of a Deal Card and
+                 three wide cards (phones too, the next group peeking). --}}
+            <div class="sq-hwrap sq-fstack">
+                <div class="sq-fstack-head" data-reveal="fade">
+                    <div class="sq-fstack-turn">
+                        <h2 id="sq-flash-title" class="sq-fstack-title">{{ $title }}</h2>
+                        <div class="sq-fstack-timer">
+                            <span class="sq-flash-ends">{{ __st('souqify.flash.ends_in') }}</span>
+                            <x-sf::souqify.countdown :ends-at="$sale->endsAt" />
+                        </div>
                     </div>
                 </div>
                 <div class="min-w-0">
-                    <div class="swiper !overflow-visible" data-rail='{"spaceBetween":20}' aria-label="{{ $title }}">
+                    <div class="swiper !overflow-visible" data-rail='{"spaceBetween":12,"breakpoints":{"1024":{"spaceBetween":21}}}' aria-label="{{ $title }}">
                         <div class="swiper-wrapper">
                             @foreach ($groups as $group)
-                                <div class="swiper-slide !h-auto !w-[300px] lg:!w-[700px]" data-reveal="fade-up">
-                                    <div class="grid h-full gap-4 lg:grid-cols-[minmax(0,260px)_minmax(0,1fr)]">
+                                <div class="swiper-slide !h-auto sq-fstack-slide" data-reveal="fade-up">
+                                    <div class="sq-fstack-group">
                                         <x-sf::souqify.product-card :card="$group[0]" class="h-full" />
                                         @if (count($group) > 1)
-                                            <div class="grid content-start gap-3 max-lg:hidden">
+                                            <div class="sq-fstack-list">
                                                 @foreach (array_slice($group, 1) as $card)<x-sf::souqify.product-card :card="$card" variant="wide" />@endforeach
                                             </div>
                                         @endif
@@ -94,8 +99,8 @@
                             @endforeach
                         </div>
                     </div>
-                    @if ($more)<div class="mt-6 flex justify-center"><a href="{{ $more }}" class="sq-pill-btn sq-pill-btn-sm mo-press">{{ __st('souqify.home.shop_now') }}</a></div>@endif
                 </div>
+                @if ($more)<div class="sq-fstack-more"><a href="{{ $more }}" class="sq-pill-btn sq-pill-btn-sm mo-press">{{ __st('souqify.home.shop_now') }}</a></div>@endif
             </div>
         @else
             <div class="sq-hwrap">

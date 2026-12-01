@@ -8,11 +8,13 @@
     Fresh (v2, 1:82242 / m 1:78569) "Recommended For You", as Elora Bloom: five 250 columns
     (24 / 19 gaps; phones two, 12 gaps), "see all" (phones "Explore all"), skeleton cards while a
     page loads, the retry link when a page fails, an end note after the last page and an empty state when there is nothing to
-    recommend yet.
+    recommend yet. Tech (v3, 1:82730 / m 1:78915) uses the same section: five 250 columns (24 / 19
+    gaps), phones two columns of 165 (12 gaps).
 --}}
 @props(['cards' => [], 'next' => null])
 @php
-    $fresh = app(\App\Modules\Storefront\Services\StorefrontContext::class)->theme()->variant === 2;
+    /* Fresh (v2) and Tech (v3) share the Bloom-style "Recommended For You" (states, skeleton). */
+    $fresh = in_array(app(\App\Modules\Storefront\Services\StorefrontContext::class)->theme()->variant, [2, 3], true);
     $more = Route::has('storefront.new-in') ? route('storefront.new-in') : null;
 @endphp
 @if ($cards !== [] || ($fresh && $more))

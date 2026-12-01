@@ -1,0 +1,11 @@
+<svg width="91" height="91" viewBox="0 0 91 91" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Repeat group 1">
+<g id="Repeat group 1_inner">
+<path id="Rectangle 5963" d="M28.3105 3.31055H32.3105C48.8791 3.31055 62.3105 16.742 62.3105 33.3105V33.3105H58.3105C41.742 33.3105 28.3105 19.8791 28.3105 3.31055V3.31055Z" fill="#199387"/>
+</g>
+<use xlink:href="#Repeat%20group%201_inner" transform="translate(74.4009 -11.7839) rotate(72)"/>
+<use xlink:href="#Repeat%20group%201_inner" transform="translate(108.599 55.3341) rotate(144)"/>
+<use xlink:href="#Repeat%20group%201_inner" transform="translate(55.3341 108.599) rotate(-144)"/>
+<use xlink:href="#Repeat%20group%201_inner" transform="translate(-11.7839 74.4009) rotate(-72)"/>
+</g>
+</svg>

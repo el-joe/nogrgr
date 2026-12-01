@@ -1,7 +1,8 @@
 {{--
     Souqify "Shop by Category" (white band, centred title, "Explore all" outline pill).
       mosaic    v2: one large tile + two stacked tiles per group, accent name tab at the bottom
-      slanted   v3: photo tiles with an accent triangle corner, name + store mark
+      slanted   v3 (Tech 1:82703 / m 1:78902): photo tiles 200 / 203 / 258 wide with the Figma accent
+                triangle (rounded foot) and the Figma mark, white name at the bottom
       arch      v4: accent arch tiles, photo, white name at the bottom
       dots      v5: photo beside accent dot shapes, name under
       outline   v6: photo over an accent arch, accent name; the title is an outlined gradient
@@ -12,7 +13,15 @@
     @php $all = Route::has('storefront.categories.index') ? route('storefront.categories.index') : null; @endphp
     <section @class(['sq-shop', 'sq-shop-'.$style]) aria-labelledby="sq-shop-title">
         <div class="sq-hwrap">
-            <h2 id="sq-shop-title" class="sq-shop-title" data-reveal="fade-up">{{ __st('souqify.home.shop_by_category') }}</h2>
+            @if ($style === 'slanted' && $all)
+                {{-- Tech phones (m 1:78899): title at the start, "Explore all" link at the end. --}}
+                <div class="sq-shop-head" data-reveal="fade-up">
+                    <h2 id="sq-shop-title" class="sq-shop-title">{{ __st('souqify.home.shop_by_category') }}</h2>
+                    <a href="{{ $all }}" class="sq-see-all lg:hidden">{{ __st('souqify.home.explore_all') }}</a>
+                </div>
+            @else
+                <h2 id="sq-shop-title" class="sq-shop-title" data-reveal="fade-up">{{ __st('souqify.home.shop_by_category') }}</h2>
+            @endif
             <div class="swiper !overflow-visible" data-rail='{"spaceBetween":{{ $style === 'mosaic' ? 12 : 16 }}}'>
                 <div class="swiper-wrapper">
                     @if ($style === 'mosaic')
@@ -40,7 +49,7 @@
                             <div class="swiper-slide !h-auto sq-shop-slide" data-reveal="fade-up">
                                 <a href="{{ route('storefront.category', $category->slug) }}" class="sq-shop-item group">
                                     <span class="sq-shop-art">
-                                        <span class="sq-shop-shape" aria-hidden="true">@if ($style === 'slanted')<x-ui::icon name="sparkles" :size="28" />@endif</span>
+                                        <span class="sq-shop-shape" aria-hidden="true">@if ($style === 'slanted')<span class="sq-shop-mark"></span>@endif</span>
                                         <span class="sq-shop-img"><x-sf::category-image :category="$category" :size="200" class="sq-fill transition duration-700 group-hover:scale-105" /></span>
                                     </span>
                                     <span class="sq-shop-name">{{ $category->name }}</span>
@@ -51,7 +60,7 @@
                 </div>
             </div>
             @if ($all)
-                <div class="mt-6 flex justify-center"><a href="{{ $all }}" class="sq-outline-btn mo-press">{{ __st('souqify.home.explore_all') }}</a></div>
+                <div @class(['mt-6 flex justify-center', 'max-lg:hidden' => $style === 'slanted'])><a href="{{ $all }}" class="sq-outline-btn mo-press">{{ __st('souqify.home.explore_all') }}</a></div>
             @endif
         </div>
     </section>

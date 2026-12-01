@@ -57,6 +57,7 @@ return [
         'search_placeholder' => 'Search for premium tech, fashion, or home...',
     ],
     'home' => [
+        'all' => 'All',
         'view_all' => 'view all products',
         'see_all' => 'see all',
         'shop_now' => 'Shop now',
