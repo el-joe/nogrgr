@@ -244,6 +244,10 @@ return [
         'go_products' => 'Open my products',
         'saved' => 'Markets saved.',
         'load_error' => 'The markets could not be loaded.',
+        'country_filter' => 'Market country',
+        'country_placeholder' => 'Select your country',
+        'country_none' => 'None of the chances on this page lists that country among its best markets. Try the next page or another country.',
+        'create_ad' => 'Create ad',
         'insight' => [
             'below_market_range' => 'Cheaper than market by :low%–:high%',
             'score' => 'Opp. score',

@@ -98,11 +98,14 @@ it('lists today\'s chances with the already-added state', function (): void {
     $this->central->update(['base_price' => Money::ofMinor(10000), 'cost_price' => Money::ofMinor(8000)]);
     Product::factory()->create(['name' => ['en' => 'No Cost Kettle'], 'sold_count' => 99]);
 
-    $this->actingAsVendor($this->owner, $this->tenant)->get(($this->url)('/opportunities'))->assertOk();
+    $this->actingAsVendor($this->owner, $this->tenant)->get(($this->url)('/opportunities'))->assertOk()
+        ->assertSee('data-page="vendor-opportunities"', false)
+        ->assertSee('markets-modal', false);
     $cards = collect($this->actingAsVendor($this->owner, $this->tenant)->getJson(($this->url)('/opportunities/data?draw=1&start=0&length=12'))->assertOk()->json('data'))->pluck('card');
 
     expect($cards[0])->toContain('Trending Lamp')->not->toContain(__('catalog::vendor.opportunities.already'))
-        ->and($cards[1])->toContain(__('catalog::vendor.opportunities.already'));
+        ->and($cards[0])->toContain(e(__('catalog::opportunity_card.add_and_ad')))->toContain('data-markets=')
+        ->and($cards[1])->toContain(__('catalog::vendor.opportunities.already'))->toContain('data-trending')->toContain('data-ad-studio-open');
 
     expect($this->actingAsVendor($this->owner, $this->tenant)->getJson(($this->url)('/opportunities/data?draw=1&start=0&length=12&added=no'))->json('recordsFiltered'))->toBe(1);
 });
@@ -125,7 +128,8 @@ it('adds an opportunity to chosen markets and shows them as already added', func
         ->and($stored->markets[0]->country_id)->toBe($this->sa->id)
         ->and($stored->markets[0]->placements)->toBe(['trending', 'new_in']);
 
-    $this->actingAsVendor($this->owner, $this->tenant)->get($markets)->assertOk()->assertSee(__('catalog::vendor.opportunities.added_in'))->assertSee(__('catalog::vendor.opportunities.edit_markets'));
+    $this->actingAsVendor($this->owner, $this->tenant)->get($markets)->assertOk()->assertSee(__('catalog::vendor.opportunities.added_in'))->assertSee(__('catalog::vendor.opportunities.edit_markets'))
+        ->assertSee(__('catalog::vendor.opportunities.create_ad'))->assertSee('data-product-id="'.$stored->id.'"', false);
     $this->actingAsVendor($this->owner, $this->tenant)->get($markets.'?edit=1')->assertOk()->assertSee('data-markets-form', false);
 
     expect($this->tenant->run(fn () => StoreProductMarket::query()->count()))->toBe(1);
