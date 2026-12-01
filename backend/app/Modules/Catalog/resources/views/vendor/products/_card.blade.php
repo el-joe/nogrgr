@@ -24,6 +24,9 @@
     $outOfStock = $product->stock !== null && (int) $product->stock <= 0;
     $lowStock = $outOfStock || app(\App\Modules\Catalog\Services\Vendor\StoreStockService::class)->isLow($product);
     $image = $view->primaryImageUrl();
+    $tenant = tenant();
+    $storeUrl = ($tenant instanceof \App\Modules\Platform\Models\Tenant ? \App\Modules\Platform\Services\StoreSettingsService::storeUrl($tenant) : rtrim(url('/'), '/'))
+        .route('storefront.product', ['product' => $product->id], false);
 @endphp
 <x-ui::product-card
     :image="$image"
@@ -73,7 +76,13 @@
                 <x-ui::switch :name="'is_featured_'.$product->id" field="is_featured" :label="__('catalog::vendor.products.featured')" :checked="$product->is_featured" :disabled="! $canManage" :url="$canManage ? vendor_route('catalog.products.featured', ['product' => $product->id]) : null" />
             </div>
             <x-ui::row-actions :label="__('catalog::vendor.products.actions', ['name' => $view->name])">
+                @if ($product->is_active && $view->available)
+                    <x-ui::dropdown-item icon="store" :href="$storeUrl" target="_blank" rel="noopener">{{ __('catalog::vendor.products.view_on_store') }}</x-ui::dropdown-item>
+                @endif
                 <x-ui::dropdown-item icon="edit" :href="vendor_route('catalog.products.edit', ['product' => $product->id])">{{ __('catalog::vendor.products.edit') }}</x-ui::dropdown-item>
+                @if ($canAd)
+                    <x-ui::dropdown-item icon="ad-magic" data-ad-studio-open :data-product-id="$product->id" :data-product-name="$view->name" :data-product-image="$image">{{ __('catalog::opportunity_card.create_ad') }}</x-ui::dropdown-item>
+                @endif
                 <x-ui::dropdown-item icon="percent" data-remote-modal="price-list-modal" :data-url="vendor_route('catalog.products.price-list', ['product' => $product->id])">{{ __('catalog::vendor.price_list.open') }}</x-ui::dropdown-item>
                 <x-ui::dropdown-item icon="truck" data-remote-modal="shipping-modal" :data-url="vendor_route('catalog.products.shipping', ['product' => $product->id])">{{ __('catalog::vendor.shipping.open') }}</x-ui::dropdown-item>
                 @if ($canManage)

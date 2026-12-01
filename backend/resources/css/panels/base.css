@@ -467,6 +467,34 @@
         transition: opacity 160ms var(--ease-out-soft), transform 160ms var(--ease-out-soft), visibility 0s;
     }
 
+    /* Floating menus (panels/ui/dropdown.js): scroll when taller than the room, open upward
+       near the viewport bottom, bottom sheet with a dim scrim on phones. */
+    .ui-popover[style*='position: fixed'] {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    .ui-popover[data-side='top'] {
+        transform: translateY(4px);
+    }
+
+    .ui-popover[data-sheet] {
+        padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+        border-radius: 16px;
+        box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.4), var(--shadow-pop);
+        transform: translateY(24px);
+    }
+
+    .ui-popover[data-side='top'][data-open],
+    .ui-popover[data-sheet][data-open] {
+        transform: none;
+    }
+
+    .ui-popover[data-sheet] .ui-menu-item {
+        min-height: 44px;
+        font-size: 15px;
+    }
+
     .ui-menu-item {
         display: flex;
         width: 100%;

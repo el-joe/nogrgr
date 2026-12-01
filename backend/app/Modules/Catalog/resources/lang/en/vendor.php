@@ -76,6 +76,7 @@ return [
         'stock' => ':count in stock',
         'no_countries' => 'Choose your selling countries to see prices for this product.',
         'actions' => 'Actions for :name',
+        'view_on_store' => 'View on store',
         'remove' => 'Remove from store',
         'remove_title' => 'Remove :name from your store?',
         'remove_message' => 'The product disappears from your storefront. You can add it again from New products.',
