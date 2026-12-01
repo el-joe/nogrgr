@@ -69,9 +69,9 @@ abstract class VendorRequestsDataTable extends BaseDataTable
         $table
             ->filter(static fn (): null => null)
             ->addColumn('request', static fn (Model&ThreadedRequest $request): string => view('catalog::vendor.requests._request-cell', ['request' => $request])->render())
-            ->editColumn('status', static fn (Model&ThreadedRequest $request): string => view('catalog::admin.requests.partials._badge', ['tone' => $request->statusTone(), 'label' => $request->statusLabel()])->render())
+            ->editColumn('status', static fn (Model&ThreadedRequest $request): string => view('catalog::vendor.requests._status-cell', ['request' => $request])->render())
             ->addColumn('unread', static fn (Model $request): string => view('catalog::vendor.requests._unread-cell', ['count' => (int) $request->getAttribute('vendor_unread_count')])->render())
-            ->addColumn('updated', static fn (Model $request): string => view('catalog::admin.requests.partials._date-cell', ['date' => $request->getAttribute('last_message_at') ?? $request->getAttribute('updated_at')])->render())
+            ->addColumn('updated', static fn (Model $request): string => view('catalog::vendor.requests._date-cell', ['request' => $request])->render())
             ->addColumn('actions', static fn (Model&ThreadedRequest $request): string => view('catalog::vendor.requests._actions-cell', ['request' => $request])->render())
             ->addColumn('reply', static fn (Model $request): string => self::reply($request) ?? '—')
             ->addColumn('meta', static fn (Model&ThreadedRequest $request): array => [
