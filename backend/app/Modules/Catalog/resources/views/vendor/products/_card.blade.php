@@ -20,7 +20,8 @@
         ! $product->is_active => [__('catalog::vendor.products.hidden'), 'neutral'],
         default => [__('catalog::vendor.products.already_added'), 'purple'],
     };
-    $outOfStock = (int) $view->stock <= 0;
+    $stock = $product->stock !== null ? (int) $product->stock : $view->stock;
+    $outOfStock = $product->stock !== null && (int) $product->stock <= 0;
     $lowStock = $outOfStock || app(\App\Modules\Catalog\Services\Vendor\StoreStockService::class)->isLow($product);
     $image = $view->primaryImageUrl();
 @endphp
@@ -38,7 +39,7 @@
     :price-hint="__('catalog::vendor.products.door_price_hint')"
     :side-label="$bandLabel ? __('catalog::vendor.products.below_market') : __('catalog::vendor.products.your_profit')"
     :side-value="$bandLabel ?? ($cheapest?->profit->format() ?? '—')"
-    :side-hint="$bandLabel ? __('catalog::vendor.products.below_market_hint') : __('catalog::vendor.products.stock', ['count' => number_format($view->stock)])"
+    :side-hint="$bandLabel ? __('catalog::vendor.products.below_market_hint') : __('catalog::vendor.products.stock', ['count' => number_format($stock)])"
     data-product-card="{{ $product->id }}"
 >
     @if ($product->is_featured || $lowStock)
@@ -54,7 +55,7 @@
     <x-slot:meta>
         <p class="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
             <span dir="ltr">{{ $view->sku }}</span>
-            <span>{{ __('catalog::vendor.products.stock', ['count' => number_format($view->stock)]) }}</span>
+            <span>{{ __('catalog::vendor.products.stock', ['count' => number_format($stock)]) }}</span>
         </p>
         @if ($cheapest === null)
             <p class="text-xs text-warning">{{ __('catalog::vendor.products.no_countries') }}</p>

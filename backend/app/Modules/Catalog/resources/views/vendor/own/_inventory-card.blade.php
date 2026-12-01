@@ -34,7 +34,7 @@
     data-inventory-card="{{ $product->id }}"
 >
     <x-slot:badges>
-        <span @class(['ui-product-chip', 'hidden' => ! ($out || $low)]) data-tone="danger" data-stock-chip data-out="{{ __('catalog::vendor.products.out_of_stock') }}" data-low="{{ __('catalog::vendor.own.low_stock') }}">{{ $out ? __('catalog::vendor.products.out_of_stock') : __('catalog::vendor.own.low_stock') }}</span>
+        <span class="ui-product-chip" @if (! ($out || $low)) hidden @endif data-tone="danger" data-stock-chip data-out="{{ __('catalog::vendor.products.out_of_stock') }}" data-low="{{ __('catalog::vendor.own.low_stock') }}">{{ $out ? __('catalog::vendor.products.out_of_stock') : __('catalog::vendor.own.low_stock') }}</span>
     </x-slot:badges>
     <x-slot:meta>
         <p class="text-xs text-ink-muted" dir="ltr">{{ $product->sku }}</p>

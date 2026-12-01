@@ -248,7 +248,7 @@ function refreshInventoryCard(form, data) {
     const showChip = out || Boolean(data.low_stock);
 
     if (chip) {
-        chip.classList.toggle('hidden', !showChip);
+        chip.hidden = !showChip;
         chip.textContent = out ? chip.dataset.out : chip.dataset.low;
     }
 

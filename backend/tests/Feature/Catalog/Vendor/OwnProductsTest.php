@@ -108,19 +108,25 @@ it('edits, toggles, re-stocks and deletes an own product', function (): void {
     expect($this->tenant->run(fn () => StoreProduct::query()->count()))->toBe(0);
 });
 
-it('renders the sections, the see-all page and the inventory grid; imported products stay out', function (): void {
+it('renders the own products grid, the see-all page and the inventory grid; imported products stay out', function (): void {
     $this->actingAsVendor($this->owner, $this->tenant)->get(($this->url)())->assertOk()->assertSee(__('catalog::vendor.own.empty_title'));
 
     $own = $this->tenant->run(fn () => StoreProduct::factory()->create(['is_featured' => true]));
     storeProduct($this->tenant, Product::factory()->create()->id);
 
-    $this->actingAsVendor($this->owner, $this->tenant)->get(($this->url)())->assertOk()->assertSee($own->getTranslation('name', 'en'))->assertSee(__('catalog::enums.own_product_section.featured'));
+    $this->actingAsVendor($this->owner, $this->tenant)->get(($this->url)())->assertOk()
+        ->assertSee('data-quick-filters="own-products"', false)
+        ->assertSee('data-view-toggle="own-products"', false)
+        ->assertSee(__('catalog::enums.own_product_section.featured'));
+    expect($this->actingAsVendor($this->owner, $this->tenant)->getJson(($this->url)('/data?draw=1&start=0&length=12'))->json('data.0.card'))
+        ->toContain($own->getTranslation('name', 'en'))
+        ->toContain(__('catalog::vendor.products.already_added'));
     $this->actingAsVendor($this->owner, $this->tenant)->get(($this->url)('/sections/featured'))->assertOk();
     $this->actingAsVendor($this->owner, $this->tenant)->get(($this->url)('/sections/unknown'))->assertNotFound();
     $this->actingAsVendor($this->owner, $this->tenant)->get(($this->url)('/inventory'))->assertOk();
 
     expect($this->actingAsVendor($this->owner, $this->tenant)->getJson(($this->url)('/data?draw=1&start=0&length=12&section=featured'))->json('recordsFiltered'))->toBe(1)
-        ->and($this->actingAsVendor($this->owner, $this->tenant)->getJson(($this->url)('/data?draw=1&start=0&length=12&view=inventory'))->json('data.0.card'))->toContain('data-stock-form');
+        ->and($this->actingAsVendor($this->owner, $this->tenant)->getJson(($this->url)('/data?draw=1&start=0&length=12&view=inventory'))->json('data.0.card'))->toContain('data-inventory-form')->toContain('name="min_stock"');
 
     // An imported product id is not an own product.
     $central = $this->tenant->run(fn () => StoreProduct::query()->central()->sole());
