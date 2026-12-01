@@ -7,6 +7,7 @@ return [
         'product' => 'طلبات المنتجات',
         'manufacturing' => 'التصنيع',
         'brand' => 'طلبات العلامات التجارية',
+        'tenant-changes' => 'تغييرات المتجر',
     ],
     'pages' => [
         'product' => ['title' => 'طلبات المنتجات', 'subtitle' => 'تابع المنتجات التي طلبت توفيرها وتحدث مع فريق التوريد.'],
@@ -140,6 +141,8 @@ return [
         'status' => 'الحالة',
         'created' => 'تاريخ الإنشاء',
         'updated' => 'آخر تحديث',
+        'subject' => 'الموضوع',
+        'reply' => 'آخر رد',
     ],
     'submitted' => 'تم إرسال الطلب :reference. سنرد عليك هنا.',
     'cancelled' => 'تم إلغاء :reference.',

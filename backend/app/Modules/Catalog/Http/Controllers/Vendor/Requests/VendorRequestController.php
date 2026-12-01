@@ -39,6 +39,15 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * (product / brand modal, manufacturing page), detail with the shared live conversation,
  * reply, cancel (manufacturing), delete (pending brand request), CSV export and the
  * Reverb channel auth of "requests.<kind>.<id>". The kind is a route default.
+ *
+ * index() view data (Figma 12:15910): $kind, $tabs (kind => {label, href, count unread};
+ *   + "tenant-changes" {label, href Settings › General, count pending, data_url} with
+ *   requests.tenant-changes.view + settings.general.view), $stats {total, open (= the Figma "Pending" card), completed},
+ *   $statuses ("open" + the kind's status enum), $canManage, $dataUrl (rows: see
+ *   VendorRequestsDataTable, incl. reply + meta), $exportUrl (every kind),
+ *   $createUrl (null without <kind>.manage).
+ * create() view data: $kind, $countries, $categories (brand); manufacturing linked
+ *   product picker = requests.manufacturing.products (Select2 ajax).
  */
 class VendorRequestController extends Controller
 {
@@ -67,6 +76,9 @@ class VendorRequestController extends Controller
             'stats' => $this->requests->stats($kind),
             'statuses' => $this->statusOptions($kind),
             'canManage' => $staff->can($kind->permission('manage')),
+            'dataUrl' => vendor_route('requests.'.$kind->value.'.data'),
+            'exportUrl' => vendor_route('requests.'.$kind->value.'.export'),
+            'createUrl' => $staff->can($kind->permission('manage')) ? vendor_route('requests.'.$kind->value.'.create') : null,
         ]);
     }
 
@@ -78,10 +90,11 @@ class VendorRequestController extends Controller
     public function export(VendorRequestListRequest $request): StreamedResponse
     {
         $filters = $request->filters();
+        $kind = $this->kind($request);
 
         return response()->streamDownload(
-            fn () => $this->requests->exportManufacturing(fopen('php://output', 'wb'), $filters),
-            'manufacturing-requests-'.now()->format('Y-m-d').'.csv',
+            fn () => $this->requests->export($kind, fopen('php://output', 'wb'), $filters),
+            $kind->value.'-requests-'.now()->format('Y-m-d').'.csv',
             ['Content-Type' => 'text/csv; charset=UTF-8'],
         );
     }

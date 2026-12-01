@@ -7,6 +7,7 @@ return [
         'product' => 'Product requests',
         'manufacturing' => 'Manufacturing',
         'brand' => 'Brand requests',
+        'tenant-changes' => 'Store changes',
     ],
     'pages' => [
         'product' => ['title' => 'Product Requests', 'subtitle' => 'Track the products you asked us to source and chat with the supply team.'],
@@ -140,6 +141,8 @@ return [
         'status' => 'Status',
         'created' => 'Created',
         'updated' => 'Last update',
+        'subject' => 'Subject',
+        'reply' => 'Latest reply',
     ],
     'submitted' => 'Request :reference sent. We will reply here.',
     'cancelled' => ':reference was cancelled.',

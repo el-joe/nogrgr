@@ -10,6 +10,7 @@ use App\Modules\Catalog\Enums\ManufacturingRequestStatus;
 use App\Modules\Catalog\Enums\MessageSender;
 use App\Modules\Catalog\Enums\ProductRequestStatus;
 use App\Modules\Catalog\Enums\RequestKind;
+use App\Modules\Catalog\Enums\TenantChangeType;
 use App\Modules\Catalog\Events\Requests\RequestCancelledByVendor;
 use App\Modules\Catalog\Events\Requests\RequestSubmitted;
 use App\Modules\Catalog\Exceptions\RequestRuleException;
@@ -37,6 +38,7 @@ class VendorRequestService extends BaseService
     public function __construct(
         private readonly ThreadedRequestRepositories $requests,
         private readonly RequestThreadService $threads,
+        private readonly TenantChangeService $changes,
     ) {}
 
     public static function tenantId(): int
@@ -51,9 +53,13 @@ class VendorRequestService extends BaseService
     }
 
     /**
-     * Hub tabs the staff member may open, with the requests carrying unread replies.
+     * Hub tabs the staff member may open, with the requests carrying unread replies, plus
+     * the "store changes" tab (tenant change requests; requests.tenant-changes.view +
+     * settings.general.view): its href is
+     * Settings › General (where changes are asked), data_url lists the store's history and
+     * count = pending requests.
      *
-     * @return array<string, array{label: string, href: string, count: int}>
+     * @return array<string, array{label: string, href: string, count: int, data_url?: string}>
      */
     public function tabs(VendorStaff $staff): array
     {
@@ -67,6 +73,16 @@ class VendorRequestService extends BaseService
                     'count' => $this->unreadCount($kind),
                 ];
             }
+        }
+
+        if ($staff->can('requests.tenant-changes.view') && $staff->can('settings.general.view')) {
+            $tenantId = self::tenantId();
+            $tabs['tenant-changes'] = [
+                'label' => (string) __('catalog::vendor_requests.tabs.tenant-changes'),
+                'href' => vendor_route('settings.general'),
+                'count' => count(array_filter(array_map(fn (TenantChangeType $type) => $this->changes->pendingFor($tenantId, $type), TenantChangeType::cases()))),
+                'data_url' => vendor_route('requests.tenant-changes.data'),
+            ];
         }
 
         return $tabs;
@@ -126,25 +142,38 @@ class VendorRequestService extends BaseService
     }
 
     /**
-     * CSV export of the store's manufacturing requests (VEN-050d) with the list filters.
+     * CSV report of the store's requests of one kind ("download report", Figma 12:15910)
+     * with the list filters: reference, subject, quantity (manufacturing), status, latest
+     * platform reply, created, last update.
      *
      * @param  resource  $handle
      * @param  array<string, mixed>  $filters
      */
-    public function exportManufacturing($handle, array $filters = []): void
+    public function export(RequestKind $kind, $handle, array $filters = []): void
     {
-        fwrite($handle, "\u{FEFF}");
-        fputcsv($handle, array_map(static fn (string $column): string => (string) __('catalog::vendor_requests.export.'.$column), ['reference', 'product', 'quantity', 'status', 'created', 'updated']));
+        $columns = $kind === RequestKind::Manufacturing
+            ? ['reference', 'product', 'quantity', 'status', 'reply', 'created', 'updated']
+            : ['reference', 'subject', 'status', 'reply', 'created', 'updated'];
+        $query = $this->listing($kind, $filters);
+        $table = $query->getModel()->getTable();
 
-        foreach ($this->listing(RequestKind::Manufacturing, $filters)->lazyByIdDesc(500, 'catalog_manufacturing_requests.id', 'id') as $request) {
-            /** @var ManufacturingRequest $request */
+        fwrite($handle, "\u{FEFF}");
+        fputcsv($handle, array_map(static fn (string $column): string => (string) __('catalog::vendor_requests.export.'.$column), $columns));
+
+        foreach ($query->lazyByIdDesc(500, $table.'.id', 'id') as $request) {
+            /** @var Model&ThreadedRequest $request */
+            $row = [$request->reference(), $request->subject()];
+
+            if ($request instanceof ManufacturingRequest) {
+                $row[] = $request->quantity;
+            }
+
             fputcsv($handle, [
-                $request->reference(),
-                $request->product_name,
-                $request->quantity,
+                ...$row,
                 $request->statusLabel(),
-                $request->created_at?->toDateTimeString(),
-                ($request->last_message_at ?? $request->updated_at)?->toDateTimeString(),
+                (string) $request->getAttribute('latest_admin_reply'),
+                $request->getAttribute('created_at')?->toDateTimeString(),
+                ($request->getAttribute('last_message_at') ?? $request->getAttribute('updated_at'))?->toDateTimeString(),
             ]);
         }
     }
@@ -170,6 +199,7 @@ class VendorRequestService extends BaseService
                 'product_name' => $data->subject,
                 'description' => $notes,
                 'product_id' => $data->productId,
+                'reference_url' => $data->url,
                 'quantity' => max(1, (int) $data->quantity),
                 'status' => ManufacturingRequestStatus::Requested,
             ],

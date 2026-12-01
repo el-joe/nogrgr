@@ -33,7 +33,8 @@ interface ThreadedRequestRepositoryContract extends RepositoryContract
 
     /**
      * Vendor list of one store: filters status ("open" = every open status) and search
-     * (subject, request number). Adds vendor_unread_count (unread platform messages).
+     * (subject, request number). Adds vendor_unread_count (unread platform messages) and
+     * latest_admin_reply (body of the latest platform message; internal admin_notes never).
      *
      * @param  array<string, mixed>  $filters
      * @return Builder<TModel>

@@ -4,6 +4,7 @@ namespace App\Modules\Catalog\Repositories\Eloquent;
 
 use App\Modules\Catalog\Enums\MessageSender;
 use App\Modules\Catalog\Enums\RequestPriority;
+use App\Modules\Catalog\Models\Requests\RequestMessage;
 use App\Shared\Repositories\BaseRepository;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -129,7 +130,19 @@ abstract class ThreadedRequestRepository extends BaseRepository
         $status = is_string($filters['status'] ?? null) ? $filters['status'] : '';
         $search = is_string($filters['search'] ?? null) ? trim($filters['search']) : '';
 
+        $model = $query->getModel();
+        // Latest platform reply (Figma 12:15910 "Admin Notes" column; admin_notes itself is internal).
+        $latestReply = (new RequestMessage)->newQueryWithoutScopes()->toBase()
+            ->select('body')
+            ->whereColumn('requestable_id', $table.'.id')
+            ->where('requestable_type', $model->getMorphClass())
+            ->where('sender', MessageSender::Admin->value)
+            ->whereNotNull('body')
+            ->orderByDesc('id')
+            ->limit(1);
+
         $query->select($table.'.*')
+            ->selectSub($latestReply, 'latest_admin_reply')
             ->where($table.'.tenant_id', $tenantId)
             ->withCount(['messages as vendor_unread_count' => static function (Builder $messages): void {
                 $messages->where('sender', MessageSender::Admin->value)->whereNull('read_at');
