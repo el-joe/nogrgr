@@ -95,7 +95,7 @@
                         <a href="{{ route('storefront.categories.index') }}" data-sheet-open="sq-cat-drawer" aria-haspopup="dialog" class="grid size-9 place-items-center" aria-label="{{ __st('shell.nav.categories') }}"><span class="sq-ico sq-ico-h-menu-mobile" aria-hidden="true"></span></a>
                     @endif
                     <x-sf::logo tone="light" size="md" />
-                    <x-sf::header.cart compact tone="light" class="ms-auto grid size-10 place-items-center rounded-full bg-white !text-sf-accent" />
+                    <x-sf::header.cart compact tone="light" class="ms-auto size-10 justify-center !gap-0 rounded-full bg-white !text-sf-accent" />
                 </div>
                 <x-sf::header.search variant="souqify-mobile" />
             </div>
