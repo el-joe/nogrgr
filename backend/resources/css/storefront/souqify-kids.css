@@ -800,13 +800,23 @@
     [data-theme-variant='5'] .sq-home .sq-flash-cards .sq-heading {
         justify-content: flex-start;
         gap: 19px;
-        margin-bottom: 26px;
+        margin-bottom: 26px !important;
     }
 
+    [data-theme-variant='5'] .sq-home .sq-flash-cards .sq-heading {
+        flex-wrap: nowrap;
+    }
+
+    /* A long sale name wraps inside the title (two lines at most); the bubble keeps its place. */
     [data-theme-variant='5'] .sq-home .sq-flash-cards .sq-heading-title {
+        display: -webkit-box;
+        min-width: 0;
+        overflow: hidden;
         color: #fff;
         font-size: 40px;
         font-weight: 800;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
     }
 
     /* Bolt bubble (1:83325): 42 circle #EC910A, the Figma bolt 29. */
@@ -1305,8 +1315,9 @@
         mask: none;
     }
 
+    /* !important: beats the heading's mb-6 / max-lg:mb-3 utilities (utilities layer). */
     [data-theme-variant='5'] .sq-home .sq-best-fan .sq-heading {
-        margin-bottom: 16px;
+        margin-bottom: 16px !important;
     }
 
     [data-theme-variant='5'] .sq-home .sq-best-fan .sq-heading-title,
@@ -1332,9 +1343,13 @@
         width: var(--sqb-w) !important;
     }
 
-    /* Each card turns about its centre, as the Figma instances do. */
+    /* Each card is placed and scaled from its top-start corner (spotlight.js turns it about its centre). */
     [data-theme-variant='5'] .sq-home .sq-best-fan .mo-spotlight .swiper-slide > * {
-        transform-origin: center !important;
+        transform-origin: left top !important;
+    }
+
+    [dir='rtl'] [data-theme-variant='5'] .sq-home .sq-best-fan .mo-spotlight .swiper-slide > * {
+        transform-origin: right top !important;
     }
 
     /* The frame draws no arrows and no dots: swipe / drag and the keys move the groups. */
@@ -1491,8 +1506,10 @@
             padding-inline: 32px 0;
         }
 
+        /* Three 220 columns over 802, the first at 640 and the last flush with the frame end (1:72776). */
         .sf-page[data-theme-variant='5'] .sq-footer-main > :nth-child(2) {
             grid-row: 1 / span 2;
+            grid-template-columns: repeat(3, 220px) !important;
             justify-content: space-between;
         }
 

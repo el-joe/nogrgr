@@ -123,7 +123,9 @@ function renderSlots(swiper, config) {
         const card = slide.firstElementChild ?? slide;
 
         height = Math.max(height, card.offsetHeight);
-        card.style.transform = `translate3d(${(x * fit - distance) * width * end}px, ${y * width * fit}px, 0) scale(${scale * fit})${rotate ? ` rotate(${rotate * end}deg)` : ''}`;
+        /* A tilted card turns about its own centre (the scale origin is its top-start corner). */
+        const turn = rotate ? ` translate(${(end * card.offsetWidth) / 2}px, ${card.offsetHeight / 2}px) rotate(${rotate * end}deg) translate(${(-end * card.offsetWidth) / 2}px, ${-card.offsetHeight / 2}px)` : '';
+        card.style.transform = `translate3d(${(x * fit - distance) * width * end}px, ${y * width * fit}px, 0) scale(${scale * fit})${turn}`;
         /* hideQueued: cards waiting under the last slot are not drawn (their shadows would pile up). */
         card.style.opacity = config.hideQueued ? String(Math.max(0, Math.min(1, config.slots.length - distance))) : '';
         /* A Figma z per slot (groups whose middle card is on top); else the first card is on top. */
@@ -201,6 +203,8 @@ export function initSpotlight(element) {
     });
 
     if (config.slots) {
+        /* The fan is sized to the viewport (fitOf); its own box keeps the Figma width, so Swiper sees no resize. */
+        window.addEventListener('resize', () => render(swiper, config), { passive: true });
         bindPages(element, swiper, config.loop);
     } else {
         bindDots(element, swiper);

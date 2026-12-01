@@ -560,3 +560,14 @@ Registration (central `localhost:8000/register`, test e-mail, example phone, Str
 - QA-VND-006 (Low, data): the only "Today's chances" opportunity shows Latin filler in its description ("Consectetur quidem sed ipsam …") from the dev DB product text; broken `/storage/0` image there and on categories (known product 189).
 - QA-VND-007 (Low, UX, fixed — newsletter box unticked + disabled until an e-mail; account step skips the terms box when sign-up recorded it): customer modal — "Subscribe to the newsletter" is checked by default while e-mail is empty, though its help text says it needs an e-mail. Complete-account step asks to accept the terms again after sign-up already did.
 - Env notes: provisioning runs on the `provisioning` queue (the browser-testing memory only lists `critical,notifications,default`); the "store address" link on the provisioning page drops the dev port (known artefact). Partial-return order ORD-10012 shows store share −$0.93: matches ORDER_FORMULAS ("a partial refund reduces the vendor's share only").
+
+### 2026-12-01 — Souqify Kids (souqify-5) home vs Figma 1:83157 / m 1:79266
+
+Sections, Figma and live (desktop 1280 / 1440 / 1920 and phone 375, en + ar), in order: header · hero · features · Categories · Flash Sale · New In · Trending Now · Shop by Category · Best Seller · Recommended For You · footer (phone: tab bar). Lists matched before the pass; the styling did not.
+
+- QA-SQK-001 (High, fixed): hero was the v5 `split` banner with dots and a pause button and the Market / Elora demo art first. Now the Kids swiper (627 / phone 200, no dots, Figma Kids art first via SouqifyHomeDemoSeeder).
+- QA-SQK-002 (High, fixed): Best Seller was a generic centred coverflow on a CSS-mask scallop; Figma draws two groups of three tilted cards on the scalloped SVG band. Now spotlight slots with rotation + z per slot; measured at 1440 en: card boxes at the Figma x (132 / 365 / 577 / 667 / 891 / 1082), RTL mirrored, fits 1280 (last card ends 1274) and 1920.
+- QA-SQK-003 (Medium, fixed): flash cards showed stars and "Deal Ends in", the countdown colon wrapped under the digits; now the Figma SideProductCard (category line, blue price, three boxes on one line).
+- QA-SQK-004 (Medium, fixed): Arabic struck prices ellipsed on Trending / Recommended deal cards; the struck price now shrinks first on every Kids deal card (0 cut at 1440 / 375, en + ar).
+- QA-SQK-005 (Low, fixed): footer link columns sat at 638 / 905 / 1173 (grid tracks); now the Figma 640 / 931 / 1222.
+- Checked: no horizontal scroll (1280 / 1440 / 1920 / 375, en + ar), no console errors, add to cart (simple: count 4 → 5 + mini cart; variants: picker modal), Recommended scroll pages 20 → 180 cards with no duplicates. Screenshots: docs/plan/release-qa/souqify-kids-home-{desktop,phone}.png.
