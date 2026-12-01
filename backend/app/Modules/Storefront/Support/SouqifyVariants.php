@@ -13,9 +13,10 @@ namespace App\Modules\Storefront\Support;
  *   v5 Theme #4  1:83157 / m 1:79266     v6 Theme #5 1:83936 / m 1:79691
  *
  * Section types: hero (deck = slider + two side banners | fresh = v2 full-bleed static split of
- * one, two or three banners | tech = v3 the same split, dimmed photo, centred copy | split =
+ * one, two or three banners | tech = v3 the same split, dimmed photo, centred copy | home = v4
+ * the same split on white, copy at the start | split =
  * full-width banner with the copy at the start | center = dark banner, centred copy), features
- * (icons | marquee | fresh / tech = marquee with the Figma icons),
+ * (icons | marquee | fresh / tech / home = marquee with the Figma icons),
  * categories (squares | arch | pinwheel | dots | outline), flash (deck | rail | stack | fan |
  * cards | spotlight), rail (data key, optional band), promos (two `home.promo` banners; the
  * hero's side banners are `home.side`), side (deal
@@ -26,6 +27,9 @@ namespace App\Modules\Storefront\Support;
  * flash, New In, Trending Now, Shop by Category, Best Seller, Recommended For You (#157).
  * v3 (Souqify Tech) likewise: hero, features, categories, flash, New In, Trending Now, Shop by
  * Category, Best Seller, Recommended For You (#163).
+ * v4 (Souqify Home) likewise: hero (home = the same split, white art, copy at the start),
+ * features (home), categories (arch), flash (fan), New In, Trending Now, Shop by Category (arch),
+ * Best Seller (spotlight), Recommended For You (#166).
  */
 final class SouqifyVariants
 {
@@ -56,8 +60,8 @@ final class SouqifyVariants
         }
 
         return [
-            ['type' => 'hero', 'style' => [2 => 'fresh', 3 => 'tech'][$variant] ?? 'split'],
-            ['type' => 'features', 'style' => [2 => 'fresh', 3 => 'tech'][$variant] ?? 'marquee'],
+            ['type' => 'hero', 'style' => [2 => 'fresh', 3 => 'tech', 4 => 'home'][$variant] ?? 'split'],
+            ['type' => 'features', 'style' => [2 => 'fresh', 3 => 'tech', 4 => 'home'][$variant] ?? 'marquee'],
             ['type' => 'categories', 'style' => [2 => 'cutout', 3 => 'pinwheel', 4 => 'arch', 5 => 'dots', 6 => 'outline'][$variant]],
             ['type' => 'flash', 'style' => [2 => 'rail', 3 => 'stack', 4 => 'fan', 5 => 'cards', 6 => 'spotlight'][$variant]],
             in_array($variant, [2, 5], true)
@@ -65,7 +69,7 @@ final class SouqifyVariants
                 : ['type' => 'rail', 'data' => 'newRail', 'title' => 'souqify.home.new_in', 'band' => $variant === 3 ? null : 'new', 'more' => 'storefront.new-in'],
             in_array($variant, [2, 5], true)
                 ? ['type' => 'rail', 'data' => 'trending', 'title' => 'souqify.home.trending_now', 'more' => 'storefront.best-sellers']
-                : ['type' => 'wide', 'data' => 'trending', 'title' => 'souqify.home.trending_now', 'rows' => '2', 'progress' => $variant === 4 ? '1' : '', 'more' => 'storefront.best-sellers'],
+                : ['type' => 'wide', 'data' => 'trending', 'title' => 'souqify.home.trending_now', 'rows' => $variant === 4 ? '1' : '2', 'progress' => $variant === 4 ? '1' : '', 'more' => 'storefront.best-sellers'],
             ['type' => 'shop-categories', 'style' => [2 => 'mosaic', 3 => 'slanted', 4 => 'arch', 5 => 'dots', 6 => 'outline'][$variant]],
             ['type' => 'best', 'style' => [2 => 'groups', 3 => 'rail', 4 => 'spotlight', 5 => 'fan', 6 => 'stagger'][$variant], 'data' => 'best', 'more' => 'storefront.best-sellers'],
             ['type' => 'recommended', 'style' => 'grid'],

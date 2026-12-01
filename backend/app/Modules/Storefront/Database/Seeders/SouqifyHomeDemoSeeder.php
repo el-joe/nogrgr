@@ -49,6 +49,9 @@ class SouqifyHomeDemoSeeder extends Seeder
     /** Souqify Tech (souqify-3) hero art, Figma 1:82290 (1440 x 581) / m 1:78652 (375 x 185). */
     private const TECH_HERO = 'souqify-tech-hero';
 
+    /** Souqify Home (souqify-4) hero art, Figma 1:82798 (1440 x 629) / m 1:78997 (375 x 220). */
+    private const HOME_HERO = 'souqify-home-hero';
+
     private ?Tenant $tenant = null;
 
     public function forTenant(Tenant $tenant): static
@@ -75,6 +78,7 @@ class SouqifyHomeDemoSeeder extends Seeder
             $this->hero();
             $this->freshHero();
             $this->techHero();
+            $this->homeHero();
             $this->variantHeroOnly();
             $this->refreshSideArt();
 
@@ -178,8 +182,41 @@ class SouqifyHomeDemoSeeder extends Seeder
     }
 
     /**
-     * The Fresh / Tech demo heroes are variant art: only the store's own variant shows its one
-     * (a Tech store never shows the purple Fresh slide and the other way round); switching
+     * A store on Souqify Home (souqify-4) gets the Figma Home hero (full width, 1536 x 671 + 750 x
+     * 440 phone crop, the Figma fill on white; the copy is the theme's) as its first slide; the
+     * other demo slides move behind it.
+     */
+    private function homeHero(): void
+    {
+        $theme = app(StoreThemeService::class)->resolveTheme(null);
+        $path = BannerImageStore::DIRECTORY.'/'.self::HOME_HERO.'.webp';
+
+        if ($theme?->family !== ThemeFamily::Souqify || (int) $theme->variant !== 4 || StoreBanner::query()->where('image_path', $path)->exists()) {
+            return;
+        }
+
+        $images = app(BannerImageStore::class);
+        $image = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::HOME_HERO.'.webp'));
+        $mobile = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::HOME_HERO.'-mobile.webp'));
+
+        StoreBanner::query()->whereIn('image_path', [BannerImageStore::DIRECTORY.'/'.self::HERO.'.webp', BannerImageStore::DIRECTORY.'/'.self::FRESH_HERO.'.webp', BannerImageStore::DIRECTORY.'/'.self::TECH_HERO.'.webp'])->where('sort_order', 0)->update(['sort_order' => 1]);
+        StoreBanner::query()->create([
+            'placement' => BannerPlacement::HomeHero,
+            'title' => ['en' => 'Explore New Products', 'ar' => 'اكتشف منتجات جديدة'],
+            'cta_label' => ['en' => 'Shop Now', 'ar' => 'تسوق الآن'],
+            'image_path' => $image['path'],
+            'image_width' => $image['width'],
+            'image_height' => $image['height'],
+            'mobile_image_path' => $mobile['path'],
+            'link_url' => '/new-in',
+            'sort_order' => 0,
+            'is_active' => true,
+        ]);
+    }
+
+    /**
+     * The Fresh / Tech / Home demo heroes are variant art: only the store's own variant shows its
+     * one (a Tech store never shows the purple Fresh slide and the other way round); switching
      * back re-activates it.
      */
     private function variantHeroOnly(): void
@@ -190,7 +227,7 @@ class SouqifyHomeDemoSeeder extends Seeder
             return;
         }
 
-        foreach ([2 => self::FRESH_HERO, 3 => self::TECH_HERO] as $variant => $file) {
+        foreach ([2 => self::FRESH_HERO, 3 => self::TECH_HERO, 4 => self::HOME_HERO] as $variant => $file) {
             StoreBanner::query()
                 ->where('image_path', BannerImageStore::DIRECTORY.'/'.$file.'.webp')
                 ->update(['is_active' => (int) $theme->variant === $variant]);
