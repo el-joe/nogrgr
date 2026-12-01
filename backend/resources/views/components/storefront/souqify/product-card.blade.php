@@ -26,7 +26,10 @@
     $chip = $card->discount === null ? null : ($card->discount >= 50 ? 'sq-chip-red' : ($card->discount >= 30 ? 'sq-chip-yellow' : 'sq-chip-orange'));
     $endsAt = $card->flash['ends_at'] ?? null;
     /* "Delivered by …" strip of the v1 Deal Card (1:80154); resolved once per page. */
-    $delivery = $variant === 'card' && app(\App\Modules\Storefront\Services\StorefrontContext::class)->theme()->variant <= 1
+    $themeVariant = app(\App\Modules\Storefront\Services\StorefrontContext::class)->theme()->variant;
+    /* Souqify Fresh wide card (1:81755): a summary line under the name and "Delivered by …". */
+    $freshWide = $variant === 'wide' && $themeVariant === 2;
+    $delivery = ($variant === 'card' && $themeVariant <= 1) || $freshWide
         ? once(static fn (): ?string => app(\App\Modules\Storefront\Services\Catalog\HomeService::class)->deliveryBy())
         : null;
     $bullets = $variant === 'deal' && $card->summary ? array_slice(array_values(array_filter(array_map('trim', preg_split('/\R+|(?<=[.!?])\s+/u', strip_tags($card->summary)) ?: []))), 0, 4) : [];
@@ -134,6 +137,9 @@
                 <a href="{{ $card->url }}" dir="auto" class="sq-pc-name" title="{{ $card->name }}">{{ $card->name }}</a>
                 @if ($card->weight)<span class="sq-pc-weight">{{ $card->weight }}</span>@endif
             </div>
+            @if ($freshWide && $card->summary)
+                <p class="sq-pc-summary" dir="auto">{{ \Illuminate\Support\Str::limit(trim(strip_tags($card->summary)), 80) }}</p>
+            @endif
             @if ($offer && ! $wide)
                 {{-- Offers hub (283:23154): the sale's countdown strip, coloured per sale. --}}
                 <div @class(['sqo-strip sqo-strip-'.$offer['tone'], 'sqo-strip-long' => strtotime($offer['endsAt']) - time() >= 360000])>
@@ -165,7 +171,9 @@
                 @endif
             </p>
             @if ($wide)
-                @if ($low)
+                @if ($freshWide && $delivery && $card->inStock)
+                    <p class="sq-pc-delivery"><span class="sq-ico sq-ico-truck" aria-hidden="true"></span>{{ __st('elora.card.delivered_by', ['date' => $delivery]) }}</p>
+                @elseif ($low)
                     <p class="flex items-center gap-1.5 text-xs text-[#de1709]"><x-ui::icon name="cart" :size="14" />{{ __st('souqify.card.only_left', ['count' => $low]) }}</p>
                 @elseif ($card->starSeller)
                     <p class="flex items-center gap-1.5 text-xs text-[#2aaf2f]"><x-ui::icon name="award" :size="14" />{{ __st('catalog.card.star_seller') }}</p>

@@ -5,7 +5,12 @@
               Three 813 + 466 stacked (1:72836), two 813 + 466 full height (285:24066), one full
               width (285:23975), all 600 tall. Below lg: a swiper of every home.hero banner
               (m 1:77894, souqify/home.js starts it); tablet adds the home.side row below.
-      split   v2 / v4 / v5 / v6: full-width banner, copy at the start — the title's first word in
+      fresh   v2 (Souqify Fresh 1:81587 / m 1:78203): the deck's static split, full bleed (100%
+              wide, 623 tall; phone 220 under the search pill). One banner = the Figma frame, two
+              = big + one full-height side (285:24066), three = big + two stacked sides (1:72836),
+              in the Fresh copy style (first word in the accent, purple pill). Below lg a swiper of
+              every home.hero banner.
+      split   v4 / v5 / v6: full-width banner, copy at the start — the title's first word in
               the variant accent, big pill "Shop Now".
       center  v3: full-width dark banner, centred copy.
     Photos fill their box (object-fit: fill, whole banner, #146). Swiper hero: autoplay + progress
@@ -17,13 +22,14 @@
     @php
         $banners = array_values($banners);
         $many = count($banners) > 1;
-        $deck = $style === 'deck';
+        /* Market (deck) and Fresh share the static split from lg and the phone swiper. */
+        $deck = in_array($style, ['deck', 'fresh'], true);
         $side = $deck ? array_slice(array_values($side), 0, 2) : [];
         /* Desktop only: hero banners 2 and 3 take the side slots home.side leaves free. */
         $fill = $deck ? array_slice($banners, 1, 2 - count($side)) : [];
         $tiles = [...$side, ...$fill];
         /* v1: sliding hero (swipe); other styles cross-fade. Banners always show whole. */
-        $config = $style === 'deck'
+        $config = $deck
             ? ['delay' => 6000, 'effect' => 'slide', 'swiper' => ['slidesPerView' => 1, 'spaceBetween' => 16, 'loop' => false, 'rewind' => true]]
             : ['delay' => 6000];
     @endphp
@@ -43,7 +49,7 @@
                                 <{{ $tag }} @if ($banner->url) href="{{ $banner->url }}" @endif class="sq-hero-slide">
                                     <picture class="block size-full">
                                         @if ($banner->mobileImageUrl)<source media="(max-width: 767px)" srcset="{{ $banner->mobileImageUrl }}">@endif
-                                        <img src="{{ $banner->imageUrl }}" alt="{{ $banner->alt ?? $banner->title ?? '' }}" width="{{ $banner->width ?? ($deck ? 813 : 1440) }}" height="{{ $banner->height ?? 600 }}" class="sq-fill" @if ($index === 0) fetchpriority="high" loading="eager" @else loading="lazy" @endif decoding="async">
+                                        <img src="{{ $banner->imageUrl }}" alt="{{ $banner->alt ?? $banner->title ?? '' }}" width="{{ $banner->width ?? ($style === 'deck' ? 813 : 1440) }}" height="{{ $banner->height ?? ($style === 'fresh' ? 623 : 600) }}" class="sq-fill" @if ($index === 0) fetchpriority="high" loading="eager" @else loading="lazy" @endif decoding="async">
                                     </picture>
                                     @if ($banner->title || $banner->ctaLabel)
                                         <span class="sq-hero-copy">

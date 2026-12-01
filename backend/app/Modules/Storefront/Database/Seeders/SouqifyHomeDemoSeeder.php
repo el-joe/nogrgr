@@ -42,6 +42,9 @@ class SouqifyHomeDemoSeeder extends Seeder
 
     private const HERO = 'souqify-hero';
 
+    /** Souqify Fresh (souqify-2) hero art, Figma 1:81587 (1440 x 623) / m 1:78203 (375 x 220), at 2x. */
+    private const FRESH_HERO = 'souqify-fresh-hero';
+
     private ?Tenant $tenant = null;
 
     public function forTenant(Tenant $tenant): static
@@ -66,6 +69,7 @@ class SouqifyHomeDemoSeeder extends Seeder
 
         $tenant->run(function (): void {
             $this->hero();
+            $this->freshHero();
             $this->refreshSideArt();
 
             foreach (self::BANNERS as $placement => $banners) {
@@ -97,6 +101,38 @@ class SouqifyHomeDemoSeeder extends Seeder
             'mobile_image_path' => $mobile['path'],
             'link_url' => '/new-in',
             // Before every other slide: central and store demo slides start at 1.
+            'sort_order' => 0,
+            'is_active' => true,
+        ]);
+    }
+
+    /**
+     * A store on Souqify Fresh (souqify-2) gets the Figma Fresh hero (full width, 2880 x 1246 +
+     * 750 x 440 phone crop) as its first slide; the Market demo slide moves behind it.
+     */
+    private function freshHero(): void
+    {
+        $theme = app(StoreThemeService::class)->resolveTheme(null);
+        $path = BannerImageStore::DIRECTORY.'/'.self::FRESH_HERO.'.webp';
+
+        if ($theme?->family !== ThemeFamily::Souqify || (int) $theme->variant !== 2 || StoreBanner::query()->where('image_path', $path)->exists()) {
+            return;
+        }
+
+        $images = app(BannerImageStore::class);
+        $image = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::FRESH_HERO.'.webp'));
+        $mobile = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::FRESH_HERO.'-mobile.webp'));
+
+        StoreBanner::query()->where('image_path', BannerImageStore::DIRECTORY.'/'.self::HERO.'.webp')->where('sort_order', 0)->update(['sort_order' => 1]);
+        StoreBanner::query()->create([
+            'placement' => BannerPlacement::HomeHero,
+            'title' => ['en' => 'Explore New Products', 'ar' => 'اكتشف منتجات جديدة'],
+            'cta_label' => ['en' => 'Shop Now', 'ar' => 'تسوق الآن'],
+            'image_path' => $image['path'],
+            'image_width' => $image['width'],
+            'image_height' => $image['height'],
+            'mobile_image_path' => $mobile['path'],
+            'link_url' => '/new-in',
             'sort_order' => 0,
             'is_active' => true,
         ]);
