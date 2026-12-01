@@ -1,0 +1,300 @@
+/*
+ * Vendor › Sales queues — Orders (Figma 12:15191 / mobile 12:23476) and Customers
+ * (12:15544 / 12:23838). Layered on the vendor table skin (vendor-shell.css):
+ * queue head (title 24 + matched line, search 313 × 48, 56 × 48 brand filter button),
+ * table inset 16 with centred columns, vertical brand kebab, and on phones the rows
+ * become 343-wide white cards (title row + 3-column label / value grid).
+ */
+
+/* ---------- KPI row ---------- */
+.vnd-stat-row.is-dragging {
+    cursor: grabbing;
+    scroll-snap-type: none;
+    user-select: none;
+}
+
+.vnd-stat-row {
+    scrollbar-width: none;
+}
+
+.vnd-stat-row::-webkit-scrollbar {
+    display: none;
+}
+
+/* ---------- Queue card ---------- */
+:root[data-surface='vendor'] .vnd-queue {
+    border-radius: 16px;
+}
+
+:root[data-surface='vendor'] .vnd-queue > div:first-of-type:has(.vnd-queue-head) {
+    padding: 16px 16px 27px;
+}
+
+:root[data-surface='vendor'] .vnd-queue-head .ui-filters > div:first-child {
+    flex-wrap: nowrap;
+    gap: 20px;
+}
+
+:root[data-surface='vendor'] .vnd-queue-head .ui-filters .ui-control {
+    width: 313px;
+    min-height: 48px;
+    border: 0;
+    border-radius: 8px;
+    background-color: var(--vnd-box);
+    color: var(--vnd-text-side);
+    font-size: 16px;
+}
+
+:root[data-surface='vendor'] .vnd-queue-head .ui-filters .ui-control .ui-icon {
+    width: 24px;
+    height: 24px;
+    color: var(--vnd-text-side);
+}
+
+:root[data-surface='vendor'] .vnd-queue-head .ui-filters-more {
+    width: 56px;
+    height: 48px;
+    border-radius: 8px;
+    color: var(--vnd-on-brand, #f5f5f5);
+}
+
+:root[data-surface='vendor'] .vnd-queue-head .ui-filters > div:first-child > .ms-auto:empty {
+    display: none;
+}
+
+:root[data-surface='vendor'] .vnd-queue > .relative {
+    margin-inline: 16px;
+}
+
+:root[data-surface='vendor'] .vnd-queue table.dataTable :is(thead th, tbody td:not(.dt-empty)) {
+    padding: 0 8px !important;
+    text-align: center;
+}
+
+:root[data-surface='vendor'] .vnd-queue table.dataTable thead th div.dt-column-header {
+    justify-content: center;
+}
+
+:root[data-surface='vendor'] .vnd-queue table.dataTable thead th div.dt-column-header .dt-column-title {
+    flex-grow: 0;
+}
+
+:root[data-surface='vendor'] .vnd-queue table.dataTable :is(thead th, tbody td):first-child {
+    text-align: start;
+}
+
+:root[data-surface='vendor'] .vnd-queue table.dataTable thead th:first-child div.dt-column-header {
+    justify-content: flex-start;
+}
+
+:root[data-surface='vendor'] .vnd-queue table.dataTable tbody td:not(.dt-empty) {
+    color: var(--vnd-text-sub);
+    white-space: nowrap;
+}
+
+:root[data-surface='vendor'] .vnd-queue table.dataTable tbody td:not(.dt-empty) {
+    border-bottom: 0;
+}
+
+:root[data-surface='vendor'] .vnd-queue .vnd-order-number {
+    display: none;
+}
+
+:root[data-surface='vendor'] .vnd-queue .vnd-customer-email,
+:root[data-surface='vendor'] .vnd-queue .vnd-customer-avatar {
+    display: none;
+}
+
+:root[data-surface='vendor'] .vnd-queue table.dataTable tbody td.vnd-col-id:not(.dt-empty),
+:root[data-surface='vendor'] .vnd-queue table.dataTable tbody td.vnd-col-id:not(.dt-empty) * {
+    color: var(--vnd-text-sub);
+    font-size: 12px;
+    font-weight: 400;
+}
+
+:root[data-surface='vendor'] .vnd-queue .vnd-kebab [data-dropdown-trigger] {
+    color: var(--color-primary);
+}
+
+:root[data-surface='vendor'] .vnd-queue .vnd-kebab [data-dropdown-trigger] svg {
+    rotate: 90deg;
+}
+
+:root[data-surface='vendor'] .vnd-queue .vnd-col-actions > * {
+    justify-content: center;
+}
+
+/* Pending payment uses the client "Pending" state (#FEFAE6 / #F0C800). */
+:root[data-surface='vendor'] .ui-badge[data-status='pending_payment'] {
+    background-color: var(--vnd-state-pending-bg);
+    color: var(--vnd-state-pending);
+}
+
+:root[data-surface='vendor'] .ui-badge[data-status='pending_payment'] > span[aria-hidden] {
+    background-color: currentColor;
+}
+
+/* ---------- Detail pages ---------- */
+:root[data-surface='vendor'] .vnd-sales-detail .ui-card {
+    border-color: transparent;
+    border-radius: 16px;
+    box-shadow: none;
+}
+
+:root[data-surface='vendor'] .vnd-sales-detail .ui-card-title,
+:root[data-surface='vendor'] .vnd-sales-detail .vnd-section-title {
+    color: var(--vnd-card-title);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+/* ---------- Phones: cards (Figma 343 × 179 / 175) ---------- */
+@media (max-width: 639.98px) {
+    :root[data-surface='vendor'] .vnd-queue {
+        overflow: visible;
+        background-color: transparent;
+    }
+
+    :root[data-surface='vendor'] .vnd-queue > div:first-of-type:has(.vnd-queue-head) {
+        padding: 0 0 16px;
+    }
+
+    :root[data-surface='vendor'] .vnd-queue-head .ui-filters > div:first-child {
+        gap: 16px;
+    }
+
+    :root[data-surface='vendor'] .vnd-queue-head .ui-filters .ui-control {
+        flex: 1 1 auto;
+        width: auto;
+    }
+
+    :root[data-surface='vendor'] .vnd-queue-head .ui-filters-more {
+        flex: 0 0 56px;
+    }
+
+    :root[data-surface='vendor'] .vnd-queue > .relative {
+        margin-inline: 0;
+    }
+
+    :root[data-surface='vendor'] .ui-datatable.vnd-queue[data-stack]:not(.vnd-card-grid) table.dataTable tbody {
+        gap: 16px;
+        padding: 16px 0 8px;
+    }
+
+    :root[data-surface='vendor'] .ui-datatable.vnd-queue[data-stack]:not(.vnd-card-grid) table.dataTable tbody tr,
+    :root[data-surface='vendor'] .ui-datatable.vnd-queue[data-stack]:not(.vnd-card-grid) table.dataTable tbody tr:nth-child(even) {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px 12px;
+        padding: 12px;
+        background-color: var(--color-surface) !important;
+    }
+
+    :root[data-surface='vendor'] .ui-datatable.vnd-queue[data-stack]:not(.vnd-card-grid) table.dataTable tbody tr > td:not(.dt-empty),
+    :root[data-surface='vendor'] .ui-datatable.vnd-queue[data-stack]:not(.vnd-card-grid) table.dataTable tbody tr:is(:nth-child(even), :hover) > td:not(.dt-empty) {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-start;
+        gap: 2px;
+        min-width: 0;
+        padding: 0 !important;
+        color: var(--vnd-title);
+        font-size: 14px;
+        font-weight: 500;
+        text-align: start;
+        white-space: normal;
+    }
+
+    :root[data-surface='vendor'] .ui-datatable.vnd-queue[data-stack]:not(.vnd-card-grid) table.dataTable tbody td::before {
+        color: var(--vnd-text-sub);
+        font-size: 12px;
+        font-weight: 400;
+    }
+
+    :root[data-surface='vendor'] .ui-datatable.vnd-queue[data-stack]:not(.vnd-card-grid) table.dataTable tbody tr > td:first-child:not(.dt-empty) {
+        grid-column: 1 / -1;
+        margin-bottom: 4px;
+        padding-inline-end: 32px !important;
+    }
+
+    :root[data-surface='vendor'] .ui-datatable.vnd-queue[data-stack]:not(.vnd-card-grid) table.dataTable tbody tr > td.vnd-col-actions {
+        position: absolute;
+        top: 8px;
+        inset-inline-end: 4px;
+        width: auto;
+    }
+
+    :root[data-surface='vendor'] .ui-datatable.vnd-queue[data-stack]:not(.vnd-card-grid) table.dataTable tbody tr > td.vnd-col-actions::before {
+        display: none;
+    }
+
+    /* Orders: title, then Name · Date · Value / Status · Gateway · Commission / Owed. */
+    :root[data-surface='vendor'] .vnd-queue-orders .vnd-order-thumb {
+        width: 40px;
+        height: 40px;
+    }
+
+    :root[data-surface='vendor'] .vnd-queue-orders .vnd-order-name > span:first-child {
+        display: -webkit-box;
+        max-width: none;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        white-space: normal;
+        color: var(--vnd-title);
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+
+    :root[data-surface='vendor'] .vnd-queue-orders td.vnd-col-customer { order: 1; }
+    :root[data-surface='vendor'] .vnd-queue-orders td.vnd-col-placed { order: 2; }
+    :root[data-surface='vendor'] .vnd-queue-orders td.vnd-col-value { order: 3; }
+    :root[data-surface='vendor'] .vnd-queue-orders td.vnd-col-status { order: 4; }
+    :root[data-surface='vendor'] .vnd-queue-orders td.vnd-col-gateway { order: 5; }
+    :root[data-surface='vendor'] .vnd-queue-orders td.vnd-col-commission { order: 6; }
+    :root[data-surface='vendor'] .vnd-queue-orders td.vnd-col-owed { order: 7; }
+
+    /* Customers: avatar + name + #ID, then Contact (2) · Status / Lifetime · Orders · Last order. */
+    :root[data-surface='vendor'] .vnd-queue-customers .vnd-customer-avatar {
+        display: grid;
+    }
+
+    :root[data-surface='vendor'] .vnd-queue-customers td.vnd-col-customer {
+        order: -2;
+        grid-column: 1 / -1;
+        padding-inline-end: 32px !important;
+        font-size: 16px !important;
+        font-weight: 600 !important;
+    }
+
+    :root[data-surface='vendor'] .vnd-queue-customers td.vnd-col-customer::before,
+    :root[data-surface='vendor'] .vnd-queue-customers td.vnd-col-id::before {
+        display: none;
+    }
+
+    :root[data-surface='vendor'] .ui-datatable.vnd-queue[data-stack].vnd-queue-customers:not(.vnd-card-grid) table.dataTable tbody tr > td.vnd-col-id {
+        order: -1;
+        grid-column: 1 / -1;
+        margin: -10px 0 4px;
+        padding-inline-start: 48px !important;
+        color: var(--vnd-text-side);
+        font-size: 12px;
+        font-weight: 400;
+    }
+
+    :root[data-surface='vendor'] .vnd-queue-customers td.vnd-col-contact { order: 1; grid-column: span 2; }
+    :root[data-surface='vendor'] .vnd-queue-customers td.vnd-col-status { order: 2; }
+    :root[data-surface='vendor'] .vnd-queue-customers td.vnd-col-lifetime { order: 3; }
+    :root[data-surface='vendor'] .vnd-queue-customers td.vnd-col-orders { order: 4; }
+    :root[data-surface='vendor'] .vnd-queue-customers td.vnd-col-last { order: 5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vnd-stat-row {
+        scroll-behavior: auto;
+    }
+}
