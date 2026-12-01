@@ -27,6 +27,11 @@ const vendorBrand = readdirSync('resources/images/vendor/brand')
     .filter((file) => file.endsWith('.webp'))
     .map((file) => `resources/images/vendor/brand/${file}`);
 
+/** Vendor analytics KPI illustrations (Lottie GIF stills from Figma 12:16244 / 12:16836), used by <img> in reporting::vendor.analytics._kpis. */
+const vendorAnalyticsArt = readdirSync('resources/images/vendor/analytics')
+    .filter((file) => file.endsWith('.gif'))
+    .map((file) => `resources/images/vendor/analytics/${file}`);
+
 /** Payment method card images (Figma Ecommet footer 1:610), used by <img> in the Ecommet footer "We accept". */
 const paymentImages = readdirSync('resources/images/payments')
     .filter((file) => file.endsWith('.png') || file.endsWith('.svg'))
@@ -43,7 +48,7 @@ const storeFonts = readdirSync('resources/css/storefront/fonts')
 export default defineConfig({
     plugins: [
         laravel({
-            input: [...surfaces.flatMap((surface) => [`resources/css/${surface}.css`, `resources/js/${surface}.js`]), ...demoImages, ...centralImages, ...vendorBrand, ...paymentImages, ...velvetArt, ...storeFonts, 'resources/js/storefront/custom-theme.js'],
+            input: [...surfaces.flatMap((surface) => [`resources/css/${surface}.css`, `resources/js/${surface}.js`]), ...demoImages, ...centralImages, ...vendorBrand, ...vendorAnalyticsArt, ...paymentImages, ...velvetArt, ...storeFonts, 'resources/js/storefront/custom-theme.js'],
             refresh: ['resources/views/**', 'app/Modules/**/resources/views/**', 'app/Modules/**/routes/**', 'lang/**'],
         }),
         tailwindcss(),
