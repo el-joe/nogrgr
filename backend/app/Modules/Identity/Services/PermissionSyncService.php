@@ -84,6 +84,34 @@ class PermissionSyncService extends BaseService
     }
 
     /**
+     * Default store roles (Manager, Support) of a new store, current tenant context.
+     * Only missing roles are created, so a vendor's later edits are never overwritten.
+     *
+     * @return int roles created
+     */
+    public function tenantDefaultRoles(): int
+    {
+        $guard = Guard::Vendor->value;
+        $catalog = PermissionCatalog::tenant()[$guard] ?? [];
+        $created = 0;
+
+        $this->registrar->forgetCachedPermissions();
+
+        foreach (PermissionCatalog::defaultVendorRoles() as $role => $permissions) {
+            if ($this->roles->findByName($role, $guard) !== null) {
+                continue;
+            }
+
+            $this->roles->syncRole($role, $guard, array_values(array_intersect($permissions, $catalog)));
+            $created++;
+        }
+
+        $this->registrar->forgetCachedPermissions();
+
+        return $created;
+    }
+
+    /**
      * @param  list<array{0: string, 1: string}>  $systemRoles  [role name, guard]
      * @param  array<string, list<string>>  $catalog  guard => permission names
      */

@@ -16,6 +16,7 @@ use App\Modules\Billing\Services\SubscriptionService;
 use App\Modules\Identity\Enums\AccountStatus;
 use App\Modules\Identity\Models\VendorStaff;
 use App\Modules\Identity\Repositories\Contracts\VendorStaffRepositoryContract;
+use App\Modules\Identity\Services\PermissionSyncService;
 use App\Modules\Localization\Services\StaticTexts\StaticTextSyncService;
 use App\Modules\Localization\Services\TenantLanguageService;
 use App\Modules\Platform\DTOs\ProvisionTenantData;
@@ -79,6 +80,7 @@ class TenantProvisioningService extends BaseService
         private readonly PaymentLogService $paymentLogService,
         private readonly StaticTextSyncService $staticTexts,
         private readonly ComplianceProfileRepositoryContract $complianceProfiles,
+        private readonly PermissionSyncService $permissions,
     ) {}
 
     public function provision(ProvisionTenantData $data): Tenant
@@ -188,6 +190,7 @@ class TenantProvisioningService extends BaseService
                 $this->languages->enableCoreLanguages();
                 $this->staticTexts->syncCurrentTenant();
                 $this->ensureOwner($tenant, $payload);
+                $this->permissions->tenantDefaultRoles();
             });
 
             $this->ensurePlan($tenant, $payload);

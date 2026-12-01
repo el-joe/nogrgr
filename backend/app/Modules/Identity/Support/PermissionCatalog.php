@@ -129,6 +129,37 @@ final class PermissionCatalog
     /**
      * @return array<string, list<string>>
      */
+    /**
+     * Default store roles besides the locked owner (old AdminRole::defaultRoleDefinitions,
+     * mapped to this catalog). Created once per store at provisioning; the vendor may
+     * edit or delete them afterwards (they are not system roles).
+     *
+     * @return array<string, list<string>> role name => vendor permissions
+     */
+    public static function defaultVendorRoles(): array
+    {
+        return [
+            'Manager' => [
+                'dashboard.view', 'notifications.view',
+                'catalog.products.view', 'catalog.products.manage', 'catalog.own-products.view', 'catalog.own-products.manage',
+                'catalog.categories.view', 'catalog.categories.manage', 'catalog.badges.view', 'catalog.badges.manage',
+                'orders.view', 'orders.manage', 'returns.view', 'returns.manage', 'refunds.view', 'refunds.manage',
+                'customers.view', 'customers.manage', 'analytics.view',
+                'finance.subscription.view', 'finance.invoices.view', 'finance.purchases.view',
+                'store.design.view', 'store.design.manage', 'store.pages.view', 'store.pages.manage',
+                'coupons.view', 'coupons.manage', 'flash-sales.view', 'flash-sales.manage',
+                'store.appearance.view', 'store.appearance.manage', 'store.themes.view', 'store.themes.manage',
+                'subscribers.view', 'subscribers.manage', 'settings.general.view', 'settings.tracking.view', 'settings.tracking.manage',
+            ],
+            'Support' => [
+                'dashboard.view', 'notifications.view',
+                'orders.view', 'returns.view', 'returns.manage',
+                'customers.view', 'customers.manage', 'subscribers.view', 'subscribers.manage',
+                'support.view', 'support.manage',
+            ],
+        ];
+    }
+
     public static function tenant(): array
     {
         return [
