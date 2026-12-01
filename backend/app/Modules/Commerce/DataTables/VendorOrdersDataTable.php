@@ -67,7 +67,7 @@ final class VendorOrdersDataTable extends BaseDataTable
             // Same figures as the order detail (OrderSettlement): void → 0, refunds lower it (QA-P5-010).
             ->addColumn('commission', fn (Order $order): string => '<span dir="ltr">'.e($this->figures($order)->vendorShare->format()).'</span>')
             ->addColumn('owed', fn (Order $order): string => '<span dir="ltr">'.e($this->figures($order)->owedToPlatform->format()).'</span>')
-            ->addColumn('status', fn (Order $order): string => view('commerce::partials.status-badge', ['value' => $order->status])->render())
+            ->addColumn('status', fn (Order $order): string => view('commerce::vendor.orders._status-cell', ['order' => $order])->render())
             ->addColumn('gateway', fn (Order $order): string => e(self::gatewayLabel($order->payment_gateway)))
             ->addColumn('placed', fn (Order $order): string => e((string) $order->placed_at?->translatedFormat('D, d M Y')))
             ->addColumn('actions', fn (Order $order): string => view('commerce::vendor.orders._actions-cell', ['order' => $order])->render())

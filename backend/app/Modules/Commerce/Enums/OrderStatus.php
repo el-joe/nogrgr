@@ -45,6 +45,21 @@ enum OrderStatus: string
         };
     }
 
+    /**
+     * Status pill tone (x-ui::status, Figma 12:15191 State): pending yellow, processing
+     * brand orange, shipped blue, delivered / paid green, closed-negative red.
+     */
+    public function tone(): string
+    {
+        return match ($this) {
+            self::PendingPayment => 'warning',
+            self::Processing => 'brand',
+            self::Shipped => 'info',
+            self::Paid, self::Delivered, self::Completed => 'success',
+            self::Cancelled, self::Refunded, self::Returned => 'danger',
+        };
+    }
+
     public function canTransitionTo(self $next): bool
     {
         return in_array($next, $this->transitions(), true);
