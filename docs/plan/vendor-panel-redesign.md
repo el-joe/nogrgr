@@ -115,6 +115,8 @@ Several pieces exist (`datatable`, `checkbox`, `radio`, `switch`, `select`, `inp
 | Work | Figma layout: hero + "store power" ring from `SetupProgressData`; KPI row (BA §3.3 figures from Reporting, Money); gross vs collected chart; status donut; latest orders; top customers / products; pay alert; partner; opportunities; new-in (product-card); AI ads; store preview by country. Period enum `DashboardPeriod`. Each widget loads on its own with skeleton and error. "Complete your store now" CTA (12:40689) while setup is < 100 % | List with filters (all / unread / type), mark read, mark all read, open (link resolver), infinite paging, live prepend via Reverb, empty state |
 | Tests | `DashboardPageTest` (renders for a new store with no data: all empty states; figures use Money; permission 403) | `VendorNotificationsPageTest` (filters, mark read, cross-tenant id → 404) |
 
+Backend data (done, 2026-12-01): dashboard view gets `$health` (StoreHealthData), `$performance` (+ `topCustomers`, `topProducts`, `profit`), `$productRequests`, `$widgetUrls` (`vendor.dashboard.widget/{health|performance|owed|opportunities|new_in|storefront|requests}` JSON); opportunities rail carries `insight`. Notifications: `$counts`, `$states`, `vendor.notifications.counts`, data rows carry `item`. Full lists in the controller docblocks.
+
 ## B4: Order analytics + CLV + Today's chances
 
 - **Analytics** (`vendor.analytics`, analytics.view; tabs `VendorAnalyticsTab::Orders|Clv`):
@@ -130,6 +132,7 @@ Several pieces exist (`datatable`, `checkbox`, `radio`, `switch`, `select`, `inp
   - `VendorAnalyticsTabsTest` (both tabs, JSON data endpoints, export);
   - `OpportunitiesRankingTest` (ordering by margin; velocity buckets 0–30 / 30–60 days);
   - `SelectMarketsTest`.
+- Backend data (done, 2026-12-01): analytics view gets `$tabs`, `$periods`, `$period`, `$summaryUrl` (`vendor.analytics.summary`, `?period=7d|30d|90d|12m`), summary 60 s cache, orders `orders_vs_paid` chart + `breakdown` status table, CLV `insights`. Today's chances: margin ranking, `insight` per row (OpportunityInsightData), `$countryOptions`, `$dataUrl`.
 
 ## B5: Products (central + markup) + Own products
 
