@@ -258,7 +258,7 @@ class StoreProductRepository extends BaseRepository implements StoreProductRepos
     {
         return match ($stock) {
             StockFilter::InStock => $query->where(static fn (Builder $inner) => $inner->whereNull('stock')->orWhere('stock', '>', 0)),
-            StockFilter::LowStock => $query->whereNotNull('stock')->where('stock', '>', 0)
+            StockFilter::LowStock => $query->where('manage_stock', true)->whereNotNull('stock')->where('stock', '>', 0)
                 ->whereRaw('stock <= (CASE WHEN min_stock > 0 THEN min_stock ELSE ? END)', [$threshold]),
             StockFilter::OutOfStock => $query->whereNotNull('stock')->where('stock', '<=', 0),
             null => $query,
@@ -289,9 +289,9 @@ class StoreProductRepository extends BaseRepository implements StoreProductRepos
             ->toBase()
             ->selectRaw('COUNT(*) AS total, COALESCE(SUM(CASE WHEN is_active = ? THEN 1 ELSE 0 END), 0) AS active,'
                 .' COALESCE(SUM(CASE WHEN is_featured = ? THEN 1 ELSE 0 END), 0) AS featured,'
-                .' COALESCE(SUM(CASE WHEN stock IS NOT NULL AND stock > 0 AND stock <= (CASE WHEN min_stock > 0 THEN min_stock ELSE ? END) THEN 1 ELSE 0 END), 0) AS low_stock,'
+                .' COALESCE(SUM(CASE WHEN manage_stock = ? AND stock IS NOT NULL AND stock > 0 AND stock <= (CASE WHEN min_stock > 0 THEN min_stock ELSE ? END) THEN 1 ELSE 0 END), 0) AS low_stock,'
                 .' COALESCE(SUM(CASE WHEN stock IS NOT NULL AND stock <= 0 THEN 1 ELSE 0 END), 0) AS out_of_stock',
-                [true, true, $threshold])
+                [true, true, true, $threshold])
             ->first();
 
         return [

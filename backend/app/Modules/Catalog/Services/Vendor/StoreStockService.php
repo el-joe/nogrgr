@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Builder;
 /**
  * Stock side of the vendor product lists (VEN-010 / 016 / 016b, Figma 12:12968, 12:17880):
  * list filters + sort, KPI counts and the inventory row edit (min stock, manage stock).
- * Low stock = tracked stock above 0 and ≤ min_stock, else ≤ the store setting
+ * Low stock = manage_stock on, stock above 0 and ≤ min_stock, else ≤ the store setting
  * "low_stock_threshold" (Settings › Notifications) — the StockAlertService rule.
  */
 class StoreStockService extends BaseService
@@ -78,7 +78,7 @@ class StoreStockService extends BaseService
 
     public function isLow(StoreProduct $product): bool
     {
-        if ($product->stock === null || $product->stock <= 0) {
+        if (! $product->manage_stock || $product->stock === null || $product->stock <= 0) {
             return false;
         }
 
