@@ -72,7 +72,7 @@ it('passes the KPIs with the owed total and the endpoints to the index view', fu
 it('renders the Figma order queue: KPI art, owed note, queue head and filtered report link', function (): void {
     $this->get(($this->url)())
         ->assertOk()
-        ->assertSee('kpi-orders', false)
+        ->assertSee('data-art="kpi-orders"', false)
         ->assertSee(__('commerce::vendor_orders.queue'))
         ->assertSee('data-queue-count="vendor-orders"', false)
         ->assertSee('data-export-for="vendor-orders"', false)

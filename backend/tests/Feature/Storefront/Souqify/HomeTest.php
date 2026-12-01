@@ -189,7 +189,8 @@ it('uses the Souqify card on the shared inner listings', function (): void {
 
     $this->withSession($this->sa)->get(($this->url)('/new-in'))
         ->assertOk()
-        ->assertSee('sq-pc', false)
+        // The listing pages use the Souqify listing "Deal Card" (Figma 1:75691 / m 1:76327, decision #148), not the home rail card.
+        ->assertSee('sqp-card', false)
         ->assertSee('data-add-to-cart', false)
         ->assertSee('Desk Lamp');
 });

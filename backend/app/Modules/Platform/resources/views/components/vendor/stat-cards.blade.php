@@ -1,7 +1,7 @@
 {{--
     Vendor list-page KPI row (Figma "KPI Card" 271 × 145, Orders 12:15199 / Customers 12:15552):
     white r12, label 14 #787878, value Bold 32, note 12 #A3A3A3, Lottie still on the end
-    (resources/images/vendor/analytics), a brand icon (`icon`) or the pulsing "active" dot. Four columns from xl,
+    (resources/images/vendor/analytics, named on the img by data-art), a brand icon (`icon`) or the pulsing "active" dot. Four columns from xl,
     two from sm, a drag / swipe row on phones.
 
     <x-vendor::stat-cards :label="__('…')" :items="[
@@ -23,7 +23,7 @@
             @elseif (! empty($item['icon']))
                 <span class="grid size-12 shrink-0 place-items-center text-primary" aria-hidden="true"><x-ui::icon :name="$item['icon']" :size="36" /></span>
             @elseif (! empty($item['art']))
-                <img src="{{ \Illuminate\Support\Facades\Vite::asset('resources/images/vendor/analytics/'.$item['art']) }}" alt="" width="{{ $item['size'] ?? 48 }}" height="{{ $item['size'] ?? 48 }}" class="shrink-0 object-contain" loading="lazy" decoding="async">
+                <img src="{{ \Illuminate\Support\Facades\Vite::asset('resources/images/vendor/analytics/'.$item['art']) }}" alt="" data-art="{{ pathinfo($item['art'], PATHINFO_FILENAME) }}" width="{{ $item['size'] ?? 48 }}" height="{{ $item['size'] ?? 48 }}" class="shrink-0 object-contain" loading="lazy" decoding="async">
             @endif
         </article>
     @endforeach

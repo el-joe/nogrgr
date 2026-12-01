@@ -376,7 +376,7 @@
         display: block;
         width: calc(100% + 48px);
         height: calc(100% + 48px);
-        object-fit: cover;
+        object-fit: fill; /* the whole art stretched under the blur, never cropped (decision #88) */
         filter: blur(24px) brightness(0.92);
     }
 

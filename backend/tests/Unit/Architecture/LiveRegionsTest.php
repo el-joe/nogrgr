@@ -21,7 +21,7 @@ it('refreshes live regions after modal saves and confirmed actions', function ()
     expect($js('remote-modal.js'))->toContain("notifyChanged({ source: 'modal' })")
         ->and($js('ui/live.js'))->toContain("document.addEventListener('panel:changed', schedule)", "document.addEventListener('confirm:done', schedule)", '[data-live="${CSS.escape(region.dataset.live)}"]')
         ->and($js('ui/index.js'))->toContain('initLiveRegions();')
-        ->and($js('datatable.js'))->toContain('card.dataset.quietReload === undefined', "new CustomEvent('datatable:drawn')");
+        ->and($js('datatable.js'))->toContain('card.dataset.quietReload === undefined', "new CustomEvent('datatable:drawn', { detail: instance.page.info() })");
 });
 
 it('marks tab count pills as live regions', function (): void {

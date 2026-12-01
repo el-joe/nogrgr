@@ -103,7 +103,7 @@ it('gives the dashboard New in cards the Add to store & create your Ad action wi
     $html = ($this->as)()->get(($this->url)('dashboard'))->assertOk()->getContent();
 
     expect($html)->toContain('data-store-lookup-url=')
-        ->toContain(__('catalog::opportunity_card.add_and_ad'))
+        ->toContain(e(__('catalog::opportunity_card.add_and_ad')))
         ->toContain('data-then-ad');
 });
 
