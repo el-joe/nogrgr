@@ -14,6 +14,7 @@ return [
     'confirm_title' => 'هل أنت متأكد؟',
     'confirm_type' => 'للتأكيد، اكتب',
     'retry' => 'إعادة المحاولة',
+    'theme_card' => ['preview_of' => 'معاينة قالب :name', 'preview_open' => 'معاينة قالب :name (تفتح في علامة تبويب جديدة)'],
     'has_errors' => 'يحتوي على أخطاء',
     'locale_tabs' => 'اللغات',
     'tabs' => 'الأقسام',

@@ -14,6 +14,7 @@ return [
     'confirm_title' => 'Are you sure?',
     'confirm_type' => 'To confirm, type',
     'retry' => 'Retry',
+    'theme_card' => ['preview_of' => 'Preview of the :name theme', 'preview_open' => 'Preview of the :name theme (opens in a new tab)'],
     'has_errors' => 'Has errors',
     'locale_tabs' => 'Languages',
     'tabs' => 'Sections',

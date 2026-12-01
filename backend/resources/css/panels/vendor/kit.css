@@ -1,0 +1,493 @@
+/*
+ * Vendor component kit, B2 (docs/plan/vendor-panel-redesign.md, Figma 12:40266 + §4 frames
+ * of vendor-figma-specs.md). Loaded after vendor-shell.css so it wins over the earlier
+ * square-button pass. Light and dark come from the --vnd-* / --nog-* tokens.
+ */
+
+/* ---------------------------------------------------------------------
+ * Buttons: page instances of Component 1 are r12 (56 h CTAs); popups, pagers and
+ * dropdown footers use r8 (TP/Modal 193:30334, Large modal 297:39624).
+ * ------------------------------------------------------------------- */
+:root[data-surface='vendor'] .ui-btn,
+:root[data-surface='vendor'] .vnd-cta {
+    border-radius: 12px;
+}
+
+:root[data-surface='vendor'] :is(.ui-overlay, .ui-popover, .ui-pagination, .ui-dropdown-menu) .ui-btn,
+:root[data-surface='vendor'] .ui-btn.ui-btn-square,
+:root[data-surface='vendor'] .ui-btn.ui-btn-sm {
+    border-radius: 8px;
+}
+
+:root[data-surface='vendor'] .ui-btn {
+    transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        transform 150ms ease-out;
+}
+
+:root[data-surface='vendor'] .ui-btn:not(:disabled):active {
+    transform: scale(0.98);
+}
+
+/* ---------------------------------------------------------------------
+ * Large modal (297:39624 / desktop 297:39724 / phone sheet 297:39806).
+ * ------------------------------------------------------------------- */
+:root[data-surface='vendor'] .ui-overlay[data-large] .ui-overlay-scrim {
+    background-color: rgb(11 11 11 / 0.5);
+}
+
+:root[data-surface='vendor'] .ui-overlay:not([data-drawer]) .ui-overlay-panel.ui-modal-large {
+    max-height: calc(100vh - 64px);
+    box-shadow: 0 24px 64px rgb(0 0 0 / 0.12);
+    overflow: hidden;
+}
+
+:root[data-surface='vendor'] .ui-modal-large .ui-modal-header {
+    padding: 24px 24px 16px;
+}
+
+:root[data-surface='vendor'] .ui-modal-large .ui-modal-close.ui-modal-close.ui-modal-close {
+    border: 0;
+    background-color: var(--vnd-box);
+}
+
+:root[data-surface='vendor'] .ui-modal-large .ui-modal-close.ui-modal-close.ui-modal-close:hover {
+    background-color: var(--color-primary-subtle);
+}
+
+:root[data-surface='vendor'] .ui-modal-large .ui-modal-body {
+    padding: 0 24px 24px;
+    overscroll-behavior: contain;
+}
+
+:root[data-surface='vendor'] .ui-overlay:not([data-drawer]) .ui-modal-large .ui-modal-footer {
+    align-items: center;
+    gap: 16px;
+    border-top: 1px solid var(--vnd-table-line);
+    padding: 16px 24px 24px;
+}
+
+:root[data-surface='vendor'] .ui-overlay:not([data-drawer]) .ui-modal-large .ui-modal-footer > .ui-btn {
+    flex: 0 0 200px;
+    height: 48px;
+}
+
+:root[data-surface='vendor'] .ui-modal-large .ui-modal-note {
+    order: 99;
+    color: var(--vnd-card-sub);
+}
+
+:root[data-surface='vendor'] .ui-overlay-panel.max-w-none {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+}
+
+:root[data-surface='vendor'] .ui-overlay[data-size='full'] {
+    padding: 0;
+}
+
+:root[data-surface='vendor'] .ui-overlay:not([data-drawer]) .ui-overlay-panel.ui-modal-large.max-w-none {
+    max-height: 100vh;
+    border-radius: 0;
+}
+
+/* Filter pills inside the large modal (and anywhere with data-pill-group): TP/Tab r38. */
+.ui-filter-pill {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    border-radius: 38px;
+    background-color: var(--vnd-tab-idle, var(--color-subtle));
+    padding: 8px 16px;
+    color: var(--vnd-text-side, var(--color-ink-secondary));
+    font-size: 14px;
+    line-height: 1.35;
+    white-space: nowrap;
+    transition: background-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+.ui-filter-pill:hover {
+    color: var(--vnd-title, var(--color-ink));
+}
+
+.ui-filter-pill[aria-pressed='true'] {
+    background-color: var(--color-primary);
+    color: var(--vnd-btn-text, #fff);
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.ui-filter-pill:active {
+    transform: scale(0.97);
+}
+
+.ui-modal-filters {
+    scrollbar-width: none;
+}
+
+@media (max-width: 639.98px) {
+    :root[data-surface='vendor'] .ui-overlay[data-sheet] .ui-overlay-panel.ui-modal-large {
+        max-height: calc(100vh - 64px);
+        max-height: min(92vh, calc(100dvh - 64px));
+    }
+
+    :root[data-surface='vendor'] .ui-overlay[data-sheet] .ui-modal-large .ui-modal-header {
+        padding: 12px 16px 12px;
+    }
+
+    :root[data-surface='vendor'] .ui-overlay[data-sheet] .ui-modal-large .ui-modal-filters {
+        padding-inline: 16px;
+    }
+
+    :root[data-surface='vendor'] .ui-overlay[data-sheet] .ui-modal-large .ui-modal-body {
+        padding: 0 16px 16px;
+    }
+
+    :root[data-surface='vendor'] .ui-overlay[data-sheet] .ui-modal-large .ui-modal-footer {
+        flex-direction: column-reverse;
+        align-items: stretch;
+        gap: 12px;
+        border-top: 1px solid var(--vnd-table-line) !important;
+        padding: 16px;
+    }
+
+    :root[data-surface='vendor'] .ui-overlay[data-sheet] .ui-modal-large .ui-modal-footer > .ui-btn {
+        flex: none;
+        width: 100%;
+    }
+
+    :root[data-surface='vendor'] .ui-overlay[data-sheet] .ui-modal-large .ui-modal-note {
+        order: 99;
+        text-align: center;
+    }
+
+    /* The large modal grid of cards collapses to one column on the sheet. */
+    .ui-modal-large .ui-modal-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (min-width: 640px) {
+    :root[data-surface='vendor'] .ui-overlay[data-large]:not([data-size='full']) {
+        padding-block: 32px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ui-modal-large {
+        transition-property: opacity !important;
+    }
+}
+
+/* ---------------------------------------------------------------------
+ * Product card (VCard/Product 296:39553 / mobile row 296:39579).
+ * ------------------------------------------------------------------- */
+.ui-product-card {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 24px;
+    background-color: var(--color-surface);
+    transition:
+        transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        box-shadow 220ms ease-out;
+}
+
+.ui-product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 40px -18px rgb(11 11 11 / 28%);
+}
+
+.ui-product-card-media {
+    width: 100%;
+    background-color: var(--vnd-box, var(--color-subtle));
+}
+
+.ui-product-card-img {
+    display: block;
+    transition: transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ui-product-card:hover .ui-product-card-img {
+    transform: scale(1.05);
+}
+
+.ui-product-card-body {
+    gap: 16px;
+    padding: 16px;
+}
+
+.ui-product-card-name {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    color: var(--vnd-title, var(--color-ink));
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.ui-product-card-summary {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    color: var(--vnd-text-sub, var(--color-ink-muted));
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.ui-product-price-dark,
+.ui-product-price-light {
+    display: grid;
+    align-content: start;
+    gap: 2px;
+    min-width: 0;
+    border-radius: 16px;
+    padding: 8px 12px;
+    line-height: 1.35;
+}
+
+.ui-product-price-dark {
+    background-color: #191919;
+    color: #c1c1c1;
+}
+
+.ui-product-price-light {
+    background-color: #f4f4f4;
+    color: #787878;
+}
+
+.ui-product-price-light strong {
+    color: #0b0b0b;
+}
+
+.dark .ui-product-price-dark {
+    background-color: #0b0b0b;
+}
+
+.dark .ui-product-price-light {
+    background-color: var(--vnd-box);
+    color: var(--vnd-text-sub);
+}
+
+.dark .ui-product-price-light strong {
+    color: var(--vnd-title);
+}
+
+.ui-product-price-light strong.text-danger {
+    color: var(--color-danger);
+}
+
+.ui-product-chip {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 50px;
+    background-color: #8804d0;
+    padding: 8px 12px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+.ui-product-chip[data-tone='brand'] {
+    background-color: var(--color-primary);
+}
+
+.ui-product-chip[data-tone='neutral'] {
+    background-color: #363636;
+}
+
+.ui-product-chip[data-tone='danger'] {
+    background-color: #fd0404;
+}
+
+.ui-product-glass {
+    display: grid;
+    gap: 2px;
+    border-radius: 24px;
+    background-color: rgb(10 10 10 / 0.6);
+    padding: 8px 12px;
+    color: #f5f5f5;
+    line-height: 1.25;
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+}
+
+/* Mobile row: 120 media, name 16 Bold, price 14 SemiBold orange, hint 12, small CTA. */
+.ui-product-card-row {
+    flex-direction: row;
+    gap: 12px;
+    border-radius: 16px;
+    padding: 12px;
+}
+
+.ui-product-card-row .ui-product-card-media {
+    width: 120px;
+    border-radius: 12px;
+}
+
+.ui-product-card-row .ui-product-card-body {
+    gap: 6px;
+    padding: 0;
+}
+
+.ui-product-card-row .ui-product-card-name {
+    font-size: 16px;
+}
+
+.ui-product-card-row .ui-product-card-actions .vnd-card-cta {
+    height: 40px;
+}
+
+/* Card CTA: 56 h r12 Component 1; "Already added" uses the client purple. */
+.vnd-card-cta[data-added],
+:root[data-surface='vendor'] .ui-btn.vnd-card-cta-ad {
+    background-color: #8804d0;
+}
+
+.vnd-card-cta[data-added]:hover,
+:root[data-surface='vendor'] .ui-btn.vnd-card-cta-ad:hover {
+    background-color: #7203ae;
+}
+
+/* ---------------------------------------------------------------------
+ * Theme card (VCard/Theme preview 296:39634).
+ * ------------------------------------------------------------------- */
+.ui-theme-card {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 24px;
+    background-color: var(--color-surface);
+    transition:
+        transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        box-shadow 220ms ease-out;
+}
+
+.ui-theme-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 40px -18px rgb(11 11 11 / 28%);
+}
+
+.ui-theme-card.is-active {
+    box-shadow: inset 0 0 0 2px var(--color-primary);
+}
+
+.ui-theme-card-viewport {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 5;
+    width: 100%;
+    overflow: hidden;
+    background-color: var(--vnd-box, var(--color-subtle));
+    outline: none;
+}
+
+.ui-theme-card-viewport:focus-visible {
+    box-shadow: inset 0 0 0 3px var(--color-primary);
+}
+
+.ui-theme-card-shot {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: none;
+    transform: translate3d(0, 0, 0);
+    will-change: transform;
+}
+
+/* A screenshot shorter than the viewport is shown whole (contain), never cropped. */
+.ui-theme-card-viewport[data-short] .ui-theme-card-shot {
+    height: 100%;
+    object-fit: contain;
+}
+
+.ui-theme-card-active {
+    border-radius: 40px;
+    background-color: var(--vnd-state-delivered-bg, var(--color-success-bg));
+    padding: 4px 12px;
+    color: var(--vnd-state-delivered, var(--color-success));
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.ui-theme-card-name {
+    color: var(--vnd-card-title, var(--color-ink));
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.ui-theme-card-desc {
+    color: var(--vnd-card-sub, var(--color-ink-muted));
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.ui-theme-card-actions > :is(.ui-btn, form) {
+    flex: 1 1 0;
+}
+
+.ui-theme-card-actions > form > .ui-btn {
+    width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ui-product-card,
+    .ui-product-card-img,
+    .ui-theme-card,
+    .ui-theme-card-shot {
+        transition: none !important;
+    }
+
+    .ui-product-card:hover,
+    .ui-theme-card:hover,
+    .ui-product-card:hover .ui-product-card-img {
+        transform: none;
+    }
+
+    .ui-theme-card-shot {
+        transform: none !important;
+    }
+}
+
+/* ---------------------------------------------------------------------
+ * Form layout: section cards r24, actions bar sticky on phones.
+ * ------------------------------------------------------------------- */
+:root[data-surface='vendor'] .ui-form-section-title {
+    color: var(--vnd-card-title);
+    font-size: 24px;
+}
+
+@media (max-width: 639.98px) {
+    .ui-form-actions {
+        position: sticky;
+        bottom: 0;
+        z-index: 10;
+        margin-inline: -16px;
+        border-top: 1px solid var(--color-line);
+        background-color: var(--color-surface);
+        padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+    }
+
+    .ui-form-actions > .ui-btn {
+        flex: 1 1 0;
+    }
+}
+
+/* Error state: same art as the empty state, danger tone. */
+.ui-error-state .ui-empty-title {
+    color: var(--vnd-title, var(--color-ink));
+}
+
+.ui-product-chip[hidden] {
+    display: none;
+}

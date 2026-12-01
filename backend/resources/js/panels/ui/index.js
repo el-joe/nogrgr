@@ -15,6 +15,8 @@ import { initDatePickers } from './date';
 import { initCharts } from './charts';
 import { initCommand } from './command';
 import { initLiveRegions } from './live';
+import { initThemeCards } from './theme-card';
+import { initStates } from './states';
 
 export { openOverlay, closeOverlay } from './overlays';
 export { confirmDialog } from './confirm';
@@ -37,4 +39,6 @@ export function initUi(root = document) {
     initCharts(root);
     initCommand(root);
     initLiveRegions();
+    initThemeCards(root);
+    initStates();
 }
