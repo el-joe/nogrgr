@@ -69,7 +69,7 @@ class CompleteRegistrationController extends Controller
                 'token' => $token,
                 'accountUrl' => $request->fullUrlWithQuery(['step' => 'account']),
                 'baseDomain' => (string) config('tenancy.base_domain'),
-                'categoryOptions' => $this->registrations->asksForCategories($registration) ? $this->categories->registrationOptions() : [],
+                'categoryOptions' => $this->categories->registrationOptions(),
                 'categoryLimit' => $this->registrations->categoryLimit($registration),
             ]);
         }

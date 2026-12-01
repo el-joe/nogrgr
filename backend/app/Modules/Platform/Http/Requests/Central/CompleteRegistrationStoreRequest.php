@@ -15,7 +15,7 @@ use Illuminate\Validation\Rule;
  * the default profit margin (0–1000 % with up to two decimals → basis points, decision
  * #160, as the old registration) and the store categories: active top-level catalog
  * categories that hold published products, at most the plan's PlanLimit::Categories
- * (unlimited = no cap; a 0 quota skips the field), required while any are offered.
+ * (null or 0 = unlimited, the old rule), required while any are offered.
  */
 class CompleteRegistrationStoreRequest extends FormRequest
 {
@@ -48,7 +48,7 @@ class CompleteRegistrationStoreRequest extends FormRequest
         $check = new StoreAddressCheck($service);
         $registration = $service->resolveToken((string) $this->input('token'));
         $registrationId = $registration?->id;
-        $options = $registration !== null && $service->asksForCategories($registration) ? array_keys(app(CategoryService::class)->registrationOptions()) : [];
+        $options = $registration !== null ? array_keys(app(CategoryService::class)->registrationOptions()) : [];
         $limit = $registration !== null ? $service->categoryLimit($registration) : null;
         $this->categoryOptions = $options;
 

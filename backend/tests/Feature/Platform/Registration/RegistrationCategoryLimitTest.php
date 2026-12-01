@@ -12,8 +12,8 @@ require_once __DIR__.'/RegistrationParityHelpers.php';
 
 /*
 | B-REG (decision #160): the store step offers the active top-level categories that hold
-| published products, at most the plan's PlanLimit::Categories (null = no cap, 0 = the
-| field is skipped), and accepts a default profit of 0–1000 %.
+| published products, at most the plan's PlanLimit::Categories (null or 0 = unlimited,
+| the old rule), and accepts a default profit of 0–1000 %.
 */
 
 /**
@@ -69,16 +69,23 @@ it('has no cap on an unlimited plan', function (): void {
         ->assertSessionHasNoErrors();
 });
 
-it('skips the field for a plan with a zero category quota', function (): void {
+it('treats a zero category quota as unlimited', function (): void {
     Queue::fake();
-    stockedCategories(2);
+    $categories = stockedCategories(3);
     [$registration, $token] = parityStoreStep(categoryPlan(0));
+    $ids = array_map(fn (Category $category): int => $category->id, $categories);
 
-    $this->get(parityLink($token))->assertOk()->assertDontSee('name="category_ids[]"', false);
+    $this->get(parityLink($token))
+        ->assertOk()
+        ->assertSee('name="category_ids[]"', false)
+        ->assertDontSee('data-maximum-selection-length', false)
+        ->assertSee(__('platform::register.store.categories_hint'));
 
-    $this->post(route('central.register.complete.store'), parityStorePayload($token))->assertRedirect()->assertSessionHasNoErrors();
+    $this->post(route('central.register.complete.store'), parityStorePayload($token, ['category_ids' => $ids]))
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
 
-    expect(Tenant::query()->findOrFail($registration->fresh()->tenant_id)->selling_category_ids)->toBeNull();
+    expect(Tenant::query()->findOrFail($registration->fresh()->tenant_id)->selling_category_ids)->toBe($ids);
 });
 
 it('hides categories without published products', function (): void {

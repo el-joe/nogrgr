@@ -230,8 +230,9 @@ class VendorRegistrationService extends BaseService
 
     /**
      * Store categories the registration may pick (BA R6): the plan's
-     * PlanLimit::Categories quota. Null = unlimited (no cap); 0 = the plan does not
-     * restrict categories either (old `categories_count = 0`), so the field is skipped.
+     * PlanLimit::Categories quota. Null and 0 both mean unlimited (old rule:
+     * `categories_count = 0` = no cap), so the field is always asked, capped only by a
+     * positive quota.
      */
     public function categoryLimit(VendorRegistration $registration): ?int
     {
@@ -239,18 +240,6 @@ class VendorRegistrationService extends BaseService
         $limit = $plan instanceof Plan ? $plan->limit(PlanLimit::Categories) : null;
 
         return $limit !== null && $limit > 0 ? $limit : null;
-    }
-
-    /**
-     * Whether the store step asks for categories: not for a plan whose quota is 0
-     * (old `categories_count = 0` = sells everything, step skipped); a null quota
-     * (unlimited) still picks, without a cap.
-     */
-    public function asksForCategories(VendorRegistration $registration): bool
-    {
-        $plan = $registration->plan;
-
-        return ! ($plan instanceof Plan && $plan->limit(PlanLimit::Categories) === 0);
     }
 
     public function slugAvailable(string $slug, ?int $exceptRegistrationId = null): bool
