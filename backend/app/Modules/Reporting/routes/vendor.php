@@ -14,6 +14,7 @@ Route::middleware('auth:vendor')->controller(AnalyticsController::class)->group(
     Route::middleware('permission:analytics.view,vendor')->prefix('analytics')->group(function (): void {
         Route::get('/', 'show')->name('analytics');
         Route::get('{tab}/data', 'data')->whereAlpha('tab')->name('analytics.data');
+        Route::get('{tab}/summary', 'summary')->whereAlpha('tab')->name('analytics.summary');
         Route::get('{tab}/export', 'export')->whereAlpha('tab')->middleware('throttle:20,1')->name('analytics.export');
     });
 
