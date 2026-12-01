@@ -14,7 +14,7 @@
 @elseif ($opportunities !== null || $offers !== null)
     <section class="grid gap-5" aria-labelledby="opportunities-title" data-reveal="fade-up" data-dashboard-widget="opportunities">
         <div class="flex flex-wrap items-end justify-between gap-3">
-            <div class="grid max-w-[700px] gap-1">
+            <div class="grid gap-1">
                 <h2 id="opportunities-title" class="text-[22px] font-bold leading-[1.4] text-ink sm:text-[26px]">{{ __('platform::dashboard_vendor.opportunities.title') }}</h2>
                 <p class="text-sm leading-[1.5] text-ink-muted">{{ __('platform::dashboard_vendor.opportunities.subtitle') }}</p>
             </div>

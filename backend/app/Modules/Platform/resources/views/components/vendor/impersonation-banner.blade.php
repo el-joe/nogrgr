@@ -5,7 +5,7 @@
 --}}
 @props(['impersonation', 'storeName' => null])
 <div class="px-4 pt-6 sm:px-6" role="status" data-impersonation-banner data-ends-at="{{ $impersonation['ends_at']->toIso8601String() }}" data-label-one="{{ trans_choice('identity::vendor_auth.impersonation.ends_in', 1, ['count' => 1]) }}" data-label-many="{{ trans_choice('identity::vendor_auth.impersonation.ends_in', 2, ['count' => '__COUNT__']) }}">
-    <div class="mx-auto flex w-full max-w-[1156px] flex-wrap items-center gap-3 rounded-card border border-warning/25 bg-warning-bg px-4 py-3 text-[13px] text-ink sm:flex-nowrap">
+    <div class="flex w-full flex-wrap items-center gap-3 rounded-card border border-warning/25 bg-warning-bg px-4 py-3 text-[13px] text-ink sm:flex-nowrap">
         <x-ui::icon name="alert-triangle" :size="20" class="shrink-0 text-warning" />
         <p class="min-w-0 flex-1">
             {{ __('identity::vendor_auth.impersonation.banner', ['store' => $storeName, 'admin' => $impersonation['admin_name']]) }}

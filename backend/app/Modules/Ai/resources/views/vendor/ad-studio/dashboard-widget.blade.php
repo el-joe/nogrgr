@@ -16,7 +16,7 @@
     @endphp
     <section class="grid gap-5" aria-labelledby="ads-widget-title" data-reveal="fade-up" data-dashboard-widget="ads" data-ads-widget>
         <div class="flex flex-wrap items-end justify-between gap-3">
-            <div class="grid max-w-[700px] gap-1">
+            <div class="grid gap-1">
                 <h2 id="ads-widget-title" class="text-[22px] font-bold leading-[1.4] text-ink sm:text-[26px]">{{ __('ai::ad_studio.widget.title') }}</h2>
                 <p class="text-sm leading-[1.5] text-ink-muted">{{ __('ai::ad_studio.widget.subtitle') }}</p>
             </div>

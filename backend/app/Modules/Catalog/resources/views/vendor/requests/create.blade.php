@@ -1,6 +1,6 @@
 {{-- New product / brand request opened by URL (no modal): the same form in a page card. --}}
 <x-vendor::layout :title="__('catalog::vendor_requests.new.'.$kind->value)" page="vendor-requests">
-    <div class="mx-auto grid w-full max-w-3xl gap-6" data-success-url="{{ vendor_route('requests.'.$kind->value.'.index') }}">
+    <div class="grid w-full gap-6" data-success-url="{{ vendor_route('requests.'.$kind->value.'.index') }}">
         <x-ui::page-header
             :title="__('catalog::vendor_requests.new.'.$kind->value)"
             :subtitle="$kind === \App\Modules\Catalog\Enums\RequestKind::Brand ? __('catalog::vendor_requests.create.brand_subtitle') : __('catalog::vendor_requests.create.product_subtitle')"

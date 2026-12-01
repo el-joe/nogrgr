@@ -169,7 +169,7 @@
 
             {{-- 012d Categories & badges (store placement) --}}
             <x-ui::tab-panel tabs="product-edit-tabs" key="categories" :active="$tab === 'categories'" class="pt-5">
-                <section class="grid max-w-[640px] gap-4 rounded-[12px] bg-surface p-4 sm:p-6">
+                <section class="grid gap-4 rounded-[12px] bg-surface p-4 sm:p-6">
                     <input type="hidden" name="placement" value="1">
                     <h2 class="text-lg font-medium text-ink">{{ __('catalog::vendor.edit.categories_title') }}</h2>
                     <x-ui::select name="category_ids" multiple :label="__('catalog::vendor.edit.your_categories')" :options="$categoryOptions" :selected="$view->categoryIds" :disabled="! $canManage" :placeholder="__('catalog::vendor.edit.pick_categories')" />

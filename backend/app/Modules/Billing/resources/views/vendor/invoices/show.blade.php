@@ -9,7 +9,7 @@
                 <x-ui::button variant="secondary" icon="chevron-left" :href="vendor_route('finance.invoices.index')" class="rtl:[&_svg]:rotate-180">{{ __('billing::vendor_invoices.actions.back') }}</x-ui::button>
             </x-slot:actions>
         </x-ui::page-header>
-        <x-ui::card class="mx-auto w-full max-w-[720px]">
+        <x-ui::card class="w-full">
             @include('billing::vendor.invoices._detail', ['invoice' => $invoice, 'canPay' => $canPay])
         </x-ui::card>
     </div>

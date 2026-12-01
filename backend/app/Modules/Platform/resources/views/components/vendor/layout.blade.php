@@ -1,7 +1,9 @@
 {{--
     Vendor (store) panel shell — client Tenant Panel Layout 12:10147 (decision #101):
-    side menu 12:15498, top bar 12:15522, page bg #F3F3F3 (mobile #FFF5F3), content
-    1156 max with 24 px gutters; impersonation banner (82:101033).
+    side menu 12:15498 (grouped dropdowns 292:53124, decision #158), top bar 12:15522,
+    page bg #F3F3F3 (mobile #FFF5F3 + bottom nav 12:11131). Content is fluid beside the
+    sidebar with 24 px gutters (16 under 640); only above 2000 px viewports a 1680 safety
+    cap applies (.vnd-content). Impersonation banner (82:101033).
     Nav = config/navigation/vendor.php filtered by permission (PanelShell); the "setup"
     badge counts open setup checklist steps.
     <x-vendor::layout :title="…" page="vendor-onboarding">…</x-vendor::layout>
@@ -39,11 +41,13 @@
         @endif
 
         <main id="main" tabindex="-1" class="vnd-main flex-1 px-4 py-6 outline-none sm:px-6" @if ($page) data-page="{{ $page }}" @endif>
-            <div {{ $attributes->class(['mx-auto grid w-full max-w-[1156px] gap-8 *:min-w-0']) }}>
+            <div {{ $attributes->class(['vnd-content grid w-full gap-8 *:min-w-0']) }}>
                 {{ $slot }}
             </div>
         </main>
     </div>
+
+    <x-vendor::bottom-nav :store-url="$storeUrl" :user="$shell['user']" />
 
     <x-ui::toasts />
     <x-ui::confirm />

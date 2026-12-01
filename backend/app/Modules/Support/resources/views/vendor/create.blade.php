@@ -1,6 +1,6 @@
 {{-- New support ticket opened by URL (VEN-091a without the modal): the same form in a page card. --}}
 <x-vendor::layout :title="__('support::tickets.new_ticket_title')" page="vendor-support">
-    <div class="mx-auto grid w-full max-w-3xl gap-6">
+    <div class="grid w-full gap-6">
         <x-ui::page-header :title="__('support::tickets.new_ticket_title')" :subtitle="__('support::tickets.new_ticket_subtitle')"
             :breadcrumbs="[__('support::tickets.vendor_title') => vendor_route('support.index'), __('support::tickets.new_ticket') => null]" />
         <x-ui::card>
