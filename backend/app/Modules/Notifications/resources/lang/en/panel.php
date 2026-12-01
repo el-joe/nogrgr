@@ -40,6 +40,9 @@ return [
         'empty_title' => 'You are all caught up',
         'empty_description' => 'New orders, vendor updates, payments, requests and system events will show up here.',
         'live' => 'New notification',
+        'load_error' => 'Your notifications could not load.',
+        'retry' => 'Try again',
+        'end' => 'You have seen every notification.',
     ],
     'preferences' => [
         'vendor_title' => 'Notification preferences',
