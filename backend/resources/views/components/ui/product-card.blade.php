@@ -4,7 +4,8 @@
     never cropped. Corner chips: `badge` (top-start pill, tone purple|brand|neutral|danger)
     and `chip-label` + `chip-value` (top-end dark glass, value in brand orange).
     Body: name (Bold 24), summary (14 muted), the dark price box (`price-*`) and the light
-    box (`side-*`), the `meta` slot, then the `actions` slot pinned to the bottom.
+    box (`side-*`), the `meta` slot, then the `actions` slot pinned to the bottom. The
+    `media` slot adds overlays on the image (e.g. the "Cheaper than market" pill).
     layout="row" renders the 343 mobile row (120 px media, name / price / hint / actions).
 
     <x-ui::product-card :image="$url" :name="$name" :summary="$summary"
@@ -58,6 +59,7 @@
                 @endif
             </span>
         @endif
+        {{ $media ?? '' }}
     </div>
     <div class="ui-product-card-body flex min-w-0 flex-1 flex-col">
         <div class="grid gap-1">
