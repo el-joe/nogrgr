@@ -2,6 +2,7 @@
 
 namespace App\Modules\Catalog\Repositories\Eloquent;
 
+use App\Modules\Catalog\Enums\ProductStatus;
 use App\Modules\Catalog\Enums\RecordStatus;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
@@ -36,6 +37,18 @@ class CategoryRepository extends BaseRepository implements CategoryRepositoryCon
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get(['id', 'name']);
+    }
+
+    public function idsWithPublishedProducts(): array
+    {
+        $product = new Product;
+
+        return array_map('intval', $product->getConnection()->table('category_product')
+            ->join($product->getTable(), $product->qualifyColumn('id'), '=', 'category_product.product_id')
+            ->where($product->qualifyColumn('status'), ProductStatus::Published->value)
+            ->distinct()
+            ->pluck('category_product.category_id')
+            ->all());
     }
 
     public function parentMap(): array

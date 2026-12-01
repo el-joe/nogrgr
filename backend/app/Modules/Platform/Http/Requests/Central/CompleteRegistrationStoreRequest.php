@@ -2,8 +2,6 @@
 
 namespace App\Modules\Platform\Http\Requests\Central;
 
-use App\Modules\Catalog\Enums\RecordStatus;
-use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Services\CategoryService;
 use App\Modules\Platform\Rules\ValidTenantSlug;
 use App\Modules\Platform\Services\VendorRegistrationService;
@@ -14,11 +12,19 @@ use Illuminate\Validation\Rule;
 /**
  * Complete registration › store step (WEB-018a): store name, sub-domain (always: the
  * store also lives there while a custom domain is connected), optional custom domain
- * the default profit margin (percent with up to two decimals → basis points) and the
- * store categories (active top-level catalog categories; required while any exist).
+ * the default profit margin (0–1000 % with up to two decimals → basis points, decision
+ * #160, as the old registration) and the store categories: active top-level catalog
+ * categories that hold published products, at most the plan's PlanLimit::Categories
+ * (unlimited = no cap; a 0 quota skips the field), required while any are offered.
  */
 class CompleteRegistrationStoreRequest extends FormRequest
 {
+    /** Old registration range (decision #160). */
+    public const MAX_PROFIT_PERCENT = 1000;
+
+    /** @var list<int> category ids offered on this registration's store step */
+    private array $categoryOptions = [];
+
     public function authorize(): bool
     {
         return true;
@@ -38,8 +44,13 @@ class CompleteRegistrationStoreRequest extends FormRequest
      */
     public function rules(): array
     {
-        $check = new StoreAddressCheck(app(VendorRegistrationService::class));
-        $registrationId = app(VendorRegistrationService::class)->resolveToken((string) $this->input('token'))?->id;
+        $service = app(VendorRegistrationService::class);
+        $check = new StoreAddressCheck($service);
+        $registration = $service->resolveToken((string) $this->input('token'));
+        $registrationId = $registration?->id;
+        $options = $registration !== null && $service->asksForCategories($registration) ? array_keys(app(CategoryService::class)->registrationOptions()) : [];
+        $limit = $registration !== null ? $service->categoryLimit($registration) : null;
+        $this->categoryOptions = $options;
 
         return [
             'token' => ['required', 'string', 'max:128'],
@@ -59,9 +70,14 @@ class CompleteRegistrationStoreRequest extends FormRequest
                     $fail($error);
                 }
             }],
-            'profit_percent' => ['required', 'numeric', 'between:0,100', 'decimal:0,2'],
-            'category_ids' => [Rule::requiredIf(fn (): bool => app(CategoryService::class)->topLevelOptions() !== []), 'nullable', 'array', 'max:50'],
-            'category_ids.*' => ['integer', 'distinct', Rule::exists(Category::class, 'id')->whereNull('parent_id')->where('status', RecordStatus::Active->value)],
+            'profit_percent' => ['required', 'numeric', 'between:0,'.self::MAX_PROFIT_PERCENT, 'decimal:0,2'],
+            'category_ids' => array_values(array_filter([
+                Rule::requiredIf($options !== []),
+                'nullable',
+                'array',
+                $limit !== null ? 'max:'.$limit : null,
+            ])),
+            'category_ids.*' => $options === [] ? ['nullable'] : ['integer', 'distinct', Rule::in($options)],
         ];
     }
 
@@ -70,6 +86,10 @@ class CompleteRegistrationStoreRequest extends FormRequest
      */
     public function categoryIds(): array
     {
+        if ($this->categoryOptions === []) {
+            return [];
+        }
+
         return array_values(array_map('intval', (array) $this->validated('category_ids', [])));
     }
 

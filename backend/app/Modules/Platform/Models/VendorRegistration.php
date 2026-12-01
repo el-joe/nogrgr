@@ -7,6 +7,7 @@ use App\Modules\Billing\Models\Plan;
 use App\Modules\Identity\Models\Owner;
 use App\Modules\Platform\Concerns\Auditable;
 use App\Modules\Platform\Database\Factories\VendorRegistrationFactory;
+use App\Modules\Platform\Enums\ComplianceAccountType;
 use App\Modules\Platform\Enums\RegistrationStatus;
 use App\Shared\Tenancy\Concerns\BelongsToCurrentTenant;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -124,6 +125,35 @@ class VendorRegistration extends Model
         $id = ($this->meta ?? [])['payment_log_id'] ?? null;
 
         return is_numeric($id) ? (int) $id : null;
+    }
+
+    /**
+     * Account type picked on the account step (meta `account_type`).
+     */
+    public function accountType(): ?ComplianceAccountType
+    {
+        return ComplianceAccountType::tryFrom((string) (($this->meta ?? [])['account_type'] ?? ''));
+    }
+
+    /**
+     * Affiliate promo code applied on the payment step (meta `affiliate_promo_code`,
+     * read by Affiliates ConversionService for the attribution).
+     */
+    public function couponCode(): ?string
+    {
+        $code = ($this->meta ?? [])['affiliate_promo_code'] ?? null;
+
+        return is_string($code) && $code !== '' ? $code : null;
+    }
+
+    /**
+     * Discount (USD minor units) of the applied promo code on the first invoice.
+     */
+    public function couponDiscountMinor(): int
+    {
+        $amount = ($this->meta ?? [])['coupon_discount_minor'] ?? 0;
+
+        return $this->couponCode() !== null && is_numeric($amount) ? max(0, (int) $amount) : 0;
     }
 
     public function isExpired(): bool

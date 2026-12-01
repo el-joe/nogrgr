@@ -2,6 +2,8 @@
 
 namespace App\Modules\Platform\Services;
 
+use App\Modules\Billing\Enums\PlanLimit;
+use App\Modules\Billing\Models\Plan;
 use App\Modules\Identity\Services\OwnerService;
 use App\Modules\Platform\Contracts\DnsResolver;
 use App\Modules\Platform\DTOs\PendingRegistrationData;
@@ -220,9 +222,35 @@ class VendorRegistrationService extends BaseService
         $this->registrations->update($registration, [
             'owner_name' => $data->name,
             'password' => $data->password,
+            'meta' => [...($registration->meta ?? []), 'account_type' => $data->accountType->value],
         ]);
 
         return $registration;
+    }
+
+    /**
+     * Store categories the registration may pick (BA R6): the plan's
+     * PlanLimit::Categories quota. Null = unlimited (no cap); 0 = the plan does not
+     * restrict categories either (old `categories_count = 0`), so the field is skipped.
+     */
+    public function categoryLimit(VendorRegistration $registration): ?int
+    {
+        $plan = $registration->plan;
+        $limit = $plan instanceof Plan ? $plan->limit(PlanLimit::Categories) : null;
+
+        return $limit !== null && $limit > 0 ? $limit : null;
+    }
+
+    /**
+     * Whether the store step asks for categories: not for a plan whose quota is 0
+     * (old `categories_count = 0` = sells everything, step skipped); a null quota
+     * (unlimited) still picks, without a cap.
+     */
+    public function asksForCategories(VendorRegistration $registration): bool
+    {
+        $plan = $registration->plan;
+
+        return ! ($plan instanceof Plan && $plan->limit(PlanLimit::Categories) === 0);
     }
 
     public function slugAvailable(string $slug, ?int $exceptRegistrationId = null): bool
@@ -276,6 +304,10 @@ class VendorRegistrationService extends BaseService
                 paymentLogId: $paymentLogId,
                 sellingCategoryIds: $data->sellingCategoryIds,
                 themeId: is_numeric(($registration->meta ?? [])['theme_id'] ?? null) ? (int) $registration->meta['theme_id'] : null,
+                accountType: $registration->accountType(),
+                launchGated: true,
+                firstInvoiceDiscountMinor: $registration->couponDiscountMinor(),
+                firstInvoiceDiscountLabel: $registration->couponCode(),
             ));
 
             $this->registrations->update($registration, [

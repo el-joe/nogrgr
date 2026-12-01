@@ -125,6 +125,30 @@ class CategoryService extends BaseService
             ->all();
     }
 
+    /**
+     * Sign-up "store categories" picker (BA R6): active top-level categories whose own
+     * tree holds at least one published product (the old preview hid empty ones).
+     *
+     * @return array<int, string> id => name
+     */
+    public function registrationOptions(): array
+    {
+        $map = $this->categories->parentMap();
+        $roots = [];
+
+        foreach ($this->categories->idsWithPublishedProducts() as $id) {
+            $guard = 0;
+
+            while (($map[$id] ?? null) !== null && $guard++ < 20) {
+                $id = (int) $map[$id];
+            }
+
+            $roots[$id] = true;
+        }
+
+        return array_filter($this->topLevelOptions(), static fn (int $id): bool => isset($roots[$id]), ARRAY_FILTER_USE_KEY);
+    }
+
     public function count(): int
     {
         return $this->categories->query()->count();

@@ -27,6 +27,14 @@ interface CategoryRepositoryContract extends RepositoryContract
     public function activeTopLevel(): Collection;
 
     /**
+     * Ids of the categories that hold at least one published product (pivot only, no
+     * descendant roll-up; CategoryService rolls them up to their top-level parent).
+     *
+     * @return list<int>
+     */
+    public function idsWithPublishedProducts(): array;
+
+    /**
      * id => parent_id of every category.
      *
      * @return array<int, int|null>

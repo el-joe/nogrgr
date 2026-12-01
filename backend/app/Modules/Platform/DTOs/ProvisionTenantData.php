@@ -3,6 +3,7 @@
 namespace App\Modules\Platform\DTOs;
 
 use App\Modules\Billing\Enums\BillingTerm;
+use App\Modules\Platform\Enums\ComplianceAccountType;
 use App\Modules\Platform\Enums\PlanAssignment;
 use App\Shared\DTOs\BaseDTO;
 
@@ -17,6 +18,9 @@ final class ProvisionTenantData extends BaseDTO
     /**
      * @param  list<int>  $sellingCountryIds
      * @param  list<int>  $sellingCategoryIds  top-level catalog categories the store sells
+     * @param  ComplianceAccountType|null  $accountType  registration account type → compliance profile
+     * @param  bool  $launchGated  storefront hidden from the public until the vendor launches (decision #160)
+     * @param  int  $firstInvoiceDiscountMinor  affiliate promo code discount on the prepaid first invoice
      */
     public function __construct(
         public readonly string $storeName,
@@ -40,5 +44,9 @@ final class ProvisionTenantData extends BaseDTO
         public readonly ?int $paymentLogId = null,
         public readonly array $sellingCategoryIds = [],
         public readonly ?int $themeId = null,
+        public readonly ?ComplianceAccountType $accountType = null,
+        public readonly bool $launchGated = false,
+        public readonly int $firstInvoiceDiscountMinor = 0,
+        public readonly ?string $firstInvoiceDiscountLabel = null,
     ) {}
 }

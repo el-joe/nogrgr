@@ -102,11 +102,13 @@
         z-index: -1;
     }
 
-    .reg-segment[data-value='custom']::before {
+    .reg-segment[data-value='custom']::before,
+    .reg-segment[data-value='company']::before {
         transform: translateX(100%);
     }
 
-    [dir='rtl'] .reg-segment[data-value='custom']::before {
+    [dir='rtl'] .reg-segment[data-value='custom']::before,
+    [dir='rtl'] .reg-segment[data-value='company']::before {
         transform: translateX(-100%);
     }
 

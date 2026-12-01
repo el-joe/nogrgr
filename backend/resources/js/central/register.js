@@ -416,6 +416,19 @@ function initProvisioning(root) {
     }
 }
 
+/* Account step: the account type segment (individual / company) slides its pill. */
+function bindAccountType(root) {
+    root.querySelectorAll('[data-segment="account_type"]').forEach((segment) => {
+        segment.querySelectorAll('input[type="radio"]').forEach((radio) => {
+            radio.addEventListener('change', () => {
+                if (radio.checked) {
+                    segment.dataset.value = radio.value;
+                }
+            });
+        });
+    });
+}
+
 export default function initRegister(root = document) {
     root.querySelectorAll('[data-register-form]').forEach(bindSubmit);
 
@@ -425,6 +438,7 @@ export default function initRegister(root = document) {
     }
 
     bindPasswordToggles(root);
+    bindAccountType(root);
     initStoreForm(root);
     initProvisioning(root);
     initSignup(root);

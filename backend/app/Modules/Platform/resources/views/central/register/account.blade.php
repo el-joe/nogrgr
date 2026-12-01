@@ -1,7 +1,8 @@
 {{--
     WEB-018 Complete registration — account (Figma Central Website additions 125:11277,
     mobile 125:11433): owner name + password; e-mail (and phone) from the sign-up are
-    read-only. Inputs: $registration, $token, $accountSaved.
+    read-only, account type individual / company (old registration; seeds the compliance
+    profile). Inputs: $registration, $token, $accountSaved.
 --}}
 @extends('platform::central.register._page', ['title' => __('platform::register.page_title'), 'page' => 'register-account'])
 
@@ -11,6 +12,7 @@
     $providerName = is_string($provider) && $provider !== '' ? \Illuminate\Support\Str::ucfirst($provider) : null;
     $termsUrl = \Illuminate\Support\Facades\Route::has('central.terms') ? route('central.terms') : null;
     $privacyUrl = \Illuminate\Support\Facades\Route::has('central.privacy') ? route('central.privacy') : null;
+    $accountType = old('account_type', $registration->accountType()?->value ?? \App\Modules\Platform\Enums\ComplianceAccountType::Individual->value);
 @endphp
 
 @section('content')
@@ -63,6 +65,20 @@
                         'dir' => 'ltr',
                     ])
                 @endif
+
+                <div class="grid gap-1.5" data-field="account_type">
+                    <span id="reg-account-type-label" class="text-sm leading-5 font-medium text-ink">{{ __('platform::register.account.account_type') }} *</span>
+                    <fieldset class="reg-segment grid h-11 grid-cols-2 rounded-xl bg-(--reg-tint) p-1" data-segment="account_type" data-value="{{ $accountType }}" aria-labelledby="reg-account-type-label" aria-describedby="reg-account-type-hint">
+                        @foreach (\App\Modules\Platform\Enums\ComplianceAccountType::cases() as $type)
+                            <label class="relative grid cursor-pointer place-items-center rounded-[10px] text-sm font-medium text-ink transition-colors has-checked:text-primary has-focus-visible:ring-2 has-focus-visible:ring-primary/30">
+                                <input type="radio" name="account_type" value="{{ $type->value }}" class="sr-only" @checked($accountType === $type->value)>
+                                {{ __('platform::register.account.account_type_'.$type->value) }}
+                            </label>
+                        @endforeach
+                    </fieldset>
+                    <p id="reg-account-type-hint" class="text-[13px] leading-[18px] text-(--reg-muted)">{{ __('platform::register.account.account_type_hint') }}</p>
+                    <p class="text-[13px] leading-[18px] text-danger" data-message-for="account_type" role="status" @error('account_type') @else hidden @enderror>@error('account_type'){{ $message }}@enderror</p>
+                </div>
 
                 @include('platform::central.register.partials.field', [
                     'name' => 'password',

@@ -45,6 +45,9 @@ class Tenant extends BaseTenant implements TenantWithDatabase
     /** @use HasFactory<TenantFactory> */
     use HasFactory;
 
+    /** Attribute (tenants.data): storefront hidden from the public until the vendor launches (decision #160). */
+    public const LAUNCH_PENDING = 'launch_pending';
+
     public $incrementing = true;
 
     protected $keyType = 'int';
@@ -85,6 +88,15 @@ class Tenant extends BaseTenant implements TenantWithDatabase
             'provisioned_at' => 'datetime',
             'suspended_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Registered but not launched yet (old StoreLaunchGate): the public storefront shows
+     * the "opening soon" page. Stores without the flag (imported, admin-created) are live.
+     */
+    public function isLaunchPending(): bool
+    {
+        return (bool) $this->getAttribute(self::LAUNCH_PENDING);
     }
 
     /**

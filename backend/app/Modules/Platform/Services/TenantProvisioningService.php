@@ -19,6 +19,8 @@ use App\Modules\Identity\Repositories\Contracts\VendorStaffRepositoryContract;
 use App\Modules\Localization\Services\StaticTexts\StaticTextSyncService;
 use App\Modules\Localization\Services\TenantLanguageService;
 use App\Modules\Platform\DTOs\ProvisionTenantData;
+use App\Modules\Platform\Enums\ComplianceRisk;
+use App\Modules\Platform\Enums\ComplianceStatus;
 use App\Modules\Platform\Enums\DomainType;
 use App\Modules\Platform\Enums\PlanAssignment;
 use App\Modules\Platform\Enums\TenantStatus;
@@ -27,6 +29,7 @@ use App\Modules\Platform\Events\TenantProvisioningFailed;
 use App\Modules\Platform\Exceptions\PlatformRuleException;
 use App\Modules\Platform\Jobs\ProvisionTenant;
 use App\Modules\Platform\Models\Tenant;
+use App\Modules\Platform\Repositories\Contracts\ComplianceProfileRepositoryContract;
 use App\Modules\Platform\Repositories\Contracts\DomainRequestRepositoryContract;
 use App\Modules\Platform\Repositories\Contracts\TenantRepositoryContract;
 use App\Modules\Platform\Repositories\Contracts\VendorRegistrationRepositoryContract;
@@ -75,6 +78,7 @@ class TenantProvisioningService extends BaseService
         private readonly PaymentLogRepositoryContract $paymentLogs,
         private readonly PaymentLogService $paymentLogService,
         private readonly StaticTextSyncService $staticTexts,
+        private readonly ComplianceProfileRepositoryContract $complianceProfiles,
     ) {}
 
     public function provision(ProvisionTenantData $data): Tenant
@@ -113,7 +117,13 @@ class TenantProvisioningService extends BaseService
                 'registration_id' => $data->registrationId,
                 'admin_id' => $data->adminId,
                 'payment_log_id' => $data->paymentLogId,
+                'discount_minor' => $data->firstInvoiceDiscountMinor,
+                'discount_label' => $data->firstInvoiceDiscountLabel,
             ]);
+
+            if ($data->launchGated) {
+                $tenant->setAttribute(Tenant::LAUNCH_PENDING, true);
+            }
             if ($data->themeId !== null) {
                 // Registration theme (WEB-004): StoreThemeService renders it until the store saves its own choice.
                 $tenant->setAttribute(self::THEME, $data->themeId);
@@ -123,6 +133,17 @@ class TenantProvisioningService extends BaseService
             $tenant->save();
 
             $tenant->domains()->create(['domain' => $slug, 'type' => DomainType::Subdomain, 'is_primary' => true]);
+
+            if ($data->accountType !== null) {
+                // Registration account type (BA R5) seeds the compliance profile the vendor completes later.
+                $this->complianceProfiles->create([
+                    'tenant_id' => $tenant->id,
+                    'status' => ComplianceStatus::Draft,
+                    'risk' => ComplianceRisk::Low,
+                    'account_type' => $data->accountType,
+                    'owner_name' => $data->ownerName,
+                ]);
+            }
 
             if ($host !== null) {
                 $this->domainRequests->create([
@@ -300,7 +321,10 @@ class TenantProvisioningService extends BaseService
         $log = $logId === false || $logId === null ? null : $this->paymentLogs->find($logId);
         $gateway = $log instanceof PaymentLog ? $log->gateway : null;
 
-        $subscription = $this->subscriptionService->subscribe((int) $tenant->id, $plan, $term, $gateway, false);
+        $discount = filter_var($payload['discount_minor'] ?? 0, FILTER_VALIDATE_INT) ?: 0;
+        $label = is_string($payload['discount_label'] ?? null) ? $payload['discount_label'] : null;
+
+        $subscription = $this->subscriptionService->subscribe((int) $tenant->id, $plan, $term, $gateway, false, firstInvoiceDiscountMinor: max(0, $discount), discountLabel: $label);
         $invoice = $subscription->latestInvoice()->withoutGlobalScopes()->first();
 
         if ($log instanceof PaymentLog && $invoice instanceof Invoice) {

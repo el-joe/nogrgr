@@ -2,8 +2,9 @@
     WEB-018a Complete registration — store (Figma Central Website additions 125:11537,
     validation 125:11701, custom domain / DNS check / profit % 133:12577, mobile
     125:11865), store categories (Select2 multi-select with search over the active
-    top-level catalog categories; hidden while none exist).
-    Inputs: $registration, $token, $accountUrl, $baseDomain, $categoryOptions.
+    top-level catalog categories that hold products, capped at the plan's category
+    quota; hidden while none exist or when the plan's quota is 0).
+    Inputs: $registration, $token, $accountUrl, $baseDomain, $categoryOptions, $categoryLimit.
 --}}
 @extends('platform::central.register._page', ['title' => __('platform::register.page_title'), 'page' => 'register-store'])
 
@@ -122,7 +123,7 @@
                     'suffix' => '%',
                     'inputmode' => 'decimal',
                     'dir' => 'ltr',
-                    'maxlength' => 6,
+                    'maxlength' => 7,
                     'placeholder' => '25',
                     'hint' => __('platform::register.store.profit_hint'),
                 ])
@@ -131,12 +132,13 @@
                     <div class="grid gap-1.5" data-field="category_ids">
                         <label for="reg-category-ids" class="text-sm leading-5 font-medium text-ink">{{ __('platform::register.store.categories') }} *</label>
                         <select id="reg-category-ids" name="category_ids[]" multiple aria-required="true" data-select data-placeholder="{{ __('platform::register.store.categories_placeholder') }}"
+                            @if ($categoryLimit !== null) data-maximum-selection-length="{{ $categoryLimit }}" @endif
                             aria-describedby="reg-category-ids-hint reg-category-ids-message" @if ($categoryError) aria-invalid="true" @endif>
                             @foreach ($categoryOptions as $id => $name)
                                 <option value="{{ $id }}" @selected(in_array($id, $selectedCategories, true))>{{ $name }}</option>
                             @endforeach
                         </select>
-                        <p id="reg-category-ids-hint" class="text-[13px] leading-[18px] text-(--reg-muted)">{{ __('platform::register.store.categories_hint') }}</p>
+                        <p id="reg-category-ids-hint" class="text-[13px] leading-[18px] text-(--reg-muted)">{{ $categoryLimit !== null ? __('platform::register.store.categories_hint_limit', ['count' => $categoryLimit]) : __('platform::register.store.categories_hint') }}</p>
                         <p id="reg-category-ids-message" class="text-[13px] leading-[18px] text-danger" role="alert" @if (! $categoryError) hidden @endif>{{ $categoryError }}</p>
                     </div>
                 @endif
