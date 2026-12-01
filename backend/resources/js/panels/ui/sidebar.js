@@ -10,15 +10,17 @@
  * While the drawer / overlay is open the content behind it is inert, so focus stays in
  * the sidebar (Esc, the scrim or the close button close it and focus returns to the toggle).
  * A sidebar with data-sidebar-pinned stays expanded at ≥ 1280 (no remembered collapse).
- * Groups: one open at a time, unless the sidebar has data-nav-multi="<storage key>"
- * (vendor grouped nav, decision #158): then several may be open and the open set is
- * remembered under that key; the group of the current page is always open on load.
+ * Groups: one open at a time, unless the sidebar has data-nav-multi (vendor grouped nav,
+ * decision #158): then several may be open within the page, nothing is remembered and
+ * only the group of the current page is open on load (rendered open by the server).
  * Collapsed flyouts open on hover / focus, a click pins them, Esc or a 200 ms
  * pointer-leave closes them. Keyboard: ↑ ↓ move between items, → / ← open / close a
  * group (mirrored in RTL). Collapsed mode: hovering or focusing a group shows a flyout.
  */
 const COLLAPSED_KEY = 'nog.sidebar.collapsed';
 const GROUP_KEY = 'nog.sidebar.group';
+/* Open set the vendor nav used to remember (before decision #165); removed once on load. */
+const STALE_MULTI_KEY = 'nog.vendor.nav.open';
 
 const storage = {
     get(key) {
@@ -131,21 +133,11 @@ function closeTransient() {
 
 /* ---------- groups ---------- */
 
-const multiKey = () => sidebarElement()?.dataset.navMulti || null;
-
-function rememberedGroups(key) {
-    try {
-        const value = JSON.parse(storage.get(key) ?? '[]');
-
-        return Array.isArray(value) ? value.filter((entry) => typeof entry === 'string') : [];
-    } catch {
-        return [];
-    }
-}
+const isMulti = () => sidebarElement()?.hasAttribute('data-nav-multi') ?? false;
 
 function setGroup(group, open, remember = true) {
     const button = group.querySelector(':scope > [data-nav-group-toggle]');
-    const multi = multiKey();
+    const multi = isMulti();
 
     if (open) {
         if (!multi) {
@@ -159,17 +151,12 @@ function setGroup(group, open, remember = true) {
 
     button?.setAttribute('aria-expanded', String(open));
 
-    if (!remember) {
+    /* The multi-open (vendor) nav never remembers: every page load starts from the server state. */
+    if (!remember || multi) {
         return;
     }
 
-    if (multi) {
-        const set = new Set(rememberedGroups(multi));
-        open ? set.add(group.dataset.navGroup) : set.delete(group.dataset.navGroup);
-        storage.set(multi, set.size ? JSON.stringify([...set]) : null);
-    } else {
-        storage.set(GROUP_KEY, open ? group.dataset.navGroup : null);
-    }
+    storage.set(GROUP_KEY, open ? group.dataset.navGroup : null);
 }
 
 /* ---------- flyouts (collapsed mode) ---------- */
@@ -276,16 +263,9 @@ export function initSidebar() {
     /* Restore the remembered group unless the active item already opened one. */
     const remembered = storage.get(GROUP_KEY);
 
-    const multi = multiKey();
-
-    if (multi) {
-        rememberedGroups(multi).forEach((key) => {
-            const group = sidebar.querySelector(`[data-nav-group="${CSS.escape(key)}"]`);
-
-            if (group) {
-                setGroup(group, true, false);
-            }
-        });
+    if (isMulti()) {
+        /* Only the active group is open (server-rendered); drop the old remembered set. */
+        storage.set(STALE_MULTI_KEY, null);
     } else if (!sidebar.querySelector('[data-nav-group][data-open]') && remembered) {
         const group = sidebar.querySelector(`[data-nav-group="${CSS.escape(remembered)}"]`);
 

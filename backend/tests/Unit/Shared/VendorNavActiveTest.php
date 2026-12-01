@@ -65,3 +65,24 @@ it('marks the active item and opens its group on both hosts, keeping the query r
     [, $returns] = $build(vendorNavRequest($prefix.'navtest.orders.index'));
     expect($returns['active'])->toBeFalse();
 })->with(['tenant host' => 'vendor.', 'central host' => 'vendor-central.']);
+
+it('opens only the group of the current page; a page in no group leaves every group collapsed (decision #165)', function (): void {
+    Route::get('/nav-open-test/a', fn () => 'ok')->name('vendor.navopen.a.index');
+    Route::get('/nav-open-test/b', fn () => 'ok')->name('vendor.navopen.b.index');
+    Route::get('/nav-open-test/c', fn () => 'ok')->name('vendor.navopen.c.index');
+    Route::getRoutes()->refreshNameLookups();
+
+    $child = fn (string $key): array => ['key' => $key, 'label' => 'navigation.vendor.dashboard', 'route' => 'vendor.navopen.'.$key.'.index'];
+    $config = [['key' => 's', 'label' => null, 'items' => [
+        ['key' => 'one', 'label' => 'navigation.vendor.dashboard', 'children' => [$child('a'), $child('c')]],
+        ['key' => 'two', 'label' => 'navigation.vendor.dashboard', 'children' => [$child('b'), $child('c')]],
+    ]]];
+
+    $open = fn (string $route): array => collect((new NavigationBuilder(vendorNavRequest($route)))
+        ->resolveUrlsWith(fn (string $route): string => '/'.$route)
+        ->build($config, null)[0]['items'])->filter(fn (array $item): bool => $item['open'])->pluck('key')->all();
+
+    expect($open('vendor.navopen.b.index'))->toBe(['two'])
+        ->and($open('vendor-central.navopen.a.index'))->toBe(['one'])
+        ->and($open('vendor.profile.edit'))->toBe([]);
+});

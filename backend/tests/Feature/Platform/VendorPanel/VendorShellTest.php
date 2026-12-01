@@ -30,7 +30,7 @@ it('renders groups as buttons with aria-expanded and opens the group of the curr
     $html = $this->actingAsVendor($owner, $tenant)
         ->get($this->tenantUrl($tenant, 'admin/sales/orders'))
         ->assertOk()
-        ->assertSee('data-nav-multi="nog.vendor.nav.open"', false)
+        ->assertSee('data-nav-multi', false)
         ->assertDontSee('data-sidebar-pinned', false)
         ->assertDontSee('max-w-[1156px]', false)
         ->assertSee('vnd-content', false)
@@ -41,6 +41,10 @@ it('renders groups as buttons with aria-expanded and opens the group of the curr
         ->toMatch('#<li class="vnd-nav-group" data-nav-group="sales" data-nav-item="sales"\s+data-open data-active-group\s*>\s*<button type="button" data-nav-group-toggle class="[^"]*is-group-active[^"]*" aria-expanded="true" aria-controls="nav-sub-sales"#')
         ->toMatch('#data-nav-group="catalog" data-nav-item="catalog"\s*>\s*<button type="button" data-nav-group-toggle class="[^"]*" aria-expanded="false" aria-controls="nav-sub-catalog"#')
         ->toContain('id="nav-sub-catalog"')
+        // Decision #165: only the active group is rendered open, nothing remembered client side.
+        ->and(preg_match_all('#data-nav-group="[^"]+" data-nav-item="[^"]+"\s+data-open#', $html))->toBe(1)
+        ->and(preg_match_all('#data-nav-group-toggle class="[^"]*" aria-expanded="true"#', $html))->toBe(1)
+        ->and($html)
         ->toMatch('#<a href="'.preg_quote($this->tenantUrl($tenant, 'admin/sales/orders'), '#').'" class="ui-nav-link vnd-nav-child is-active"\s*aria-current="page"\s*>#');
 });
 

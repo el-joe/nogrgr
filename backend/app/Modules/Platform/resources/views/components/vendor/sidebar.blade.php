@@ -5,8 +5,9 @@
     Every group is a <button aria-expanded aria-controls> (8 px marker + start-rounded pill,
     icon 24, label 16, chevron 16); its children (40 h, 44 px indent with a 1 px guide, dot
     6 + label 14, count badge) slide open below it. The group holding the current page
-    renders "Group active" and is open on load; several groups may be open and the open
-    state is remembered per browser (resources/js/panels/ui/sidebar.js, data-nav-multi).
+    renders "Group active" and is the only group open on load (every other group starts
+    collapsed, nothing is remembered between pages; decision #165); within a page several
+    groups may be toggled open (resources/js/panels/ui/sidebar.js, data-nav-multi).
     A group with one visible child arrives from NavigationBuilder as a plain link (leaf).
     Collapsed rail (80, 1024–1279 or the bottom toggle): icons only, the children list
     becomes a flyout with the group title. < 1024: 304 px drawer with scrim.
@@ -18,7 +19,7 @@
     $logoutUrl = app(\App\Shared\Navigation\PanelShell::class)->url('vendor', 'logout');
     $brand = fn (string $file) => \Illuminate\Support\Facades\Vite::asset('resources/images/vendor/brand/'.$file);
 @endphp
-<aside id="app-sidebar" class="ui-sidebar vnd-sidebar" data-sidebar-root data-nav-multi="nog.vendor.nav.open" aria-label="{{ __('ui.sidebar.label') }}">
+<aside id="app-sidebar" class="ui-sidebar vnd-sidebar" data-sidebar-root data-nav-multi aria-label="{{ __('ui.sidebar.label') }}">
     <div class="ui-sidebar-head vnd-sidebar-head">
         <a @if ($homeUrl) href="{{ $homeUrl }}" @endif class="vnd-logo" dir="ltr" aria-label="{{ __('ui.sidebar.home') }}">
             <img src="{{ $brand('mark.webp') }}" alt="" width="39" height="40" class="vnd-logo-mark">
