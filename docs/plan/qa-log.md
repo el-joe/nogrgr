@@ -510,3 +510,16 @@ Scope: everything committed on main up to 486bd9e (P7 storefront families, P8 ve
 - Env only: theme preview / asset URLs drop the dev port (known). The store API answers 429 when 12 crawlers share 127.0.0.1 (rate limit works as designed).
 
 **Results per area** (after fixes): central website PASS · storefront Ecommet / Elora / Souqify (home, listing, product, add to cart, search, image search, cart, checkout + Stripe card, account) PASS · vendor panel (dashboard widgets, products, orders, AI translation, Ad Studio, staff, settings, mobile app, support customers tab) PASS after QA-FINAL-005 · admin (dashboard, reports incl. AI usage + affiliates, affiliates pages, AI translation modal, support) PASS after QA-FINAL-002/005 · affiliate panel PASS after QA-FINAL-006 · owner portal incl. notifications PASS.
+
+### 2026-12-01 — Souqify Fresh home (souqify-2) vs Figma 1:81585 / m 1:78202
+
+Sections, Figma and live (desktop 1440 and phone 375, en + ar), in order: header · hero · features · Categories · Flash Sale · New In · Trending Now · Shop by Category · Best Seller · Recommended For You · footer (phone: tab bar). Live matches one to one; nothing renders between Best Seller and Recommended For You (no banner / page-builder placements: `HomeLayoutService` ignores keys the v2 library does not have). Live section tops at 1408: 134 / 805 / 929 / 1182 / 1868 / 2394 / 2912 / 3502 / 4119 / footer 5993 (Figma 139 / 810 / 934 / 1192 / 1857 / 2370 / 2917 / 3505 / 4110 / 6351).
+
+- QA-SQF-001 (Medium): Best Seller pagination dots invisible (all Souqify variants, hero dots too). Steps: open the home, look under Best Seller. Expected: Figma 1:82238 pill + dots. Actual: bullets 0 px wide (`swiper/css/pagination` not loaded, spans stay inline). Fixed in `souqify.css` (`.sq-dots` / `.sq-hero-dots` bullets get their own box).
+- QA-SQF-002 (Low): Deal Card price row — the "% off" chip wrapped under the price (EGP prices are longer than the Figma $). Expected 1:82053: price, struck price, chip at the end on one line. Fixed for v2 desktop (13px struck price, nowrap, chip at the end; phones keep the wrap with the chip at the end).
+- QA-SQF-003 (Low): Recommended For You had no end state (the See more row just disappeared). Added "You've seen all our recommendations." + Explore all after the last page (`souqify.home.recommended_end`, en/ar). 484 cards, 25 pages, no duplicates.
+- QA-SQF-004 (Medium): phone hero — a long banner title ran out of the 220 px hero. Title now clamps to 2 lines (phones 3).
+- QA-SQF-005 (Low): two-banner hero — the tall side tile showed the contained photo between flat bands; now over a blurred copy of itself (photo still whole).
+- QA-SQF-006 (Low): footer block centred instead of the Figma placement (logo at 199, last column at the frame end). Fixed for v2 desktop (LTR and RTL).
+- QA-SQF-007 (Low): phone Flash Sale "تسوق الآن" pill wrapped to two lines in Arabic. Fixed (nowrap, 12px padding on phones).
+- Open, data only: product 189 on the dev DB has image path `0` (`/storage/0`, broken photo in Recommended). Footer link columns / payment badges / social icons follow the store's own pages, gateways and profiles (Fawry badge shows only when that gateway is on).

@@ -5,7 +5,8 @@
  *    outside click close it.
  *  - Market / Fresh hero ([data-sq-hero]): a swiper below lg only; from lg the CSS shows a static split.
  *  - Fresh "Recommended For You" ([data-sq-rec]): aria-busy follows the load-more link while a
- *    page loads (skeleton cards show), then clears (error: the link turns into the retry).
+ *    page loads (skeleton cards show), then clears (error: the link turns into the retry); after
+ *    the last page the end note shows.
  * Rails, other heroes, spotlight sliders, marquee, countdowns and reveals come from core/motion via
  * data-* attributes (no per-theme copies).
  */
@@ -120,6 +121,16 @@ function initRecommendedState(root) {
         new MutationObserver(() => {
             section.setAttribute('aria-busy', String(link.dataset.busy !== undefined));
         }).observe(link, { attributes: true, attributeFilter: ['data-busy'] });
+
+        /* The load-more row hides with the last page: show the end note instead. */
+        const row = link.closest('div');
+        const end = section.querySelector('[data-sq-rec-end]');
+
+        if (row && end) {
+            new MutationObserver(() => {
+                end.hidden = !row.hidden;
+            }).observe(row, { attributes: true, attributeFilter: ['hidden'] });
+        }
     });
 }
 

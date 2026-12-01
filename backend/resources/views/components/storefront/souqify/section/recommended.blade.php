@@ -7,7 +7,7 @@
     "See more" link stays a real link for crawlers / no-JS. Hidden when empty.
     Fresh (v2, 1:82242 / m 1:78569) "Recommended For You", as Elora Bloom: five 250 columns
     (24 / 19 gaps; phones two, 12 gaps), "see all" (phones "Explore all"), skeleton cards while a
-    page loads, the retry link when a page fails, and an empty state when there is nothing to
+    page loads, the retry link when a page fails, an end note after the last page and an empty state when there is nothing to
     recommend yet.
 --}}
 @props(['cards' => [], 'next' => null])
@@ -54,6 +54,15 @@
                             <span data-load-more-label>{{ __st('catalog.see_more') }}</span>
                         </a>
                     </div>
+                    @if ($fresh)
+                        {{-- End of the list: shown once the last page is in (souqify/home.js). --}}
+                        <div class="sq-rec-end" hidden data-sq-rec-end>
+                            <p>{{ __st('souqify.home.recommended_end') }}</p>
+                            @if ($more)
+                                <a href="{{ $more }}" class="sq-outline-btn mo-press">{{ __st('souqify.home.explore_all') }}</a>
+                            @endif
+                        </div>
+                    @endif
                 @endif
             @endif
         </div>

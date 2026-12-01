@@ -1531,10 +1531,14 @@
         gap: 10px;
     }
 
+    /* swiper/css/pagination is not loaded: the bullets need their own box (else 0 wide). */
     .sq-hero-dots .swiper-pagination-bullet,
     .sq-dots .swiper-pagination-bullet {
+        display: inline-block;
         width: 8px;
         height: 8px;
+        border-radius: 999px;
+        cursor: pointer;
         margin: 0 3px !important;
         background: #fff;
         opacity: 0.7;

@@ -79,5 +79,6 @@ return [
         'recommended' => 'Recommended Products',
         'recommended_for_you' => 'Recommended For You',
         'recommended_empty' => 'No recommendations yet. New products are on their way.',
+        'recommended_end' => 'You\'ve seen all our recommendations.',
     ],
 ];

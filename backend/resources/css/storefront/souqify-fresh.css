@@ -70,6 +70,26 @@
         border-radius: 0;
     }
 
+    /* Two banners (285:24066): the one tall side tile shows its photo whole (contain) over a
+       blurred, slightly dimmed copy of itself instead of flat bands. */
+    .sq-banner-backdrop {
+        display: none;
+    }
+
+    [data-theme-variant='2'] .sq-hero-fresh .sq-hside .sq-banner-backdrop {
+        position: absolute;
+        inset: -24px;
+        display: block;
+        width: calc(100% + 48px);
+        height: calc(100% + 48px);
+        object-fit: cover;
+        filter: blur(24px) brightness(0.85);
+    }
+
+    [data-theme-variant='2'] .sq-hero-fresh .sq-hside .sq-banner-side:has(.sq-banner-backdrop) .sq-fill {
+        background: transparent;
+    }
+
     @media (min-width: 1024px) {
         [data-theme-variant='2'] .sq-hero-fresh .sq-hgrid-side {
             grid-template-columns: minmax(0, 813fr) minmax(0, 466fr);
@@ -115,12 +135,17 @@
         align-items: flex-end;
     }
 
+    /* A long banner title never runs out of the fixed-height hero: two lines (phones three). */
     [data-theme-variant='2'] .sq-hero-fresh .sq-hero-title {
+        display: -webkit-box;
         max-width: 609px;
+        overflow: hidden;
         color: #000;
         font-size: 96px;
         font-weight: 600;
         line-height: 1.5;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
     }
 
     [data-theme-variant='2'] .sq-hero-fresh .sq-hero-word {
@@ -207,10 +232,11 @@
         }
 
         [data-theme-variant='2'] .sq-hero-fresh .sq-hero-title {
-            max-width: 150px;
+            max-width: 170px;
             font-size: 24px;
-            line-height: 1;
+            line-height: 1.1;
             letter-spacing: 0.69px;
+            -webkit-line-clamp: 3;
         }
 
         [data-theme-variant='2'] .sq-hero-fresh .sq-hero-sub {
@@ -580,6 +606,43 @@
         }
     }
 
+    /* Deal Card price row (1:82053): price, struck compare and the "% off" chip on one line,
+       the chip at the end; a long compare price is cut before the chip wraps. */
+    [data-theme-variant='2'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-body > p:has(.sq-pc-price) .sq-chip {
+        margin-inline-start: auto;
+        flex-shrink: 0;
+    }
+
+    [data-theme-variant='2'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-compare {
+        font-size: 13px;
+    }
+
+    @media (min-width: 1024px) {
+        /* !important: beats the card's flex-wrap utility (utilities layer). */
+        [data-theme-variant='2'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-body > p:has(.sq-pc-price) {
+            flex-wrap: nowrap !important;
+            column-gap: 6px !important;
+        }
+
+        [data-theme-variant='2'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-body > p:has(.sq-pc-price) .sq-pc-compare {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    }
+
+    /* Flash Sale "Shop now" pill (m 1:78379): one line beside the countdown in both languages. */
+    [data-theme-variant='2'] .sq-home .sq-flash-rail .sq-pill-btn {
+        min-width: 0;
+        white-space: nowrap;
+    }
+
+    @media (max-width: 1023px) {
+        [data-theme-variant='2'] .sq-home .sq-flash-rail .sq-pill-btn {
+            padding-inline: 12px;
+        }
+    }
+
     /* ---------- Recommended For You 1:82242 (m 1:78569) ---------- */
     @media (min-width: 1024px) {
         [data-theme-variant='2'] .sq-home .sq-rec-grid {
@@ -641,6 +704,20 @@
         width: 55%;
     }
 
+    .sq-rec-end {
+        display: grid;
+        justify-items: center;
+        gap: 12px;
+        margin-top: 32px;
+        color: #636363;
+        font-size: 14px;
+        text-align: center;
+    }
+
+    .sq-rec-end[hidden] {
+        display: none;
+    }
+
     .sq-rec-empty {
         display: grid;
         justify-items: center;
@@ -697,13 +774,15 @@
     }
 
     /* Desktop: logo, "Connect with", socials and "We accept" stacked at the start; the three link
-       columns (220 each over 802) at the end, 181 apart (1:72776). */
+       columns (220 each over 802) at the end, 181 apart (1:72776). The block sits at the end of
+       the 1440 frame as in 1:81586 (logo at 199, last column flush with the frame's end). */
     @media (min-width: 1024px) {
         .sf-page[data-theme-variant='2'] .sq-footer-main {
             grid-template-columns: minmax(0, 258px) minmax(0, 802px);
-            justify-content: center;
+            justify-content: end;
             gap: 32px 181px;
-            padding: 46px 32px 48px;
+            padding-block: 46px 48px;
+            padding-inline: 32px 0;
         }
 
         .sf-page[data-theme-variant='2'] .sq-footer-main > :nth-child(2) {

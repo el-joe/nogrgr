@@ -79,5 +79,6 @@ return [
         'recommended' => 'منتجات موصى بها',
         'recommended_for_you' => 'مختارات لك',
         'recommended_empty' => 'لا توجد توصيات بعد. منتجات جديدة في الطريق.',
+        'recommended_end' => 'لقد شاهدت كل توصياتنا.',
     ],
 ];
