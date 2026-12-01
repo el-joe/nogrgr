@@ -2,6 +2,7 @@
 
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\ProductBadge;
+use App\Modules\Catalog\Models\ProductVariant;
 use App\Modules\Storefront\Database\Seeders\SouqifyHomeDemoSeeder;
 use App\Modules\Storefront\Database\Seeders\ThemeCatalogSeeder;
 use App\Modules\Storefront\Enums\BannerPlacement;
@@ -232,3 +233,16 @@ it('seeds one Souqify-shaped demo hero shown first, once', function (): void {
             ->and($heroes[0]->mobileImageUrl)->not->toBeNull();
     });
 });
+
+it('opens the variant picker for products with options and adds simple ones directly on every page', function (string $path): void {
+    $this->shop->tenant->run(fn () => app(StoreThemeService::class)->activate('souqify-1'));
+    ProductVariant::factory()->create(['product_id' => $this->shop->central->id, 'title' => ['en' => 'Large'], 'stock' => 4]);
+    tenancy()->end();
+
+    $html = $this->withSession($this->sa)->get(($this->url)($path))->assertOk()->getContent();
+
+    expect(substr_count($html, 'id="sf-variant-modal"'))->toBe(1)
+        ->and($html)->toMatch('/data-variant-picker data-product-id="'.$this->shop->catalog->id.'"/')
+        ->and($html)->toMatch('/data-add-to-cart data-product-id="'.$this->shop->own->id.'"/')
+        ->and($html)->not->toMatch('/data-add-to-cart data-product-id="'.$this->shop->catalog->id.'"/');
+})->with(['/', '/new-in', '/category/souqify-home-gadgets']);

@@ -76,3 +76,5 @@
         <p>{{ $copyright ?? __st('shell.footer.copyright', ['year' => now()->year, 'name' => $name]) }}</p>
     </div>
 </footer>
+{{-- One variant picker per Souqify page, shared by every card's cart button (catalog/variant-picker.js). --}}
+<x-sf::variant-picker theme="elora" />

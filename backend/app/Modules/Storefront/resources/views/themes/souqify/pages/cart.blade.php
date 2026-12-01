@@ -32,7 +32,4 @@
         <div class="sqk-below" data-cart-rails data-rails-key="{{ collect($cart['lines'])->pluck('store_product_id')->unique()->sort()->implode(',') }}">
             <x-sf::souqify.inner.cart.rails :rails="$rails" />
         </div>
-    </div>
-    {{-- The shared option picker for cards of products with variants. --}}
-    <x-sf::variant-picker theme="elora" />
-</x-sf::layout>
+    </div></x-sf::layout>

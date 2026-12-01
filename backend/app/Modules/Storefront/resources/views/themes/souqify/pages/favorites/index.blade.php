@@ -39,6 +39,4 @@
                 <a href="{{ route('storefront.home') }}" class="sqa-btn sqa-btn-primary mo-press">{{ __st('souqify_pages.cart.continue') }}<span class="sqa-ico sqa-ico-arrow rtl:-scale-x-100" aria-hidden="true"></span></a>
             </div>
         </div>
-    </div>
-    <x-sf::variant-picker theme="elora" />
-</x-sf::layout>
+    </div></x-sf::layout>

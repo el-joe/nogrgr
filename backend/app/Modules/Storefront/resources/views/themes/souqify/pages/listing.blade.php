@@ -288,7 +288,4 @@
 
     <x-sf::modal id="sq-filters" :title="__st('catalog.filters.title')" size="sm" data-sheet-mode="always" class="sq-sheet-tall flex flex-col bg-white">
         @include('storefront::themes.souqify.partials.filters', ['mode' => 'sheet'])
-    </x-sf::modal>
-    {{-- The shared option picker for cards of products with variants. --}}
-    <x-sf::variant-picker theme="elora" />
-</x-sf::layout>
+    </x-sf::modal></x-sf::layout>

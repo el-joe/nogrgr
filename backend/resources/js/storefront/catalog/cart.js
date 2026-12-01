@@ -22,7 +22,8 @@ async function add(button) {
         throw new Error('cart unavailable');
     }
 
-    const scope = button.closest('[data-product-page], [data-cart-scope]');
+    /* A card inside the product page (rails) is its own scope: it adds one, never the page's quantity. */
+    const scope = button.closest('.mo-card, [data-product-page], [data-cart-scope]');
     const quantity = Number(scope?.querySelector('[data-qty]')?.value || 1);
     const payload = { store_product_id: Number(button.dataset.productId), quantity };
 

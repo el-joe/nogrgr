@@ -12,7 +12,6 @@
 import { http } from '../../../core/http';
 import { context } from '../../catalog/context';
 import { money } from '../../commerce/api';
-import { initVariantPicker } from '../../catalog/variant-picker';
 
 const STEP = 20;
 
@@ -235,7 +234,6 @@ export function initSouqifyListing(root = document) {
         return;
     }
 
-    initVariantPicker();
     once(root, '[data-sqp-form]', (form) => {
         bindForm(form);
         bindCount(form);

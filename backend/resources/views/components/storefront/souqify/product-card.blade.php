@@ -114,7 +114,7 @@
                     <svg class="sq-heart-icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path class="mo-heart-fill" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M10.517 17.342c-.284.1-.75.1-1.034 0C7.067 16.517 1.667 13.075 1.667 7.242c0-2.575 2.075-4.659 4.633-4.659 1.517 0 2.858.734 3.7 1.867.842-1.133 2.192-1.867 3.7-1.867 2.558 0 4.633 2.084 4.633 4.659 0 5.833-5.4 9.275-7.816 10.1Z"/></svg>
                 </button>
             @endif
-            @include('components.storefront.souqify.partials.card-cart', ['card' => $card, 'class' => 'sq-pc-cart', 'picker' => $offer !== null])
+            @include('components.storefront.souqify.partials.card-cart', ['card' => $card, 'class' => 'sq-pc-cart'])
             @if (! $wide)
                 @if (! $card->inStock)
                     <span class="sq-pc-strip sq-pc-strip-dark">{{ __st('catalog.card.out_of_stock') }}</span>

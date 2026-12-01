@@ -14,7 +14,6 @@
  *  - mini cart drawer (souqify/pages/mini-cart.js).
  */
 import { applyDataVars } from '../catalog/ui';
-import { initVariantPicker } from '../catalog/variant-picker';
 import { notify } from '../../core/notify';
 import { initSouqifyListing } from './pages/listing';
 import { initSouqifyMiniCart } from './pages/mini-cart';
@@ -186,8 +185,4 @@ export function initSouqifyPages(root = document) {
     bindPriceMirror(root);
     applyHeights(root);
     initSouqifyMiniCart();
-    /* Cart rails use the listing cards: options are picked in the shared picker. */
-    if (root.querySelector('.sqk')) {
-        initVariantPicker();
-    }
 }

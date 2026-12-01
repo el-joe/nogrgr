@@ -1,9 +1,13 @@
-{{-- Souqify card cart button: add to cart (spinner → check, fly-to-cart) or a link to the product when it needs options / is sold out. --}}
-@if (($picker ?? false) && $card->hasVariants && $card->inStock)
-    {{-- Offers hub: options are picked in the shared variant picker; the link is the no-JS fallback. --}}
+{{--
+    Souqify card cart button, same behaviour as every Elora card: a product with options opens
+    the shared variant picker (footer/souqify, catalog/variant-picker.js; the link is the no-JS
+    fallback), a simple product is added directly (spinner → check, fly-to-cart, catalog/cart.js),
+    a sold-out one is an inert button. Inputs: $card, $class.
+--}}
+@if ($card->hasVariants && $card->inStock)
     <a href="{{ $card->url }}" class="{{ $class }} mo-press" data-variant-picker data-product-id="{{ $card->id }}" role="button" aria-haspopup="dialog" aria-label="{{ __st('catalog.card.choose_options', ['name' => $card->name]) }}"><span class="sq-ico sq-ico-cart-add" aria-hidden="true"></span></a>
-@elseif ($card->hasVariants || ! $card->inStock)
-    <a href="{{ $card->url }}" class="{{ $class }} mo-press" aria-label="{{ $card->inStock ? __st('catalog.card.choose_options', ['name' => $card->name]) : __st('catalog.card.view', ['name' => $card->name]) }}"><span class="sq-ico sq-ico-cart-add" aria-hidden="true"></span></a>
+@elseif (! $card->inStock)
+    <button type="button" class="{{ $class }}" disabled aria-disabled="true" title="{{ __st('catalog.card.out_of_stock') }}" aria-label="{{ __st('catalog.card.out_of_stock') }}: {{ $card->name }}"><span class="sq-ico sq-ico-cart-add" aria-hidden="true"></span></button>
 @else
     <button type="button" class="{{ $class }} mo-press" data-add-to-cart data-product-id="{{ $card->id }}" data-state="idle" aria-label="{{ __st('catalog.card.add_to_cart', ['name' => $card->name]) }}">
         <span class="mo-state mo-state-idle"><span class="sq-ico sq-ico-cart-add" aria-hidden="true"></span></span>

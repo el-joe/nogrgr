@@ -96,6 +96,4 @@
             @endif
         </div>
     </div>
-
-    <x-sf::variant-picker theme="elora" />
 </x-sf::layout>

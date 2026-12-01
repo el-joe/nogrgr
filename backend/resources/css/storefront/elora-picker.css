@@ -190,7 +190,9 @@
 
     /* Out-of-stock card cart button: visible but inert (same state as the Ecommet card). */
     .v1-card-cart:disabled,
-    .elo-card-cart:disabled {
+    .elo-card-cart:disabled,
+    .sq-pc-cart:disabled,
+    .sq-side-cart:disabled {
         opacity: 0.45;
         cursor: not-allowed;
     }

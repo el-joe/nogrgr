@@ -32,6 +32,17 @@ export class HttpError extends Error {
 const csrfToken = () => document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
 
 /**
+ * The page token; a page rendered without a session (the themed 404 of an unknown URL) has
+ * none, so the XSRF cookie of the session the Store API started is sent instead.
+ */
+const csrfHeader = () => {
+    const token = csrfToken();
+    const cookie = token ? null : document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/)?.[1];
+
+    return cookie ? { 'X-XSRF-TOKEN': decodeURIComponent(cookie) } : { 'X-CSRF-TOKEN': token };
+};
+
+/**
  * Language the page is shown in (<html lang>). Sent as `X-Locale` so the Store API
  * (cart, checkout, returns, reviews, ... called from a storefront page) answers in the
  * page language instead of the browser's Accept-Language. Web routes ignore it.
@@ -121,7 +132,7 @@ export async function request(method, url, options = {}) {
     const headers = {
         Accept: 'application/json',
         'X-Requested-With': 'XMLHttpRequest',
-        'X-CSRF-TOKEN': csrfToken(),
+        ...csrfHeader(),
         ...localeHeader(),
         ...(options.headers ?? {}),
     };
