@@ -26,7 +26,35 @@ const DEFAULTS = {
     tilt: 0,
     /* Cards further than this from the spotlight stop tucking further (Noir fan: 6). */
     cap: 4,
+    /*
+     * Left layout only: when set, every card after the spotlight starts this share of a card
+     * width before the end of the (scaled) card in front of it, so the overlap stays the same
+     * however small the cards get (v4 Best Seller 1:83141; the fixed tuck opened a gap once the
+     * cards shrank, QA-SQH-004). null = the fixed `overlap` tuck.
+     */
+    chain: null,
 };
+
+/** Scale of a card `distance` slots after the spotlight. */
+function scaleAt(config, distance) {
+    return Math.max(config.minScale, config.maxScale - distance * config.step);
+}
+
+/**
+ * Start of a card `distance` slots after the spotlight, in card widths, when each card sits
+ * `chain` card widths under the one in front: the sum of the scaled widths before it (linear
+ * between whole slots, so dragging stays smooth) minus the overlaps.
+ */
+function chainedStart(config, distance) {
+    const whole = Math.floor(distance);
+    let start = 0;
+
+    for (let index = 0; index < whole; index += 1) {
+        start += scaleAt(config, index) - config.chain;
+    }
+
+    return start + (distance - whole) * (scaleAt(config, whole) - config.chain);
+}
 
 /**
  * Continuous position of the spotlight (slide index, fractional while dragging) from the
@@ -68,9 +96,12 @@ function render(swiper, base) {
         const progress = spot - index;
         /* Left layout: only cards after the spotlight shrink; cards before it fade out. */
         const distance = config.layout === 'left' ? Math.max(progress * -1, 0) + Math.max(progress, 0) * 3 : Math.abs(progress);
-        const scale = Math.max(config.minScale, config.maxScale - distance * config.step);
+        const scale = scaleAt(config, distance);
         /* Swiper progress: 0 = active, negative = after it, positive = before it. Cards tuck toward the spotlight. */
-        const tuck = Math.sign(progress) * rtl * Math.min(distance, config.cap) * config.overlap * 100;
+        const chained = config.layout === 'left' && config.chain !== null && progress < 0;
+        const tuck = chained
+            ? -rtl * (distance - chainedStart(config, distance)) * 100
+            : Math.sign(progress) * rtl * Math.min(distance, config.cap) * config.overlap * 100;
         const opacity = config.layout === 'left' && progress > 0 ? Math.max(0, 1 - progress * 1.5) : Math.max(0.25, 1 - Math.max(distance - 1, 0) * config.fade);
         const card = slide.firstElementChild ?? slide;
 

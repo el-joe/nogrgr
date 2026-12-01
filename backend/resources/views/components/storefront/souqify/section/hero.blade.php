@@ -7,8 +7,9 @@
               (m 1:77894, souqify/home.js starts it); tablet adds the home.side row below.
       fresh / tech / home  v2 / v3 / v4 (client): like their Figma frames, one full-width banner
               per slide on desktop AND phone — every home.hero banner, then the home.side banners,
-              in one swiper (slide + swipe / mouse drag, keys, autoplay + progress, dots + pause,
-              rewind; no split, no arrows: the frames draw none). Each photo whole over a blurred
+              in one swiper (slide + swipe / mouse drag, keys, autoplay, rewind; no split, and no
+              dots, progress line or arrows: the frames draw none (QA-SQH-002); the pause control
+              stays for keyboard users, visible only on focus). Each photo whole over a blurred
               copy of it (no bars), at each frame's fixed height:
               fresh  1:81587 / m 1:78203: 623 (phone 220 under the search pill), copy at the start,
                      first word in the accent, purple pill.

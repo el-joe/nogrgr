@@ -47,7 +47,7 @@
                 </div>
             @elseif ($style === 'spotlight' || $style === 'fan')
                 {{-- v4 1:83145: 295 / 284 / 255 / 229 / 210 / 192 cards, each tucked under the one before; dots 1:83152. --}}
-                <x-sf::souqify.spotlight :cards="$cards" :layout="$style === 'fan' ? 'fan' : 'left'" :tune="$style === 'spotlight' ? ['step' => 0.07, 'overlap' => 0.2, 'minScale' => 0.6] : []" :dots="$style === 'spotlight'" />
+                <x-sf::souqify.spotlight :cards="$cards" :layout="$style === 'fan' ? 'fan' : 'left'" :tune="$style === 'spotlight' ? ['step' => 0.07, 'overlap' => 0.2, 'minScale' => 0.6, 'chain' => 0.06, 'fade' => 0] : []" :dots="$style === 'spotlight'" />
             @else
                 <x-sf::souqify.rail :cards="$cards" :label="$title" :class="$style === 'stagger' ? 'sq-rail-stagger' : ''" />
                 @if ($style === 'rail' && $more)

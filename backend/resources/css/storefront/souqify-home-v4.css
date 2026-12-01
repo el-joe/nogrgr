@@ -69,6 +69,31 @@
         padding: calc(6.5px * var(--sqt-k)) calc(3.25px * var(--sqt-k));
     }
 
+    /* Every text stays inside its own card (QA-SQH-005): the rows may not grow past the body
+       (a nowrap row's min-content made them 3-19px wider than the card, so the name, weight,
+       price and "% off" chip ran under the card's clip in the Best Seller fan). */
+    [data-theme-variant='4'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-body {
+        grid-template-columns: minmax(0, 1fr);
+        min-width: 0;
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-body > * {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-body > :first-child > :first-child {
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-weight,
+    [data-theme-variant='4'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-price {
+        flex-shrink: 0;
+    }
+
     [data-theme-variant='4'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-weight {
         color: #ff4d00;
         font-size: calc(12px * var(--sqt-k));
@@ -93,10 +118,6 @@
         height: calc(9px * var(--sqt-k));
     }
 
-    [data-theme-variant='4'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-compare {
-        font-size: calc(10px * var(--sqt-k));
-    }
-
     [data-theme-variant='4'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-chip {
         flex-shrink: 0;
         height: calc(20.46px * var(--sqt-k));
@@ -115,6 +136,29 @@
         min-width: 0;
         overflow: hidden;
         text-overflow: ellipsis;
+    }
+
+    /* Local prices are longer than the Figma "$149.00": the struck price, the gaps and the chip
+       padding step down so price, struck price and "% off" chip share one line on every v4 deal
+       card (Best Seller fan, New In, Recommended, flash; QA-SQH-005, as QA-SQF-002). */
+    [data-theme-variant='4'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-compare {
+        font-size: calc(7px * var(--sqt-k));
+    }
+
+    /* Still too long (Arabic "ج.م.", phones): the chip wraps under the price inside the card
+       instead of the struck price being cut. */
+    [data-theme-variant='4'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-body > p:has(.sq-pc-price) {
+        flex-wrap: wrap !important;
+        column-gap: calc(2.5px * var(--sqt-k)) !important;
+        row-gap: calc(2px * var(--sqt-k)) !important;
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-body > p:has(.sq-pc-price) .sq-pc-compare {
+        flex-shrink: 0;
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-chip {
+        padding-inline: calc(3px * var(--sqt-k));
     }
 
     [data-theme-variant='4'] .sq-home .sq-pc:not(.sq-pc-wide) .sq-pc-heart {
@@ -324,19 +368,6 @@
         padding: 24px 56px;
     }
 
-    /* The art is often white: grey idle dots and a green active pill stay visible on it. */
-    [data-theme-variant='4'] .sq-hero-home .sq-hero-dots .swiper-pagination-bullet {
-        background: #9a9a9a;
-        opacity: 1;
-    }
-
-    [data-theme-variant='4'] .sq-hero-home .sq-hero-dots .swiper-pagination-bullet-active {
-        background: #5a9b00;
-    }
-
-    [data-theme-variant='4'] .sq-hero-home [data-hero-progress] {
-        background: #5a9b00;
-    }
 
     /* Arabic: the copy keeps the art's free (physical left) side instead of covering the photo. */
     [dir='rtl'] [data-theme-variant='4'] .sq-hero-home .sq-hero-copy {
@@ -917,6 +948,51 @@
         color: #5a9b00;
     }
 
+    /* Text sizes of the Figma Trending card 1:82994 (desktop 463.8 wide; phone m 1:79164 = x 0.6815).
+       The 161-photo base scaled by --sqt-wr made the name / price 27px and the struck price 20px,
+       so an EGP price pushed the struck price out of the row (QA-SQH-003). */
+    [data-theme-variant='4'] .sq-home {
+        --sqh-wf: 1;
+    }
+
+    @media (max-width: 1023px) {
+        [data-theme-variant='4'] .sq-home {
+            --sqh-wf: 0.6815;
+        }
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-body {
+        --sq-pc-name: calc(20.55px * var(--sqh-wf));
+        --sq-pc-price: calc(21px * var(--sqh-wf));
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-weight {
+        font-size: calc(22px * var(--sqh-wf));
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-summary,
+    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-rating {
+        font-size: calc(17.61px * var(--sqh-wf));
+    }
+
+    /* Price, struck price and "% Off" step down from the Figma 23.5 / 12.9 / 17.6 so an EGP price, its struck
+       price and the chip share the one line of the (narrower, square-photo) card. */
+    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-compare {
+        font-size: calc(10.5px * var(--sqh-wf));
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-body > p:has(.sq-pc-price) {
+        column-gap: calc(4px * var(--sqh-wf)) !important;
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-body > p:has(.sq-pc-price) > span:last-child:not(.sq-pc-price, .sq-pc-compare) {
+        font-size: calc(14px * var(--sqh-wf)) !important;
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-delivery {
+        font-size: calc(11.74px * var(--sqh-wf));
+    }
+
     /* ---------- Shop by Category 1:83072 (m 1:79213): arch tiles 175.5 x 245 over the conic accent ---------- */
     [data-theme-variant='4'] .sq-home .sq-shop-arch .sq-shop-head {
         display: flex;
@@ -1072,6 +1148,7 @@
     [data-theme-variant='4'] .sq-home .sq-best-spotlight .sq-pc {
         --sqt-k: 1.8466;
     }
+
 
     [data-theme-variant='4'] .sq-home .sq-best-spotlight .sq-spot .swiper {
         padding-block: 0 !important;

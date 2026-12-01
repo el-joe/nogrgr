@@ -217,7 +217,8 @@ class SouqifyHomeDemoSeeder extends Seeder
     /**
      * The Fresh / Tech / Home demo heroes are variant art: only the store's own variant shows its
      * one (a Tech store never shows the purple Fresh slide and the other way round); switching
-     * back re-activates it.
+     * back re-activates it and makes it the first slide again (QA-SQH-001: a re-activated hero kept
+     * sort 1 and sat behind the Market / Elora demo slides).
      */
     private function variantHeroOnly(): void
     {
@@ -230,8 +231,16 @@ class SouqifyHomeDemoSeeder extends Seeder
         foreach ([2 => self::FRESH_HERO, 3 => self::TECH_HERO, 4 => self::HOME_HERO] as $variant => $file) {
             StoreBanner::query()
                 ->where('image_path', BannerImageStore::DIRECTORY.'/'.$file.'.webp')
-                ->update(['is_active' => (int) $theme->variant === $variant]);
+                ->update([
+                    'is_active' => (int) $theme->variant === $variant,
+                    'sort_order' => (int) $theme->variant === $variant ? 0 : 1,
+                ]);
         }
+
+        // The Market demo slide leads again on the variants without their own hero art.
+        StoreBanner::query()
+            ->where('image_path', BannerImageStore::DIRECTORY.'/'.self::HERO.'.webp')
+            ->update(['sort_order' => in_array((int) $theme->variant, [2, 3, 4], true) ? 1 : 0]);
     }
 
     /**

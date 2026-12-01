@@ -80,19 +80,6 @@
         position: relative;
     }
 
-    /* White art: grey idle dots and a purple active pill stay visible on it. */
-    [data-theme-variant='2'] .sq-hero-fresh .sq-hero-dots .swiper-pagination-bullet {
-        background: #9a9a9a;
-        opacity: 1;
-    }
-
-    [data-theme-variant='2'] .sq-hero-fresh .sq-hero-dots .swiper-pagination-bullet-active {
-        background: var(--sf-accent);
-    }
-
-    [data-theme-variant='2'] .sq-hero-fresh [data-hero-progress] {
-        background: var(--sf-accent);
-    }
 
     [data-theme-variant='2'] .sq-hero-fresh .sq-hero-copy {
         gap: 38px;
