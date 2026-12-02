@@ -130,6 +130,7 @@ class ProductPageService
             weightGrams: $view->weightGrams,
             badge: $badge !== null ? (string) $badge->name : null,
             badgeType: $badge?->type->value,
+            labels: $this->index->labels($view, $countryId, $priced['stock_left']),
         );
     }
 

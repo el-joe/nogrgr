@@ -44,6 +44,8 @@
                 <span class="mo-state mo-state-done"><x-ui::icon name="check" :size="22" /></span>
             </button>
         @endif
+        {{-- Platform label of the product (decision #175). --}}
+        @if ($card->inStock)<x-sf::product-label :label="$card->label()" />@endif
     </div>
     <div class="noir-wc-body">
         <div class="noir-wc-head">

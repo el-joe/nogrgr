@@ -20,7 +20,8 @@ use Illuminate\Support\Facades\Storage;
  * THE read path of the store catalog (decision #65): central product data is read from the
  * central DB by id (batched eager loads on the central connection) and merged in memory
  * with the store's override rows, per field: override when set, else central. Central
- * stock is always central (branches). Category / badge placement: store_products
+ * stock is always central (branches). Labels are the central ones minus `hidden_label_ids`
+ * (decision #175). Category / badge placement: store_products
  * `category_ids` / `badge_ids` when set, else the central ones. Every vendor page — and the
  * storefront / mobile API later — reads store products through this class; nothing is
  * copied into the tenant DB.
@@ -45,6 +46,7 @@ class StoreCatalogReader
             'centralProduct.gallery',
             'centralProduct.categories',
             'centralProduct.badges',
+            'centralProduct.labels' => static fn (Relation $query) => $query->where('product_labels.is_active', true),
             'centralProduct.variants' => static fn (Relation $query) => $query->where('status', RecordStatus::Active)->with('options'),
             'override',
             'variantOverrides',
@@ -161,6 +163,7 @@ class StoreCatalogReader
             media: $media,
             cardImageUrls: $cardImageUrls,
             thumbImageUrls: $thumbImageUrls,
+            labels: $central?->labels->values()->all() ?? [],
         );
     }
 

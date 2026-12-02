@@ -42,6 +42,9 @@
         @endif
         @if (! $card->inStock)
             <span class="sqp-strip sqp-strip-dark">{{ __st('catalog.card.out_of_stock') }}</span>
+        @elseif ($card->label())
+            {{-- Platform label of the product (decision #175) in the card's own strip slot. --}}
+            <span class="sqp-strip sqp-strip-yellow" data-product-label="{{ $card->label()['id'] }}" title="{{ $card->label()['text'] }}">@if ($card->label()['icon'])<x-ui::icon :name="$card->label()['icon']" :size="14" class="shrink-0" />@endif<span class="min-w-0 truncate" dir="auto">{{ $card->label()['text'] }}</span></span>
         @elseif ($low)
             <span class="sqp-strip sqp-strip-red"><span class="sqp-ico sqp-ico-cart-low" aria-hidden="true"></span>{{ __st('souqify.card.hurry', ['count' => $low]) }}</span>
         @elseif ($delivery)

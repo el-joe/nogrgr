@@ -42,6 +42,8 @@
             {{-- Favourite toggle (old Ecommet card heart): revealed on hover / focus, always shown once saved. --}}
             <button type="button" class="eco-card-fav" data-favorite data-favorite-url="{{ $favoriteUrl }}" data-product-id="{{ $card->id }}" aria-pressed="{{ $card->favorited ? 'true' : 'false' }}" aria-label="{{ __st('catalog.card.favorite', ['name' => $card->name]) }}"><x-ui::icon name="heart" :size="18" /></button>
         @endif
+        {{-- Platform label of the product (decision #175). --}}
+        @if ($card->inStock)<x-sf::product-label :label="$card->label()" />@endif
         @unless ($card->inStock)
             <span class="absolute inset-x-0 bottom-0 bg-eco-black/75 py-1 text-center text-xs text-white">{{ __st('catalog.card.out_of_stock') }}</span>
         @endunless

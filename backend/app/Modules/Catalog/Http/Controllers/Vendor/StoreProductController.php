@@ -140,6 +140,7 @@ class StoreProductController extends Controller
             'categoryOptions' => $this->catalog->categoryOptions(),
             'badgeOptions' => $this->catalog->badgeOptions(),
             'storeCategoryOptions' => $taxonomy->ownCategoryOptions(),
+            'labelRows' => $this->catalog->labelRows($view),
             'canManage' => (bool) $request->user('vendor')?->can('catalog.products.manage'),
             'tab' => in_array($request->query('tab'), ['pricing', 'content', 'stock', 'categories', 'snapshot'], true) ? (string) $request->query('tab') : 'pricing',
         ]);

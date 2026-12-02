@@ -17,6 +17,7 @@ final class StoreProductUpdateData extends BaseDTO
      * @param  list<int>|null  $categoryIds
      * @param  list<int>|null  $badgeIds
      * @param  list<int>|null  $storeCategoryIds  store-own categories (decision #74; null = keep)
+     * @param  list<int>|null  $shownLabelIds  platform labels the store keeps on the product (decision #175; null = keep)
      */
     public function __construct(
         public readonly array $pricing = [],
@@ -25,5 +26,6 @@ final class StoreProductUpdateData extends BaseDTO
         public readonly bool $isActive = true,
         public readonly bool $isFeatured = false,
         public readonly ?array $storeCategoryIds = null,
+        public readonly ?array $shownLabelIds = null,
     ) {}
 }

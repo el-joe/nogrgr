@@ -56,6 +56,8 @@
                 <span class="sq-side-off">-{{ $card->discount }}%</span>
             @endif
             @include('components.storefront.souqify.partials.card-cart', ['card' => $card, 'class' => $deal ? 'sq-side-cart sq-side-quick' : 'sq-side-cart'])
+            {{-- Platform label of the product (decision #175). --}}
+            @if ($card->inStock)<x-sf::product-label :label="$card->label()" />@endif
             @unless ($card->inStock)
                 <span class="absolute inset-x-0 bottom-0 bg-black/70 py-1 text-center text-xs text-white">{{ __st('catalog.card.out_of_stock') }}</span>
             @endunless
@@ -125,9 +127,13 @@
                 </button>
             @endif
             @include('components.storefront.souqify.partials.card-cart', ['card' => $card, 'class' => 'sq-pc-cart'])
+            {{-- Platform label of the product (decision #175): the card's own strip slot; the wide card has none, so a chip. --}}
+            @if ($wide && $card->inStock)<x-sf::product-label :label="$card->label()" />@endif
             @if (! $wide)
                 @if (! $card->inStock)
                     <span class="sq-pc-strip sq-pc-strip-dark">{{ __st('catalog.card.out_of_stock') }}</span>
+                @elseif ($card->label())
+                    <span class="sq-pc-strip sq-pc-strip-yellow" data-product-label="{{ $card->label()['id'] }}" title="{{ $card->label()['text'] }}">@if ($card->label()['icon'])<x-ui::icon :name="$card->label()['icon']" :size="14" class="shrink-0" />@endif<span class="min-w-0 truncate" dir="auto">{{ $card->label()['text'] }}</span></span>
                 @elseif ($low)
                     <span class="sq-pc-strip sq-pc-strip-red"><span class="sq-ico sq-ico-cart-x" aria-hidden="true"></span>{{ __st('souqify.card.hurry', ['count' => $low]) }}</span>
                 @elseif ($delivery)

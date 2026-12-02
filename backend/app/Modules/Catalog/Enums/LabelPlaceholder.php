@@ -6,7 +6,8 @@ use App\Shared\Enums\Concerns\HasEnumHelpers;
 
 /**
  * Placeholders a product label text may contain, e.g. "Delivered by {delivery_date}".
- * Resolved per shopper on the storefront; the admin preview uses sample values.
+ * Resolved per shopper on the storefront (LabelRenderer); the admin preview uses sample values.
+ * {free_shipping_min} is the order weight from which shipping is free in the shopper's country.
  */
 enum LabelPlaceholder: string
 {
@@ -29,7 +30,7 @@ enum LabelPlaceholder: string
         return match ($this) {
             self::DeliveryDate => now()->addDays(3)->locale(app()->getLocale())->translatedFormat('D j M'),
             self::Stock => '4',
-            self::FreeShippingMin => '$50.00',
+            self::FreeShippingMin => '1.5kg',
         };
     }
 

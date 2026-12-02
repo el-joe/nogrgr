@@ -4,6 +4,7 @@ namespace App\Modules\Catalog\Services;
 
 use App\Modules\Catalog\DTOs\ProductLabelData;
 use App\Modules\Catalog\Enums\LabelPlaceholder;
+use App\Modules\Catalog\Events\LabelsChanged;
 use App\Modules\Catalog\Models\ProductLabel;
 use App\Modules\Catalog\Repositories\Contracts\ProductLabelRepositoryContract;
 use App\Modules\Catalog\Support\CatalogLocales;
@@ -32,28 +33,38 @@ class ProductLabelService extends BaseService
 
     public function create(ProductLabelData $data): ProductLabel
     {
-        return $this->labels->create([
+        $label = $this->labels->create([
             ...$this->columns($data),
             'sort_order' => $data->sortOrder ?? $this->labels->nextSortOrder(),
         ]);
+        $this->dispatchAfterCommit(new LabelsChanged);
+
+        return $label;
     }
 
     public function update(ProductLabel $label, ProductLabelData $data): ProductLabel
     {
-        return $this->labels->update($label, [
+        $label = $this->labels->update($label, [
             ...$this->columns($data),
             'sort_order' => $data->sortOrder ?? $label->sort_order,
         ]);
+        $this->dispatchAfterCommit(new LabelsChanged);
+
+        return $label;
     }
 
     public function setActive(ProductLabel $label, bool $active): ProductLabel
     {
-        return $this->labels->update($label, ['is_active' => $active]);
+        $label = $this->labels->update($label, ['is_active' => $active]);
+        $this->dispatchAfterCommit(new LabelsChanged);
+
+        return $label;
     }
 
     public function delete(ProductLabel $label): void
     {
         $this->labels->delete($label);
+        $this->dispatchAfterCommit(new LabelsChanged);
     }
 
     /**
@@ -71,6 +82,7 @@ class ProductLabelService extends BaseService
         }
 
         $this->transaction(fn () => $this->labels->saveOrder($ids), (new ProductLabel)->getConnectionName());
+        $this->dispatchAfterCommit(new LabelsChanged);
     }
 
     /**

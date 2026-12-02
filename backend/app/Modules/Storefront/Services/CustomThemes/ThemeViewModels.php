@@ -271,6 +271,7 @@ class ThemeViewModels
             'category' => $page->category !== null ? $this->category($page->category) : null,
             'best_selling' => $page->bestSelling,
             'badge' => $page->badge,
+            'labels' => array_map(static fn (array $label): array => ['icon' => $label['icon'], 'text' => $label['text']], $page->labels),
             'sold_count' => $page->soldCount,
             'delivery' => $page->delivery === null ? null : [
                 'label' => (string) $page->delivery['label'],
@@ -418,6 +419,7 @@ class ThemeViewModels
             'sold_count' => $card->soldCount,
             'low_stock' => $card->lowStock(),
             'badge' => $card->badge,
+            'labels' => array_map(static fn (array $label): array => ['icon' => $label['icon'], 'text' => $label['text']], $card->labels),
         ];
     }
 

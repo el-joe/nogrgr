@@ -74,6 +74,7 @@ class ProductCards
             summary: $entry->summary,
             badgeType: $record?->type->value,
             categoryIds: $entry->categoryIds,
+            labels: $entry->labels,
         );
     }
 

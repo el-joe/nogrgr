@@ -118,6 +118,8 @@
                                 @endforelse
                             </div>
                         </div>
+                        {{-- Platform label of the product on the gallery (decision #175). --}}
+                        <x-sf::product-label :label="$page->labels[0] ?? null" place="gallery" :class="$weight ? 'sf-plabel-raised' : ''" />
                         @if ($gallery !== [])
                             <button type="button" class="sqd-round sqd-zoom" data-gallery-zoom aria-label="{{ __st('souqify_pages.product.zoom') }}"><x-ui::icon name="search" :size="18" /></button>
                         @endif

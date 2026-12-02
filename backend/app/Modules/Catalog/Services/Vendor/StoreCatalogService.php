@@ -4,17 +4,20 @@ namespace App\Modules\Catalog\Services\Vendor;
 
 use App\Modules\Catalog\DTOs\Vendor\MarketSelectionData;
 use App\Modules\Catalog\DTOs\Vendor\StoreProductUpdateData;
+use App\Modules\Catalog\DTOs\Vendor\StoreProductView;
 use App\Modules\Catalog\Enums\StoreProductChange;
 use App\Modules\Catalog\Enums\StoreProductSource;
 use App\Modules\Catalog\Events\Store\StoreProductsChanged;
 use App\Modules\Catalog\Exceptions\StoreCatalogException;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductBadge;
+use App\Modules\Catalog\Models\ProductLabel;
 use App\Modules\Catalog\Models\StoreProduct;
 use App\Modules\Catalog\Models\StoreProductMarket;
 use App\Modules\Catalog\Repositories\Contracts\ProductBadgeRepositoryContract;
 use App\Modules\Catalog\Repositories\Contracts\StoreProductRepositoryContract;
 use App\Modules\Catalog\Services\CategoryService;
+use App\Modules\Catalog\Services\ProductLabelService;
 use App\Modules\Localization\Models\Country;
 use App\Modules\Platform\Models\Tenant;
 use App\Shared\Services\BaseService;
@@ -37,6 +40,7 @@ class StoreCatalogService extends BaseService
         private readonly StoreProductPricingService $pricing,
         private readonly CategoryService $categories,
         private readonly ProductBadgeRepositoryContract $badges,
+        private readonly ProductLabelService $labels,
     ) {}
 
     public static function tenantId(): int
@@ -243,6 +247,7 @@ class StoreCatalogService extends BaseService
                 'category_ids' => $data->categoryIds === null ? null : $this->validCategoryIds($data->categoryIds),
                 'badge_ids' => $data->badgeIds === null ? null : $this->validBadgeIds($data->badgeIds),
                 ...($data->storeCategoryIds !== null ? ['store_category_ids' => $data->storeCategoryIds] : []),
+                ...($data->shownLabelIds !== null ? ['hidden_label_ids' => $this->hiddenLabelIds($product, $data->shownLabelIds)] : []),
             ])->save();
             $this->pricing->saveRows($product, $data->pricing);
         }, $product->getConnectionName());
@@ -250,6 +255,41 @@ class StoreCatalogService extends BaseService
         $this->dispatchAfterCommit(new StoreProductsChanged(self::tenantId(), StoreProductChange::Updated, [$product->id]));
 
         return $product->refresh();
+    }
+
+    /**
+     * Labels of a store product for the vendor edit page (decision #175): the platform's active
+     * labels of the central product (preview text with sample placeholder values) and whether
+     * the store shows each one. Labels are never created or edited by a store.
+     *
+     * @return list<array{id: int, icon: string|null, text: string, shown: bool}>
+     */
+    public function labelRows(StoreProductView $view): array
+    {
+        $hidden = array_flip($view->hiddenLabelIds());
+        $labels = $this->labels;
+
+        return array_map(static fn (ProductLabel $label): array => [
+            'id' => $label->id,
+            'icon' => $label->icon,
+            'text' => $labels->render($label),
+            'shown' => ! isset($hidden[$label->id]),
+        ], $view->labels);
+    }
+
+    /**
+     * The override row of the labels: the product's platform labels the store unticked
+     * (null = none hidden, the product follows the platform).
+     *
+     * @param  list<int>  $shown
+     * @return list<int>|null
+     */
+    private function hiddenLabelIds(StoreProduct $product, array $shown): ?array
+    {
+        $central = $product->isOwn() ? [] : array_map('intval', $product->centralProduct?->labels()->where('product_labels.is_active', true)->pluck('product_labels.id')->all() ?? []);
+        $hidden = array_values(array_diff($central, $shown));
+
+        return $hidden === [] ? null : $hidden;
     }
 
     /**

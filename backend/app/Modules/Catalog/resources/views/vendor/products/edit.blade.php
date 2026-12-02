@@ -9,7 +9,7 @@
     approved request writes the store override. Content & translations (012b): the texts per
     store language + "Translate with AI" (Ai module partials, preview then save into the
     store override in the chosen languages only).
-    Data: $product, $view (StoreProductView), $rows, $summary, $categoryOptions, $badgeOptions, $storeCategoryOptions, $canManage, $tab.
+    Data: $product, $view (StoreProductView), $rows, $summary, $categoryOptions, $badgeOptions, $storeCategoryOptions, $labelRows, $canManage, $tab.
 --}}
 @php
     $central = $view->central;
@@ -177,6 +177,27 @@
                     <x-ui::select name="badge_ids" multiple :label="__('catalog::vendor.edit.your_badges')" :options="$badgeOptions" :selected="$view->badgeIds" :disabled="! $canManage" :placeholder="__('catalog::vendor.edit.pick_badges')" />
                     <p class="text-xs text-ink-muted">{{ __('catalog::vendor.edit.placement_hint') }}</p>
                 </section>
+                {{-- Platform labels of the product (decision #175): the store may hide one here, never edit it. --}}
+                @if (($labelRows ?? []) !== [])
+                    <section class="mt-4 grid gap-4 rounded-[12px] bg-surface p-4 sm:p-6" data-product-labels>
+                        <input type="hidden" name="label_visibility" value="1">
+                        <div class="grid gap-1">
+                            <h2 class="text-lg font-medium text-ink">{{ __('catalog::vendor.edit.labels_title') }}</h2>
+                            <p class="text-xs text-ink-muted">{{ __('catalog::vendor.edit.labels_hint') }}</p>
+                        </div>
+                        <ul class="grid gap-3">
+                            @foreach ($labelRows as $row)
+                                <li class="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-line px-3 py-2.5">
+                                    <span class="inline-flex min-w-0 items-center gap-2 text-sm text-ink">
+                                        @if ($row['icon'])<x-ui::icon :name="$row['icon']" :size="16" class="shrink-0 text-ink-secondary" />@endif
+                                        <span class="truncate" dir="auto">{{ $row['text'] }}</span>
+                                    </span>
+                                    <x-ui::checkbox name="shown_label_ids[]" :value="$row['id']" :checked="$row['shown']" :disabled="! $canManage" :label="__('catalog::vendor.edit.label_show')" />
+                                </li>
+                            @endforeach
+                        </ul>
+                    </section>
+                @endif
             </x-ui::tab-panel>
 
             {{-- 012b Content & translations (+ Translate with AI) --}}

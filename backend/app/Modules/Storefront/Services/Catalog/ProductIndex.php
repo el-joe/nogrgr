@@ -10,6 +10,7 @@ use App\Modules\Catalog\Models\ProductBadgeAssignment;
 use App\Modules\Catalog\Models\StoreProduct;
 use App\Modules\Catalog\Models\StoreProductVariant;
 use App\Modules\Catalog\Repositories\Contracts\ProductBadgeRepositoryContract;
+use App\Modules\Catalog\Services\LabelRenderer;
 use App\Modules\Catalog\Services\Vendor\StoreCatalogReader;
 use App\Modules\Catalog\Services\Vendor\StoreProductPricingService;
 use App\Modules\Commerce\DTOs\Promotions\FlashDiscount;
@@ -62,6 +63,8 @@ class ProductIndex
         private readonly StoreCountries $countries,
         private readonly StorefrontContext $context,
         private readonly ProductBadgeRepositoryContract $badges,
+        private readonly LabelRenderer $labelRenderer,
+        private readonly LabelValues $labelValues,
     ) {}
 
     /**
@@ -218,6 +221,7 @@ class ProductIndex
                     weightGrams: $view->weightGrams > 0 ? $view->weightGrams : null,
                     summary: self::shortSummary($view->summary),
                     badgePositions: $badgePositions ?? [],
+                    labels: $this->labels($view, $countryId, $priced['stock_left']),
                 );
             }
         });
@@ -227,6 +231,20 @@ class ProductIndex
             ->all();
 
         return ['entries' => $entries, 'attributes' => $attributes];
+    }
+
+    /**
+     * Labels of a product as shown in the country (decision #175): the platform's labels the store
+     * did not hide, placeholders resolved. The labels came with the batched central read
+     * (StoreCatalogReader::relations()); nothing is queried here.
+     *
+     * @return list<array{id: int, icon: string|null, text: string}>
+     */
+    public function labels(StoreProductView $view, int $countryId, ?int $stockLeft): array
+    {
+        $labels = $view->visibleLabels();
+
+        return $labels === [] ? [] : $this->labelRenderer->render($labels, $countryId, $this->labelValues->forProduct($countryId, $stockLeft));
     }
 
     /**
@@ -444,7 +462,7 @@ class ProductIndex
     {
         $tenant = tenancy()->initialized ? (string) tenant()?->getTenantKey() : 'central';
 
-        return 'sf:index:v4:'.self::version($tenant).':'.$tenant.':'.($this->context->countryId() ?? 0).':'.($this->context->visibilityCountryId() ?? 0).':'.app()->getLocale();
+        return 'sf:index:v5:'.self::version($tenant).':'.$tenant.':'.($this->context->countryId() ?? 0).':'.($this->context->visibilityCountryId() ?? 0).':'.app()->getLocale();
     }
 
     /**

@@ -82,6 +82,8 @@
                                 @endforelse
                             </div>
                         </div>
+                        {{-- Platform label of the product on the gallery (decision #175). --}}
+                        <x-sf::product-label :label="$page->labels[0] ?? null" place="gallery" />
                         @if (count($gallery) > 1)
                             <button type="button" class="absolute start-4 top-1/2 z-10 hidden size-[30px] -translate-y-1/2 place-items-center rounded-full bg-white text-eco-black shadow lg:grid" data-motion-prev aria-label="{{ __st('catalog.rail.previous') }}"><x-ui::icon name="chevron-left" :size="18" class="rtl:-scale-x-100" /></button>
                             <button type="button" class="absolute end-4 top-1/2 z-10 hidden size-[30px] -translate-y-1/2 place-items-center rounded-full bg-white text-eco-black shadow lg:grid" data-motion-next aria-label="{{ __st('catalog.rail.next') }}"><x-ui::icon name="chevron-right" :size="18" class="rtl:-scale-x-100" /></button>

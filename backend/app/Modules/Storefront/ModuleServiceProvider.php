@@ -3,6 +3,7 @@
 namespace App\Modules\Storefront;
 
 use App\Modules\Catalog\Events\BadgesChanged;
+use App\Modules\Catalog\Events\LabelsChanged;
 use App\Modules\Catalog\Events\ProductUpdated;
 use App\Modules\Catalog\Events\Store\StoreProductsChanged;
 use App\Modules\Commerce\Events\PromotionsChanged;
@@ -40,6 +41,7 @@ use App\Modules\Storefront\Services\Appearance\StorefrontAppearance;
 use App\Modules\Storefront\Services\Catalog\BadgeSections;
 use App\Modules\Storefront\Services\Catalog\BadgeShelves;
 use App\Modules\Storefront\Services\Catalog\CategoryCatalog;
+use App\Modules\Storefront\Services\Catalog\LabelValues;
 use App\Modules\Storefront\Services\Catalog\ProductCards;
 use App\Modules\Storefront\Services\Catalog\ProductIndex;
 use App\Modules\Storefront\Services\Catalog\ProductListing;
@@ -85,6 +87,7 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
         $this->app->scoped(CategoryCatalog::class);
         $this->app->scoped(BadgeShelves::class);
         $this->app->scoped(BadgeSections::class);
+        $this->app->scoped(LabelValues::class);
         $this->app->scoped(ProductListing::class);
         $this->app->scoped(ProductCards::class);
 
@@ -128,7 +131,7 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
         // System CMS pages for every new store (sf-data).
         Event::listen(TenantProvisioned::class, EnsureStorePages::class);
         Event::listen(PromotionsChanged::class, ForgetProductIndex::class);
-        Event::listen([BadgesChanged::class, StoreProductsChanged::class, ProductUpdated::class], ForgetProductIndexOnCatalogChange::class);
+        Event::listen([BadgesChanged::class, LabelsChanged::class, StoreProductsChanged::class, ProductUpdated::class], ForgetProductIndexOnCatalogChange::class);
 
         // Not-launched / suspended store gate for `storefront.*` routes (sf-checkout).
         $this->app['router']->pushMiddlewareToGroup('web', EnsureStoreAvailable::class);

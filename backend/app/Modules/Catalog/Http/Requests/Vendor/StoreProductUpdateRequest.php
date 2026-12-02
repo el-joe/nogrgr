@@ -51,6 +51,9 @@ class StoreProductUpdateRequest extends FormRequest
             'store_category_ids.*' => ['integer', 'min:1', Rule::exists(StoreCategory::class, 'id')],
             'badge_ids' => ['nullable', 'array', 'max:50'],
             'badge_ids.*' => ['integer', 'min:1'],
+            'label_visibility' => ['sometimes', 'boolean'],
+            'shown_label_ids' => ['nullable', 'array', 'max:50'],
+            'shown_label_ids.*' => ['integer', 'min:1'],
             'is_active' => ['sometimes', 'boolean'],
             'is_featured' => ['sometimes', 'boolean'],
         ];
@@ -89,6 +92,8 @@ class StoreProductUpdateRequest extends FormRequest
             storeCategoryIds: $placement ? array_values(array_unique(array_map('intval', (array) $this->validated('store_category_ids', [])))) : null,
             isActive: $this->boolean('is_active'),
             isFeatured: $this->boolean('is_featured'),
+            // The labels block was on the form: unchecked labels are hidden on this store product.
+            shownLabelIds: $this->boolean('label_visibility') ? array_values(array_unique(array_map('intval', (array) $this->validated('shown_label_ids', [])))) : null,
         );
     }
 }

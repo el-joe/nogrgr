@@ -66,6 +66,8 @@ final readonly class ProductPageData
         /** The product's badge in the shopping country (name + BadgeType value), as on its card (decision #173). */
         public ?string $badge = null,
         public ?string $badgeType = null,
+        /** @var list<array{id: int, icon: string|null, text: string}> the product's labels, live stock in {stock} (decision #175) */
+        public array $labels = [],
     ) {}
 
     /**

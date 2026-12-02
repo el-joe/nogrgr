@@ -16,6 +16,7 @@ final readonly class ProductCardData
     /**
      * @param  array{key?: string, percentage: float, starts_at: string, ends_at: string}|null  $flash
      * @param  list<int>  $categoryIds  the product's categories (Souqify Kids flash card label line)
+     * @param  list<array{id: int, icon: string|null, text: string}>  $labels  the product's labels (icon + resolved text), in label order (decision #175)
      */
     public function __construct(
         public int $id,
@@ -43,7 +44,18 @@ final readonly class ProductCardData
         public ?string $summary = null,
         public ?string $badgeType = null,
         public array $categoryIds = [],
+        public array $labels = [],
     ) {}
+
+    /**
+     * The label a card draws: the first one in the platform's label order (null = none).
+     *
+     * @return array{id: int, icon: string|null, text: string}|null
+     */
+    public function label(): ?array
+    {
+        return $this->labels[0] ?? null;
+    }
 
     /**
      * "Only N left" hint for low stock (Elora cards); null when stock is unlimited or plenty.

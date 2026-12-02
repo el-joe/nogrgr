@@ -3,6 +3,7 @@
 namespace App\Modules\Catalog\DTOs\Vendor;
 
 use App\Modules\Catalog\Models\Product;
+use App\Modules\Catalog\Models\ProductLabel;
 use App\Modules\Catalog\Models\ProductOverride;
 use App\Modules\Catalog\Models\StoreProduct;
 use App\Shared\Money\Money;
@@ -21,6 +22,7 @@ final readonly class StoreProductView
      * @param  list<array{type: string, url: string, poster: string|null}>  $media  whole gallery in order: images + videos (#114)
      * @param  list<string>  $cardImageUrls  same order as $imageUrls, the 600 px `card` copies (product cards / rails)
      * @param  list<string>  $thumbImageUrls  same order as $imageUrls, the 240 px `thumb` copies (panel lists)
+     * @param  list<ProductLabel>  $labels  the platform's active labels of the central product, in label order (decision #175)
      */
     public function __construct(
         public StoreProduct $product,
@@ -41,7 +43,30 @@ final readonly class StoreProductView
         public array $media = [],
         public array $cardImageUrls = [],
         public array $thumbImageUrls = [],
+        public array $labels = [],
     ) {}
+
+    /**
+     * Central label ids the store hides on this product.
+     *
+     * @return list<int>
+     */
+    public function hiddenLabelIds(): array
+    {
+        return array_values(array_map('intval', $this->product->hidden_label_ids ?? []));
+    }
+
+    /**
+     * Labels the store shows: the platform's, minus the ones the store hid (override row, nothing copied).
+     *
+     * @return list<ProductLabel>
+     */
+    public function visibleLabels(): array
+    {
+        $hidden = array_flip($this->hiddenLabelIds());
+
+        return array_values(array_filter($this->labels, static fn (ProductLabel $label): bool => ! isset($hidden[$label->id])));
+    }
 
     /**
      * Gallery videos only.

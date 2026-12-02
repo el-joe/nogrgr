@@ -60,6 +60,8 @@
                 <span class="mo-state mo-state-done"><x-ui::icon name="check" :size="22" /></span>
             </button>
         @endif
+        {{-- Platform label of the product (decision #175). --}}
+        @if ($card->inStock)<x-sf::product-label :label="$card->label()" />@endif
         @unless ($card->inStock)
             <span class="absolute inset-x-0 bottom-0 bg-black/70 py-1 text-center text-xs text-white">{{ __st('catalog.card.out_of_stock') }}</span>
         @endunless

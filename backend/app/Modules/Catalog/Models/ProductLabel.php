@@ -14,7 +14,8 @@ use Stancl\Tenancy\Database\Concerns\CentralConnection;
 
 /**
  * Product label: icon + translatable text that may contain placeholders such as
- * "Delivered by {delivery_date}" (resolved by Catalog\Services\LabelRenderer).
+ * "Delivered by {delivery_date}" (resolved by Catalog\Services\LabelRenderer). Central only:
+ * a store may hide a label on one of its products (store_products.hidden_label_ids), never edit it.
  *
  * @property int $id
  * @property string $text

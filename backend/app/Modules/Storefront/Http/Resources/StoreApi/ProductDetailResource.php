@@ -56,6 +56,8 @@ class ProductDetailResource extends JsonResource
             'best_selling' => $page->bestSelling,
             'badge' => $page->badge,
             'badge_type' => $page->badgeType,
+            // Platform labels the store shows on the product: icon name + text with its placeholders resolved.
+            'labels' => $page->labels,
             'favorited' => $this->favorited,
             'attributes' => $page->attributes,
             'variants' => array_map(static fn (array $variant): array => [
