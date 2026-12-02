@@ -12,7 +12,7 @@
 @endphp
 <div class="grid gap-6" data-cart-body data-items-count="{{ $cart['items_count'] }}">
     @if ($count === 0)
-        @if ($cart['free_shipping'] !== null)
+        @if (($cart['free_shipping']['threshold_grams'] ?? null) === 0)
             <p class="flex items-center gap-2 rounded bg-[#ffebeb] px-2 py-2 text-sm tracking-[0.5px] text-eco-black"><x-ui::icon name="truck" :size="20" />{{ __st('cart.free_shipping_banner') }}</p>
         @endif
         <div class="grid justify-items-center gap-8 py-6 text-center lg:py-4">

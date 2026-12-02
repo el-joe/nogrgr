@@ -234,7 +234,7 @@
 
                 {{-- Shipping & delivery --}}
                 <div class="mt-2 grid gap-3 border-eco-stroke max-lg:-mx-4 max-lg:border-y-8 max-lg:border-[#f6f6f6] max-lg:px-4 max-lg:py-4">
-                    @if ($page->freeShippingGrams !== null)
+                    @if ($page->freeShippingGrams === 0)
                         <button type="button" class="inline-flex w-fit items-center gap-2 text-base text-eco-green" data-sheet-open="sf-free-shipping">
                             <x-ui::icon name="truck-tick" :size="24" />{{ __st('shell.topbar.free_shipping') }}<x-ui::icon name="chevron-right" :size="18" class="rtl:-scale-x-100" />
                         </button>

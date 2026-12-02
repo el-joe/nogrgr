@@ -64,7 +64,8 @@ class CartResource extends JsonResource
             ],
             'delivery' => $summary->delivery?->toArray(),
             // Past a free band into a paid or uncovered weight there is nothing to promise: no meter.
-            'free_shipping' => $threshold === null || ($weight >= $threshold && ! $shipping->isFree()) ? null : [
+            // Nothing to ship (own / digital lines only): no "add more weight" progress.
+            'free_shipping' => $threshold === null || ($weight === 0 && $summary->lines !== []) || ($weight >= $threshold && ! $shipping->isFree()) ? null : [
                 'threshold_grams' => $threshold,
                 'weight_grams' => $weight,
                 'remaining_grams' => max(0, $threshold - $weight),

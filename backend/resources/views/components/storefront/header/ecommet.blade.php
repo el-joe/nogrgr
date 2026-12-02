@@ -9,7 +9,7 @@
 @php
     $menu = app(\App\Modules\Storefront\Services\Catalog\CategoryCatalog::class)->menu();
     $freeShipping = ($countryId = app(\App\Modules\Storefront\Services\StorefrontContext::class)->countryId()) !== null
-        && app(\App\Modules\Shipping\Services\ShippingQuoteService::class)->freeShippingThreshold($countryId) !== null;
+        && app(\App\Modules\Shipping\Services\ShippingQuoteService::class)->freeShippingThreshold($countryId) === 0;
     $current = Route::currentRouteName();
     $links = [
         ['route' => 'storefront.best-sellers', 'label' => 'shell.nav.best_sellers', 'icon' => 'thumbs-up'],
