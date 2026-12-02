@@ -16,7 +16,8 @@
         'support' => ['route' => 'storefront.support.index', 'icon' => 'lifebuoy', 'label' => 'support.tickets.nav'],
         'addresses' => ['route' => 'storefront.account.addresses', 'icon' => 'map', 'label' => 'identity::account.nav.addresses'],
         'profile' => ['route' => 'storefront.account.profile', 'icon' => 'users', 'label' => 'identity::account.nav.profile'],
-        'notifications' => ['route' => 'storefront.account.notifications', 'icon' => 'bell', 'label' => 'identity::account.nav.notifications'],
+        'inbox' => ['route' => 'storefront.account.inbox', 'icon' => 'bell', 'label' => 'account.nav.inbox'],
+        'notifications' => ['route' => 'storefront.account.notifications', 'icon' => 'settings', 'label' => 'identity::account.nav.notifications'],
     ])->filter(fn ($link) => Route::has($link['route']));
     $home = Route::has('storefront.home') ? route('storefront.home') : null;
     $accountHome = Route::has('storefront.account.profile') ? route('storefront.account.profile') : null;

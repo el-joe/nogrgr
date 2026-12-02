@@ -5,6 +5,8 @@ return [
     'hello' => 'Hello',
     'sign_in_register' => 'Sign in / Register',
     'login_register' => 'Login / Register',
+    'notifications' => 'Notifications',
+    'notifications_unread' => 'Notifications, :count unread',
     'account' => 'Account',
     'cart' => 'Cart',
     'favorite' => 'Favorite',

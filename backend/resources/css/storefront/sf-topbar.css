@@ -56,4 +56,142 @@
         font-size: 16px;
         line-height: 20px;
     }
+
+    /* Action group at the end of a theme bar. */
+    .sf-hacts {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .sf-hbtn {
+        position: relative;
+        display: grid;
+        flex: none;
+        width: var(--sf-hbtn-size, 40px);
+        height: var(--sf-hbtn-size, 40px);
+        place-items: center;
+        border-radius: 999px;
+        background: var(--sf-hbtn-bg, transparent);
+        color: var(--sf-hbtn-fg, currentColor);
+    }
+
+    /* White discs with the accent icon (Elora v1, Bloom; Souqify v1, Fresh, Tech). */
+    .sf-hacts-disc {
+        --sf-hbtn-bg: #fdfdfd;
+        --sf-hbtn-fg: var(--sf-accent);
+    }
+
+    /* Accent-tinted circles (Souqify Home v4, Style v6). */
+    .sf-hacts-tint {
+        --sf-hbtn-bg: color-mix(in srgb, var(--sf-accent) 12%, transparent);
+        --sf-hbtn-fg: var(--sf-accent);
+    }
+
+    /* Bare 24 accent icons (Elora Coral v4, Velvet v6; Souqify Kids v5). */
+    .sf-hacts-bare {
+        --sf-hbtn-size: 28px;
+        --sf-hbtn-fg: var(--sf-accent);
+        gap: 12px;
+    }
+
+    .sf-hacts-bare .sf-hbtn .ui-icon,
+    .sf-hbtn-plain .ui-icon {
+        width: 24px;
+        height: 24px;
+    }
+
+    /* Bare 24 ink icons in the compact bars (Ecommet, Elora / Souqify inner pages). */
+    .sf-hbtn-plain {
+        --sf-hbtn-size: 32px;
+        --sf-hbtn-fg: var(--sf-ink, #121212);
+    }
+
+    body[data-theme-family='souqify'] .sf-hacts-disc {
+        --sf-hbtn-size: 38px;
+    }
+
+    body[data-theme-family='souqify'] .sq-mobile-head-home .sf-hacts-tint {
+        --sf-hbtn-size: 40px;
+    }
+
+    /* Bars whose start is (menu +) store name: the name gives way to the actions (ellipsis). */
+    .noir-mhead-row > :first-child {
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+    /* Ecommet: the store name may take at most a third of the bar, so the search field keeps its room. */
+    .eco-mbar > a:first-child {
+        max-width: 34%;
+    }
+
+    .noir-mhead-row > :first-child > a[aria-label]:not([data-sheet-open]),
+    .eco-mbar > a:first-child,
+    .brz-mhead-row > a:first-child,
+    .sq-mobile-head > div:first-child > a[aria-label]:not([data-sheet-open]) {
+        flex-shrink: 1 !important; /* beats the logo's shrink-0 utility */
+        min-width: 0;
+        overflow: hidden;
+    }
+
+    .noir-mhead-row > :first-child > a[aria-label]:not([data-sheet-open]) > span,
+    .eco-mbar > a:first-child > span,
+    .brz-mhead-row > a:first-child > span,
+    .sq-mobile-head > div:first-child > a[aria-label]:not([data-sheet-open]) > span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        unicode-bidi: plaintext;
+    }
+
+    .sq-kids-acts {
+        gap: 14px;
+    }
+
+    /* Bell + unread count pill (16 high, 10 Medium white on the family danger colour). */
+    .sf-bell {
+        position: relative;
+    }
+
+    .sf-bell-count {
+        position: absolute;
+        top: -2px;
+        inset-inline-end: -2px;
+        min-width: 16px;
+        height: 16px;
+        padding-inline: 4px;
+        border-radius: 8px;
+        background: var(--sf-danger, #de1709);
+        color: #fff;
+        font-size: 10px;
+        font-weight: 500;
+        line-height: 16px;
+        text-align: center;
+        animation: sf-bell-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
+    .sf-bell-count[hidden] {
+        display: none;
+    }
+
+    .sf-hacts-bare .sf-bell-count,
+    .sf-hbtn-plain .sf-bell-count {
+        top: -4px;
+        inset-inline-end: -4px;
+    }
+
+    @keyframes sf-bell-pop {
+        from {
+            opacity: 0;
+            transform: scale(0.4);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .sf-bell-count {
+            animation: none;
+        }
+    }
 }

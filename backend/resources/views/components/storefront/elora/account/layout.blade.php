@@ -19,6 +19,7 @@
         'addresses' => ['route' => 'storefront.account.addresses', 'label' => 'elora_pages.account.addresses'],
         'returns' => ['route' => 'storefront.returns.index', 'label' => 'elora_pages.account.returns'],
         'wishlist' => ['route' => 'storefront.favorites', 'label' => 'elora_pages.account.wishlist'],
+        'inbox' => ['route' => 'storefront.account.inbox', 'label' => 'account.nav.inbox'],
         'notifications' => ['route' => 'storefront.account.notifications', 'label' => 'elora_pages.account.notifications'],
         'support' => ['route' => 'storefront.support.index', 'label' => 'elora_pages.account.help'],
     ])->filter(fn (array $link): bool => $has($link['route']));
@@ -28,6 +29,7 @@
         'returns' => ['route' => 'storefront.returns.index', 'label' => 'account.nav.returns'],
         'addresses' => ['route' => 'storefront.account.addresses', 'label' => 'identity::account.nav.addresses'],
         'wishlist' => ['route' => 'storefront.favorites', 'label' => 'account.nav.wishlist'],
+        'inbox' => ['route' => 'storefront.account.inbox', 'label' => 'account.nav.inbox'],
         'notifications' => ['route' => 'storefront.account.notifications', 'label' => 'identity::account.nav.notifications'],
         'support' => ['route' => 'storefront.support.index', 'label' => 'support.tickets.nav'],
     ])->filter(fn (array $link): bool => $has($link['route']));
@@ -62,6 +64,7 @@
                     @endif
                     <p class="eac-mhead-title" aria-hidden="true">{{ $title }}</p>
                     @if ($actions !== null && trim((string) $actions) !== '')<div class="eac-mhead-actions">{{ $actions }}</div>@endif
+                    <x-sf::top-actions />
                     <x-sf::search-button class="eac-mhead-search" />
                 </div>
             @endif

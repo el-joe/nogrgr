@@ -1,6 +1,6 @@
 {{--
-    Mobile app bar of the account / auth frames (Elora, Souqify): back · title · language · cart ·
-    search. The end group is the action area: page actions first, search always last (shell spec, section 3).
+    Mobile app bar of the account / auth frames (Elora, Souqify): back · title · language · bell · cart ·
+    search. The end group is the action area: page actions first, search always last (shell spec, sections 3 and 4).
 --}}
 @props(['title', 'back' => null])
 <div class="flex h-14 items-center gap-3 border-b border-sf-border bg-white px-4">
@@ -8,7 +8,10 @@
         <a href="{{ $back }}" class="grid size-8 place-items-center text-sf-ink" aria-label="{{ __st('shell.back') }}"><x-ui::icon name="chevron-left" :size="22" class="rtl:-scale-x-100" /></a>
     @endif
     <p class="min-w-0 flex-1 truncate text-lg font-semibold text-sf-ink">{{ $title }}</p>
-    <x-sf::lang-switch compact />
-    <x-sf::header.cart compact />
-    <x-sf::search-button />
+    <div class="flex shrink-0 items-center gap-2">
+        <x-sf::top-language />
+        <x-sf::bell />
+        <x-sf::header.cart compact class="mx-1" />
+        <x-sf::search-button />
+    </div>
 </div>

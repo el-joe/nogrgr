@@ -57,6 +57,13 @@ export function bootStorefront(callback) {
             initLazyAccount();
         }
 
+        /* Customer notifications page: infinite list + "Mark all read" in place. */
+        const inbox = document.querySelector('[data-sf-inbox]');
+
+        if (inbox) {
+            import('./inbox.js').then(({ initInbox }) => initInbox(inbox));
+        }
+
         /* Store tracking pixels (VEN-083): only when the store has some on; consent first. */
         if (document.getElementById('sf-tracking')) {
             import('./tracking.js').then(({ initTracking }) => initTracking());

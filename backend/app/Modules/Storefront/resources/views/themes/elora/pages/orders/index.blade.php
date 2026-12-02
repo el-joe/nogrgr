@@ -16,6 +16,7 @@
     <x-slot:mobileHead>
         <div class="eac-mhead-row">
             <p class="eac-mhead-title eac-mhead-title-lg" aria-hidden="true">{{ __st('orders.title') }}</p>
+            <x-sf::top-actions />
             <x-sf::search-button />
         </div>
     </x-slot:mobileHead>

@@ -8,9 +8,10 @@
     Phone home (m 1:77852 …): accent gradient header — categories menu, logo, round cart,
     white search pill. Fresh (v2, m 1:78208): logo at the start, menu at the end (the cart is in
     the tab bar), the pill overlapping the hero below. Style (v6, m 1:79693): the same on white —
-    accent logo, the Figma accent menu lines, the bordered pill overlapping the hero. Kids (v5, m 1:79267): account block (x-sf::account-chip, client item 12),
-    accent search / cart icons, category tabs. Other phone pages: compact logo + search + cart bar, or the "‹ Title"
-    app bar when $mobileTitle is set.
+    accent logo, the Figma accent menu lines, the bordered pill overlapping the hero. Kids (v5, m 1:79267): account block,
+    accent search / cart icons, category tabs. Home (v4) and Kids show the shared account block (x-sf::account-chip,
+    client item 12) where they used to greet; every phone bar has language + notifications bell (item 13, shell spec
+    section 4). Other phone pages: compact logo + search + cart bar, or the "‹ Title" app bar when $mobileTitle is set.
 --}}
 @props(['mobileTitle' => null, 'back' => null])
 @php
@@ -113,14 +114,22 @@
                         </x-slot:sub>
                     </x-sf::account-chip>
                     @if ($kids)
-                        <div class="ms-auto flex items-center gap-[21px]">
+                        {{-- Kids (316:28814): search · cart · language · bell, 24 accent icons, gap 14. --}}
+                        <div class="sf-hacts sf-hacts-bare sq-kids-acts">
                             @if (Route::has('storefront.search'))
                                 <a href="{{ route('storefront.search') }}" class="sq-mhead-search mo-press" aria-label="{{ __st('shell.search') }}"><span class="sq-ico sq-ico-kids-search" aria-hidden="true"></span></a>
                             @endif
                             <x-sf::header.cart compact class="sq-mhead-cart size-6 justify-center !gap-0" />
+                            <x-sf::top-language look="head" />
+                            <x-sf::bell look="head" />
                         </div>
                     @else
-                        <x-sf::header.cart compact class="sq-mhead-cart ms-auto size-10 justify-center !gap-0 rounded-full" />
+                        {{-- Home (316:28653 / 316:28733): language · bell · cart, 40 tinted circles. --}}
+                        <div class="sf-hacts sf-hacts-tint">
+                            <x-sf::top-language look="head" />
+                            <x-sf::bell look="head" />
+                            <x-sf::header.cart compact class="sq-mhead-cart size-10 justify-center !gap-0 rounded-full" />
+                        </div>
                     @endif
                 </div>
                 @unless ($kids)
@@ -148,15 +157,32 @@
                     @elseif ($style)
                         <x-sf::logo tone="accent" size="md" />
                     @endif
+                    {{-- Language 38 · bell 38 before the cart / menu at the end (316:28580). --}}
                     @if ($tech)
                         <x-sf::logo tone="light" size="md" />
-                        <x-sf::header.cart compact tone="light" class="ms-auto size-10 justify-center !gap-0 rounded-full bg-[#fdfdfd] !text-sf-accent" />
+                        <div @class(['sf-hacts ms-auto', 'sf-hacts-disc'])>
+                            <x-sf::top-language look="head" />
+                            <x-sf::bell look="head" />
+                            <x-sf::header.cart compact tone="light" class="size-10 justify-center !gap-0 rounded-full bg-[#fdfdfd] !text-sf-accent" />
+                        </div>
+                    @elseif ($fresh || $style)
+                        <div @class(['sf-hacts ms-auto', 'sf-hacts-disc' => $fresh, 'sf-hacts-tint' => $style])>
+                            <x-sf::top-language look="head" />
+                            <x-sf::bell look="head" />
+                            @if (Route::has('storefront.categories.index'))
+                                <a href="{{ route('storefront.categories.index') }}" data-sheet-open="sq-cat-drawer" aria-haspopup="dialog" class="grid size-9 place-items-center" aria-label="{{ __st('shell.nav.categories') }}"><span @class(['sq-ico', 'sq-ico-h-menu-mobile' => ! $style, 'sq-ico-style-menu' => $style]) aria-hidden="true"></span></a>
+                            @endif
+                        </div>
                     @elseif (Route::has('storefront.categories.index'))
-                        <a href="{{ route('storefront.categories.index') }}" data-sheet-open="sq-cat-drawer" aria-haspopup="dialog" @class(['grid size-9 place-items-center', 'ms-auto' => $fresh || $style]) aria-label="{{ __st('shell.nav.categories') }}"><span @class(['sq-ico', 'sq-ico-h-menu-mobile' => ! $style, 'sq-ico-style-menu' => $style]) aria-hidden="true"></span></a>
+                        <a href="{{ route('storefront.categories.index') }}" data-sheet-open="sq-cat-drawer" aria-haspopup="dialog" class="grid size-9 place-items-center" aria-label="{{ __st('shell.nav.categories') }}"><span class="sq-ico sq-ico-h-menu-mobile" aria-hidden="true"></span></a>
                     @endif
                     @unless ($fresh || $tech || $style)
                         <x-sf::logo tone="light" size="md" />
-                        <x-sf::header.cart compact tone="light" class="ms-auto size-10 justify-center !gap-0 rounded-full bg-white !text-sf-accent" />
+                        <div class="sf-hacts sf-hacts-disc ms-auto">
+                            <x-sf::top-language look="head" />
+                            <x-sf::bell look="head" />
+                            <x-sf::header.cart compact tone="light" class="size-10 justify-center !gap-0 rounded-full bg-white !text-sf-accent" />
+                        </div>
                     @endunless
                 </div>
                 <x-sf::header.search variant="souqify-mobile" />
@@ -178,6 +204,8 @@
             <div class="flex h-14 items-center gap-3 border-b border-sf-border bg-white px-4">
                 <x-sf::logo tone="accent" size="sm" />
                 <x-sf::header.search variant="souqify-mobile" class="min-w-0 flex-1 [&_.sq-search-pill]:h-9 [&_.sq-search-pill]:bg-[#f1f1f1] [&_.sq-search-pill]:shadow-none" />
+                <x-sf::top-language look="head" class="sf-hbtn-plain" />
+                <x-sf::bell look="head" class="sf-hbtn-plain" />
                 <x-sf::header.cart compact />
             </div>
         @endif

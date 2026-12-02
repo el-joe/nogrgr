@@ -18,6 +18,7 @@
         'storefront.account.addresses' => 'elora_pages.account.addresses',
         'storefront.returns.index' => 'elora_pages.account.returns',
         'storefront.favorites' => 'elora_pages.account.wishlist',
+        'storefront.account.inbox' => 'account.nav.inbox',
         'storefront.account.notifications' => 'elora_pages.account.notifications',
         'storefront.support.index' => 'elora_pages.account.help',
     ])->filter(static fn (string $label, string $route): bool => $has($route));
@@ -36,6 +37,7 @@
         'storefront.returns.index' => 'account.nav.returns',
         'storefront.account.addresses' => 'identity::account.nav.addresses',
         'storefront.favorites' => 'account.nav.wishlist',
+        'storefront.account.inbox' => 'account.nav.inbox',
         'storefront.account.notifications' => 'identity::account.nav.notifications',
         'storefront.support.index' => 'support.tickets.nav',
     ])->filter(static fn (string $label, string $route): bool => $has($route));

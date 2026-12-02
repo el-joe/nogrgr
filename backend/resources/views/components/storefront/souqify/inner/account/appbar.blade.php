@@ -10,5 +10,6 @@
         @if ($sub)<p class="sqa-appbar-sub"><bdi>{{ $sub }}</bdi></p>@endif
     </div>
     {{ $slot }}
+    <x-sf::top-actions />
     <x-sf::search-button />
 </div>

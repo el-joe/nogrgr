@@ -7,6 +7,7 @@ use App\Modules\Notifications\Contracts\HasPanelInbox;
 use App\Modules\Notifications\Events\EmailTemplatesSynced;
 use App\Modules\Notifications\Listeners\EnforceEmailTemplateSwitches;
 use App\Modules\Notifications\Listeners\EnforceVendorNotificationPreferences;
+use App\Modules\Notifications\Listeners\ForgetCustomerUnreadCount;
 use App\Modules\Notifications\Listeners\QueueCustomerPush;
 use App\Modules\Notifications\Listeners\SyncStoreEmailTemplates;
 use App\Modules\Notifications\Repositories\Contracts\CustomerDeviceRepositoryContract;
@@ -25,6 +26,7 @@ use App\Modules\Notifications\Repositories\Eloquent\SentReminderRepository;
 use App\Modules\Notifications\Repositories\Eloquent\StoreEmailTemplateRepository;
 use App\Modules\Notifications\Repositories\Eloquent\TenantNotificationRepository;
 use App\Modules\Notifications\Repositories\Eloquent\VendorNotificationPreferenceRepository;
+use App\Modules\Notifications\Support\CustomerUnreadCounter;
 use App\Modules\Notifications\Support\StoreAwareMailManager;
 use App\Modules\Notifications\Support\StoreMailerResolver;
 use App\Modules\Notifications\Support\SurfacePanelNotificationFeed;
@@ -63,6 +65,9 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
 
         // A store's e-mails go through its own SMTP when it has one (VEN-081, decision #91).
         $this->app->scoped(StoreMailerResolver::class);
+
+        // Storefront bell / app inbox unread count (cached per customer, memo per request).
+        $this->app->scoped(CustomerUnreadCounter::class);
         $this->app->extend('mail.manager', static fn (mixed $manager, $app): StoreAwareMailManager => new StoreAwareMailManager($app));
     }
 
@@ -82,6 +87,7 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
 
         // Customer inbox rows → FCM push to the customer's mobile apps (P11).
         Event::listen(NotificationSent::class, QueueCustomerPush::class);
+        Event::listen(NotificationSent::class, ForgetCustomerUnreadCount::class);
 
         $this->bootChannels();
     }

@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'title' => 'Notifications',
+    'unread' => ':count unread',
+    'all_caught_up' => 'All caught up',
+    'mark_all_read' => 'Mark all read',
+    'all_read' => 'All notifications are marked as read.',
+    'unread_label' => 'Unread',
+    'today' => 'Today',
+    'yesterday' => 'Yesterday',
+    'earlier' => 'Earlier',
+    'just_now' => 'Just now',
+    'minutes_ago' => ':count min ago',
+    'hours_ago' => ':count h ago',
+    'yesterday_at' => 'Yesterday, :time',
+    'empty_title' => 'No notifications yet',
+    'empty_body' => 'Order updates, back-in-stock alerts and replies to your requests will show up here.',
+    'continue_shopping' => 'Continue shopping',
+    'loading' => 'Loading notifications…',
+    'load_more' => 'Show older notifications',
+    'error' => 'We could not load your notifications. Check your connection and try again.',
+    'retry' => 'Try again',
+    'settings' => 'Notification settings',
+];

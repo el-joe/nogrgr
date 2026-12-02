@@ -18,7 +18,7 @@
         </nav>
 
         <div class="eac-fav-head">
-            <h1><span class="max-lg:hidden">{{ __st('elora_pages.favorites.title') }}</span><span class="lg:hidden">{{ __st('elora_pages.favorites_mobile.title') }}</span><x-sf::search-button class="ms-auto lg:hidden" /></h1>
+            <h1><span class="max-lg:hidden">{{ __st('elora_pages.favorites.title') }}</span><span class="lg:hidden">{{ __st('elora_pages.favorites_mobile.title') }}</span><span class="ms-auto flex items-center gap-2 lg:hidden"><x-sf::top-actions /><x-sf::search-button /></span></h1>
             @if ($total > 0)
                 <form method="GET" action="{{ route('storefront.favorites') }}" role="search" class="eac-search" data-filter-search="wishlist">
                     <label for="elo-wishlist-q" class="sr-only">{{ __st('elora_pages.favorites.search') }}</label>

@@ -4,14 +4,14 @@
     start, sub-categories in a grey column, incl. store-own categories), logo, search pill
     with autocomplete, flag · "En/ SAR" (preferences panel), Favorite, Cart (count badge in
     the variant accent, opens the mini cart), "Welcome / Sign in / Register".
-    Phone home (m 1:21125; Bloom m 1:24149 with the bell and a search pill over the hero): accent header — account block (x-sf::account-chip) + delivery place,
-    no bell (there is no customer notification page), white search pill. Other phone pages: compact logo bar, or the
-    "‹ Title" app bar when $mobileTitle is set.
+    Phone home (m 1:21125; Bloom m 1:24149 with a search pill over the hero): the variant's bar with the
+    shared account block (x-sf::account-chip: default avatar + "Login / Register" or the customer's name,
+    client item 12) where it used to greet, and language + notifications bell at the end (item 13, shell
+    spec section 4). Other phone pages: compact logo bar, or the "‹ Title" app bar when $mobileTitle is set.
 --}}
 @props(['mobileTitle' => null, 'back' => null])
 @php
     $menu = app(\App\Modules\Storefront\Services\Catalog\CategoryCatalog::class)->menu();
-    $customer = auth('customer')->user();
     $context = app(\App\Modules\Storefront\Services\StorefrontContext::class);
     $home = request()->routeIs('storefront.home');
     /* The phone theme bar of the variant (with its search) also heads the product page (shell spec, section 3). */
@@ -70,8 +70,7 @@
         @if ($mobileTitle)
             <x-sf::mobile-bar :title="$mobileTitle" :back="$back" />
         @elseif ($themeBar && $v1)
-            {{-- v1 phone (m 1:21411): greeting + delivery place, order updates, search pill. --}}
-            @php($updates = Route::has($customer ? 'storefront.orders.index' : 'storefront.account.login') ? route($customer ? 'storefront.orders.index' : 'storefront.account.login') : null)
+            {{-- v1 phone (m 1:21411; account bar 315:26265 / 315:26339): account block + delivery place, language and bell in white discs, search pill. --}}
             <div class="v1-mhead">
                 <div class="v1-mhead-row">
                     <x-sf::account-chip tone="light" class="min-w-0 flex-1">
@@ -81,15 +80,15 @@
                             </button>
                         </x-slot:sub>
                     </x-sf::account-chip>
-                    @if ($updates)
-                        <a href="{{ $updates }}" class="v1-mhead-bell mo-press" aria-label="{{ __st('elora.home.order_updates') }}"><span aria-hidden="true"></span></a>
-                    @endif
+                    <div class="sf-hacts sf-hacts-disc">
+                        <x-sf::top-language look="head" />
+                        <x-sf::bell look="head" />
+                    </div>
                 </div>
                 <x-sf::header.search variant="elora-mobile" />
             </div>
         @elseif ($themeBar && $context->theme()->variant === 2)
-            {{-- Bloom phone (m 1:24149): #121212 bar — menu (categories), store logo, order-updates bell in a white disc; the search pill straddles the hero. --}}
-            @php($updates = Route::has($customer ? 'storefront.orders.index' : 'storefront.account.login') ? route($customer ? 'storefront.orders.index' : 'storefront.account.login') : null)
+            {{-- Bloom phone (m 1:24149; account bar 315:26514): #121212 bar — menu (categories), store logo, language + bell in white discs; the search pill straddles the hero. --}}
             <div class="bloom-mhead">
                 <div class="bloom-mhead-row">
                     <div class="flex items-start gap-3">
@@ -98,14 +97,15 @@
                         @endif
                         <x-sf::logo tone="light" />
                     </div>
-                    @if ($updates)
-                        <a href="{{ $updates }}" class="bloom-mhead-bell mo-press" aria-label="{{ __st('elora.home.order_updates') }}"><span aria-hidden="true"></span></a>
-                    @endif
+                    <div class="sf-hacts sf-hacts-disc">
+                        <x-sf::top-language look="head" />
+                        <x-sf::bell look="head" />
+                    </div>
                 </div>
                 <x-sf::header.search variant="elora-mobile" class="bloom-mhead-search" />
             </div>
         @elseif ($themeBar && $context->theme()->variant === 3)
-            {{-- Noir phone (m 1:24489): white bar — menu (categories) + logo at the start, cart with the navy count badge at the end; the search pill (m 1:24528) straddles the hero. --}}
+            {{-- Noir phone (m 1:24489): white bar — menu (categories) + logo at the start, language, bell and the cart with the navy count badge at the end; the search pill (m 1:24528) straddles the hero. --}}
             <div class="noir-mhead">
                 <div class="noir-mhead-row">
                     <div class="flex items-start gap-3">
@@ -114,12 +114,16 @@
                         @endif
                         <x-sf::logo tone="dark" />
                     </div>
-                    <x-sf::header.cart compact class="noir-mhead-cart" />
+                    <div class="sf-hacts">
+                        <x-sf::top-language />
+                        <x-sf::bell />
+                        <x-sf::header.cart compact class="noir-mhead-cart" />
+                    </div>
                 </div>
                 <x-sf::header.search variant="elora-mobile" class="noir-mhead-search" />
             </div>
         @elseif ($themeBar && $context->theme()->variant === 4)
-            {{-- Coral phone (m 1:24870): avatar, greeting + delivery place and the menu (categories) at the end; the search pill (m 1:24916) straddles the hero. --}}
+            {{-- Coral phone (m 1:24870; account bar 315:26402 / 315:26454): account block + delivery place, language and bell (accent icons), the menu (categories) at the end; the search pill (m 1:24916) straddles the hero. --}}
             <div class="coral-mhead">
                 <div class="coral-mhead-row">
                     <x-sf::account-chip class="min-w-0 flex-1">
@@ -129,6 +133,10 @@
                             </button>
                         </x-slot:sub>
                     </x-sf::account-chip>
+                    <div class="sf-hacts sf-hacts-bare">
+                        <x-sf::top-language look="head" />
+                        <x-sf::bell look="head" />
+                    </div>
                     @if (Route::has('storefront.categories.index'))
                         <a href="{{ route('storefront.categories.index') }}" data-sheet-open="elo-cat-drawer" aria-haspopup="dialog" class="coral-mhead-menu" aria-label="{{ __st('shell.nav.categories') }}"><span class="nz-ico nz-ico-menu" aria-hidden="true"></span><span>{{ __st('elora.menu.label') }}</span></a>
                     @endif
@@ -136,13 +144,17 @@
                 <x-sf::header.search variant="elora-mobile" class="coral-mhead-search" />
             </div>
         @elseif ($themeBar && $context->theme()->variant === 5)
-            {{-- Breeze phone (m 1:25484 / 1:25518): store logo + menu (categories) on the grey page, then the search pill and a round camera button. --}}
+            {{-- Breeze phone (m 1:25484 / 1:25518): store logo, then language, bell and the menu (categories) on the grey page, then the search pill and a round camera button. --}}
             <div class="brz-mhead">
                 <div class="brz-mhead-row">
                     <x-sf::logo tone="dark" size="lg" />
-                    @if (Route::has('storefront.categories.index'))
-                        <a href="{{ route('storefront.categories.index') }}" data-sheet-open="elo-cat-drawer" aria-haspopup="dialog" class="brz-mhead-menu" aria-label="{{ __st('shell.nav.categories') }}"><span class="nz-ico nz-ico-menu" aria-hidden="true"></span><span>{{ __st('elora.menu.label') }}</span></a>
-                    @endif
+                    <div class="sf-hacts">
+                        <x-sf::top-language />
+                        <x-sf::bell />
+                        @if (Route::has('storefront.categories.index'))
+                            <a href="{{ route('storefront.categories.index') }}" data-sheet-open="elo-cat-drawer" aria-haspopup="dialog" class="brz-mhead-menu" aria-label="{{ __st('shell.nav.categories') }}"><span class="nz-ico nz-ico-menu" aria-hidden="true"></span><span>{{ __st('elora.menu.label') }}</span></a>
+                        @endif
+                    </div>
                 </div>
                 <div class="brz-mhead-bar">
                     <x-sf::header.search variant="elora-mobile" class="brz-mhead-search" />
@@ -152,8 +164,7 @@
                 </div>
             </div>
         @elseif ($themeBar && $context->theme()->variant === 6)
-            {{-- Velvet phone (m 1:26029 / 1:26042 / 1:26433): greeting + delivery place + order-updates bell, the search pill with the round camera button, then the swipeable category tabs ("All" active, orange underline). --}}
-            @php($updates = Route::has($customer ? 'storefront.orders.index' : 'storefront.account.login') ? route($customer ? 'storefront.orders.index' : 'storefront.account.login') : null)
+            {{-- Velvet phone (m 1:26029 / 1:26042 / 1:26433; account bar 315:26402 / 315:26454): account block + delivery place, language and bell (accent icons), the search pill with the round camera button, then the swipeable category tabs ("All" active, orange underline). --}}
             <div class="vlv-mhead">
                 <div class="vlv-mhead-row">
                     <x-sf::account-chip class="min-w-0 flex-1">
@@ -163,9 +174,10 @@
                             </button>
                         </x-slot:sub>
                     </x-sf::account-chip>
-                    @if ($updates)
-                        <a href="{{ $updates }}" class="vlv-mhead-bell mo-press" aria-label="{{ __st('elora.home.order_updates') }}"><span class="vlv-ico vlv-ico-bell" aria-hidden="true"></span></a>
-                    @endif
+                    <div class="sf-hacts sf-hacts-bare">
+                        <x-sf::top-language look="head" />
+                        <x-sf::bell look="head" />
+                    </div>
                 </div>
                 <div class="brz-mhead-bar vlv-mhead-bar">
                     <x-sf::header.search variant="elora-mobile" class="brz-mhead-search" />
@@ -192,7 +204,10 @@
                         <a href="{{ route('storefront.categories.index') }}" data-sheet-open="elo-cat-drawer" aria-haspopup="dialog" class="grid justify-items-center text-white" aria-label="{{ __st('shell.nav.categories') }}"><x-ui::icon name="menu" :size="26" /><span class="text-[9px] leading-none">{{ __st('elora.menu.label') }}</span></a>
                     @endif
                     <x-sf::logo tone="light" />
-                    <x-sf::account-link compact class="ms-auto grid size-10 place-items-center rounded-full bg-white !text-elo-primary" />
+                    <div class="sf-hacts sf-hacts-disc ms-auto">
+                        <x-sf::top-language look="head" />
+                        <x-sf::bell look="head" />
+                    </div>
                 </div>
                 <x-sf::header.search variant="elora-mobile" />
             </div>
@@ -206,7 +221,10 @@
                             </button>
                         </x-slot:sub>
                     </x-sf::account-chip>
-                    <x-sf::account-link compact class="grid size-10 place-items-center rounded-full bg-white !text-elo-primary" />
+                    <div class="sf-hacts sf-hacts-disc">
+                        <x-sf::top-language look="head" />
+                        <x-sf::bell look="head" />
+                    </div>
                 </div>
                 <x-sf::header.search variant="elora-mobile" />
             </div>
@@ -215,6 +233,7 @@
                 <x-sf::logo size="sm" />
                 <x-sf::header.search variant="elora-mobile" class="min-w-0 flex-1 [&_div]:h-9 [&_div]:shadow-none [&_div]:bg-[#f4f4f4] [&_input]:text-sm" />
                 <x-sf::locale-button tone="dark" compact />
+                <x-sf::bell look="head" class="sf-hbtn-plain" />
             </div>
         @endif
     </div>

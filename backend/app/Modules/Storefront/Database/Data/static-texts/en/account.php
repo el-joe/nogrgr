@@ -58,6 +58,7 @@ return [
         'orders' => 'Orders',
         'returns' => 'Returns',
         'wishlist' => 'Wishlist',
+        'inbox' => 'My notifications',
     ],
     'saved_addresses' => 'Saved addresses',
 ];

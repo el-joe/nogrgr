@@ -5,6 +5,8 @@ return [
     'hello' => 'أهلًا',
     'sign_in_register' => 'تسجيل الدخول / إنشاء حساب',
     'login_register' => 'تسجيل الدخول / إنشاء حساب',
+    'notifications' => 'الإشعارات',
+    'notifications_unread' => 'الإشعارات، :count غير مقروءة',
     'account' => 'الحساب',
     'cart' => 'السلة',
     'favorite' => 'المفضلة',

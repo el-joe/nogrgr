@@ -58,6 +58,7 @@ return [
         'orders' => 'الطلبات',
         'returns' => 'المرتجعات',
         'wishlist' => 'المفضلة',
+        'inbox' => 'إشعاراتي',
     ],
     'saved_addresses' => 'العناوين المحفوظة',
 ];
