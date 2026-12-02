@@ -16,4 +16,7 @@ return [
 
     // Largest product gallery video (MB) on admin / own-product uploads and imports (#114).
     'product_video_max_mb' => 50,
+
+    // Shoppers see product weights on cards, product pages, cart and checkout lines (#180).
+    'show_product_weight' => true,
 ];

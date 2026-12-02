@@ -9,6 +9,7 @@ use App\Modules\Catalog\Models\AttributeOption;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\StoreProductVariant;
 use App\Modules\Catalog\Services\Vendor\StoreCatalogReader;
+use App\Modules\Commerce\Support\ProductWeight;
 use App\Modules\Engagement\Services\Reviews\ReviewSummaryReader;
 use App\Modules\Shipping\Services\DeliveryEstimateService;
 use App\Modules\Shipping\Services\DeliveryPopupService;
@@ -128,6 +129,7 @@ class ProductPageService
             recommended: $extra['recommended'],
             explore: $extra['explore'],
             weightGrams: $view->weightGrams,
+            showWeight: ProductWeight::shown(),
             badge: $badge !== null ? (string) $badge->name : null,
             badgeType: $badge?->type->value,
             labels: $this->index->labels($view, $countryId, $priced['stock_left']),

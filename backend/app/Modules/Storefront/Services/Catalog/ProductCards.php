@@ -2,6 +2,7 @@
 
 namespace App\Modules\Storefront\Services\Catalog;
 
+use App\Modules\Commerce\Support\ProductWeight;
 use App\Modules\Engagement\Services\FavoritesService;
 use App\Modules\Identity\Models\Customer;
 use App\Modules\Storefront\DTOs\Catalog\IndexEntry;
@@ -67,7 +68,8 @@ class ProductCards
             soldCount: $entry->soldCount,
             priceMinor: $entry->price,
             stockLeft: $entry->stockLeft,
-            weight: $entry->weightGrams !== null ? self::weight($entry->weightGrams) : null,
+            // One platform switch hides product weights everywhere (decision #180); read per request, never cached.
+            weight: $entry->weightGrams !== null && ProductWeight::shown() ? self::weight($entry->weightGrams) : null,
             badge: $badge,
             ribbon: $ribbon,
             ribbonKind: $ribbonKind,

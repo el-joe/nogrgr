@@ -50,7 +50,7 @@
     $badges = app(\App\Modules\Storefront\Services\Catalog\StorefrontShell::class)->paymentBadges();
     $returns = Route::has('storefront.pages.show') ? route('storefront.pages.show', ['slug' => \App\Modules\Storefront\Enums\SystemStorePage::Returns->value]) : null;
     $label = static fn (int $value): string => $value >= 1000 ? __st('cart.weight_kg', ['value' => rtrim(rtrim(number_format($value / 1000, 2), '0'), '.')]) : __st('cart.weight_g', ['value' => $value]);
-    $itemWeight = $page->weightGrams > 0 ? $label((int) $page->weightGrams) : null;
+    $itemWeight = $page->showWeight && $page->weightGrams > 0 ? $label((int) $page->weightGrams) : null;
     $imageSearch = \App\Modules\Ai\Services\Tools\OpenAiTools::storefrontImageSearch();
     $summaryText = $page->summary ?: \Illuminate\Support\Str::limit(strip_tags((string) $page->description), 400);
     $tiles = array_values(array_filter([

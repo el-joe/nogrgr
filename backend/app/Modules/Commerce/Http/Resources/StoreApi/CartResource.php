@@ -7,6 +7,7 @@ use App\Modules\Commerce\DTOs\Cart\CartSummary;
 use App\Modules\Commerce\Pricing\OrderTotals;
 use App\Modules\Commerce\Pricing\PricedLine;
 use App\Modules\Commerce\Support\MoneyPresenter;
+use App\Modules\Commerce\Support\ProductWeight;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -110,7 +111,8 @@ class CartResource extends JsonResource
             'sku' => $line->sku,
             'image_url' => $line->imageUrl,
             'quantity' => $line->item->quantity,
-            'weight_grams' => $line->input?->weightGrams,
+            // Product weight of the line (display): null when the platform hides weights (decision #180).
+            'weight_grams' => ProductWeight::shown() ? $line->input?->weightGrams : null,
             'available' => $line->available,
             'unit_price' => $line->unitDisplayPrice !== null ? $money->present($line->unitDisplayPrice) : null,
             'subtotal' => $priced !== null ? $money->present($priced->displaySubtotal()) : null,

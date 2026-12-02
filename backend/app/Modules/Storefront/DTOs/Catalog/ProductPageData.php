@@ -63,6 +63,8 @@ final readonly class ProductPageData
         /** Souqify: the "Explore Products" rail. */
         public array $explore = [],
         public int $weightGrams = 0,
+        /** Whether the page prints the product's weight (platform switch, decision #180); the free-shipping meter still counts it. */
+        public bool $showWeight = true,
         /** The product's badge in the shopping country (name + BadgeType value), as on its card (decision #173). */
         public ?string $badge = null,
         public ?string $badgeType = null,
