@@ -20,6 +20,7 @@ use Stancl\Tenancy\Database\Concerns\CentralConnection;
  * @property string $language_code
  * @property int|null $addon_purchase_id
  * @property TranslationRunTrigger $trigger purchase (full run) or weekly delta
+ * @property list<string>|null $sections StoreTranslationSection values of a partial run; null = the whole store
  * @property TranslationRunStatus $status
  * @property int $progress
  * @property int $total_items
@@ -53,7 +54,7 @@ class StoreTranslationRun extends Model
      * @var list<string>
      */
     protected $fillable = [
-        'tenant_id', 'language_id', 'language_code', 'addon_purchase_id', 'trigger', 'status', 'progress', 'total_items',
+        'tenant_id', 'language_id', 'language_code', 'addon_purchase_id', 'trigger', 'sections', 'status', 'progress', 'total_items',
         'done_items', 'failed_items', 'attempts', 'last_error', 'provider', 'model', 'prompt_tokens', 'completion_tokens',
         'queued_at', 'started_at', 'finished_at',
     ];
@@ -66,6 +67,7 @@ class StoreTranslationRun extends Model
         return [
             'status' => TranslationRunStatus::class,
             'trigger' => TranslationRunTrigger::class,
+            'sections' => 'array',
             'progress' => 'integer',
             'total_items' => 'integer',
             'done_items' => 'integer',

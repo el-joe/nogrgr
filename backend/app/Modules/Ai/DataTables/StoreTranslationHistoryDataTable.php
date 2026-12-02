@@ -2,6 +2,7 @@
 
 namespace App\Modules\Ai\DataTables;
 
+use App\Modules\Ai\Enums\StoreTranslationScope;
 use App\Modules\Ai\Repositories\Contracts\AiUsageLogRepositoryContract;
 use App\Modules\Ai\Services\StoreTranslation\AiTranslationOverviewService;
 use App\Modules\Localization\Enums\TranslationRunStatus;
@@ -143,6 +144,12 @@ final class StoreTranslationHistoryDataTable extends BaseDataTable
     private function scope(StoreTranslationRun $row): string
     {
         if ($row->getAttribute('kind') !== 'product') {
+            $sections = $row->sections;
+
+            if (is_array($sections) && $sections !== []) {
+                return (string) __('ai::ai_translation.history.scope_parts', ['parts' => implode(', ', array_map(static fn (StoreTranslationScope $scope): string => $scope->label(), StoreTranslationScope::fromSections($sections)))]);
+            }
+
             return (string) __('ai::ai_translation.history.scope_'.($row->getRawOriginal('trigger') === 'delta' ? 'delta' : 'store'));
         }
 

@@ -129,7 +129,7 @@ class StoreTranslationRunRepository extends BaseRepository implements StoreTrans
             ->select([
                 DB::raw("'run' as kind"), 'id', 'tenant_id', 'language_code', 'trigger', 'status', 'done_items', 'failed_items',
                 DB::raw('(prompt_tokens + completion_tokens) as tokens'), 'started_at', 'finished_at',
-                DB::raw('null as subject'), DB::raw('coalesce(started_at, queued_at, created_at) as sort_at'),
+                DB::raw('null as subject'), DB::raw('coalesce(started_at, queued_at, created_at) as sort_at'), 'sections',
             ]);
     }
 

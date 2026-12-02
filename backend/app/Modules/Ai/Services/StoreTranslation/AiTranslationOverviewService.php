@@ -2,10 +2,14 @@
 
 namespace App\Modules\Ai\Services\StoreTranslation;
 
+use App\Modules\Ai\DTOs\StoreTranslationPartData;
+use App\Modules\Ai\Enums\AiAction;
+use App\Modules\Ai\Enums\StoreTranslationScope;
 use App\Modules\Ai\Enums\StoreTranslationSection;
 use App\Modules\Ai\Models\StoreTranslationItem;
 use App\Modules\Ai\Repositories\Contracts\AiUsageLogRepositoryContract;
 use App\Modules\Ai\Repositories\Contracts\StoreTranslationItemRepositoryContract;
+use App\Modules\Ai\Services\Providers\AiClientFactory;
 use App\Modules\Ai\Support\StoreTranslationRegistry;
 use App\Modules\Billing\Models\PaymentLog;
 use App\Modules\Catalog\Models\StoreProduct;
@@ -22,6 +26,7 @@ use App\Modules\Localization\Repositories\Contracts\StoreTranslationRunRepositor
 use App\Modules\Localization\Services\StoreLanguageService;
 use App\Modules\Platform\Models\Tenant;
 use App\Shared\Services\BaseService;
+use DomainException;
 use Illuminate\Support\Collection;
 
 /**
@@ -61,6 +66,7 @@ class AiTranslationOverviewService extends BaseService
         private readonly StoreProductRepositoryContract $products,
         private readonly StoreTranslationRegistry $registry,
         private readonly StoreLanguageService $storeLanguages,
+        private readonly AiClientFactory $clients,
     ) {}
 
     /**
@@ -207,6 +213,55 @@ class AiTranslationOverviewService extends BaseService
         }
 
         return $this->storeLanguages->queueRun((int) $tenant->id, $run->language_id, $run->language_code, null, TranslationRunTrigger::Delta);
+    }
+
+    /**
+     * Languages a part of the store can be translated into: the store's own non-core
+     * languages — bought ones (already paid) and free ones (decision #184) alike.
+     *
+     * @return array<string, string> code => name
+     */
+    public function partLanguages(Tenant $tenant): array
+    {
+        $options = [];
+
+        foreach ($this->storeLanguages->storeLanguages($tenant) as $row) {
+            if (! $row['core'] && $row['row'] !== null) {
+                $options[$row['code']] = (string) ($row['language']?->native_name ?: $row['language']?->name ?: strtoupper($row['code']));
+            }
+        }
+
+        return $options;
+    }
+
+    /**
+     * "Translate one part" (decision #185): a run limited to the chosen sections. No
+     * payment — a bought language is already paid for, a free language is free; only new
+     * or changed texts of those parts are translated (as "Run again").
+     *
+     * @throws DomainException
+     */
+    public function translatePart(Tenant $tenant, StoreTranslationPartData $data): StoreTranslationRun
+    {
+        if (! array_key_exists($data->languageCode, $this->partLanguages($tenant))) {
+            throw new DomainException((string) __('ai::ai_translation.parts.errors.language'));
+        }
+
+        $unavailable = $this->clients->availability(AiAction::StoreTranslation);
+
+        if (! $unavailable->available) {
+            throw new DomainException((string) $unavailable->reason);
+        }
+
+        $latest = $this->runs->latestByLanguage((int) $tenant->id)->get($data->languageCode);
+
+        if ($latest instanceof StoreTranslationRun && $latest->status->isActive()) {
+            throw new DomainException((string) __('ai::ai_translation.parts.errors.running'));
+        }
+
+        $language = $this->storeLanguages->storeLanguages($tenant)->firstWhere('code', $data->languageCode)['language'] ?? null;
+
+        return $this->storeLanguages->queueRun((int) $tenant->id, $language?->id, $data->languageCode, null, TranslationRunTrigger::Delta, StoreTranslationScope::sectionValues($data->scopes));
     }
 
     /**

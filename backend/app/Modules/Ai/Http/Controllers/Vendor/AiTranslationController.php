@@ -3,8 +3,12 @@
 namespace App\Modules\Ai\Http\Controllers\Vendor;
 
 use App\Modules\Ai\DataTables\StoreTranslationHistoryDataTable;
+use App\Modules\Ai\Enums\AiAction;
+use App\Modules\Ai\Enums\StoreTranslationScope;
 use App\Modules\Ai\Http\Requests\Vendor\AiTranslationPurchaseRequest;
+use App\Modules\Ai\Http\Requests\Vendor\StoreTranslationPartRequest;
 use App\Modules\Ai\Services\StoreTranslation\AiTranslationOverviewService;
+use App\Modules\Ai\Support\AiActions;
 use App\Modules\Ai\Support\StoreTranslationLive;
 use App\Modules\Billing\Enums\PaymentLogStatus;
 use App\Modules\Billing\Exceptions\BillingRuleException;
@@ -52,6 +56,9 @@ class AiTranslationController extends Controller
             'gateways' => $checkout->gateways(),
             'purpose' => GatewayPurpose::VendorPayments,
             'canManage' => $this->canManage($request),
+            'partLanguages' => $this->overview->partLanguages($tenant),
+            'partScopes' => StoreTranslationScope::cases(),
+            'unavailable' => AiActions::reason(AiAction::StoreTranslation),
             'canTranslateProducts' => $staff?->can('catalog.products.view') ?? false,
             'live' => StoreTranslationLive::config((int) $tenant->id, vendor_route('settings.ai-translation.status')),
         ]);
@@ -122,6 +129,14 @@ class AiTranslationController extends Controller
     public function runAgain(int $run): JsonResponse
     {
         return $this->attempt(fn () => $this->overview->runAgain($this->tenant(), $run), (string) __('ai::ai_translation.actions.run_again_done'));
+    }
+
+    /**
+     * "Translate one part" of the store into one of its languages (no payment, decision #185).
+     */
+    public function translatePart(StoreTranslationPartRequest $request): JsonResponse
+    {
+        return $this->attempt(fn () => $this->overview->translatePart($this->tenant(), $request->payload()), (string) __('ai::ai_translation.parts.queued'));
     }
 
     public function retry(int $run): JsonResponse

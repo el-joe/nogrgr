@@ -27,6 +27,16 @@ return [
         'speech' => 'Text to speech',
         'embeddings' => 'Embeddings',
     ],
+    'store_translation_scope' => [
+        'static_texts' => 'Static texts',
+        'products' => 'Products',
+        'categories' => 'Categories',
+        'store_info' => 'Store information',
+        'pages' => 'Pages',
+        'marketing' => 'Banners and offers',
+        'navigation' => 'Navigation',
+        'emails' => 'E-mails',
+    ],
     'ai_error_type' => [
         'not_configured' => 'The AI provider is not configured yet. Add its URL and API key in Integrations › AI translation.',
         'quota_exhausted' => 'The AI provider quota is exhausted. Top up the account or switch provider.',

@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Route;
 | (own products, catalog.own-products.manage). Provider calls are throttled.
 | VEN-074 / 074a "AI translation" settings page: vendor.settings.ai-translation*
 | (settings.languages.view: page, status, history | settings.languages.manage: buy a
-| language, payment result / cancel, run again, retry).
+| language, payment result / cancel, translate one part [.parts], run again, retry).
 | VEN-010b "Fetch AI price data" + VEN-010c AI social posts of one product (provider per
 | action, decision #185; plan `ai_calls`): vendor.catalog.products.ai-price[.show]|ai-social*
 | (catalog.products.manage) and vendor.catalog.own-products.ai-price[.show]|ai-social*
@@ -57,6 +57,7 @@ Route::middleware('auth:vendor')->prefix('settings/ai-translation')->controller(
         Route::post('purchase', 'purchase')->middleware('throttle:20,1')->name('purchase');
         Route::get('payments/{payment}/result', 'paymentResult')->whereNumber('payment')->name('payment.result');
         Route::get('payments/{payment}/cancel', 'paymentCancel')->whereNumber('payment')->name('payment.cancel');
+        Route::post('parts', 'translatePart')->middleware('throttle:10,1')->name('parts');
         Route::post('runs/{run}/run-again', 'runAgain')->whereNumber('run')->middleware('throttle:10,1')->name('run-again');
         Route::post('runs/{run}/retry', 'retry')->whereNumber('run')->middleware('throttle:10,1')->name('retry');
     });

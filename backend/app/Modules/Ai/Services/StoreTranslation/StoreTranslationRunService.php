@@ -4,7 +4,6 @@ namespace App\Modules\Ai\Services\StoreTranslation;
 
 use App\Modules\Ai\Contracts\ReportsTokenUsage;
 use App\Modules\Ai\Contracts\TranslationClient;
-use App\Modules\Ai\DTOs\AiProviderConfig;
 use App\Modules\Ai\DTOs\AiUsageContext;
 use App\Modules\Ai\Enums\AiAction;
 use App\Modules\Ai\Enums\AiErrorType;
@@ -94,7 +93,7 @@ class StoreTranslationRunService extends BaseService
         }
 
         $provider = $this->clients->providerFor(AiAction::StoreTranslation);
-        $chunks = $tenant->run(fn (): array => $this->chunks($run->language_code));
+        $chunks = $tenant->run(fn (): array => $this->chunks($run->language_code, $run->sections));
         $total = array_sum(array_map(static fn (array $chunk): int => count($chunk['keys']), $chunks));
 
         $run = $this->update($run, [
@@ -105,7 +104,7 @@ class StoreTranslationRunService extends BaseService
             'failed_items' => 0,
             'last_error' => null,
             'provider' => $provider->value,
-            'model' => AiProviderConfig::fromConfig($provider)->model,
+            'model' => $this->clients->config(AiAction::StoreTranslation)->model,
             'started_at' => now(),
             'finished_at' => null,
         ]);
@@ -220,13 +219,19 @@ class StoreTranslationRunService extends BaseService
     }
 
     /**
+     * @param  list<string>|null  $sections  null = the whole store
      * @return list<array{section: StoreTranslationSection, keys: list<string>}>
      */
-    private function chunks(string $locale): array
+    private function chunks(string $locale, ?array $sections = null): array
     {
         $chunks = [];
 
         foreach ($this->registry->sources() as $source) {
+            // A partial run ("Translate one part") only covers its chosen sections.
+            if ($sections !== null && ! in_array($source->section()->value, $sections, true)) {
+                continue;
+            }
+
             foreach (array_chunk($source->keys($locale), self::CHUNK) as $keys) {
                 $chunks[] = ['section' => $source->section(), 'keys' => $keys];
             }

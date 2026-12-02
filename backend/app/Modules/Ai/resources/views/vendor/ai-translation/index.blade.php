@@ -113,6 +113,41 @@
             </x-ui::card>
         </div>
 
+        {{-- "Translate one part" (decision #185): one language, chosen parts, no payment. --}}
+        <x-ui::card :title="__('ai::ai_translation.parts.title')" :subtitle="__('ai::ai_translation.parts.subtitle')" data-ai-translation-parts>
+            @if ($partLanguages === [])
+                <x-ui::empty-state icon="languages" compact :title="__('ai::ai_translation.parts.none_title')" :description="__('ai::ai_translation.parts.none_body')" />
+            @elseif (! $canManage)
+                <p class="text-sm text-ink-secondary">{{ __('ai::ai_translation.purchase.no_permission') }}</p>
+            @else
+                <form method="POST" action="{{ vendor_route('settings.ai-translation.parts') }}" data-ajax novalidate class="grid gap-5">
+                    @csrf
+                    <div class="max-w-sm">
+                        <x-ui::select name="language_code" :label="__('ai::ai_translation.parts.language')" :options="$partLanguages" :selected="array_key_first($partLanguages)" :search="count($partLanguages) > 8" required />
+                    </div>
+                    <fieldset class="grid gap-3">
+                        <legend class="mb-3 text-sm font-medium text-ink">{{ __('ai::ai_translation.parts.scope') }}</legend>
+                        <div class="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
+                            @foreach ($partScopes as $scope)
+                                <x-ui::checkbox name="scopes[]" :value="$scope->value" :label="$scope->label()" :description="$scope->description()" :checked="$loop->first" />
+                            @endforeach
+                        </div>
+                    </fieldset>
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+                        <p class="text-xs text-ink-secondary">{{ __('ai::ai_translation.parts.note') }}</p>
+                        @if ($unavailable !== null)
+                            <div class="grid justify-items-end gap-1">
+                                <x-ui::button type="button" icon="sparkles" disabled :title="$unavailable" data-ai-unavailable>{{ __('ai::ai_translation.parts.submit') }}</x-ui::button>
+                                @include('ai::partials.unavailable', ['reason' => $unavailable])
+                            </div>
+                        @else
+                            <x-ui::button type="submit" icon="sparkles">{{ __('ai::ai_translation.parts.submit') }}</x-ui::button>
+                        @endif
+                    </div>
+                </form>
+            @endif
+        </x-ui::card>
+
         <section aria-labelledby="ai-translation-history-title">
                 <x-ui::datatable
                     id="ai-translation-history"

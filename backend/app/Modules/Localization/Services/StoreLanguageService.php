@@ -223,7 +223,7 @@ class StoreLanguageService extends BaseService
     /**
      * Paid purchase → its translation run (once per purchase), announced to the P10 run.
      */
-    public function queueRun(int $tenantId, ?int $languageId, string $code, ?int $purchaseId, TranslationRunTrigger $trigger = TranslationRunTrigger::Purchase): StoreTranslationRun
+    public function queueRun(int $tenantId, ?int $languageId, string $code, ?int $purchaseId, TranslationRunTrigger $trigger = TranslationRunTrigger::Purchase, ?array $sections = null): StoreTranslationRun
     {
         $existing = $purchaseId !== null ? $this->runs->forPurchase($purchaseId) : null;
 
@@ -238,6 +238,7 @@ class StoreLanguageService extends BaseService
             'language_code' => strtolower($code),
             'addon_purchase_id' => $purchaseId,
             'trigger' => $trigger,
+            'sections' => $sections,
             'status' => TranslationRunStatus::Queued,
             'queued_at' => now(),
         ]);

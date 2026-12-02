@@ -3,7 +3,6 @@
 namespace App\Modules\Ai\Services\AdminTranslation;
 
 use App\Modules\Ai\Contracts\TranslationClient;
-use App\Modules\Ai\DTOs\AiProviderConfig;
 use App\Modules\Ai\DTOs\AiUsageContext;
 use App\Modules\Ai\DTOs\TranslationItemData;
 use App\Modules\Ai\Enums\AdminTranslationKind;
@@ -241,7 +240,7 @@ class AdminTranslationRunService extends BaseService
             'sections' => $sections,
             'last_error' => null,
             'provider' => $provider->value,
-            'model' => AiProviderConfig::fromConfig($provider)->model,
+            'model' => $this->clients->config(AiAction::AdminTranslation)->model,
             'started_at' => now(),
             'finished_at' => null,
         ]);

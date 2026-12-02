@@ -27,7 +27,7 @@ class AiUsageLogRepository extends BaseRepository implements AiUsageLogRepositor
                 DB::raw("'product' as kind"), 'id', 'tenant_id', DB::raw('null as language_code'), DB::raw('null as `trigger`'),
                 DB::raw("'completed' as status"), DB::raw('null as done_items'), DB::raw('null as failed_items'),
                 DB::raw('(prompt_tokens + completion_tokens) as tokens'), DB::raw('created_at as started_at'), DB::raw('created_at as finished_at'),
-                'subject', DB::raw('created_at as sort_at'),
+                'subject', DB::raw('created_at as sort_at'), DB::raw('null as sections'),
             ]);
     }
 
