@@ -1,70 +1,127 @@
 {{--
-    VEN-010b AI price finder (206:39026 "AI price finder") and VEN-010c AI social posts
-    (206:39026 "AI social posts") modals of a product page. Both call OpenAI only through
-    their endpoint (metered by the plan's monthly AI calls); panels/vendor/ai-tools.js
-    renders the results and the states: idle, loading, result, empty, limit reached (429),
-    provider error. The price is a suggestion only: "Use" fills the price field of the
-    own-product form (or copies the price) — nothing is saved by the tool.
-    Data (view composer): $product, $aiTools {countries, languages, platforms, quota, urls}.
+    Product AI tools modals of a product page (decision #185).
+    VEN-010b "Fetch AI price data": market country → saved result with its age (min ·
+    median · max in USD, your price, suggested price, cited sources with links, what was
+    left out) and an explicit "Fetch" / "Fetch again" that queues a job; the modal shows the
+    job's progress by polling and every state: none yet, queued / running, ready, nothing
+    reliable found, failed (try again), provider unavailable (button disabled with the
+    reason), monthly limit reached. The price is a suggestion only — "Use" fills the price
+    field of the own-product form or copies it; nothing is saved by the tool.
+    VEN-010c AI social posts: see below. panels/vendor/ai-tools.js drives both.
+    Data (view composer): $product, $aiTools {countries, languages, platforms, quota, price, social, open}.
 --}}
 @php($aiTools ??= null)
 @if ($aiTools !== null)
     @php($quotaText = $aiTools['quota']['label'])
 
-    {{-- VEN-010b AI price finder --}}
-    <x-ui::modal id="product-ai-price-modal" :title="__('ai::tools.price_finder.title')" :subtitle="__('ai::tools.price_finder.subtitle')" size="md">
-        <div class="grid gap-5" data-ai-price data-url="{{ $aiTools['urls']['price'] }}"
+    {{-- VEN-010b Fetch AI price data --}}
+    <x-ui::modal id="product-ai-price-modal" :title="__('ai::tools.price_finder.title')" :subtitle="__('ai::tools.price_finder.subtitle')" size="lg">
+        <div class="grid gap-5" data-ai-price data-url="{{ $aiTools['price']['url'] }}" data-poll-ms="3000" @if ($aiTools['open'] === 'price') data-ai-autoload @endif
+            data-text-fetch="{{ __('ai::tools.price_finder.fetch') }}"
+            data-text-again="{{ __('ai::tools.price_finder.again') }}"
             data-text-use="{{ __('ai::tools.price_finder.use', ['price' => '__PRICE__']) }}"
             data-text-copied="{{ __('ai::tools.price_finder.copied', ['price' => '__PRICE__']) }}"
+            data-text-age="{{ __('ai::tools.price_finder.fetched', ['age' => '__AGE__']) }}"
+            data-text-sample="{{ __('ai::tools.price_finder.sample', ['count' => '__COUNT__']) }}"
+            data-text-searched="{{ __('ai::tools.price_finder.searched', ['query' => '__QUERY__']) }}"
+            data-text-confidence="{{ __('ai::tools.price_finder.confidence', ['percent' => '__PERCENT__']) }}"
+            data-text-in-stock="{{ __('ai::tools.price_finder.in_stock') }}"
+            data-text-out-of-stock="{{ __('ai::tools.price_finder.out_of_stock') }}"
             data-text-generic="{{ __('ai::tools.errors.generic') }}">
-            <div class="flex flex-wrap items-end gap-3">
-                <div class="min-w-[200px] flex-1">
-                    <x-ui::select name="ai_price_country" :label="__('ai::tools.price_finder.country')" :options="$aiTools['countries']" :selected="array_key_first($aiTools['countries'])" data-ai-price-country />
-                </div>
-                <x-ui::button icon="search" data-ai-price-search>{{ __('ai::tools.price_finder.search') }}</x-ui::button>
+            <div class="max-w-sm">
+                <x-ui::select name="ai_price_country" :label="__('ai::tools.price_finder.country')" :options="$aiTools['countries']" :selected="array_key_first($aiTools['countries'])" :search="count($aiTools['countries']) > 8" data-ai-price-country />
             </div>
 
-            <div class="grid gap-2" hidden data-ai-loading aria-live="polite">
-                <p class="text-sm text-ink-muted">{{ __('ai::tools.price_finder.searching') }}</p>
+            <div class="grid gap-2" data-ai-state="loading" aria-live="polite">
                 <x-ui::skeleton class="h-16" /><x-ui::skeleton class="h-10" /><x-ui::skeleton class="h-10" />
             </div>
 
-            <div class="grid gap-4" hidden data-ai-result>
-                <dl class="grid grid-cols-3 gap-3">
-                    <div><dt class="text-xs text-ink-muted">{{ __('ai::tools.price_finder.average') }}</dt><dd class="text-xl font-bold text-ink" dir="ltr" data-ai-stat="average"></dd></div>
-                    <div><dt class="text-xs text-ink-muted">{{ __('ai::tools.price_finder.median') }}</dt><dd class="text-xl font-bold text-ink" dir="ltr" data-ai-stat="median"></dd></div>
-                    <div><dt class="text-xs text-ink-muted">{{ __('ai::tools.price_finder.range') }}</dt><dd class="text-xl font-bold text-ink" dir="ltr" data-ai-stat="range"></dd></div>
-                </dl>
-                <div>
-                    <p class="mb-2 text-sm font-medium text-ink">{{ __('ai::tools.price_finder.hits') }}</p>
-                    <ul class="divide-y divide-line" data-ai-hits></ul>
-                </div>
-                <p class="rounded-control bg-subtle px-3 py-2 text-xs text-ink-secondary" data-ai-suggestion data-template="{{ __('ai::tools.price_finder.suggestion', ['price' => '__PRICE__']) }}"></p>
+            <div hidden data-ai-state="none">
+                <x-ui::empty-state icon="tag" compact :title="__('ai::tools.price_finder.none_title')" :description="__('ai::tools.price_finder.none_body')" />
             </div>
-            <template data-ai-hit>
-                <li class="flex items-center gap-3 py-3">
-                    <span class="grid size-8 shrink-0 place-items-center rounded-control bg-subtle text-ink-secondary"><x-ui::icon name="tag" :size="16" /></span>
-                    <a class="min-w-0 flex-1 hover:underline" target="_blank" rel="noopener noreferrer nofollow" data-hit-link>
-                        <span class="block truncate text-sm font-medium text-ink" data-hit-title></span>
-                        <span class="block text-xs text-ink-muted" dir="ltr" data-hit-price></span>
+
+            <div class="grid gap-3 rounded-card bg-info-bg p-4" hidden data-ai-state="progress" role="status" aria-live="polite">
+                <div class="flex items-center justify-between gap-3 text-sm text-ink">
+                    <span class="font-medium" data-ai-stage></span>
+                    <span class="tabular-nums text-ink-secondary" dir="ltr" data-ai-percent></span>
+                </div>
+                <progress class="h-2 w-full appearance-none overflow-hidden rounded-full bg-subtle [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-subtle [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-primary" max="100" value="5" data-ai-progress></progress>
+                <p class="text-xs text-ink-secondary">{{ __('ai::tools.price_finder.progress_hint') }}</p>
+            </div>
+
+            <div class="flex items-start gap-3 rounded-card bg-danger-bg p-4" hidden data-ai-state="failed" role="alert">
+                <x-ui::icon name="alert-triangle" :size="18" class="mt-0.5 shrink-0 text-danger" />
+                <div class="grid gap-1">
+                    <p class="text-sm font-semibold text-ink">{{ __('ai::tools.price_finder.failed_title') }}</p>
+                    <p class="text-sm text-ink-secondary" data-ai-error></p>
+                </div>
+            </div>
+
+            <div class="grid gap-5" hidden data-ai-result>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-secondary">
+                    <span class="inline-flex items-center gap-1.5"><x-ui::icon name="clock" :size="14" /><span data-ai-age></span></span>
+                    <span class="rounded-full bg-warning-bg px-2 py-0.5 font-medium text-warning" hidden data-ai-stale>{{ __('ai::tools.price_finder.stale') }}</span>
+                    <span data-ai-sample></span>
+                </div>
+
+                <div hidden data-ai-result-empty>
+                    <x-ui::empty-state icon="search" compact :title="__('ai::tools.price_finder.empty_title')" :description="__('ai::tools.price_finder.empty')" />
+                </div>
+
+                <div class="grid gap-5" data-ai-result-body>
+                    <dl class="grid grid-cols-3 gap-3 rounded-card border border-line p-4">
+                        <div><dt class="text-xs text-ink-muted">{{ __('ai::tools.price_finder.min') }}</dt><dd class="text-lg font-bold text-ink sm:text-xl" dir="ltr" data-ai-stat="min"></dd></div>
+                        <div><dt class="text-xs text-ink-muted">{{ __('ai::tools.price_finder.median') }}</dt><dd class="text-lg font-bold text-ink sm:text-xl" dir="ltr" data-ai-stat="median"></dd></div>
+                        <div><dt class="text-xs text-ink-muted">{{ __('ai::tools.price_finder.max') }}</dt><dd class="text-lg font-bold text-ink sm:text-xl" dir="ltr" data-ai-stat="max"></dd></div>
+                    </dl>
+                    <dl class="grid gap-3 sm:grid-cols-2">
+                        <div class="rounded-card bg-subtle p-4"><dt class="text-xs text-ink-muted">{{ __('ai::tools.price_finder.own_price') }}</dt><dd class="text-base font-semibold text-ink" dir="ltr" data-ai-stat="own_price"></dd></div>
+                        <div class="rounded-card bg-primary-subtle p-4"><dt class="text-xs text-ink-muted">{{ __('ai::tools.price_finder.suggested') }}</dt><dd class="text-base font-semibold text-ink" dir="ltr" data-ai-stat="suggested"></dd><dd class="mt-1 text-xs text-ink-secondary" data-ai-basis></dd></div>
+                    </dl>
+                    <div>
+                        <p class="mb-2 text-sm font-medium text-ink">{{ __('ai::tools.price_finder.sources') }}</p>
+                        <ul class="divide-y divide-line rounded-card border border-line" data-ai-sources></ul>
+                    </div>
+                </div>
+                <p class="text-xs text-ink-muted" hidden data-ai-rejected></p>
+                <p class="text-xs text-ink-muted" data-ai-searched></p>
+                <p class="rounded-control bg-subtle px-3 py-2 text-xs text-ink-secondary">{{ __('ai::tools.price_finder.disclaimer') }}</p>
+            </div>
+            <template data-ai-source>
+                <li class="flex items-start gap-3 p-3">
+                    <span class="grid size-8 shrink-0 place-items-center rounded-control bg-subtle text-ink-secondary"><x-ui::icon name="link" :size="16" /></span>
+                    <a class="group min-w-0 flex-1" target="_blank" rel="noopener noreferrer nofollow" data-source-link>
+                        <span class="block truncate text-sm font-medium text-ink group-hover:underline" data-source-name></span>
+                        <span class="block truncate text-xs text-ink-muted" data-source-title></span>
+                        <span class="mt-1 flex flex-wrap gap-x-2 gap-y-0.5 text-xs text-ink-secondary" data-source-meta></span>
                     </a>
+                    <span class="grid shrink-0 justify-items-end text-end">
+                        <span class="text-sm font-semibold text-ink" dir="ltr" data-source-price></span>
+                        <span class="text-xs text-ink-muted" dir="ltr" data-source-original></span>
+                    </span>
                 </li>
             </template>
 
-            <p class="text-sm text-ink-muted" hidden data-ai-empty>{{ __('ai::tools.price_finder.empty') }}</p>
             @include('ai::vendor.product-tools._limit')
-            <p class="text-sm text-danger" role="alert" hidden data-ai-error></p>
+            @if ($aiTools['price']['unavailable'])
+                @include('ai::partials.unavailable', ['reason' => $aiTools['price']['unavailable']])
+            @endif
             <p class="text-xs text-ink-muted" data-ai-quota>{{ $quotaText }}</p>
         </div>
         <x-slot:footer>
             <x-ui::button variant="secondary" data-overlay-close>{{ __('ai::tools.price_finder.close') }}</x-ui::button>
-            <x-ui::button icon="check" hidden data-ai-price-use></x-ui::button>
+            <x-ui::button variant="secondary" icon="check" hidden data-ai-price-use></x-ui::button>
+            @if ($aiTools['price']['unavailable'])
+                <x-ui::button icon="search" disabled :title="$aiTools['price']['unavailable']" data-ai-unavailable>{{ __('ai::tools.price_finder.fetch') }}</x-ui::button>
+            @else
+                <x-ui::button icon="search" data-ai-price-fetch>{{ __('ai::tools.price_finder.fetch') }}</x-ui::button>
+            @endif
         </x-slot:footer>
     </x-ui::modal>
 
     {{-- VEN-010c AI social posts --}}
     <x-ui::modal id="product-ai-social-modal" :title="__('ai::tools.social.title')" :subtitle="__('ai::tools.social.subtitle')" size="md">
-        <div class="grid gap-5" data-ai-social data-url="{{ $aiTools['urls']['social'] }}"
+        <div class="grid gap-5" data-ai-social data-url="{{ $aiTools['social']['url'] }}"
             data-text-copied="{{ __('ai::tools.social.copied') }}"
             data-text-generic="{{ __('ai::tools.errors.generic') }}">
             <div role="radiogroup" aria-label="{{ __('ai::tools.social.platform') }}" class="flex flex-wrap gap-2">

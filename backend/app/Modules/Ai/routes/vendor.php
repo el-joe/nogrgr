@@ -16,9 +16,10 @@ use Illuminate\Support\Facades\Route;
 | VEN-074 / 074a "AI translation" settings page: vendor.settings.ai-translation*
 | (settings.languages.view: page, status, history | settings.languages.manage: buy a
 | language, payment result / cancel, run again, retry).
-| VEN-010b AI price finder + VEN-010c AI social posts of one product (OpenAI only,
-| plan `ai_calls`): vendor.catalog.products.ai-price|ai-social (catalog.products.manage)
-| and vendor.catalog.own-products.ai-price|ai-social (catalog.own-products.manage).
+| VEN-010b "Fetch AI price data" + VEN-010c AI social posts of one product (provider per
+| action, decision #185; plan `ai_calls`): vendor.catalog.products.ai-price[.show]|ai-social*
+| (catalog.products.manage) and vendor.catalog.own-products.ai-price[.show]|ai-social*
+| (catalog.own-products.manage).
 | VEN-034a AI logo generator: vendor.store.appearance.ai-logo.generate|apply
 | (store.appearance.manage, plan `ai_logos`).
 | VEN-010c AI Advertising Studio (4-step video ad wizard, plan `ai_ads`):
@@ -76,12 +77,14 @@ Route::middleware('auth:vendor')->prefix('catalog')->name('catalog.')->group(fun
 
     Route::controller(ProductAiToolsController::class)->group(function (): void {
         Route::middleware('permission:catalog.products.manage,vendor')->prefix('products/{product}')->name('products.')->whereNumber('product')->group(function (): void {
-            Route::post('ai-price', 'priceFinder')->middleware('throttle:10,1')->name('ai-price');
+            Route::get('ai-price', 'priceShow')->name('ai-price.show');
+            Route::post('ai-price', 'priceFetch')->middleware('throttle:10,1')->name('ai-price');
             Route::post('ai-social', 'socialPost')->middleware('throttle:20,1')->name('ai-social');
         });
 
         Route::middleware('permission:catalog.own-products.manage,vendor')->prefix('own-products/{product}')->name('own-products.')->whereNumber('product')->group(function (): void {
-            Route::post('ai-price', 'priceFinder')->middleware('throttle:10,1')->name('ai-price');
+            Route::get('ai-price', 'priceShow')->name('ai-price.show');
+            Route::post('ai-price', 'priceFetch')->middleware('throttle:10,1')->name('ai-price');
             Route::post('ai-social', 'socialPost')->middleware('throttle:20,1')->name('ai-social');
         });
     });

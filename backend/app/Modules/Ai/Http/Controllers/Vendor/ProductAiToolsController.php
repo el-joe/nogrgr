@@ -18,13 +18,14 @@ use App\Modules\Localization\Repositories\Contracts\CountryRepositoryContract;
 use App\Modules\Platform\Services\StoreSettingsService;
 use App\Shared\Http\Controller;
 use App\Shared\Http\JsonResponder;
+use DomainException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Per-product OpenAI tools of the vendor panel (decision #43, metered by the plan's
- * monthly `ai_calls`): VEN-010b AI price finder (suggestion only, never applied) and
- * VEN-010c AI social posts. Imported products under catalog.products
+ * Per-product AI tools of the vendor panel (decision #185, metered by the plan's monthly
+ * `ai_calls`): VEN-010b "Fetch AI price data" (queued, saved per product + country, a
+ * suggestion only) and VEN-010c AI social posts. Imported products under catalog.products
  * (catalog.products.manage), own products under catalog.own-products
  * (catalog.own-products.manage); the product policy `update` is checked as well.
  * 429 = monthly quota reached ("limit reached" state), 503 = provider problem.
@@ -33,15 +34,37 @@ class ProductAiToolsController extends Controller
 {
     public function __construct(private readonly AiQuotaService $quota) {}
 
-    public function priceFinder(PriceFinderRequest $request, PriceFinderService $finder, CountryRepositoryContract $countries, int $product): JsonResponse
+    /**
+     * Saved price data of the product in one selling country (also polled while a fetch runs).
+     */
+    public function priceShow(PriceFinderRequest $request, PriceFinderService $finder, CountryRepositoryContract $countries, int $product): JsonResponse
+    {
+        $storeProduct = $this->product($request, $product);
+
+        return JsonResponder::success(data: [
+            'price' => $finder->present($storeProduct, $countries->findOrFail((int) $request->validated('country_id'))),
+            'quota' => $this->quotaPayload(),
+        ]);
+    }
+
+    /**
+     * Queue a (re-)fetch: 202 with the queued state; 429 = monthly quota reached, 503 = the
+     * price finder's provider is unavailable (the button is disabled in that case).
+     */
+    public function priceFetch(PriceFinderRequest $request, PriceFinderService $finder, CountryRepositoryContract $countries, int $product): JsonResponse
     {
         $storeProduct = $this->product($request, $product);
         $country = $countries->findOrFail((int) $request->validated('country_id'));
 
-        return $this->guard(fn (): JsonResponse => JsonResponder::success(data: [
-            'result' => $finder->find($storeProduct, $country, $this->tenantId()),
-            'quota' => $this->quotaPayload(),
-        ]));
+        try {
+            $finder->request($storeProduct, $country, $request->user('vendor')?->id, $this->tenantId());
+        } catch (AiQuotaExceededException $exception) {
+            return JsonResponder::error($exception->getMessage(), 429, ['quota' => $exception->status->toClient()]);
+        } catch (DomainException $exception) {
+            return JsonResponder::error($exception->getMessage(), 503);
+        }
+
+        return JsonResponder::success((string) __('ai::tools.price_finder.queued'), data: ['price' => $finder->present($storeProduct, $country), 'quota' => $this->quotaPayload()], status: 202);
     }
 
     public function socialPost(SocialPostRequest $request, SocialPostService $posts, ProductAiTranslationService $languages, int $product): JsonResponse

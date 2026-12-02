@@ -22,6 +22,7 @@ use App\Modules\Ai\Repositories\Contracts\ImageEmbeddingRepositoryContract;
 use App\Modules\Ai\Repositories\Contracts\StoreProductPriceDataRepositoryContract;
 use App\Modules\Ai\Repositories\Contracts\StoreProductSocialPostRepositoryContract;
 use App\Modules\Ai\Repositories\Contracts\StoreTranslationItemRepositoryContract;
+use App\Modules\Ai\Repositories\Contracts\TrustedRetailerRepositoryContract;
 use App\Modules\Ai\Repositories\Contracts\VideoAdRepositoryContract;
 use App\Modules\Ai\Repositories\Eloquent\AdminTranslationRunRepository;
 use App\Modules\Ai\Repositories\Eloquent\AiUsageLogRepository;
@@ -29,6 +30,7 @@ use App\Modules\Ai\Repositories\Eloquent\ImageEmbeddingRepository;
 use App\Modules\Ai\Repositories\Eloquent\StoreProductPriceDataRepository;
 use App\Modules\Ai\Repositories\Eloquent\StoreProductSocialPostRepository;
 use App\Modules\Ai\Repositories\Eloquent\StoreTranslationItemRepository;
+use App\Modules\Ai\Repositories\Eloquent\TrustedRetailerRepository;
 use App\Modules\Ai\Repositories\Eloquent\VideoAdRepository;
 use App\Modules\Ai\Services\AdminTranslation\AdminTranslationRunService;
 use App\Modules\Ai\Services\Logo\LogoGeneratorService;
@@ -67,6 +69,7 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
         ImageEmbeddingRepositoryContract::class => ImageEmbeddingRepository::class,
         VideoAdRepositoryContract::class => VideoAdRepository::class,
         StoreProductPriceDataRepositoryContract::class => StoreProductPriceDataRepository::class,
+        TrustedRetailerRepositoryContract::class => TrustedRetailerRepository::class,
         StoreProductSocialPostRepositoryContract::class => StoreProductSocialPostRepository::class,
     ];
 

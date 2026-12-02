@@ -1,20 +1,41 @@
 {{--
-    Header buttons of a product page opening the OpenAI product tools: VEN-010b AI price
-    finder (#product-ai-price-modal) and VEN-010c AI social posts (#product-ai-social-modal),
-    plus "Create a video ad" (AI Advertising Studio, own permission marketing.ads.manage).
-    Data (view composer): $product, $aiTools (null = hidden: OpenAI not configured or no
-    manage permission). $style: 'button' (x-ui::button, imported product page) or 'cta'
-    (vnd-cta, own-product form).
+    Header buttons of a product page opening the product AI tools (decision #185):
+    "Fetch AI price data" (#product-ai-price-modal), "Generate social media posts"
+    (#product-ai-social-modal) and "Create your ad" (AI Advertising Studio, own permission
+    marketing.ads.manage). A tool whose provider cannot run now stays visible but disabled,
+    with the reason as tooltip and as a line under the buttons — a click never fails.
+    Saved results can always be reopened, so the price / social buttons stay enabled while
+    the product has saved data. Data (view composer): $product, $aiTools (null = no manage
+    permission). $style: 'button' (x-ui::button, imported product page) or 'cta' (vnd-cta,
+    own-product form).
 --}}
-@php($aiTools ??= null)
-@php($style ??= 'button')
+@php
+    $aiTools ??= null;
+    $style ??= 'button';
+    $aiReasons = [];
+@endphp
 @if ($aiTools !== null)
-    @if ($style === 'cta')
-        <button type="button" class="vnd-cta vnd-cta-outline flex-1 sm:flex-none sm:px-5" data-overlay-open="product-ai-price-modal"><x-ui::icon name="tag" :size="20" />{{ __('ai::tools.price_finder.open') }}</button>
-        <button type="button" class="vnd-cta vnd-cta-outline flex-1 sm:flex-none sm:px-5" data-overlay-open="product-ai-social-modal"><x-ui::icon name="sparkles" :size="20" />{{ __('ai::tools.social.open') }}</button>
-    @else
-        <x-ui::button variant="secondary" size="lg" icon="tag" class="flex-1 sm:flex-none" data-overlay-open="product-ai-price-modal">{{ __('ai::tools.price_finder.open') }}</x-ui::button>
-        <x-ui::button variant="secondary" size="lg" icon="sparkles" class="flex-1 sm:flex-none" data-overlay-open="product-ai-social-modal">{{ __('ai::tools.social.open') }}</x-ui::button>
-    @endif
+    @foreach (['price' => ['icon' => 'tag', 'label' => __('ai::tools.price_finder.open'), 'modal' => 'product-ai-price-modal'], 'social' => ['icon' => 'sparkles', 'label' => __('ai::tools.social.open'), 'modal' => 'product-ai-social-modal']] as $tool => $button)
+        @php
+            $reason = $aiTools[$tool]['unavailable'];
+            $locked = $reason !== null && ! ($aiTools[$tool]['has_saved'] ?? false);
+            if ($reason !== null) { $aiReasons[$reason] = true; }
+        @endphp
+        @if ($style === 'cta')
+            <button type="button" class="vnd-cta vnd-cta-outline flex-1 sm:flex-none sm:px-5" @if ($locked) disabled aria-disabled="true" title="{{ $reason }}" data-ai-unavailable @else data-overlay-open="{{ $button['modal'] }}" @endif data-ai-tool-open="{{ $tool }}"><x-ui::icon :name="$button['icon']" :size="20" />{{ $button['label'] }}</button>
+        @elseif ($locked)
+            <x-ui::button variant="secondary" size="lg" :icon="$button['icon']" class="flex-1 sm:flex-none" disabled :title="$reason" data-ai-unavailable :data-ai-tool-open="$tool">{{ $button['label'] }}</x-ui::button>
+        @else
+            <x-ui::button variant="secondary" size="lg" :icon="$button['icon']" class="flex-1 sm:flex-none" :data-overlay-open="$button['modal']" :data-ai-tool-open="$tool">{{ $button['label'] }}</x-ui::button>
+        @endif
+    @endforeach
 @endif
-@include('ai::vendor.ad-studio.open-button', ['product' => $product ?? null, 'style' => $style])
+@php
+    // The ad button prints no reason of its own here: all reasons are listed once below.
+    $adReason = auth('vendor')->user()?->can('marketing.ads.manage') ? \App\Modules\Ai\Support\AiActions::reason(...\App\Modules\Ai\Support\AiActions::videoAd()) : null;
+    if ($adReason !== null) { $aiReasons[$adReason] = true; }
+@endphp
+@include('ai::vendor.ad-studio.open-button', ['product' => $product ?? null, 'style' => $style, 'label' => __('ai::ad_studio.create_for_product'), 'showReason' => false])
+@foreach (array_keys($aiReasons) as $reason)
+    @include('ai::partials.unavailable', ['reason' => $reason, 'class' => 'basis-full'])
+@endforeach

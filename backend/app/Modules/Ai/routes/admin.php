@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Ai\Http\Controllers\Admin\AdminTranslationController;
+use App\Modules\Ai\Http\Controllers\Admin\TrustedRetailerController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -29,3 +30,22 @@ Route::middleware('auth:admin')->prefix('localization/ai-translation')->name('lo
             Route::post('stop', 'stop')->middleware('can:manage,run')->name('stop');
         });
     });
+
+/*
+| Admin › Integrations › AI › Trusted retailers of the price finder (decision #185):
+| "admin.ai.retailers.*" — list / data under integrations.view; create, edit, delete
+| under integrations.manage.
+*/
+Route::middleware('auth:admin')->prefix('integrations/ai/retailers')->name('ai.retailers.')->controller(TrustedRetailerController::class)->group(function (): void {
+    Route::middleware('permission:integrations.view,admin')->group(function (): void {
+        Route::get('/', 'index')->name('index');
+        Route::get('data', 'data')->name('data');
+    });
+    Route::middleware('permission:integrations.manage,admin')->group(function (): void {
+        Route::get('create', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('{retailer}/edit', 'edit')->whereNumber('retailer')->name('edit');
+        Route::put('{retailer}', 'update')->whereNumber('retailer')->name('update');
+        Route::delete('{retailer}', 'destroy')->whereNumber('retailer')->name('destroy');
+    });
+});

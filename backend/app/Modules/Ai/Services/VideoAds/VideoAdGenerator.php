@@ -19,8 +19,8 @@ use App\Modules\Ai\Services\Providers\AiActionRunner;
 use App\Modules\Ai\Services\Providers\AiSession;
 use App\Modules\Ai\Support\AiActions;
 use App\Modules\Ai\Support\OpenAiCompatibleClient;
+use App\Modules\Ai\Support\ProductImageReader;
 use App\Modules\Catalog\DTOs\Vendor\StoreProductView;
-use App\Modules\Catalog\Models\CatalogMedia;
 use App\Modules\Catalog\Models\StoreProduct;
 use App\Modules\Catalog\Repositories\Contracts\StoreProductRepositoryContract;
 use App\Modules\Catalog\Services\Vendor\StoreCatalogReader;
@@ -28,7 +28,6 @@ use App\Modules\Identity\Models\VendorStaff;
 use App\Modules\Identity\Repositories\Contracts\VendorStaffRepositoryContract;
 use App\Modules\Localization\Services\StoreCountries;
 use App\Shared\Services\BaseService;
-use finfo;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
@@ -88,7 +87,7 @@ class VideoAdGenerator extends BaseService
 
         try {
             $view = $this->reader->view($product);
-            $reference = $this->productImage($product);
+            $reference = ProductImageReader::main($product);
 
             $assets = $this->runner->run(
                 AiAction::AdScript,
@@ -304,38 +303,6 @@ class VideoAdGenerator extends BaseService
         if ($recipients->isNotEmpty()) {
             Notification::send($recipients, new VideoAdNotification($event, ['product' => $ad->product_name], vendor_route('marketing.ads.index', ['ad' => $ad->id])));
         }
-    }
-
-    /**
-     * First gallery image of the product (own: store media; imported: central media, read
-     * from the central disk).
-     *
-     * @return array{binary: string, mime: string, extension: string}|null
-     */
-    private function productImage(StoreProduct $product): ?array
-    {
-        $media = $product->isOwn() ? $product->media()->first() : $product->centralProduct?->media()->first();
-
-        if (! $media instanceof CatalogMedia) {
-            return null;
-        }
-
-        try {
-            $binary = $product->isOwn()
-                ? Storage::disk($media->disk)->get($media->path)
-                : tenancy()->central(static fn (): ?string => Storage::disk($media->disk)->get($media->path));
-        } catch (Throwable) {
-            return null;
-        }
-
-        if (! is_string($binary) || $binary === '') {
-            return null;
-        }
-
-        $mime = (string) (new finfo(FILEINFO_MIME_TYPE))->buffer($binary);
-        $extensions = ['image/png' => 'png', 'image/jpeg' => 'jpg', 'image/webp' => 'webp'];
-
-        return isset($extensions[$mime]) ? ['binary' => $binary, 'mime' => $mime, 'extension' => $extensions[$mime]] : null;
     }
 
     private function languageName(string $locale): string

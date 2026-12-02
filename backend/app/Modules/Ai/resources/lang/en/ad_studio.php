@@ -4,6 +4,7 @@ return [
     'title' => 'AI Advertising Studio',
     'page_subtitle' => 'Turn any product into a short video ad for TikTok, Instagram, Snapchat and more: script, scenes, voice-over and captions by AI.',
     'create' => 'Create a video ad',
+    'create_for_product' => 'Create your ad',
     'heading' => 'Create an advertisement for :product',
     'heading_empty' => 'Create an advertisement',
     'intro' => 'Four short steps, then we start preparing the advertisement.',

@@ -1,0 +1,65 @@
+{
+  "id": "resp_fixture_price_finder",
+  "object": "response",
+  "status": "completed",
+  "model": "fixture-model",
+  "output": [
+    {
+      "type": "web_search_call",
+      "id": "ws_fixture_1",
+      "status": "completed",
+      "action": {
+        "type": "search",
+        "query": "Built-in Electric Oven 70 L price Saudi Arabia",
+        "sources": [
+          {
+            "type": "url",
+            "url": "https://www.amazon.sa/dp/B0FIXTURE01"
+          },
+          {
+            "type": "url",
+            "url": "https://www.noon.com/saudi-en/built-in-electric-oven-70l/p/"
+          },
+          {
+            "type": "url",
+            "url": "https://www.extra.com/en-sa/built-in-oven-70l/p/100000"
+          },
+          {
+            "type": "url",
+            "url": "https://www.jarir.com/built-in-electric-oven-70l.html"
+          },
+          {
+            "type": "url",
+            "url": "https://m.noon.com/saudi-en/used-oven/p/"
+          }
+        ]
+      }
+    },
+    {
+      "type": "message",
+      "id": "msg_fixture_1",
+      "role": "assistant",
+      "status": "completed",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "{\"listings\": [{\"source\": \"Amazon Saudi Arabia\", \"url\": \"https://www.amazon.sa/dp/B0FIXTURE01\", \"title\": \"Built-in Electric Oven 70 L, Stainless Steel\", \"price\": 1499.0, \"currency\": \"SAR\", \"condition\": \"new\", \"in_stock\": true, \"is_same_product\": true, \"match_confidence\": 0.92}, {\"source\": \"Noon\", \"url\": \"https://www.noon.com/saudi-en/built-in-electric-oven-70l/p/\", \"title\": \"Built-in Electric Oven 70L\", \"price\": 1549.0, \"currency\": \"SAR\", \"condition\": \"new\", \"in_stock\": true, \"is_same_product\": true, \"match_confidence\": 0.88}, {\"source\": \"eXtra\", \"url\": \"https://www.extra.com/en-sa/built-in-oven-70l/p/100000\", \"title\": \"Built-in Electric Oven 70 Litres\", \"price\": 1625.0, \"currency\": \"SAR\", \"condition\": \"new\", \"in_stock\": false, \"is_same_product\": true, \"match_confidence\": 0.81}, {\"source\": \"Jarir\", \"url\": \"https://www.jarir.com/built-in-electric-oven-70l.html\", \"title\": \"Electric Oven 70 L Built-in\", \"price\": 1599.0, \"currency\": \"SAR\", \"condition\": \"new\", \"in_stock\": null, \"is_same_product\": true, \"match_confidence\": 0.74}, {\"source\": \"Amazon Saudi Arabia\", \"url\": \"https://www.amazon.sa/dp/B0FIXTURE02\", \"title\": \"Built-in Electric Oven 70 L (seller 2)\", \"price\": 1520.0, \"currency\": \"SAR\", \"condition\": \"new\", \"in_stock\": true, \"is_same_product\": true, \"match_confidence\": 0.7}, {\"source\": \"Noon\", \"url\": \"https://m.noon.com/saudi-en/used-oven/p/\", \"title\": \"Used Built-in Oven 70L\", \"price\": 800.0, \"currency\": \"SAR\", \"condition\": \"used\", \"in_stock\": true, \"is_same_product\": true, \"match_confidence\": 0.9}, {\"source\": \"Jarir\", \"url\": \"https://www.jarir.com/oven-45l.html\", \"title\": \"Built-in Oven 45 L\", \"price\": 999.0, \"currency\": \"SAR\", \"condition\": \"new\", \"in_stock\": true, \"is_same_product\": false, \"match_confidence\": 0.4}, {\"source\": \"eXtra\", \"url\": \"https://www.extra.com/en-sa/oven-maybe/p/2\", \"title\": \"Electric oven\", \"price\": 1400.0, \"currency\": \"SAR\", \"condition\": \"new\", \"in_stock\": true, \"is_same_product\": true, \"match_confidence\": 0.35}, {\"source\": \"Random Shop\", \"url\": \"https://random-shop.example/oven\", \"title\": \"Built-in Electric Oven 70 L\", \"price\": 1300.0, \"currency\": \"SAR\", \"condition\": \"new\", \"in_stock\": true, \"is_same_product\": true, \"match_confidence\": 0.9}, {\"source\": \"Broken\", \"url\": \"not-a-url\", \"title\": \"Oven\", \"price\": 0, \"currency\": \"SAR\", \"condition\": \"new\", \"in_stock\": true, \"is_same_product\": true, \"match_confidence\": 0.9}]}",
+          "annotations": [
+            {
+              "type": "url_citation",
+              "start_index": 0,
+              "end_index": 10,
+              "url": "https://www.amazon.sa/dp/B0FIXTURE01",
+              "title": "Built-in Electric Oven 70 L"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "usage": {
+    "input_tokens": 4210,
+    "output_tokens": 612,
+    "total_tokens": 4822
+  }
+}
