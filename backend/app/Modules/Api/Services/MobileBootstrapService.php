@@ -230,12 +230,15 @@ class MobileBootstrapService
     {
         $code = $country?->currency_code;
 
+        // No country currency to show: the platform's default display currency, else USD.
+        $fallback = $this->currencies->fallback()->code ?? Money::BASE_CURRENCY;
+
         if (! is_string($code) || $code === '') {
-            return Money::BASE_CURRENCY;
+            return $fallback;
         }
 
         $match = $this->currencies->switcherCurrencies()->first(fn (Currency $currency): bool => $currency->code === strtoupper($code) && $this->currencies->isCountryDefault($currency));
 
-        return $match instanceof Currency ? $match->code : Money::BASE_CURRENCY;
+        return $match instanceof Currency ? $match->code : $fallback;
     }
 }

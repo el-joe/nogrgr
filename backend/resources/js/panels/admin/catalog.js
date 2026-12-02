@@ -13,6 +13,7 @@
  *  - [data-label-form]         live placeholder preview (form loaded in a remote modal).
  *  - [data-badge-assign]       assign modal: debounced search, paging, multi-select.
  *  - [data-badge-settings]     auto-fill options shown for automatic lists.
+ *  - [data-badge-country]      country selector: reloads the hub on that country's list.
  *
  * Keyboard (focus a drag handle): ↑ / ↓ move among siblings; in the tree → nests into the
  * previous sibling and ← moves out to the parent's level.
@@ -21,6 +22,7 @@ import { loadSortable } from '../core.js';
 import { bindRemoteModals } from '../remote-modal.js';
 import { bindUnsavedForms } from './unsaved-form.js';
 import { http } from '../../core/http';
+import { $ } from '../../core/select2-lib.js';
 
 const isRtl = () => document.documentElement.dir === 'rtl';
 
@@ -629,6 +631,27 @@ function initBadgeSettings(form) {
     });
 }
 
+// Country selector of the badge hub: picking a country reloads the hub on its own list.
+function initBadgeCountry(form) {
+    const select = form.querySelector('[data-badge-country-select]');
+
+    if (!select) {
+        return;
+    }
+
+    const go = () => {
+        const url = new URL(form.action, window.location.origin);
+
+        if (select.value && select.value !== '0') {
+            url.searchParams.set('country', select.value);
+        }
+
+        window.location.assign(url.toString());
+    };
+
+    $(select).on('change', go);
+}
+
 /* ------------------------------------------------------------------- init */
 
 let labelPreviewBound = false;
@@ -639,6 +662,7 @@ export default function initCatalog(page) {
     page.querySelectorAll('[data-category-form]').forEach((form) => initCategoryForm(form));
     page.querySelectorAll('[data-attribute-form]').forEach((form) => initAttributeForm(form));
     page.querySelectorAll('[data-badge-settings]').forEach((form) => initBadgeSettings(form));
+    page.querySelectorAll('form[data-badge-country]').forEach((form) => initBadgeCountry(form));
 
     const assign = document.querySelector('[data-badge-assign]');
 

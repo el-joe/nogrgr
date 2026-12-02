@@ -35,6 +35,7 @@ class CurrencyRequest extends FormRequest
             'decimals' => ['required', 'integer', 'min:0', 'max:4'],
             'rate' => [$creating ? 'required' : 'nullable', 'numeric', 'gt:0', 'max:99999999999999'],
             'is_active' => ['required', 'boolean'],
+            'is_default' => ['sometimes', 'boolean'],
             'sort_order' => ['required', 'integer', 'min:0', 'max:65535'],
         ];
     }
@@ -68,6 +69,7 @@ class CurrencyRequest extends FormRequest
             'decimals' => (int) $this->validated('decimals'),
             'rate' => $this->filled('rate') ? (string) $this->validated('rate') : null,
             'is_active' => $this->boolean('is_active'),
+            'is_default' => $this->boolean('is_active') && $this->boolean('is_default'),
             'sort_order' => (int) $this->validated('sort_order'),
         ];
     }

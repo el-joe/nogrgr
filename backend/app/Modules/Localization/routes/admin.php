@@ -43,6 +43,7 @@ Route::middleware('auth:admin')->prefix('localization')->name('localization.')->
             Route::get('{currency}/edit', 'edit')->whereNumber('currency')->name('edit');
             Route::put('{currency}', 'update')->whereNumber('currency')->name('update');
             Route::patch('{currency}/active', 'toggle')->whereNumber('currency')->name('toggle');
+            Route::patch('{currency}/default', 'makeDefault')->whereNumber('currency')->name('default');
             Route::delete('{currency}', 'destroy')->whereNumber('currency')->name('destroy');
         });
     });

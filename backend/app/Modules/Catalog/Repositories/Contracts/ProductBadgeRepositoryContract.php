@@ -14,6 +14,10 @@ use Illuminate\Database\Eloquent\Collection;
  *
  * @extends RepositoryContract<ProductBadge>
  */
+/**
+ * Lists are kept per country: `$countryId` 0 (default) = the "All countries" list, any
+ * other id = that country's own list (decision #173).
+ */
 interface ProductBadgeRepositoryContract extends RepositoryContract
 {
     public function findByType(BadgeType $type): ?ProductBadge;
@@ -28,19 +32,19 @@ interface ProductBadgeRepositoryContract extends RepositoryContract
      *
      * @return Collection<int, ProductBadgeAssignment>
      */
-    public function assignments(ProductBadge $badge): Collection;
+    public function assignments(ProductBadge $badge, int $countryId = ProductBadgeAssignment::ALL_COUNTRIES): Collection;
 
     /**
      * @return list<int>
      */
-    public function assignedProductIds(ProductBadge $badge): array;
+    public function assignedProductIds(ProductBadge $badge, int $countryId = ProductBadgeAssignment::ALL_COUNTRIES): array;
 
     /**
      * badge id => assigned products count.
      *
      * @return array<int, int>
      */
-    public function counts(): array;
+    public function counts(int $countryId = ProductBadgeAssignment::ALL_COUNTRIES): array;
 
     /**
      * Appends products (already assigned ones are skipped) after the current last position.
@@ -48,14 +52,14 @@ interface ProductBadgeRepositoryContract extends RepositoryContract
      * @param  list<int>  $productIds
      * @return int number of products added
      */
-    public function append(ProductBadge $badge, array $productIds): int;
+    public function append(ProductBadge $badge, array $productIds, int $countryId = ProductBadgeAssignment::ALL_COUNTRIES): int;
 
-    public function remove(ProductBadge $badge, int $productId): bool;
+    public function remove(ProductBadge $badge, int $productId, int $countryId = ProductBadgeAssignment::ALL_COUNTRIES): bool;
 
     /**
      * @param  list<int>  $productIds
      */
-    public function saveOrder(ProductBadge $badge, array $productIds): void;
+    public function saveOrder(ProductBadge $badge, array $productIds, int $countryId = ProductBadgeAssignment::ALL_COUNTRIES): void;
 
     /**
      * Replaces the whole list with the given products, in order.
@@ -70,4 +74,11 @@ interface ProductBadgeRepositoryContract extends RepositoryContract
      * @return list<int>
      */
     public function badgeIdsWithCountryList(int $countryId): array;
+
+    /**
+     * Countries (ids, never 0) that have their own list of this badge.
+     *
+     * @return list<int>
+     */
+    public function countryIdsWithList(ProductBadge $badge): array;
 }

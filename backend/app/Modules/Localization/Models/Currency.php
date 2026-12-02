@@ -25,6 +25,7 @@ use Stancl\Tenancy\Database\Concerns\CentralConnection;
  * @property string $rate
  * @property bool $is_active
  * @property bool $is_base
+ * @property bool $is_default
  * @property Carbon|null $rate_synced_at
  * @property int $sort_order
  * @property Carbon|null $created_at
@@ -50,7 +51,7 @@ class Currency extends Model
     /**
      * @var list<string>
      */
-    protected $fillable = ['code', 'name', 'symbol', 'decimals', 'rate', 'is_active', 'is_base', 'rate_synced_at', 'sort_order'];
+    protected $fillable = ['code', 'name', 'symbol', 'decimals', 'rate', 'is_active', 'is_base', 'is_default', 'rate_synced_at', 'sort_order'];
 
     /**
      * @return array<string, string>
@@ -62,6 +63,7 @@ class Currency extends Model
             'rate' => 'decimal:6',
             'is_active' => 'boolean',
             'is_base' => 'boolean',
+            'is_default' => 'boolean',
             'rate_synced_at' => 'datetime',
             'sort_order' => 'integer',
         ];

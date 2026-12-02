@@ -112,6 +112,7 @@ Route::middleware('auth:admin')->prefix('catalog')->name('catalog.')->group(func
             Route::put('{type}', 'update')->whereIn('type', $types)->name('update');
             Route::get('{type}/search', 'search')->whereIn('type', $types)->name('search');
             Route::post('{type}/products', 'assign')->whereIn('type', $types)->name('assign');
+            Route::post('{type}/copy', 'copy')->whereIn('type', $types)->name('copy');
             Route::put('{type}/order', 'sort')->whereIn('type', $types)->name('sort');
             Route::delete('{type}/products/{product}', 'remove')->whereIn('type', $types)->whereNumber('product')->name('remove');
         });

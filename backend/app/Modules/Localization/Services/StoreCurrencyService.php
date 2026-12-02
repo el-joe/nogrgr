@@ -142,6 +142,18 @@ class StoreCurrencyService extends BaseService
         return $this->isAvailable($currency) && (! $this->inStore() || ! in_array($currency->code, $this->stored()['not_default'], true));
     }
 
+    /**
+     * The platform's default display currency (Admin › Localization › Currencies) when this
+     * store offers it: shown when neither the shopper's pick nor the country's currency
+     * applies. Null = USD. Read from the repository cache, no query per request.
+     */
+    public function fallback(): ?Currency
+    {
+        $currency = $this->currencies->defaultDisplay();
+
+        return $currency !== null && ! $currency->isBase() && $this->isAvailable($currency) ? $currency : null;
+    }
+
     public function lastSyncedAt(): ?Carbon
     {
         return $this->currencies->lastSyncedAt();

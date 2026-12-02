@@ -6,7 +6,8 @@ use App\Shared\DTOs\BaseDTO;
 
 /**
  * Admin create / edit of a currency. `rate` = units per 1 USD (manual override until
- * the next sync); ignored for the USD base currency.
+ * the next sync); ignored for the USD base currency. `isDefault` moves the default
+ * display currency flag to this currency (it is never taken away here).
  */
 final class CurrencyData extends BaseDTO
 {
@@ -21,5 +22,6 @@ final class CurrencyData extends BaseDTO
         public readonly ?string $rate,
         public readonly bool $isActive,
         public readonly int $sortOrder = 0,
+        public readonly bool $isDefault = false,
     ) {}
 }

@@ -15,7 +15,9 @@ use RuntimeException;
 
 /**
  * Central currencies. USD is the base (rate 1): it is always active, its code and rate
- * never change and it cannot be deleted. Rates (units per 1 USD) come from
+ * never change and it cannot be deleted. One currency is the default display currency
+ * (USD until changed): what shoppers see when neither their pick nor their country's
+ * currency applies; it must stay active and cannot be deleted. Charging is always USD. Rates (units per 1 USD) come from
  * open.er-api.com through the daily SyncExchangeRates job or the admin "Sync now" button.
  */
 class CurrencyService
@@ -34,11 +36,13 @@ class CurrencyService
 
     public function create(CurrencyData $data): Currency
     {
-        return $this->currencies->create($this->attributes($data) + [
+        $currency = $this->currencies->create($this->attributes($data) + [
             'code' => strtoupper($data->code),
             'is_base' => false,
             'rate' => $this->rate($data->rate),
         ]);
+
+        return $this->applyDefault($currency, $data);
     }
 
     public function update(Currency $currency, CurrencyData $data): Currency
@@ -48,7 +52,11 @@ class CurrencyService
                 throw LockedRecordException::baseCurrency();
             }
 
-            return $this->currencies->update($currency, $this->attributes($data));
+            return $this->applyDefault($this->currencies->update($currency, $this->attributes($data)), $data);
+        }
+
+        if ($currency->is_default && ! $data->isActive && ! $data->isDefault) {
+            throw LockedRecordException::defaultCurrency();
         }
 
         $attributes = $this->attributes($data);
@@ -57,7 +65,21 @@ class CurrencyService
             $attributes['rate'] = $this->rate($data->rate);
         }
 
-        return $this->currencies->update($currency, $attributes);
+        return $this->applyDefault($this->currencies->update($currency, $attributes), $data);
+    }
+
+    /**
+     * Make this the default display currency (it must be active).
+     */
+    public function makeDefault(Currency $currency): Currency
+    {
+        if (! $currency->is_active && ! $currency->isBase()) {
+            throw LockedRecordException::defaultCurrencyInactive();
+        }
+
+        $this->currencies->markDefault($currency);
+
+        return $currency;
     }
 
     public function setActive(Currency $currency, bool $active): Currency
@@ -66,13 +88,24 @@ class CurrencyService
             throw LockedRecordException::baseCurrency();
         }
 
-        return $this->currencies->update($currency, ['is_active' => $active]);
+        if ($currency->is_default && ! $active) {
+            throw LockedRecordException::defaultCurrency();
+        }
+
+        $currency = $this->currencies->update($currency, ['is_active' => $active]);
+        $this->currencies->forgetDefaultDisplay();
+
+        return $currency;
     }
 
     public function delete(Currency $currency): void
     {
         if ($currency->isBase()) {
             throw LockedRecordException::baseCurrency();
+        }
+
+        if ($currency->is_default) {
+            throw LockedRecordException::defaultCurrency();
         }
 
         $used = $this->countries->countUsingCurrency($currency->code);
@@ -160,6 +193,21 @@ class CurrencyService
         $next = now()->setTimeFromTimeString(self::SYNC_AT);
 
         return $next->isPast() ? $next->addDay() : $next;
+    }
+
+    /**
+     * The form's "Default display currency" switch only ever moves the flag here; it is
+     * taken away by choosing another currency. Always drops the cached default.
+     */
+    private function applyDefault(Currency $currency, CurrencyData $data): Currency
+    {
+        if ($data->isDefault && ! $currency->is_default) {
+            return $this->makeDefault($currency);
+        }
+
+        $this->currencies->forgetDefaultDisplay();
+
+        return $currency;
     }
 
     /**

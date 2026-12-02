@@ -3,6 +3,8 @@
     one tab per badge (New in, Best selling, Featured, Recommended, Trending now) with
     product counts; the badge's products sorted by drag and drop (saved at once), remove,
     the assign modal (search with multi-select, or a whole category) and badge settings.
+    The country selector switches the hub to one country's own list (decision #182): a
+    country without its own list shows the "All countries" list on the storefront.
 --}}
 @php
     $canManage = (bool) auth('admin')->user()?->can('catalog.badges.manage');
@@ -10,8 +12,9 @@
     $tabItems = collect($tabs)->mapWithKeys(fn ($tab, $key) => [$key => [
         'label' => $tab['badge']->name,
         'count' => $tab['count'],
-        'href' => route('admin.catalog.badges.show', $key),
+        'href' => route('admin.catalog.badges.show', [$key, ...$countryQuery]),
     ]])->all();
+    $ownList = $countryId !== 0;
 @endphp
 <x-layouts.panel surface="admin" :title="__('catalog::badges.title')" data-page="admin-catalog">
     <div class="grid gap-6">
@@ -30,16 +33,41 @@
             </x-slot:tabs>
         </x-ui::page-header>
 
+        <x-ui::card>
+            <form method="GET" action="{{ route('admin.catalog.badges.show', $type) }}" class="grid items-start gap-4 md:grid-cols-[minmax(0,320px)_minmax(0,1fr)]" data-badge-country data-unsaved-ignore>
+                <x-ui::select name="country" :label="__('catalog::badges.fields.country')" :options="$countries" :selected="$countryId" data-badge-country-select data-unsaved-ignore />
+                <div class="grid gap-1 text-[13px] text-ink-secondary md:pt-7" data-badge-country-note>
+                    <p>{{ $ownList ? __('catalog::badges.country_hint_own', ['country' => $countryName]) : __('catalog::badges.country_hint_all') }}</p>
+                    @if ($ownListCountries !== [])
+                        <p>{{ __('catalog::badges.country_own_lists', ['countries' => implode(__('catalog::badges.list_separator'), $ownListCountries)]) }}</p>
+                    @endif
+                </div>
+                <noscript><x-ui::button type="submit" variant="secondary">{{ __('catalog::badges.country_apply') }}</x-ui::button></noscript>
+            </form>
+        </x-ui::card>
+
         <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-            <x-ui::card :title="__('catalog::badges.list_title', ['name' => $badge->name, 'count' => trans_choice('catalog::common.products_count', $count, ['count' => number_format($count)])])" :subtitle="__('catalog::badges.list_hint')">
+            <x-ui::card :title="__('catalog::badges.list_title', ['name' => $ownList ? __('catalog::badges.list_title_country', ['name' => $badge->name, 'country' => $countryName]) : $badge->name, 'count' => trans_choice('catalog::common.products_count', $count, ['count' => number_format($count)])])" :subtitle="__('catalog::badges.list_hint')">
                 @if ($assignments->isEmpty())
-                    <x-ui::empty-state icon="star" :title="__('catalog::badges.empty_title')" :description="__('catalog::badges.empty_description')">
+                    <x-ui::empty-state icon="star" :title="$ownList ? __('catalog::badges.empty_country_title', ['country' => $countryName]) : __('catalog::badges.empty_title')" :description="$ownList ? __('catalog::badges.empty_country_description') : __('catalog::badges.empty_description')">
                         @if ($canManage)
+                            @if ($ownList && $defaultCount > 0)
+                                <x-ui::button
+                                    variant="secondary"
+                                    icon="layers"
+                                    :data-confirm="__('catalog::badges.copy_message', ['country' => $countryName])"
+                                    :data-confirm-title="__('catalog::badges.copy_title')"
+                                    :data-confirm-label="__('catalog::badges.copy_confirm')"
+                                    data-confirm-tone="brand"
+                                    data-confirm-method="POST"
+                                    :data-confirm-url="route('admin.catalog.badges.copy', [$type, ...$countryQuery])"
+                                >{{ __('catalog::badges.copy') }}</x-ui::button>
+                            @endif
                             <x-ui::button icon="plus" data-overlay-open="badge-assign-modal" data-assign-mode="search">{{ __('catalog::badges.assign_products') }}</x-ui::button>
                         @endif
                     </x-ui::empty-state>
                 @else
-                    <ol @if ($canManage) data-sortable-list data-sort-url="{{ route('admin.catalog.badges.sort', $type) }}" data-sort-autosave @endif class="grid gap-2 aria-busy:opacity-60">
+                    <ol @if ($canManage) data-sortable-list data-sort-url="{{ route('admin.catalog.badges.sort', [$type, ...$countryQuery]) }}" data-sort-autosave @endif class="grid gap-2 aria-busy:opacity-60">
                         @foreach ($assignments as $assignment)
                             @php
                                 $product = $assignment->product;
@@ -47,7 +75,7 @@
                             @include('catalog::admin.partials.product-row', [
                                 'product' => $product,
                                 'subtitle' => trim(($product->categories->first()?->name ? $product->categories->first()->name.' · ' : '').$product->costBasis()->format()),
-                                'remove' => $canManage ? route('admin.catalog.badges.remove', [$type, $product]) : null,
+                                'remove' => $canManage ? route('admin.catalog.badges.remove', [$type, $product, ...$countryQuery]) : null,
                             ])
                         @endforeach
                     </ol>

@@ -16,6 +16,18 @@ use Illuminate\Notifications\Messages\MailMessage;
 trait RendersMailTemplate
 {
     /**
+     * Admin › Integrations › Mail › "Send through the queue": while off, the mail channel
+     * of a queued notification is delivered inside the request that raised it (inbox and
+     * live push stay queued). Read by Laravel's NotificationSender per channel.
+     *
+     * @return array<string, string>
+     */
+    public function viaConnections(): array
+    {
+        return config('mail.queue', true) ? [] : ['mail' => 'sync'];
+    }
+
+    /**
      * @param  array<string, string|int|float|null>  $variables
      */
     protected function templatedMail(EmailTemplateEvent $event, array $variables, ?string $locale = null): MailMessage

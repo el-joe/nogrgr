@@ -19,7 +19,7 @@ use Illuminate\Http\Request;
 
 /**
  * Admin › Localization › Currencies (ADM-095 / 095a): list with last sync, create /
- * edit, active switch, delete and "Sync rates now". USD (base) is locked.
+ * edit, active switch, default display currency, delete and "Sync rates now". USD (base) is locked.
  */
 class CurrencyController extends Controller
 {
@@ -74,6 +74,14 @@ class CurrencyController extends Controller
         return $this->attempt(
             fn () => $this->currencies->setActive($currency, $request->active()),
             __($request->active() ? 'localization::admin.currencies.activated' : 'localization::admin.currencies.deactivated', ['name' => $currency->name]),
+        );
+    }
+
+    public function makeDefault(Currency $currency): JsonResponse
+    {
+        return $this->attempt(
+            fn () => $this->currencies->makeDefault($currency),
+            __('localization::admin.currencies.default_set', ['name' => $currency->name]),
         );
     }
 

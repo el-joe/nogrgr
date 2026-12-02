@@ -122,6 +122,8 @@ enum IntegrationSection: string
                 new SettingField('password', SettingFieldType::Secret),
                 new SettingField('from_name', required: true, maxLength: 120),
                 new SettingField('from_address', SettingFieldType::Email, true),
+                // Off = e-mails leave inside the request that triggered them (old "mail_queue").
+                new SettingField('queue', SettingFieldType::Toggle, default: true),
             ],
             self::Google => [
                 $enabled,

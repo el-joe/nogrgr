@@ -30,9 +30,9 @@ class ProductBadgeRepository extends BaseRepository implements ProductBadgeRepos
         return $this->query()->orderBy('sort_order')->orderBy('id')->get();
     }
 
-    public function assignments(ProductBadge $badge): Collection
+    public function assignments(ProductBadge $badge, int $countryId = ProductBadgeAssignment::ALL_COUNTRIES): Collection
     {
-        return $this->assignmentQuery($badge)
+        return $this->assignmentQuery($badge, $countryId)
             ->whereHas('product')
             ->with(['product.media', 'product.categories'])
             ->orderBy('sort_order')
@@ -40,16 +40,16 @@ class ProductBadgeRepository extends BaseRepository implements ProductBadgeRepos
             ->get();
     }
 
-    public function assignedProductIds(ProductBadge $badge): array
+    public function assignedProductIds(ProductBadge $badge, int $countryId = ProductBadgeAssignment::ALL_COUNTRIES): array
     {
-        return array_map('intval', $this->assignmentQuery($badge)->orderBy('sort_order')->orderBy('id')->pluck('product_id')->all());
+        return array_map('intval', $this->assignmentQuery($badge, $countryId)->orderBy('sort_order')->orderBy('id')->pluck('product_id')->all());
     }
 
-    public function counts(): array
+    public function counts(int $countryId = ProductBadgeAssignment::ALL_COUNTRIES): array
     {
         /** @var array<int, int> $counts */
         $counts = ProductBadgeAssignment::query()
-            ->where('country_id', ProductBadgeAssignment::ALL_COUNTRIES)
+            ->where('country_id', $countryId)
             ->whereHas('product')
             ->selectRaw('product_badge_id, COUNT(*) as total')
             ->groupBy('product_badge_id')
@@ -60,10 +60,10 @@ class ProductBadgeRepository extends BaseRepository implements ProductBadgeRepos
         return $counts;
     }
 
-    public function append(ProductBadge $badge, array $productIds): int
+    public function append(ProductBadge $badge, array $productIds, int $countryId = ProductBadgeAssignment::ALL_COUNTRIES): int
     {
-        $existing = $this->assignedProductIds($badge);
-        $next = $this->assignmentQuery($badge)->max('sort_order');
+        $existing = $this->assignedProductIds($badge, $countryId);
+        $next = $this->assignmentQuery($badge, $countryId)->max('sort_order');
         $position = $next === null ? 0 : (int) $next + 1;
         $added = 0;
 
@@ -75,7 +75,7 @@ class ProductBadgeRepository extends BaseRepository implements ProductBadgeRepos
             ProductBadgeAssignment::query()->create([
                 'product_badge_id' => $badge->id,
                 'product_id' => $productId,
-                'country_id' => ProductBadgeAssignment::ALL_COUNTRIES,
+                'country_id' => $countryId,
                 'sort_order' => $position++,
             ]);
             $added++;
@@ -84,15 +84,15 @@ class ProductBadgeRepository extends BaseRepository implements ProductBadgeRepos
         return $added;
     }
 
-    public function remove(ProductBadge $badge, int $productId): bool
+    public function remove(ProductBadge $badge, int $productId, int $countryId = ProductBadgeAssignment::ALL_COUNTRIES): bool
     {
-        return $this->assignmentQuery($badge)->where('product_id', $productId)->delete() > 0;
+        return $this->assignmentQuery($badge, $countryId)->where('product_id', $productId)->delete() > 0;
     }
 
-    public function saveOrder(ProductBadge $badge, array $productIds): void
+    public function saveOrder(ProductBadge $badge, array $productIds, int $countryId = ProductBadgeAssignment::ALL_COUNTRIES): void
     {
         foreach (array_values($productIds) as $position => $productId) {
-            $this->assignmentQuery($badge)->where('product_id', $productId)->update(['sort_order' => $position]);
+            $this->assignmentQuery($badge, $countryId)->where('product_id', $productId)->update(['sort_order' => $position]);
         }
     }
 
@@ -111,13 +111,24 @@ class ProductBadgeRepository extends BaseRepository implements ProductBadgeRepos
         return array_map('intval', ProductBadgeAssignment::query()->where('country_id', $countryId)->distinct()->pluck('product_badge_id')->all());
     }
 
+    public function countryIdsWithList(ProductBadge $badge): array
+    {
+        return array_map('intval', ProductBadgeAssignment::query()
+            ->where('product_badge_id', $badge->id)
+            ->where('country_id', '!=', ProductBadgeAssignment::ALL_COUNTRIES)
+            ->whereHas('product')
+            ->distinct()
+            ->pluck('country_id')
+            ->all());
+    }
+
     /**
      * @return Builder<ProductBadgeAssignment>
      */
-    private function assignmentQuery(ProductBadge $badge): Builder
+    private function assignmentQuery(ProductBadge $badge, int $countryId = ProductBadgeAssignment::ALL_COUNTRIES): Builder
     {
         return ProductBadgeAssignment::query()
             ->where('product_badge_id', $badge->id)
-            ->where('country_id', ProductBadgeAssignment::ALL_COUNTRIES);
+            ->where('country_id', $countryId);
     }
 }

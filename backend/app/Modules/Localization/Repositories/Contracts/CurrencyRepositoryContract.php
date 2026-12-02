@@ -40,4 +40,20 @@ interface CurrencyRepositoryContract extends RepositoryContract
     public function upsertMany(array $rows): int;
 
     public function lastSyncedAt(): ?Carbon;
+
+    /**
+     * The default display currency (cached: storefront requests read it without a query).
+     * Null while the flag sits on no row.
+     */
+    public function defaultDisplay(): ?Currency;
+
+    /**
+     * Move the default flag to this currency (exactly one row carries it).
+     */
+    public function markDefault(Currency $currency): void;
+
+    /**
+     * Drop the cached default display currency after any write to `currencies`.
+     */
+    public function forgetDefaultDisplay(): void;
 }

@@ -19,4 +19,14 @@ final class LockedRecordException extends DomainException
     {
         return new self(__('localization::admin.currencies.locked'));
     }
+
+    public static function defaultCurrency(): self
+    {
+        return new self(__('localization::admin.currencies.default_locked'));
+    }
+
+    public static function defaultCurrencyInactive(): self
+    {
+        return new self(__('localization::admin.currencies.default_needs_active'));
+    }
 }

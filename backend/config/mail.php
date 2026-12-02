@@ -18,6 +18,9 @@ return [
 
     'default' => in_array($sink, ['log', 'array'], true) ? $sink : 'log',
 
+    // Admin › Integrations › Mail › "Send through the queue" (RendersMailTemplate::viaConnections()).
+    'queue' => true,
+
     'mailers' => [
 
         'smtp' => [

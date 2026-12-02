@@ -87,6 +87,15 @@ return [
         'never_synced_hint' => 'Hidden from shoppers until the rate is synced.',
         'search' => 'Search currency',
         'base' => 'Base',
+        'default' => 'Default',
+        'make_default' => 'Set as default',
+        'default_title' => 'Show prices in :name by default?',
+        'default_message' => 'Shoppers see this currency when they have not picked one and their country\'s currency is not offered. Orders are still charged in USD.',
+        'default_set' => ':name is now the default display currency.',
+        'default_helper' => 'Shown to shoppers who have not picked a currency and whose country\'s currency is not offered. Display only: orders are charged in USD. Turning this on moves the default from the current one.',
+        'default_current' => 'This is the default display currency. To change it, set another currency as default.',
+        'default_locked' => 'This is the default display currency: it stays active and cannot be deleted. Set another currency as default first.',
+        'default_needs_active' => 'Activate the currency before making it the default.',
         'columns' => [
             'currency' => 'Currency',
             'symbol' => 'Symbol',
@@ -96,6 +105,7 @@ return [
             'synced' => 'Last synced',
         ],
         'fields' => [
+            'is_default' => 'Default display currency',
             'code' => 'Code',
             'symbol' => 'Symbol',
             'decimals' => 'Decimals',

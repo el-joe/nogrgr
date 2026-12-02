@@ -16,6 +16,8 @@ use App\Modules\Catalog\Repositories\Contracts\CategoryRepositoryContract;
 use App\Modules\Catalog\Repositories\Contracts\ProductBadgeRepositoryContract;
 use App\Modules\Catalog\Repositories\Contracts\ProductRepositoryContract;
 use App\Modules\Catalog\Support\CatalogLocales;
+use App\Modules\Localization\Models\Country;
+use App\Modules\Localization\Repositories\Contracts\CountryRepositoryContract;
 use App\Shared\Services\BaseService;
 use DomainException;
 use Illuminate\Database\Eloquent\Collection;
@@ -24,7 +26,10 @@ use Illuminate\Pagination\LengthAwarePaginator;
 /**
  * Badges hub (ADM-017…017g): one list per BadgeType (rows created on demand), products
  * assigned by search or a whole category (with sub-categories), removed, ordered by drag
- * and drop, plus the badge settings (label, ribbon, auto-fill).
+ * and drop, plus the badge settings (label, ribbon, auto-fill). Every list exists once for
+ * "All countries" (`$countryId` 0, the default) and optionally per country: a country with
+ * its own list shows that one on the storefront, every other country the all-countries
+ * list (decision #173, as the old system). Auto-fill only ever writes the all-countries list.
  */
 class BadgeService extends BaseService
 {
@@ -34,6 +39,7 @@ class BadgeService extends BaseService
         private readonly CategoryRepositoryContract $categories,
         private readonly CategoryService $categoryService,
         private readonly CatalogLocales $locales,
+        private readonly CountryRepositoryContract $countries,
     ) {}
 
     /**
@@ -72,10 +78,10 @@ class BadgeService extends BaseService
      *
      * @return array<string, array{badge: ProductBadge, count: int}>
      */
-    public function tabs(): array
+    public function tabs(int $countryId = ProductBadgeAssignment::ALL_COUNTRIES): array
     {
         $this->ensureBadges();
-        $counts = $this->badges->counts();
+        $counts = $this->badges->counts($countryId);
         $tabs = [];
 
         foreach (BadgeType::cases() as $type) {
@@ -90,11 +96,40 @@ class BadgeService extends BaseService
     }
 
     /**
+     * Options of the hub's country selector: 0 = all countries, then every active country.
+     *
+     * @return array<int, string>
+     */
+    public function countryOptions(): array
+    {
+        $options = [ProductBadgeAssignment::ALL_COUNTRIES => (string) __('catalog::badges.all_countries')];
+
+        foreach ($this->countries->active()->sortBy('name') as $country) {
+            /** @var Country $country */
+            $options[$country->id] = trim(($country->flag ?? '').' '.$country->name);
+        }
+
+        return $options;
+    }
+
+    /**
+     * Names of the countries that have their own list of this badge.
+     *
+     * @return list<string>
+     */
+    public function countriesWithOwnList(ProductBadge $badge): array
+    {
+        $ids = $this->badges->countryIdsWithList($badge);
+
+        return $ids === [] ? [] : $this->countries->active($ids)->map(static fn (Country $country): string => (string) $country->name)->sort()->values()->all();
+    }
+
+    /**
      * @return Collection<int, ProductBadgeAssignment>
      */
-    public function assignments(ProductBadge $badge): Collection
+    public function assignments(ProductBadge $badge, int $countryId = ProductBadgeAssignment::ALL_COUNTRIES): Collection
     {
-        return $this->badges->assignments($badge);
+        return $this->badges->assignments($badge, $countryId);
     }
 
     /**
@@ -102,15 +137,15 @@ class BadgeService extends BaseService
      *
      * @return LengthAwarePaginator<int, Product>
      */
-    public function searchProducts(ProductBadge $badge, ?string $term, int $page = 1): LengthAwarePaginator
+    public function searchProducts(ProductBadge $badge, ?string $term, int $page = 1, int $countryId = ProductBadgeAssignment::ALL_COUNTRIES): LengthAwarePaginator
     {
-        return $this->products->search($term, $this->badges->assignedProductIds($badge), 10, $page);
+        return $this->products->search($term, $this->badges->assignedProductIds($badge, $countryId), 10, $page);
     }
 
     /**
      * @return int products added
      */
-    public function assign(ProductBadge $badge, BadgeAssignmentData $data): int
+    public function assign(ProductBadge $badge, BadgeAssignmentData $data, int $countryId = ProductBadgeAssignment::ALL_COUNTRIES): int
     {
         $ids = $this->products->existingIds(array_values(array_unique(array_map('intval', $data->productIds))));
 
@@ -124,15 +159,34 @@ class BadgeService extends BaseService
             throw new DomainException(__('catalog::badges.nothing_to_add'));
         }
 
-        $added = $this->transaction(fn (): int => $this->badges->append($badge, array_values(array_unique($ids))), $this->connection());
+        $added = $this->transaction(fn (): int => $this->badges->append($badge, array_values(array_unique($ids)), $countryId), $this->connection());
         $this->dispatchAfterCommit(new BadgesChanged);
 
         return $added;
     }
 
-    public function remove(ProductBadge $badge, int $productId): void
+    /**
+     * Starts a country's own list as a copy of the all-countries list (same order).
+     *
+     * @return int products copied
+     */
+    public function copyDefaultList(ProductBadge $badge, int $countryId): int
     {
-        if (! $this->badges->remove($badge, $productId)) {
+        $ids = $countryId === ProductBadgeAssignment::ALL_COUNTRIES ? [] : $this->badges->assignedProductIds($badge);
+
+        if ($ids === []) {
+            throw new DomainException(__('catalog::badges.nothing_to_add'));
+        }
+
+        $added = $this->transaction(fn (): int => $this->badges->append($badge, $ids, $countryId), $this->connection());
+        $this->dispatchAfterCommit(new BadgesChanged);
+
+        return $added;
+    }
+
+    public function remove(ProductBadge $badge, int $productId, int $countryId = ProductBadgeAssignment::ALL_COUNTRIES): void
+    {
+        if (! $this->badges->remove($badge, $productId, $countryId)) {
             throw new DomainException(__('catalog::badges.not_assigned'));
         }
 
@@ -142,9 +196,9 @@ class BadgeService extends BaseService
     /**
      * @param  list<int>  $productIds  every product of the list, in the new order
      */
-    public function saveOrder(ProductBadge $badge, array $productIds): void
+    public function saveOrder(ProductBadge $badge, array $productIds, int $countryId = ProductBadgeAssignment::ALL_COUNTRIES): void
     {
-        $current = $this->badges->assignedProductIds($badge);
+        $current = $this->badges->assignedProductIds($badge, $countryId);
         $sorted = $productIds;
         sort($current);
         sort($sorted);
@@ -153,7 +207,7 @@ class BadgeService extends BaseService
             throw new DomainException(__('catalog::badges.order_stale'));
         }
 
-        $this->transaction(fn () => $this->badges->saveOrder($badge, $productIds), $this->connection());
+        $this->transaction(fn () => $this->badges->saveOrder($badge, $productIds, $countryId), $this->connection());
         $this->dispatchAfterCommit(new BadgesChanged);
     }
 

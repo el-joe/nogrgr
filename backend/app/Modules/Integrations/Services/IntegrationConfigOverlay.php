@@ -55,6 +55,11 @@ class IntegrationConfigOverlay
             config(['mail.from.address' => $support]);
         }
 
+        // "Send through the queue" also holds while the transport is the log sink (section off).
+        if (($all['mail']['queue'] ?? true) === false) {
+            config(['mail.queue' => false]);
+        }
+
         // Invoices always name a seller: the platform name until Billing settings set one.
         if (blank(config('billing.seller.name'))) {
             config(['billing.seller.name' => config('app.name')]);

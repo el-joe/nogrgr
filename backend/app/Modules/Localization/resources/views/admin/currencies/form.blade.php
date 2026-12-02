@@ -1,6 +1,7 @@
 {{--
     Admin › Localization › Currency create / edit (ADM-095a, Figma 79:90884 "Edit currency").
-    The code is fixed after creation; USD (base) keeps rate 1 and stays active.
+    The code is fixed after creation; USD (base) keeps rate 1 and stays active. One
+    currency is the default display currency (the switch moves the flag here).
 --}}
 @php
     /** @var \App\Modules\Localization\Models\Currency|null $currency */
@@ -41,12 +42,18 @@
                 @endif
                 <x-ui::input name="sort_order" type="number" :label="__('localization::admin.fields.sort_order')" :value="$currency?->sort_order ?? 100" required min="0" max="65535" dir="ltr" />
             </div>
-            <div class="mt-5">
+            <div class="mt-5 grid gap-5">
                 @if ($base)
                     <input type="hidden" name="is_active" value="1">
                     <x-ui::switch name="is_active_locked" :label="__('localization::admin.fields.active')" :description="__('localization::admin.currencies.locked')" checked disabled :unchecked-value="null" />
                 @else
                     <x-ui::switch name="is_active" :label="__('localization::admin.fields.active')" :description="__('localization::admin.currencies.active_helper')" :checked="$currency?->is_active ?? true" />
+                @endif
+                @if ($currency?->is_default)
+                    <input type="hidden" name="is_default" value="1">
+                    <x-ui::switch name="is_default_locked" :label="__('localization::admin.currencies.fields.is_default')" :description="__('localization::admin.currencies.default_current')" checked disabled :unchecked-value="null" />
+                @else
+                    <x-ui::switch name="is_default" :label="__('localization::admin.currencies.fields.is_default')" :description="__('localization::admin.currencies.default_helper')" />
                 @endif
             </div>
         </x-ui::card>

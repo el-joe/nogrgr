@@ -27,7 +27,8 @@ use Illuminate\Http\Request;
  * choice in the session → the `?country=XX` test override kept in the session → the visitor
  * country (CDN header / Accept-Language region) → the store default → the first selling
  * country. A saved address only picks the shipping zone (Commerce CartService). Currency is
- * display-only: the session choice, else the country's currency when active, else the base (USD).
+ * display-only: the session choice, else the country's currency when active, else the platform's
+ * default display currency, else the base (USD).
  *
  * Manual vs automatic (decision #179): only a choice the shopper made is stored (country and
  * currency in the session, language in the `locale` cookie) and it always wins; without one
@@ -207,7 +208,8 @@ class StorefrontContext
 
         $this->currencyResolved = true;
         // Session choice when the store still offers it, else the country's currency when the
-        // store shows it by default there (VEN-072), else USD.
+        // store shows it by default there (VEN-072), else the platform's default display
+        // currency (cached, no query), else USD.
         $code = request()->hasSession() ? request()->session()->get(self::CURRENCY_SESSION_KEY) : null;
         $currency = is_string($code) && $code !== '' ? $this->currencies->findByCode(strtoupper($code)) : null;
         $currency = $currency !== null && $this->storeCurrencies->isAvailable($currency) ? $currency : null;
@@ -216,6 +218,7 @@ class StorefrontContext
             $code = $this->country()?->currency_code;
             $currency = is_string($code) && $code !== '' ? $this->currencies->findByCode(strtoupper($code)) : null;
             $currency = $currency !== null && $this->storeCurrencies->isCountryDefault($currency) ? $currency : null;
+            $currency ??= $this->storeCurrencies->fallback();
         }
 
         return $this->currency = $currency !== null && $currency->is_active && ! $currency->isBase() ? $currency : null;

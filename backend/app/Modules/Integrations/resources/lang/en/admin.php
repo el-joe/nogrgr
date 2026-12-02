@@ -54,10 +54,12 @@ return [
                 'password' => 'Password',
                 'from_name' => 'From name',
                 'from_address' => 'From address',
+                'queue' => 'Send through the queue',
             ],
             'help' => [
                 'enabled' => 'When off, the server environment settings are used.',
                 'mailer' => 'Log writes mail to the application log instead of sending it.',
+                'queue' => 'On (recommended): e-mails are sent in the background by the queue worker. Off: each e-mail is sent immediately, inside the action that triggers it, so that action waits for the mail server.',
             ],
         ],
         'google' => [
