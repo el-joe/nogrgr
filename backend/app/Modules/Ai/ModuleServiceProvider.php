@@ -19,11 +19,15 @@ use App\Modules\Ai\Policies\AdminTranslationRunPolicy;
 use App\Modules\Ai\Repositories\Contracts\AdminTranslationRunRepositoryContract;
 use App\Modules\Ai\Repositories\Contracts\AiUsageLogRepositoryContract;
 use App\Modules\Ai\Repositories\Contracts\ImageEmbeddingRepositoryContract;
+use App\Modules\Ai\Repositories\Contracts\StoreProductPriceDataRepositoryContract;
+use App\Modules\Ai\Repositories\Contracts\StoreProductSocialPostRepositoryContract;
 use App\Modules\Ai\Repositories\Contracts\StoreTranslationItemRepositoryContract;
 use App\Modules\Ai\Repositories\Contracts\VideoAdRepositoryContract;
 use App\Modules\Ai\Repositories\Eloquent\AdminTranslationRunRepository;
 use App\Modules\Ai\Repositories\Eloquent\AiUsageLogRepository;
 use App\Modules\Ai\Repositories\Eloquent\ImageEmbeddingRepository;
+use App\Modules\Ai\Repositories\Eloquent\StoreProductPriceDataRepository;
+use App\Modules\Ai\Repositories\Eloquent\StoreProductSocialPostRepository;
 use App\Modules\Ai\Repositories\Eloquent\StoreTranslationItemRepository;
 use App\Modules\Ai\Repositories\Eloquent\VideoAdRepository;
 use App\Modules\Ai\Services\AdminTranslation\AdminTranslationRunService;
@@ -62,6 +66,8 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
         AdminTranslationRunRepositoryContract::class => AdminTranslationRunRepository::class,
         ImageEmbeddingRepositoryContract::class => ImageEmbeddingRepository::class,
         VideoAdRepositoryContract::class => VideoAdRepository::class,
+        StoreProductPriceDataRepositoryContract::class => StoreProductPriceDataRepository::class,
+        StoreProductSocialPostRepositoryContract::class => StoreProductSocialPostRepository::class,
     ];
 
     public function register(): void
