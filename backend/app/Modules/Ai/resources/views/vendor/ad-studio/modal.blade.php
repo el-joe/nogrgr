@@ -107,6 +107,9 @@
                                                 @include('ai::vendor.ad-studio._tile', ['name' => 'voice', 'value' => $value, 'label' => $label, 'compact' => true, 'checked' => $value === 'female'])
                                             @endforeach
                                         </div>
+                                        @if ($adStudio['voiceNotice'] ?? null)
+                                            @include('ai::partials.unavailable', ['reason' => $adStudio['voiceNotice']])
+                                        @endif
                                     </fieldset>
                                     <fieldset class="grid gap-3">
                                         <legend class="mb-3 text-sm font-medium text-ink">{{ __('ai::ad_studio.fields.tone') }}</legend>

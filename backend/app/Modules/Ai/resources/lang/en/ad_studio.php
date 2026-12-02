@@ -84,7 +84,7 @@ return [
         'product_missing' => 'This product is no longer in your store.',
         'provider' => 'The AI service did not answer. Please try again in a few minutes.',
         'generic' => 'Something went wrong. Please try again.',
-        'not_configured' => 'AI tools are not available yet: the platform has not connected OpenAI.',
+        'not_configured' => 'AI ads are not available yet: the platform has not connected its AI provider.',
         'not_failed' => 'Only failed ads can be tried again.',
         'not_ready' => 'The ad is not ready yet.',
         'busy' => 'Wait until the ad has finished generating.',
