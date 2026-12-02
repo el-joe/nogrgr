@@ -42,6 +42,8 @@ class SendSettlementReceipt implements ShouldQueue
         $params = [
             'reference' => (string) ($settlement->reference ?? $settlement->id),
             'amount' => $settlement->money()->format(),
+            'fee' => $settlement->money('gateway_fee')->format(),
+            'total' => $settlement->charged()->format(),
             'order' => $settlement->order_number,
         ];
 

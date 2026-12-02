@@ -21,6 +21,7 @@ use Stancl\Tenancy\Database\Concerns\CentralConnection;
  * @property int $amount
  * @property int $shipping_cost
  * @property int $product_cost
+ * @property int $gateway_fee gateway fee the store paid on top of `amount` (0 for manual settlements)
  * @property string $currency
  * @property string $gateway
  * @property string|null $method
@@ -44,7 +45,7 @@ class OrderSettlement extends Model
     /**
      * @var list<string>
      */
-    protected $fillable = ['reference', 'method', 'transaction_reference', 'note', 'attachment_path', 'attachment_name', 'recorded_by_name', 'tenant_id', 'order_uuid', 'order_number', 'amount', 'shipping_cost', 'product_cost', 'currency', 'gateway', 'payment_log_id', 'status', 'paid_by_id', 'paid_at'];
+    protected $fillable = ['reference', 'method', 'transaction_reference', 'note', 'attachment_path', 'attachment_name', 'recorded_by_name', 'tenant_id', 'order_uuid', 'order_number', 'amount', 'shipping_cost', 'product_cost', 'gateway_fee', 'currency', 'gateway', 'payment_log_id', 'status', 'paid_by_id', 'paid_at'];
 
     /**
      * @return array<string, string>
@@ -56,6 +57,7 @@ class OrderSettlement extends Model
             'amount' => 'integer',
             'shipping_cost' => 'integer',
             'product_cost' => 'integer',
+            'gateway_fee' => 'integer',
             'payment_log_id' => 'integer',
             'paid_by_id' => 'integer',
             'status' => SettlementStatus::class,
@@ -66,5 +68,13 @@ class OrderSettlement extends Model
     public function money(string $column = 'amount'): Money
     {
         return Money::ofMinor((int) $this->getAttribute($column), $this->currency);
+    }
+
+    /**
+     * What the store was charged: the principal plus the gateway fee on top.
+     */
+    public function charged(): Money
+    {
+        return $this->money()->add($this->money('gateway_fee'));
     }
 }

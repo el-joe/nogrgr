@@ -33,6 +33,10 @@ use Illuminate\Support\Collection;
  * it for display (shipping = min(shipping_charge, due), product = due − shipping); the
  * full due is paid through the platform's vendor-payments gateway (GatewayPaymentService,
  * purpose settlement, payment log) and the capture marks the settlement paid.
+ *
+ * The gateway's fee (PaymentGateway::feeFor(due): percentage + fixed) is charged on top,
+ * as the old system did: total charged = due + fee (decision #178). The settlement keeps
+ * `amount` = the principal that settles the order and `gateway_fee` separately.
  */
 class SettlementService extends BaseService
 {
@@ -53,14 +57,29 @@ class SettlementService extends BaseService
     }
 
     /**
-     * @return array{figures: SettlementFigures, due: Money, shipping: Money, product: Money}
+     * `charges` = what each offered gateway would charge (fee on top of the due), keyed
+     * by gateway code.
+     *
+     * @return array{figures: SettlementFigures, due: Money, shipping: Money, product: Money, charges: array<string, array{due: Money, fee: Money, total: Money}>}
      */
     public function breakdown(Order $order, int $tenantId): array
     {
         $figures = $this->finance->figures($order, $tenantId);
-        $split = OrderSettlement::breakdown($figures->owedToPlatform, $order->money('shipping_charge'));
+        $due = $figures->owedToPlatform;
+        $split = OrderSettlement::breakdown($due, $order->money('shipping_charge'));
+        $charges = $this->gateways()
+            ->mapWithKeys(fn (PaymentGateway $gateway): array => [$gateway->code->value => $this->charge($gateway, $due)])
+            ->all();
 
-        return ['figures' => $figures, 'due' => $figures->owedToPlatform, 'shipping' => $split['shipping'], 'product' => $split['product']];
+        return ['figures' => $figures, 'due' => $due, 'shipping' => $split['shipping'], 'product' => $split['product'], 'charges' => $charges];
+    }
+
+    /**
+     * @return array{due: Money, fee: Money, total: Money}
+     */
+    public function charge(PaymentGateway $gateway, Money $due): array
+    {
+        return OrderSettlement::charge($due, $gateway->feeFor($due));
     }
 
     /**
@@ -77,6 +96,14 @@ class SettlementService extends BaseService
             throw CommerceException::rule('nothing_to_settle');
         }
 
+        $model = $this->drivers->checkoutGateway($gateway, GatewayPurpose::VendorPayments);
+
+        if ($model === null) {
+            throw PaymentGatewayException::unsupported();
+        }
+
+        $charge = $this->charge($model, $breakdown['due']);
+
         /** @var SettlementRow $settlement */
         $settlement = $this->settlements->create([
             'reference' => $this->settlements->nextReference(),
@@ -86,6 +113,7 @@ class SettlementService extends BaseService
             'amount' => $breakdown['due']->minor,
             'shipping_cost' => $breakdown['shipping']->minor,
             'product_cost' => $breakdown['product']->minor,
+            'gateway_fee' => $charge['fee']->minor,
             'currency' => $breakdown['due']->currency,
             'gateway' => $gateway->value,
             'status' => SettlementStatus::Pending,
@@ -96,12 +124,12 @@ class SettlementService extends BaseService
             $started = $this->payments->start(new StartPaymentData(
                 gateway: $gateway,
                 purpose: PaymentPurpose::Settlement,
-                amount: $breakdown['due'],
+                amount: $charge['total'],
                 description: (string) __('commerce::settlement.payment_description', ['number' => $order->number]),
                 customerEmail: $email,
                 locale: $locale,
                 tenantId: $tenantId,
-                meta: ['settlement_id' => $settlement->id, 'order_uuid' => $order->uuid, 'order_number' => $order->number],
+                meta: ['settlement_id' => $settlement->id, 'order_uuid' => $order->uuid, 'order_number' => $order->number, 'principal_minor' => $charge['due']->minor, 'gateway_fee_minor' => $charge['fee']->minor],
             ), $returnUrls);
         } catch (PaymentGatewayException $exception) {
             $this->settlements->update($settlement, ['status' => SettlementStatus::Failed]);

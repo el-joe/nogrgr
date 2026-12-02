@@ -2,6 +2,8 @@
 @php
     $first = $rows->first();
     $total = \App\Shared\Money\Money::ofMinor((int) $rows->sum('amount'));
+    // Gateway fee the store paid on top of a Pay platform payment (decision #178); manual settlements have none.
+    $fee = \App\Shared\Money\Money::ofMinor((int) $rows->sum('gateway_fee'));
 @endphp
 <div class="grid gap-4" data-modal-title="{{ __('billing::finance.settlements.detail_title', ['reference' => $first->reference]) }}">
     <dl class="grid gap-3 text-sm">
@@ -14,6 +16,10 @@
             <div class="flex items-center justify-between gap-4"><dt class="text-ink-secondary">{{ __('billing::finance.settle.reference') }}</dt><dd class="text-ink" dir="ltr">{{ $first->transaction_reference }}</dd></div>
         @endif
         <div class="flex items-center justify-between gap-4"><dt class="text-ink-secondary">{{ __('billing::finance.settlements.columns.amount') }}</dt><dd class="font-semibold text-ink" dir="ltr">{{ $total->format() }}</dd></div>
+        @if ($fee->isPositive())
+            <div class="flex items-center justify-between gap-4"><dt class="text-ink-secondary">{{ __('billing::finance.settlements.gateway_fee') }}</dt><dd class="text-ink" dir="ltr" data-settlement-fee>{{ $fee->format() }}</dd></div>
+            <div class="flex items-center justify-between gap-4"><dt class="text-ink-secondary">{{ __('billing::finance.settlements.total_charged') }}</dt><dd class="font-semibold text-ink" dir="ltr" data-settlement-total>{{ $total->add($fee)->format() }}</dd></div>
+        @endif
         @if ($first->paid_at)
             <div class="flex items-center justify-between gap-4"><dt class="text-ink-secondary">{{ __('billing::finance.settlements.paid_at') }}</dt><dd class="text-ink" dir="ltr">{{ $first->paid_at->locale(app()->getLocale())->translatedFormat('j M Y H:i') }}</dd></div>
         @endif

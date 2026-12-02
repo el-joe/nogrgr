@@ -32,7 +32,8 @@ use Carbon\CarbonInterface;
  *   collected by the store    → vendor_receivable = platform share (platform_profit;
  *                              0 when void), counter platform_revenue.
  * Settlements credit vendor_receivable (cash in, or a payout offset that debits
- * vendor_payable); payouts debit vendor_payable; a paid invoice is a platform-only
+ * vendor_payable); the gateway fee a store paid on top of a Pay platform payment is cash
+ * in against gateway_fees and never touches the store's balance (decision #178); payouts debit vendor_payable; a paid invoice is a platform-only
  * cash / revenue pair (net 0 for the store, listed in transactions).
  */
 class FinancePostings
@@ -154,11 +155,14 @@ class FinancePostings
     {
         $offset = $settlement->method === SettlementMethod::PayoutOffset->value;
         $amount = $settlement->amount;
+        // Charged on top by the gateway payment; a payout offset moves no cash, so it has none.
+        $fee = $offset ? 0 : max(0, (int) $settlement->gateway_fee);
         $lines = [
             LedgerLine::credit(LedgerAccount::VendorReceivable, $amount, $settlement->order_uuid, $settlement->order_number),
             $offset
                 ? LedgerLine::debit(LedgerAccount::VendorPayable, $amount)
-                : LedgerLine::debit(LedgerAccount::PlatformCash, $amount, $settlement->order_uuid, $settlement->order_number),
+                : LedgerLine::debit(LedgerAccount::PlatformCash, $amount + $fee, $settlement->order_uuid, $settlement->order_number),
+            LedgerLine::credit(LedgerAccount::GatewayFees, $fee, $settlement->order_uuid, $settlement->order_number),
         ];
         $params = ['number' => $settlement->order_number, 'reference' => (string) $settlement->reference];
 
@@ -171,7 +175,7 @@ class FinancePostings
             sourceReference: $settlement->reference,
             orderUuid: $settlement->order_uuid,
             amount: $amount,
-            meta: ['key' => $offset ? 'settlement_offset' : 'settlement', 'params' => $params, 'method' => $settlement->method ?? $settlement->gateway],
+            meta: ['key' => $offset ? 'settlement_offset' : 'settlement', 'params' => $params, 'method' => $settlement->method ?? $settlement->gateway] + ($fee > 0 ? ['gateway_fee' => $fee] : []),
             occurredAt: $settlement->paid_at,
             createdById: $settlement->paid_by_id,
         ));

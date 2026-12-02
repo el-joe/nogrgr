@@ -17,6 +17,8 @@ use App\Shared\Money\Money;
  *   Σ paid settlements) (decision #72, QA-P5-011). Payouts are tracked by the ledger.
  * Pay platform splits the amount due for display only:
  *   shipping_cost = min(shipping_charge, due), product_cost = due − shipping_cost.
+ * The gateway fee of a Pay platform payment is charged on top (old VendorPurchaseService):
+ *   total charged = due + gateway_fee; only `due` settles the order.
  */
 final class OrderSettlement
 {
@@ -47,6 +49,21 @@ final class OrderSettlement
             vendorPercent: $vendorPercent,
             platformPercent: $grandTotal->isPositive() ? 100 - $vendorPercent : 0,
         );
+    }
+
+    /**
+     * What a Pay platform payment charges: the amount due plus the gateway's fee on it
+     * (nothing due → nothing charged, whatever the fee).
+     *
+     * @return array{due: Money, fee: Money, total: Money}
+     */
+    public static function charge(Money $due, Money $gatewayFee): array
+    {
+        $zero = Money::zero();
+        $due = $due->max($zero);
+        $fee = $due->isPositive() ? $gatewayFee->max($zero) : $zero;
+
+        return ['due' => $due, 'fee' => $fee, 'total' => $due->add($fee)];
     }
 
     /**

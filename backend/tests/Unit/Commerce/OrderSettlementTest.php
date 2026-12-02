@@ -90,3 +90,14 @@ it('shows the split percentages only while the amounts are still the checkout sp
         ->and(RefundCalculator::isPartiallyRefunded(Money::of('6.04'), Money::of('6.04')))->toBeFalse()
         ->and(RefundCalculator::isPartiallyRefunded(Money::of('6.04'), Money::zero()))->toBeFalse();
 });
+
+it('charges the gateway fee on top of the amount due and never without a due (decision #178)', function (): void {
+    $charge = OrderSettlement::charge(Money::of('437.00'), Money::of('12.97'));
+
+    expect($charge['due']->toDecimal())->toBe('437.00')
+        ->and($charge['fee']->toDecimal())->toBe('12.97')
+        ->and($charge['total']->toDecimal())->toBe('449.97')
+        ->and(OrderSettlement::charge(Money::of('54.20'), Money::zero())['total']->toDecimal())->toBe('54.20')
+        ->and(OrderSettlement::charge(Money::zero(), Money::of('0.30'))['total']->isZero())->toBeTrue()
+        ->and(OrderSettlement::charge(Money::of('10.00'), Money::of('-1.00'))['fee']->isZero())->toBeTrue();
+});

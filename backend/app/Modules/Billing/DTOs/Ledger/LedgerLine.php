@@ -30,11 +30,11 @@ final class LedgerLine extends BaseDTO
 
     /**
      * A signed change of an account: positive increases its natural side (payable /
-     * revenue: credit; receivable / cash: debit), negative the other side.
+     * revenue / gateway fees: credit; receivable / cash: debit), negative the other side.
      */
     public static function change(LedgerAccount $account, int $delta, ?string $orderUuid = null, ?string $orderNumber = null): self
     {
-        $creditNatural = in_array($account, [LedgerAccount::VendorPayable, LedgerAccount::PlatformRevenue], true);
+        $creditNatural = in_array($account, [LedgerAccount::VendorPayable, LedgerAccount::PlatformRevenue, LedgerAccount::GatewayFees], true);
 
         return ($delta >= 0) === $creditNatural
             ? self::credit($account, abs($delta), $orderUuid, $orderNumber)

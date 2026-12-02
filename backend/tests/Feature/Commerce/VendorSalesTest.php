@@ -9,6 +9,8 @@ use App\Modules\AfterSales\Models\Refund;
 use App\Modules\AfterSales\Models\ReturnRequest;
 use App\Modules\AfterSales\Services\ReturnRequestService;
 use App\Modules\Billing\Enums\PaymentLogStatus;
+use App\Modules\Billing\Models\LedgerEntry;
+use App\Modules\Billing\Models\LedgerTransaction;
 use App\Modules\Billing\Models\PaymentLog;
 use App\Modules\Commerce\Enums\FulfilmentStatus;
 use App\Modules\Commerce\Enums\OrderStatus;
@@ -17,6 +19,7 @@ use App\Modules\Commerce\Models\Order;
 use App\Modules\Commerce\Models\OrderSettlement;
 use App\Modules\Commerce\Services\Orders\OrderLifecycleService;
 use App\Modules\Identity\Models\VendorStaff;
+use App\Modules\Integrations\Models\PaymentGateway;
 use App\Modules\Reporting\Models\OrderFact;
 use App\Modules\Shipping\Models\ShippingCompany;
 use Illuminate\Http\Client\Request as HttpRequest;
@@ -140,6 +143,52 @@ it('updates the shipping status of own-products orders only', function (): void 
         ->and($fresh->fulfilment_status)->toBe(FulfilmentStatus::Delivered)
         ->and($fresh->shipping_company_name)->toBe('Aramex')
         ->and(OrderFact::withoutTenantScope()->where('order_uuid', $own->uuid)->value('fulfilment_status'))->toBe('delivered');
+});
+
+it('charges the gateway fee on top of the amount due when paying the platform (decision #178)', function (): void {
+    // 2.9 % + $0.30 on the $54.20 due = $1.57 + $0.30 = $1.87 → $56.07 charged.
+    PaymentGateway::query()->where('code', 'stripe')->update(['fee_percent_bps' => 290, 'fee_fixed_minor' => 30]);
+    Http::fake(['https://api.stripe.com/v1/checkout/sessions*' => function (HttpRequest $request) {
+        return $request->method() === 'POST'
+            ? Http::response(['id' => 'cs_fee', 'url' => 'https://checkout.stripe.com/c/pay/cs_fee'])
+            : Http::response(['id' => 'cs_fee', 'status' => 'complete', 'payment_status' => 'paid', 'payment_intent' => 'pi_fee', 'amount_total' => 5607, 'currency' => 'usd']);
+    }]);
+    ($this->as)();
+    $pay = $this->tenantUrl($this->shop->tenant, "admin/finance/settle/{$this->order->uuid}");
+
+    $this->get($pay)->assertOk()
+        ->assertSee(__('commerce::settlement.gateway_fee'))->assertSee('$1.87')
+        ->assertSee(__('commerce::settlement.total_charged'))->assertSee(__('commerce::settlement.pay', ['amount' => '$56.07']));
+    $this->post($pay, ['gateway' => 'stripe'])->assertRedirect('https://checkout.stripe.com/c/pay/cs_fee');
+
+    Http::assertSent(fn (HttpRequest $request): bool => $request->method() !== 'POST' || str_contains(urldecode($request->body()), '5607'));
+
+    $settlement = OrderSettlement::withoutTenantScope()->sole();
+    $log = PaymentLog::query()->withoutGlobalScopes()->findOrFail($settlement->payment_log_id);
+
+    // The principal settles the order; the fee is kept apart and the log holds what was charged.
+    expect($settlement->amount)->toBe(5420)
+        ->and($settlement->gateway_fee)->toBe(187)
+        ->and($settlement->charged()->minor)->toBe(5607)
+        ->and($log->amount_minor)->toBe(5607);
+
+    $this->get($this->tenantUrl($this->shop->tenant, "admin/finance/settle/payments/{$log->id}/result"))->assertOk()
+        ->assertSee(__('commerce::settlement.result.paid_title'))->assertSee('$54.20')->assertSee('$1.87')->assertSee('$56.07');
+
+    $entries = LedgerEntry::withoutTenantScope()
+        ->whereIn('ledger_transaction_id', LedgerTransaction::withoutTenantScope()->where('idempotency_key', 'settlement:'.$settlement->id)->select('id'))
+        ->get()
+        ->mapWithKeys(fn (LedgerEntry $entry): array => [$entry->account->value => [$entry->debit, $entry->credit]]);
+
+    expect($settlement->refresh()->status)->toBe(SettlementStatus::Paid)
+        ->and($entries->all())->toBe([
+            'vendor_receivable' => [0, 5420],
+            'platform_cash' => [5607, 0],
+            'gateway_fees' => [0, 187],
+        ]);
+
+    // Nothing is owed any more: the fee did not settle more than the due.
+    $this->get(($this->url)("/orders/{$this->order->uuid}"))->assertDontSee(__('commerce::settlement.pay', ['amount' => '$54.20']));
 });
 
 it('pays the platform share of a store-collected order through the hosted checkout', function (): void {

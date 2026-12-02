@@ -1,9 +1,24 @@
 {{--
     VEN-021d Pay platform (Figma Vendor Panel 84:103244): what this vendor-collected order
     owes the platform (platform share − paid settlements), split into shipping and product
-    cost, then a platform gateway → hosted checkout → result page.
+    cost, then a platform gateway → hosted checkout → result page. The chosen gateway's
+    fee is charged on top (decision #178): the fee and the total follow the gateway radio
+    (Alpine, amounts priced by the server per gateway).
 --}}
-@php $title = __('commerce::settlement.pay_title', ['number' => $order->number]); @endphp
+@php
+    $title = __('commerce::settlement.pay_title', ['number' => $order->number]);
+    $first = $gateways->first()?->code->value;
+    $chargeState = [
+        'gateway' => $first,
+        'charges' => collect($charges)->map(fn (array $charge): array => [
+            'fee' => $charge['fee']->format(),
+            'total' => $charge['total']->format(),
+            'hasFee' => $charge['fee']->isPositive(),
+            'pay' => __('commerce::settlement.pay', ['amount' => $charge['total']->format()]),
+        ])->all(),
+    ];
+    $firstCharge = $first !== null ? $charges[$first] : null;
+@endphp
 <x-vendor::layout :title="$title" page="vendor-orders">
     <div class="grid gap-6">
         <x-ui::page-header :title="$title" :subtitle="__('commerce::settlement.pay_subtitle')"
@@ -34,7 +49,8 @@
                 @elseif ($gateways->isEmpty())
                     <x-ui::empty-state compact variant="error" :title="__('commerce::settlement.no_gateway')" :description="__('commerce::settlement.no_gateway_hint')" />
                 @else
-                    <form method="POST" action="{{ vendor_route('finance.settle.pay', ['order' => $order->uuid]) }}" class="grid gap-3">
+                    <form method="POST" action="{{ vendor_route('finance.settle.pay', ['order' => $order->uuid]) }}" class="grid gap-3"
+                        x-data="{{ json_encode($chargeState) }}" x-on:change="if ($event.target.name === 'gateway') gateway = $event.target.value">
                         @csrf
                         <fieldset class="grid gap-2">
                             <legend class="sr-only">{{ __('commerce::settlement.gateway') }}</legend>
@@ -47,8 +63,14 @@
                             @endforeach
                         </fieldset>
                         @error('gateway')<p class="text-sm text-danger">{{ $message }}</p>@enderror
+                        <dl class="grid gap-2 rounded-control bg-subtle px-3 py-3 text-sm" data-settlement-charge>
+                            <div class="flex justify-between gap-4"><dt class="text-ink-secondary">{{ __('commerce::settlement.due') }}</dt><dd class="font-medium text-ink" dir="ltr">{{ $due->format() }}</dd></div>
+                            <div class="flex justify-between gap-4"><dt class="text-ink-secondary">{{ __('commerce::settlement.gateway_fee') }}</dt><dd class="font-medium text-ink" dir="ltr" data-settlement-fee x-text="charges[gateway].fee">{{ $firstCharge['fee']->format() }}</dd></div>
+                            <div class="flex justify-between gap-4 border-t border-line pt-2"><dt class="font-semibold text-ink">{{ __('commerce::settlement.total_charged') }}</dt><dd class="font-semibold text-ink" dir="ltr" data-settlement-total x-text="charges[gateway].total">{{ $firstCharge['total']->format() }}</dd></div>
+                        </dl>
+                        <p class="text-xs text-ink-secondary" x-show="charges[gateway].hasFee" @if (! $firstCharge['fee']->isPositive()) x-cloak @endif>{{ __('commerce::settlement.gateway_fee_hint') }}</p>
                         <x-ui::stripe-card :gateways="$gateways" :purpose="\App\Modules\Integrations\Enums\GatewayPurpose::VendorPayments" />
-                        <x-ui::button type="submit" block icon="credit-card">{{ __('commerce::settlement.pay', ['amount' => $due->format()]) }}</x-ui::button>
+                        <x-ui::button type="submit" block icon="credit-card"><span x-text="charges[gateway].pay">{{ __('commerce::settlement.pay', ['amount' => $firstCharge['total']->format()]) }}</span></x-ui::button>
                     </form>
                 @endif
             </x-ui::card>

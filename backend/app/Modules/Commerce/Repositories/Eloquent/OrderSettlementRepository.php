@@ -54,7 +54,7 @@ class OrderSettlementRepository extends BaseRepository implements OrderSettlemen
     public function grouped(array $filters = [], ?int $tenantId = null): Builder
     {
         $inner = OrderSettlement::withoutTenantScope()
-            ->selectRaw('MIN(id) as id, reference, tenant_id, COUNT(*) as orders_count, SUM(amount) as amount, MAX(currency) as currency, MAX(gateway) as gateway, MAX(method) as method, MAX(status) as status, MAX(transaction_reference) as transaction_reference, MIN(created_at) as created_at, MAX(paid_at) as paid_at')
+            ->selectRaw('MIN(id) as id, reference, tenant_id, COUNT(*) as orders_count, SUM(amount) as amount, SUM(gateway_fee) as gateway_fee, MAX(currency) as currency, MAX(gateway) as gateway, MAX(method) as method, MAX(status) as status, MAX(transaction_reference) as transaction_reference, MIN(created_at) as created_at, MAX(paid_at) as paid_at')
             ->when($tenantId !== null, static fn (Builder $query) => $query->where('tenant_id', $tenantId))
             ->groupBy('reference', 'tenant_id');
 
