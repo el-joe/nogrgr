@@ -367,7 +367,7 @@ class OrdersStep implements LegacyStepHandler
         foreach (Order::query()->whereIn('id', $orderIds)->get() as $order) {
             $this->facts->handle(new OrderStatusChanged($order, (int) $context->tenant->id, null, $order->status));
 
-            // The imported sold counts already hold these units (decision #188): mark, never add.
+            // The imported sold counts already hold these units (decision #190): mark, never add.
             if ($order->status->countsAsSale()) {
                 app(SoldCountService::class)->markCounted((int) $order->id);
             }

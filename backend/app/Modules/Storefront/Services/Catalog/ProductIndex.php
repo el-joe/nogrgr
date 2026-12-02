@@ -45,7 +45,7 @@ use Illuminate\Support\Str;
  * product the cart would refuse. Cached for a few minutes (and never past the next flash
  * sale start / end); product pages re-price live through ProductPageService.
  *
- * Cache layout (decision #188): a small head (product id → slice, attributes, used category
+ * Cache layout (decision #190): a small head (product id → slice, attributes, used category
  * ids) plus slices of CHUNK_ENTRIES products, so the menu reads only the head and a product
  * page / favorites one slice; listings, search and home rails read every slice. A miss is
  * rebuilt under a lock (one build per key, the others wait and read it).
@@ -172,7 +172,7 @@ class ProductIndex
 
     /**
      * The index head: product id => slice number (store order), attributes, used categories.
-     * Cached as one small entry next to the slices (decision #188); a miss rebuilds the whole
+     * Cached as one small entry next to the slices (decision #190); a miss rebuilds the whole
      * index under a lock, so concurrent requests wait for one build instead of all building.
      *
      * @return array{ids: array<int, int>, chunks: int, attributes: array<int, string>, categories: list<int>}

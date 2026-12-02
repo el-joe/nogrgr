@@ -9,7 +9,7 @@ use App\Modules\Platform\Models\Tenant;
 use Illuminate\Console\Command;
 
 /**
- * Backfill of decision #188: brings `store_products.sold_count` and central `products.sold_count`
+ * Backfill of decision #190: brings `store_products.sold_count` and central `products.sold_count`
  * in line with every existing order of every store (or the --tenant ids). Only orders whose
  * counted state differs from their status are touched, through the same idempotent
  * SoldCountService as the live listener, so the command can run any number of times.

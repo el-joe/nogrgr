@@ -28,7 +28,7 @@ class ShippingRuleRepository extends BaseRepository implements ShippingRuleRepos
 
     public function definitionForCountry(int $countryId): ?RuleDefinition
     {
-        // A product page / cart quotes several times per request (decision #188).
+        // A product page / cart quotes several times per request (decision #190).
         return RequestMemo::remember('shipping-rule:'.$countryId, fn (): ?RuleDefinition => $this->loadDefinition($countryId));
     }
 

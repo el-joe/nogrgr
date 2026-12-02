@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 use Stancl\Tenancy\Resolvers\DomainTenantResolver;
 
 /*
-| Decision #188: storefront caches are keyed by store and dropped by the writes that change
+| Decision #190: storefront caches are keyed by store and dropped by the writes that change
 | them — layout entries per store (versioned keys), the store settings map, and the cached
 | host → store lookup (tenant / domain saves, renamed hosts).
 */

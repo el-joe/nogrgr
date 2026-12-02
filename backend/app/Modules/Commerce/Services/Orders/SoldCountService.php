@@ -9,7 +9,7 @@ use App\Modules\Commerce\Repositories\Contracts\OrderRepositoryContract;
 use App\Shared\Services\BaseService;
 
 /**
- * Sold counts (decision #188): `store_products.sold_count` (the store's units) and central
+ * Sold counts (decision #190): `store_products.sold_count` (the store's units) and central
  * `products.sold_count` (units across every store, on top of the imported old-system count)
  * follow the order status. An order counts as sold in every status but pending payment,
  * cancelled, refunded and returned (OrderStatus::countsAsSale(), the same rule as the

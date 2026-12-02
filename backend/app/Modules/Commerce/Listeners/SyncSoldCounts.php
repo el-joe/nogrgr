@@ -7,7 +7,7 @@ use App\Modules\Commerce\Services\Orders\SoldCountService;
 
 /**
  * Every order status change (placement, payment, COD processing, cancel, refund, return) brings
- * the sold counts in line with the new status (decision #188). Fired in the store's tenant
+ * the sold counts in line with the new status (decision #190). Fired in the store's tenant
  * context after commit; the service is idempotent.
  */
 class SyncSoldCounts

@@ -12,7 +12,7 @@ use Illuminate\Routing\Events\RouteMatched;
 use Illuminate\Support\Facades\Event;
 
 /**
- * Dev-only request measurement (decision #188). When `app.server_timing` is on (default:
+ * Dev-only request measurement (decision #190). When `app.server_timing` is on (default:
  * APP_ENV=local + APP_DEBUG) and the app is not in production, every HTTP response gets
  *
  *   Server-Timing: total;dur=123.4, db-central;dur=12.1;desc="14 q", db-tenant;dur=3.2;desc="6 q"

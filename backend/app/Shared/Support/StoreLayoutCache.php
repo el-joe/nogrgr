@@ -6,7 +6,7 @@ use Closure;
 use Illuminate\Contracts\Cache\Repository;
 
 /**
- * Versioned, store-keyed cache of storefront layout data (decision #188), today the resolved
+ * Versioned, store-keyed cache of storefront layout data (decision #190), today the resolved
  * theme of a store + country (StoreThemeService::resolve). Every key carries
  * the store id and the store's layout version, so a change bumps one integer and every
  * entry of that store is unreachable at once (works on Redis, database and array stores; no

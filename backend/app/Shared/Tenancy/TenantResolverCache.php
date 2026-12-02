@@ -12,7 +12,7 @@ use Stancl\Tenancy\Events\TenantSaved;
 use Stancl\Tenancy\Resolvers\DomainTenantResolver;
 
 /**
- * Cached host → store lookup (decision #188): CachedDomainTenantResolver keeps the store's raw
+ * Cached host → store lookup (decision #190): CachedDomainTenantResolver keeps the store's raw
  * tenant + domain rows in the default cache store for TTL seconds, keyed by the host /
  * sub-domain label, so a storefront request skips the two central queries. Any tenant or
  * domain save / delete drops every key of that tenant, plus the previous host when a domain

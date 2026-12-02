@@ -13,7 +13,7 @@ use App\Modules\Commerce\Services\Orders\SoldCountService;
 use Illuminate\Support\Str;
 
 /*
-| Decision #188: store and central sold counts follow the order status, once per transition
+| Decision #190: store and central sold counts follow the order status, once per transition
 | (repeated events and the backfill never count twice), and go back on cancel / refund / return.
 */
 

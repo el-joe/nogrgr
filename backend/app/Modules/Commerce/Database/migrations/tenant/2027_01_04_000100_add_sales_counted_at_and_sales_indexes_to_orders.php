@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /*
-| Decision #188.
+| Decision #190.
 | - orders.sales_counted_at: set while the order's units are counted in store_products.sold_count
 |   (and central products.sold_count), so the count is changed exactly once per transition
 |   (SoldCountService, idempotent under retries / repeated events).

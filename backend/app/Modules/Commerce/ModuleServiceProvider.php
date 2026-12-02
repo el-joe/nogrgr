@@ -80,7 +80,7 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
 
         Event::subscribe(SendOrderNotifications::class);
         Event::subscribe(RecordSettlementPayment::class);
-        // Sold counts follow the order status (decision #188).
+        // Sold counts follow the order status (decision #190).
         Event::listen(OrderStatusChanged::class, SyncSoldCounts::class);
 
         if ($this->app->runningInConsole()) {

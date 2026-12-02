@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Psr\Http\Message\ResponseInterface;
 
 /**
- * Dev-only storefront measurement (decision #188): requests home, category listing, search,
+ * Dev-only storefront measurement (decision #190): requests home, category listing, search,
  * a product page and the cart of each store against a running server and prints the server
  * time and query count per connection from the `Server-Timing` header
  * (App\Shared\Performance\ServerTiming, on with APP_ENV=local + APP_DEBUG).

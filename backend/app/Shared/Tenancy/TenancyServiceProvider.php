@@ -22,7 +22,7 @@ use Stancl\Tenancy\Middleware;
  * stancl/tenancy wiring: DB-per-tenant named `nogrgr_tenant_{id}` (+ `_test_{token}`
  * in parallel test processes, + `.sqlite` on SQLite), provisioning pipeline,
  * per-tenant permission cache, 404 for unknown hosts, cached host → tenant lookup
- * (TenantResolverCache, decision #188).
+ * (TenantResolverCache, decision #190).
  */
 class TenancyServiceProvider extends ServiceProvider
 {
@@ -127,11 +127,12 @@ class TenancyServiceProvider extends ServiceProvider
 
     /**
      * Tenancy middleware runs before StartSession; keep the session table central
-     * unless SESSION_CONNECTION says otherwise.
+     * unless SESSION_CONNECTION says otherwise. Only for the database driver: with
+     * SESSION_DRIVER=redis the connection names a Redis connection (decision #190).
      */
     protected function pinSessionsToCentralConnection(): void
     {
-        if (config('session.connection') === null) {
+        if (config('session.driver') === 'database' && config('session.connection') === null) {
             config(['session.connection' => config('tenancy.database.central_connection')]);
         }
     }

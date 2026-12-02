@@ -72,7 +72,7 @@ enum OrderStatus: string
 
     /**
      * The order's units count as sold (store_products.sold_count, best-seller rails): every status
-     * except awaiting payment and the reversed ones (decision #188).
+     * except awaiting payment and the reversed ones (decision #190).
      */
     public function countsAsSale(): bool
     {

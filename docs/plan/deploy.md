@@ -14,12 +14,46 @@ php artisan tenants:migrate --force              # every store database
 php artisan permissions:sync                     # PermissionCatalog → central + every store (QA-P5-019)
 php artisan localization:sync-static-texts       # new storefront base keys → every store (decision #57)
 php artisan finance:backfill-ledger              # ledger postings missing or drifted from ORDER_FORMULAS §3
+php artisan orders:backfill-sold-counts          # sold_count of existing orders, idempotent (decision #190)
 
 php artisan optimize                             # config, routes, views, events cache
 php artisan queue:restart                        # Horizon: php artisan horizon:terminate
 php artisan reverb:restart
 php artisan up
 ```
+
+## Cache, sessions and storefront speed (decision #190)
+
+Production keeps cache **and** sessions in Redis (client-approved; no Octane). Required `.env`
+lines (infrastructure only, decision #69):
+
+```dotenv
+CACHE_STORE=redis              # required: store caches are tagged per tenant (stancl), the
+                               # database driver has no tags
+SESSION_DRIVER=redis
+SESSION_CONNECTION=session     # Redis database REDIS_SESSION_DB (default 3): cache:clear never signs anyone out
+REDIS_CLIENT=phpredis
+REDIS_HOST=127.0.0.1
+REDIS_PASSWORD=…
+REDIS_PORT=6379
+# REDIS_DB=0 (queues) · REDIS_CACHE_DB=1 · REDIS_TENANT_DB=2 · REDIS_SESSION_DB=3 — keep them distinct
+APP_DEBUG=false                # also keeps the dev Server-Timing header off (APP_SERVER_TIMING)
+```
+
+- `php artisan optimize` on every release (config / routes / views / events cache) and PHP-FPM with
+  OPcache on (`opcache.enable=1`, `opcache.validate_timestamps=0`, `opcache.memory_consumption=256`);
+  without them the ~25 ms framework boot measured locally is paid on every request.
+- Switching sessions from `database` to `redis` signs every visitor out once; do it in a quiet hour.
+- What is cached and how it is dropped: host → store lookup (tenant / domain saves), product index
+  per store + country + locale (head + slices, ≤ 5 min, catalog / badge / label / promotion events),
+  resolved theme per store + country (theme setting, custom theme publish, admin theme changes),
+  store settings map (every settings write). After a manual SQL change run `php artisan cache:clear`.
+- Recommended Nginx lines (not relied on, the client did not approve server changes): `gzip on;
+  gzip_types text/css application/javascript application/json image/svg+xml;` and
+  `location /build/ { expires 1y; add_header Cache-Control "public, immutable"; }`.
+- Measuring on a staging box: `APP_SERVER_TIMING=true` (with APP_ENV≠production) adds a
+  `Server-Timing` header; `php artisan storefront:perf --stores=… --port=… [--cold]` prints server
+  ms + queries per page. Never enable it in production (it is ignored there anyway).
 
 ## Queue workers
 

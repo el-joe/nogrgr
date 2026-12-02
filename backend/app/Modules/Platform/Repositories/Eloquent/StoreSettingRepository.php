@@ -22,7 +22,7 @@ class StoreSettingRepository extends BaseRepository implements StoreSettingRepos
     private const CACHE_TTL = 3600;
 
     /**
-     * Read from one cached map of every setting of the store (decision #188: the storefront
+     * Read from one cached map of every setting of the store (decision #190: the storefront
      * layout reads ~10 keys per page); every write below drops it.
      */
     public function get(StoreSettingKey $key): mixed

@@ -109,7 +109,7 @@ interface OrderRepositoryContract extends RepositoryContract
 
     /**
      * Atomically marks the order's units as counted (true) or no longer counted (false) in the
-     * sold counts; false when it already was (decision #188, idempotent sold_count).
+     * sold counts; false when it already was (decision #190, idempotent sold_count).
      */
     public function claimSalesCount(int $orderId, bool $counted): bool;
 

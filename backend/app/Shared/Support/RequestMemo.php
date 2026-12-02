@@ -5,7 +5,7 @@ namespace App\Shared\Support;
 use Closure;
 
 /**
- * Values remembered for the current request only (decision #188): a scoped container instance,
+ * Values remembered for the current request only (decision #190): a scoped container instance,
  * so a queue worker starts every job empty, and each value is also tied to the request object
  * and the current store, so a test making several requests or a console loop over stores never
  * reads another request's / store's value. Writers call forget() with the key prefix.

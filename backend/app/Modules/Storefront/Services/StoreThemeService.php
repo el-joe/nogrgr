@@ -59,7 +59,7 @@ class StoreThemeService extends BaseService
             return $this->resolveBuiltIn($countryId);
         }
 
-        // Cached per store + country (decision #188); dropped by a theme setting save
+        // Cached per store + country (decision #190); dropped by a theme setting save
         // (StoreSettingRepository), forget() (custom theme publish / switch) and admin theme changes.
         $row = StoreLayoutCache::remember('theme', [$countryId], function () use ($countryId): array {
             $builtIn = $this->resolveBuiltIn($countryId);
