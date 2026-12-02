@@ -1110,17 +1110,10 @@
     }
 
     /* ---------- Phone cart bar (m 1:76380) ---------- */
+    /* The shared .sf-bar card places it 8px above the tab bar (316:27295). */
     .sqp-cartbar {
-        position: fixed;
-        inset-inline: 0;
-        bottom: 0;
-        z-index: 45;
         display: flex;
         gap: 12px;
-        padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
-        background: #fff;
-        box-shadow: 0 -4px 12px rgb(0 0 0 / 0.06);
-        animation: sqp-rise var(--motion-base) var(--ease-out) both;
     }
 
     .sqp-cartbar[hidden] {
@@ -1131,10 +1124,6 @@
         .sqp-cartbar {
             display: none;
         }
-    }
-
-    body:has([data-sqp-cartbar]:not([hidden])) .sq-tabbar {
-        display: none;
     }
 
     .sqp-cartbar-go {
@@ -1183,10 +1172,6 @@
         font-size: 20px;
         font-weight: 500;
         text-align: center;
-    }
-
-    @keyframes sqp-rise {
-        from { transform: translateY(100%); }
     }
 
     /* ---------- Load on scroll (phones) + pagination (1:75700) ---------- */
@@ -1554,17 +1539,15 @@
     }
 
     /* ---------- Product page (1:74583 / m 1:77427) ---------- */
-    .sqd { overflow-x: clip; padding-bottom: calc(88px + env(safe-area-inset-bottom)); background: var(--sq-page); }
+    /* Phones: the shell spacer keeps room for the buy bar and the tab bar. */
+    .sqd { overflow-x: clip; padding-bottom: 16px; background: var(--sq-page); }
     .sqd-wrap { width: 100%; max-width: 1440px; margin-inline: auto; padding: 16px 16px 0; }
     .sqd-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
     .sqd-info { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 16px; min-width: 0; }
 
-    /* Phones: the page has its own top bar and add-to-cart bar (no header, no tab bar). */
+    /* Phones: the page has its own top bar; the tab bar stays under the add-to-cart bar. */
     @media (max-width: 1023px) {
-        [data-sf-page='product'] .sq-header,
-        body:has(.sqd) .sq-tabbar { display: none; }
-
-        body:has(.sqd) .sf-video-pip--souqify { bottom: calc(96px + env(safe-area-inset-bottom)); }
+        [data-sf-page='product'] .sq-header { display: none; }
     }
 
     /* Gallery */
@@ -1675,7 +1658,7 @@
     .sqd-ico-cart { --icon: url('../../images/souqify/listing/cart-add.svg'); width: 24px; height: 24px; }
 
     /* Add to cart + quantity: fixed bar on phones (m 1:77427) */
-    .sqd-buybar { position: fixed; inset-inline: 0; bottom: 0; z-index: 45; display: flex; align-items: stretch; gap: 12px; padding: 12px 8px calc(12px + env(safe-area-inset-bottom)); background: #fff; box-shadow: 0 -4px 12px rgb(0 0 0 / 0.06); }
+    .sqd-buybar { display: flex; align-items: stretch; gap: 12px; }
     .sqd-buy { display: inline-flex; min-width: 0; flex: 1; align-items: center; justify-content: center; gap: 12px; height: 56px; padding-inline: 12px; border-radius: 12px; background: var(--sf-cta); color: #fdfdfd; font-size: 16px; font-weight: 500; transition: background-color var(--motion-fast) ease-out, box-shadow var(--motion-base) var(--ease-out), transform var(--motion-fast) ease-out; }
     .sqd-buy:hover { background: var(--sf-cta-hover); box-shadow: 0 10px 24px color-mix(in srgb, var(--sf-cta) 30%, transparent); }
     .sqd-buy:disabled { background: #c3c6d7; box-shadow: none; cursor: not-allowed; }
@@ -2032,7 +2015,7 @@
     .sqk-trust strong { padding-top: 4px; color: #242424; font-size: 16px; font-weight: 600; letter-spacing: 0; }
 
     /* Phone bar (m 1:76392) */
-    .sqk-bar { position: fixed; inset-inline: 0; bottom: 0; z-index: 45; display: flex; gap: 12px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); background: #fff; box-shadow: 0 -4px 12px rgb(0 0 0 / 0.06); }
+    .sqk-bar { display: flex; gap: 12px; }
     .sqk-bar-go { display: flex; min-width: 0; height: 56px; flex: 1; align-items: center; justify-content: center; gap: 10px; border-radius: 12px; background: var(--sf-accent); color: #fdfdfd; font-size: 16px; font-weight: 500; }
     .sqk-bar-total { opacity: 0.85; font-weight: 400; }
     .sqk-save { position: absolute; inset-inline-start: 16px; bottom: 100%; display: inline-flex; height: 22px; align-items: center; padding-inline: 10px; border-radius: 8px 8px 0 0; background: var(--sq-sale); color: #fff; font-size: 12px; }
@@ -2061,10 +2044,6 @@
         .sqk-selhead { display: flex; }
         .sqk-colslide { width: calc((100% - 48px) / 3) !important; }
         .sqk .sqk-slide { width: 240px !important; }
-    }
-
-    @media (max-width: 1023px) {
-        body:has(.sqk-bar) { padding-bottom: 80px; }
     }
 
     @media (min-width: 1024px) {

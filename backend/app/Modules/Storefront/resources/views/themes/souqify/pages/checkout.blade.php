@@ -90,7 +90,7 @@
                     <div class="sqc-summary-region" data-checkout-summary-region>
                         <x-sf::souqify.inner.checkout.summary :cart="$cart" />
                     </div>
-                    <div class="sqc-pay">
+                    <div class="sf-bar sqc-pay">
                         <button type="submit" class="sqc-pay-btn mo-press" data-pay-button aria-describedby="sf-checkout-address-pay-reason" @disabled($payBlocked)>{{ __st('checkout.pay_total', ['total' => $payTotal]) }}</button>
                         <p id="sf-checkout-address-pay-reason" class="sqc-pay-reason" data-pay-reason hidden><x-ui::icon name="info" :size="14" /><span></span></p>
                     </div>

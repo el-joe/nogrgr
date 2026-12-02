@@ -275,7 +275,7 @@
 
         {{-- Phone cart bar (m 1:76380): cart summary + the quantity the next "add to cart" uses. --}}
         @if (Route::has('storefront.cart'))
-            <div class="sqp-cartbar lg:hidden" data-sqp-cartbar data-template="{{ __st('souqify_pages.listing.cart_bar', ['count' => '__n__', 'total' => '__t__']) }}" hidden>
+            <div class="sf-bar sqp-cartbar lg:hidden" data-sqp-cartbar data-template="{{ __st('souqify_pages.listing.cart_bar', ['count' => '__n__', 'total' => '__t__']) }}" hidden>
                 <a href="{{ route('storefront.cart') }}" class="sqp-cartbar-go mo-press"><span class="sqp-ico sqp-ico-cart" aria-hidden="true"></span><span data-sqp-cart-label aria-live="polite"></span></a>
                 <div class="sqp-qty" role="group" aria-label="{{ __st('product.qty') }}">
                     <button type="button" data-sqp-qty="-1" aria-label="{{ __st('souqify_pages.listing.qty_less') }}" disabled><span class="sqp-ico sqp-ico-minus" aria-hidden="true"></span></button>

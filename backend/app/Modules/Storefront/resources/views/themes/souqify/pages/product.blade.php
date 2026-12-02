@@ -271,7 +271,7 @@
                     </ul>
 
                     {{-- Add to cart + quantity (1:74695); fixed bottom bar on phones --}}
-                    <div class="sqd-buybar">
+                    <div class="sf-bar sqd-buybar">
                         <button type="button" class="sqd-buy mo-press" data-add-to-cart data-product-id="{{ $page->view->id() }}" data-variant-id="{{ $page->selectedVariantId }}" data-state="idle" @disabled(! $page->inStock)>
                             <span class="sqd-ico sqd-ico-cart" aria-hidden="true"></span>
                             <span class="min-w-0 truncate"><span data-cart-label>{{ $page->inStock ? __st('product.add_to_cart') : __st('product.out_of_stock') }}</span><span data-sq-price-mirror @unless ($page->inStock) hidden @endunless> – {{ $page->price }}</span></span>

@@ -806,8 +806,7 @@
     .sf-video-pip {
         position: fixed;
         inset-inline-end: 12px;
-        /* Phones: above the bottom nav + the product page's sticky add-to-cart bar. */
-        bottom: calc(140px + env(safe-area-inset-bottom, 0px));
+        bottom: 24px;
         z-index: 60;
         width: 140px;
         height: 190px;
@@ -862,7 +861,7 @@
         outline-offset: 1px;
     }
 
-    /* Family adapters: desktop has no bottom nav or sticky bar. */
+    /* Desktop has no bottom menu or fixed bar; below 1024px the picture sits on the shell stack. */
     @media (min-width: 1024px) {
         .sf-video-pip {
             bottom: 24px;
@@ -870,14 +869,15 @@
         }
     }
 
-    /* Souqify's sticky bar is taller; Ecommet's back-to-top button sits in that corner. */
     @media (max-width: 1023.98px) {
-        .sf-video-pip--ecommet {
-            bottom: calc(196px + env(safe-area-inset-bottom, 0px));
+        .sf-video-pip {
+            bottom: calc(var(--sf-float-bottom, 140px) + 4px);
+            z-index: 38;
         }
 
-        .sf-video-pip--souqify {
-            bottom: calc(164px + env(safe-area-inset-bottom, 0px));
+        /* Ecommet's back-to-top button sits in that corner. */
+        .sf-video-pip--ecommet {
+            bottom: calc(var(--sf-float-bottom, 140px) + 80px);
         }
     }
 
@@ -1152,4 +1152,152 @@
 /* Souqify gallery: the free-shipping promo bar sits on the bottom edge, the label goes above it. */
 .sf-plabel-raised {
     inset-block-end: 56px;
+}
+
+/*
+ * Storefront shell below 1024px (docs/plan/storefront-shell-spec.md section 2, decision log):
+ * the bottom menu is on every page and every bottom-fixed bar is stacked above it.
+ * Contract, set per family from the menu as built:
+ *   --sf-nav-h       menu height including what rises above it (Elora's raised cart circle)
+ *   --sf-nav-bottom  menu distance from the viewport bottom, safe area included
+ *   --sf-nav-clear   --sf-nav-bottom + --sf-nav-h: where the next thing above the menu may start
+ *   --sf-bar-gap     8px between the menu and a bar
+ * Derived: --sf-bar-bottom (bottom of a fixed bar), --sf-float-bottom (bottom of floating
+ * things: back-to-top, video picture-in-picture, consent notice - above the bar when the page
+ * has one) and --sf-nav-space (height of the spacer that ends every page, so the last content
+ * is never covered). A bar opts in with class "sf-bar"; z-order: menu 40, bar 39, video 38.
+ */
+@layer components {
+    body[data-theme-family] {
+        --sf-safe-b: env(safe-area-inset-bottom, 0px);
+        --sf-bar-gap: 8px;
+        --sf-nav-h: 0px;
+        --sf-nav-bottom: 0px;
+        --sf-nav-clear: 0px;
+        --sf-float-bottom: 0px;
+    }
+
+    @media (max-width: 1023.98px) {
+        body[data-theme-family='ecommet'] {
+            --sf-nav-h: 56px;
+            --sf-nav-bottom: max(8px, var(--sf-safe-b));
+            --sf-nav-rest: 68px;
+            --sf-bar-h: 40px;
+            --sf-bar-inset: 16px;
+            --sf-bar-max: 361px;
+            --sf-bar-pad: 0px;
+            --sf-bar-radius: 0px;
+            --sf-bar-shadow: none;
+        }
+
+        body[data-theme-family='elora'] {
+            --sf-nav-h: 86px;
+            --sf-nav-bottom: var(--sf-safe-b);
+            --sf-nav-rest: calc(80px + var(--sf-safe-b));
+            --sf-bar-h: 64px;
+            --sf-bar-inset: 16px;
+            --sf-bar-max: 480px;
+            --sf-bar-pad: 8px;
+            --sf-bar-radius: 32px;
+            --sf-bar-shadow: 0 4px 7px rgb(0 0 0 / 0.1);
+        }
+
+        /* Elora v1: floating pill + "My Cart" circle, nothing rises above it. */
+        body[data-theme-family='elora'][data-theme-variant='1'] {
+            --sf-nav-h: 74px;
+            --sf-nav-bottom: calc(12px + var(--sf-safe-b));
+            --sf-nav-rest: calc(96px + var(--sf-safe-b));
+        }
+
+        @media (max-width: 767px) {
+            body[data-theme-family='elora'][data-theme-variant='1'] {
+                --sf-nav-h: 80px;
+                --sf-nav-rest: calc(112px + var(--sf-safe-b));
+            }
+        }
+
+        body[data-theme-family='souqify'] {
+            --sf-nav-h: 81px;
+            --sf-nav-bottom: var(--sf-safe-b);
+            --sf-nav-rest: calc(80px + var(--sf-safe-b));
+            --sf-bar-h: 72px;
+            --sf-bar-inset: 8px;
+            --sf-bar-max: none;
+            --sf-bar-pad: 8px;
+            --sf-bar-radius: 16px;
+            --sf-bar-shadow: 0 2px 12px rgb(0 0 0 / 0.1);
+        }
+
+        body[data-theme-family] {
+            --sf-nav-clear: calc(var(--sf-nav-bottom) + var(--sf-nav-h));
+            --sf-bar-bottom: calc(var(--sf-nav-clear) + var(--sf-bar-gap));
+            --sf-float-bottom: var(--sf-bar-bottom);
+            --sf-nav-space: var(--sf-nav-rest);
+        }
+
+        body[data-theme-family]:has(:is(.sf-bar, .sf-bar-float):not([hidden])) {
+            --sf-float-bottom: calc(var(--sf-bar-bottom) + var(--sf-bar-h) + var(--sf-bar-gap));
+            --sf-nav-space: calc(var(--sf-bar-bottom) + var(--sf-bar-h) + 16px);
+        }
+
+        .sf-nav-spacer {
+            height: var(--sf-nav-space);
+        }
+
+        body .sf-bar {
+            position: fixed;
+            z-index: 39;
+            inset-inline: var(--sf-bar-inset);
+            bottom: var(--sf-bar-bottom);
+            width: auto;
+            max-width: var(--sf-bar-max);
+            margin: 0 auto;
+            padding: var(--sf-bar-pad);
+            border-radius: var(--sf-bar-radius);
+            background: #fff;
+            box-shadow: var(--sf-bar-shadow);
+            animation: sf-bar-rise var(--motion-base, 280ms) var(--ease-out, ease-out) both;
+        }
+
+        body .sf-bar[hidden] {
+            display: none;
+        }
+
+        /* Ecommet: no card - the bar and the menu sit in one white sheet (316:24762). */
+        body[data-theme-family='ecommet'] .sf-bar::before {
+            content: '';
+            position: absolute;
+            z-index: -1;
+            top: -8px;
+            bottom: calc(-1 * var(--sf-bar-bottom));
+            left: 50%;
+            width: 100vw;
+            transform: translateX(-50%);
+            background: #fff;
+            box-shadow: 0 -4px 12px rgb(0 0 0 / 0.06);
+        }
+
+        .sf-consent {
+            bottom: calc(var(--sf-float-bottom, 72px) + 4px);
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .sf-nav-spacer {
+            display: none;
+        }
+    }
+
+    @keyframes sf-bar-rise {
+        from {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        body .sf-bar {
+            animation: none;
+        }
+    }
 }

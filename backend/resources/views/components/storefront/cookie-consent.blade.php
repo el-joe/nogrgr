@@ -6,7 +6,7 @@
 --}}
 @props(['config'])
 <script type="application/json" id="sf-tracking">{!! json_encode($config, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
-<section class="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-[560px] translate-y-4 rounded-[var(--sf-radius-card,12px)] border border-[var(--sf-border,#e8e8e8)] bg-[var(--sf-surface,#ffffff)] p-4 text-[var(--sf-ink,#242424)] opacity-0 shadow-[0_12px_32px_rgb(0_0_0/0.16)] transition duration-300 data-[open]:translate-y-0 data-[open]:opacity-100 motion-reduce:transition-none max-lg:bottom-20 sm:p-5" role="dialog" aria-modal="false" aria-labelledby="sf-consent-title" aria-describedby="sf-consent-text" data-tracking-consent hidden>
+<section class="sf-consent fixed inset-x-3 z-[60] mx-auto max-w-[560px] translate-y-4 rounded-[var(--sf-radius-card,12px)] border border-[var(--sf-border,#e8e8e8)] bg-[var(--sf-surface,#ffffff)] p-4 text-[var(--sf-ink,#242424)] opacity-0 shadow-[0_12px_32px_rgb(0_0_0/0.16)] transition duration-300 data-[open]:translate-y-0 data-[open]:opacity-100 motion-reduce:transition-none sm:p-5" role="dialog" aria-modal="false" aria-labelledby="sf-consent-title" aria-describedby="sf-consent-text" data-tracking-consent hidden>
     <h2 id="sf-consent-title" class="text-base font-semibold">{{ __st('appearance.consent.title') }}</h2>
     <p id="sf-consent-text" class="mt-1 text-sm leading-6 text-[var(--sf-muted,#717171)]">
         {{ __st('appearance.consent.text') }}

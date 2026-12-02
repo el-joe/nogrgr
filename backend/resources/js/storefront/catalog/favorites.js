@@ -27,7 +27,8 @@ export function initFavorites() {
             try {
                 const response = await http.post(button.dataset.favoriteUrl, { store_product_id: Number(button.dataset.productId) }, { toast: false });
                 const favorited = Boolean(response?.data?.favorited);
-                button.setAttribute('aria-pressed', String(favorited));
+                /* The same product can have two hearts (page action row + fixed buy bar). */
+                document.querySelectorAll(`[data-favorite][data-product-id="${button.dataset.productId}"]`).forEach((heart) => heart.setAttribute('aria-pressed', String(favorited)));
                 document.dispatchEvent(new CustomEvent('sf:favorites-updated', { detail: response?.data ?? {} }));
             } catch {
                 button.setAttribute('aria-pressed', String(!wanted));

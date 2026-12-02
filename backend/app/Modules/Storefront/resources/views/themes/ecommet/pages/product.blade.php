@@ -219,8 +219,14 @@
                     </select>
                     <span class="text-base text-eco-black" data-added-label hidden>{{ __st('product.added') }}</span>
                 </div>
-                <div class="flex items-center gap-2 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[64px] max-lg:z-30 max-lg:bg-white/95 max-lg:px-6 max-lg:py-2 max-lg:backdrop-blur lg:mt-6">
-                    <button type="button" class="eco-pill-dark relative h-[38px] flex-1 font-medium disabled:cursor-not-allowed disabled:bg-eco-semi lg:max-w-[372px]" data-add-to-cart data-product-id="{{ $page->view->id() }}" data-variant-id="{{ $page->selectedVariantId }}" data-state="idle" @disabled(! $page->inStock)>
+                {{-- Below 1024px: fixed bar 8px above the bottom menu, − n + then "Add to cart" (316:24735). --}}
+                <div class="sf-bar flex items-center gap-2 lg:mt-6">
+                    <div class="eco-qty-stepper lg:hidden" data-qty-stepper="#sf-qty" role="group" aria-label="{{ __st('product.qty') }}">
+                        <button type="button" class="mo-press" data-step="-1" aria-label="{{ __st('shell.qty_decrease') }}" disabled><x-ui::icon name="minus" :size="18" /></button>
+                        <output data-qty-value aria-live="polite">1</output>
+                        <button type="button" class="mo-press" data-step="1" aria-label="{{ __st('shell.qty_increase') }}" @disabled($maxQty <= 1 || ! $page->inStock)><x-ui::icon name="plus" :size="18" /></button>
+                    </div>
+                    <button type="button" class="eco-pill-dark relative h-[38px] flex-1 font-medium max-lg:h-10 disabled:cursor-not-allowed disabled:bg-eco-semi lg:max-w-[372px]" data-add-to-cart data-product-id="{{ $page->view->id() }}" data-variant-id="{{ $page->selectedVariantId }}" data-state="idle" @disabled(! $page->inStock)>
                         <span data-cart-label>{{ $page->inStock ? __st('product.add_to_cart') : __st('product.out_of_stock') }}</span>
                     </button>
                     @if ($favoriteUrl)

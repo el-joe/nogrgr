@@ -358,7 +358,7 @@
             </div>
 
             @if ($d['carrier']['url'])
-                <div class="eac-livebar">
+                <div class="sf-bar eac-livebar">
                     <a href="{{ $d['carrier']['url'] }}" target="_blank" rel="noopener noreferrer" class="mo-press"><span aria-hidden="true"></span>{{ __st('elora_pages.tracking.live') }}</a>
                 </div>
             @endif

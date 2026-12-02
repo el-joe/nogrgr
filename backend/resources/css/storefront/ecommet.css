@@ -872,7 +872,7 @@
 
     @media (max-width: 1023.98px) {
         .eco-fab {
-            bottom: 96px;
+            bottom: calc(var(--sf-float-bottom) + 24px);
             inset-inline-end: 16px;
             width: 44px;
             height: 44px;
@@ -1023,6 +1023,39 @@
         color: var(--eco-black);
         font-size: 11px;
         font-weight: 700;
+    }
+
+    /* Buy-bar quantity stepper (Storefront additions 316:24732): 40 high pill, 1px border. */
+    .eco-qty-stepper {
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        gap: 6px;
+        height: 40px;
+        padding-inline: 4px;
+        border: 1px solid #e8e8e8;
+        border-radius: 32px;
+        background: #fff;
+        color: var(--eco-black);
+    }
+
+    .eco-qty-stepper button {
+        display: grid;
+        width: 34px;
+        height: 38px;
+        place-items: center;
+        border-radius: 999px;
+    }
+
+    .eco-qty-stepper button:disabled {
+        opacity: 0.35;
+    }
+
+    .eco-qty-stepper output {
+        min-width: 14px;
+        font-size: 16px;
+        font-weight: 500;
+        text-align: center;
     }
 
     /* ---------- Mobile bottom nav (1:2879) ---------- */

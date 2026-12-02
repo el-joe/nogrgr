@@ -5,26 +5,6 @@
  * page rail (x-sf::elora.v1.pdp-rail inside .epd-rails.v1-home), so card sizes, gaps and the
  * cards-per-view steps are exactly the home / product page ones.
  */
-/* Phone tab bar of variants 2–6 (mobile-nav/elora: 64px bar flush with the bottom). */
-[data-theme-variant] {
-    --elo-nav-h: 64px;
-    --elo-nav-bottom: env(safe-area-inset-bottom, 0px);
-    --elo-nav-clear: calc(var(--elo-nav-bottom) + var(--elo-nav-h));
-    --elo-bar-h: 64px;
-}
-
-[data-theme-variant='1'] {
-    /* Floating phone tab bar: pill + "My Cart" circle (elora-v1.css). */
-    --elo-nav-h: 74px;
-    --elo-nav-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-    --elo-nav-clear: calc(var(--elo-nav-bottom) + var(--elo-nav-h) + 12px);
-    --elo-bar-h: 64px;
-}
-
-@media (max-width: 767px) {
-    [data-theme-variant='1'] { --elo-nav-h: 80px; }
-}
-
 .elo-cart-wrap {
     width: 100%;
     max-width: 1440px;
@@ -255,32 +235,23 @@
     font-weight: 500;
 }
 
-/* Sticky total + "Check out" (m 1:22181): above the floating tab bar, never touching it. */
-.elo-checkout-bar {
-    bottom: var(--elo-nav-clear);
-    z-index: 30;
-    background: #fdfdfd;
-    box-shadow: 0 -4px 12px rgb(0 0 0 / 0.04);
-}
-
+/* Total + "Check out" (315:24383): the shared .sf-bar card, 8px above the bottom menu. */
 .elo-bar-save {
     position: absolute;
     bottom: 100%;
-    inset-inline-start: 0;
-    padding: 4px 8px 4px 16px;
-    border-start-end-radius: 16px;
+    inset-inline-start: 28px;
+    padding: 4px 12px;
+    border-radius: 12px 12px 0 0;
     background: #ffb00a;
     color: #121212;
     font-size: 14px;
     letter-spacing: 0.5px;
 }
 
-[dir='rtl'] .elo-bar-save { padding: 4px 16px 4px 8px; }
+.elo-bar-row { display: flex; align-items: center; gap: 16px; padding-inline-start: 12px; }
 
-.elo-bar-row { display: flex; align-items: center; gap: 16px; padding: 8px 16px; }
-
-.elo-bar-total { display: grid; width: 100px; gap: 4px; color: #8f8f8f; font-size: 14px; letter-spacing: 0.5px; line-height: normal; }
-.elo-bar-total span { color: #121212; font-size: 18px; font-weight: 500; letter-spacing: 0; }
+.elo-bar-total { display: grid; width: 100px; gap: 2px; color: #8f8f8f; font-size: 12px; letter-spacing: 0.5px; line-height: 16px; }
+.elo-bar-total span { color: #121212; font-size: 18px; font-weight: 500; letter-spacing: 0; line-height: 26px; }
 
 .elo-bar-btn {
     height: 48px;
@@ -296,10 +267,6 @@
 
 /* Phone: clear the fixed bar (+ its "you save" tab) above the floating tab bar. */
 @media (max-width: 1023px) {
-    .sf-page:has([data-checkout-bar]) :is(.elo-mobile-nav, .elo-mobile-bar) + div[aria-hidden='true'] {
-        height: calc(var(--elo-nav-clear) + var(--elo-bar-h) + 28px);
-    }
-
     .elo-cart-wrap { padding-bottom: 8px; }
 
     .epd-rails-cart { padding-bottom: 8px; }

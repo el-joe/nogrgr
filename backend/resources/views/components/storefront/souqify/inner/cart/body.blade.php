@@ -59,7 +59,7 @@
         @endif
 
         {{-- Phone bar (m 1:76392): "Check out" with the total + the quantity of the next quick add. --}}
-        <div class="sqk-bar lg:hidden" data-sqp-cartbar>
+        <div class="sf-bar sqk-bar lg:hidden" data-sqp-cartbar>
             @if ($saved)
                 <span class="sqk-save">{{ __st('souqify_pages.cart.you_save', ['amount' => StorefrontCart::price($saved)]) }}</span>
             @endif

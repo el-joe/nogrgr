@@ -244,12 +244,15 @@
                         <span data-added-label hidden>{{ __st('product.added') }}</span>
                     </div>
 
-                    <div class="epd-buybar">
+                    <div class="sf-bar epd-buybar">
                         <div class="epd-stepper lg:hidden" data-elo-qty-mirror data-max="{{ $maxQty }}">
                             <button type="button" data-step="-1" aria-label="{{ __st('elora_pages.cart.decrease') }}" disabled><x-ui::icon name="minus" :size="24" /></button>
                             <input type="number" value="1" min="1" max="{{ $maxQty }}" readonly tabindex="-1" aria-label="{{ __st('product.qty') }}">
                             <button type="button" data-step="1" aria-label="{{ __st('elora_pages.cart.increase') }}" @disabled($maxQty <= 1)><x-ui::icon name="plus" :size="24" /></button>
                         </div>
+                        @if ($favoriteUrl)
+                            <button type="button" class="epd-circle epd-bar-heart lg:hidden" data-favorite data-favorite-url="{{ $favoriteUrl }}" data-product-id="{{ $page->view->id() }}" aria-pressed="{{ $page->favorited ? 'true' : 'false' }}" aria-label="{{ __st('product.favorite') }}"><x-ui::icon name="elo-heart" :size="20" /></button>
+                        @endif
                         <button type="button" class="epd-add" data-add-to-cart data-product-id="{{ $page->view->id() }}" data-variant-id="{{ $page->selectedVariantId }}" data-state="idle" @disabled(! $page->inStock)>
                             <x-ui::icon name="elo-cart-add" :size="20" /><span data-cart-label>{{ $page->inStock ? __st('product.add_to_cart') : __st('product.out_of_stock') }}</span>
                         </button>

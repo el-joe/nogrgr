@@ -689,17 +689,12 @@
 }
 
 /* ---------- Pay, powered by, trust ---------- */
+/* Below 1024px the shared .sf-bar card places it 8px above the tab bar (316:27078). */
 .sqc-pay {
-    position: fixed;
-    inset-inline: 0;
-    bottom: 0;
-    z-index: 40;
     display: grid;
     gap: 6px;
     order: 8;
-    padding: 12px 8px calc(12px + env(safe-area-inset-bottom, 0px));
     background: #fff;
-    box-shadow: 0 -4px 12px rgb(0 0 0 / 0.06);
 }
 
 .sqc-pay-btn {
@@ -844,12 +839,7 @@
 
 /* ---------- Phones ---------- */
 @media (max-width: 1023px) {
-    [data-sf-page='checkout'] .sq-header,
-    body:has(.sqc) .sq-tabbar {
-        display: none;
-    }
-
-    [data-sf-page='checkout'] .sq-tabbar + div[aria-hidden='true'] {
+    [data-sf-page='checkout'] .sq-header {
         display: none;
     }
 
@@ -864,11 +854,6 @@
     .sqc-page {
         padding-bottom: 24px;
     }
-
-    /* The fixed pay bar never covers the end of the footer. */
-    body:has(.sqc) footer {
-        padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
-    }
 }
 
 /* Tablet: centred single column. */
@@ -876,10 +861,6 @@
     .sqc {
         max-width: 640px;
         margin-inline: auto;
-    }
-
-    .sqc-pay {
-        padding-inline: max(16px, calc(50% - 320px));
     }
 }
 

@@ -182,7 +182,7 @@
     </div>
 
     {{-- Phone floating "filter | sort by" (m 1:21569) --}}
-    <div class="elp-fab lg:hidden">
+    <div class="elp-fab sf-bar-float lg:hidden">
         <div>
             <button type="button" data-sheet-open="elo-filters"><span class="elp-ico elp-ico-filter" aria-hidden="true"></span>{{ __st('elora_pages.listing.filter') }}@if ($filtersActive)<span class="elp-fab-count">{{ $filtersActive }}</span>@endif</button>
             <span class="elp-fab-line" aria-hidden="true"></span>

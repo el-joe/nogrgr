@@ -191,7 +191,7 @@
     .elo-mobile-nav {
         position: fixed;
         inset-inline: 16px;
-        bottom: calc(12px + env(safe-area-inset-bottom));
+        bottom: var(--sf-nav-bottom, 12px);
         z-index: 40;
         display: flex;
         align-items: center;

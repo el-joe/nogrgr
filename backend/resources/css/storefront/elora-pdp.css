@@ -828,25 +828,27 @@
     opacity: 0.7;
 }
 
-/* Phone: fixed quantity + add-to-cart bar (m 1:22018). The tab bar is not part of this page. */
+/* Phone: quantity + favourite + add-to-cart in the shared .sf-bar card above the bottom menu (315:24172). */
 .epd-buybar {
-    position: fixed;
-    inset-inline: 0;
-    bottom: 0;
-    z-index: 40;
     display: flex;
     align-items: center;
-    gap: 24px;
-    padding: 16px 16px calc(12px + env(safe-area-inset-bottom, 0px));
-    background: #fff;
-    box-shadow: 0 -4px 12px rgb(0 0 0 / 0.06);
+    gap: 8px;
 }
 
 .epd-stepper {
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
+    height: 48px;
+    padding-inline: 8px;
+    border-radius: 999px;
+    background: #f6f5f5;
+}
+
+.epd-bar-heart {
+    border-color: #e3e3e3;
+    background: #fff;
 }
 
 .epd-stepper button {
@@ -1082,23 +1084,10 @@
     }
 }
 
-/* Phones: room for the fixed bar; no tab bar here (the design has none). */
+/* Phones: the bottom menu stays; the shell spacer keeps room for the bar and the menu. */
 @media (max-width: 1023px) {
-    .epd {
-        padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
-    }
-
-    [data-sf-page='product'][data-theme-variant] :is(.elo-mobile-nav, .elo-mobile-bar, .elo-header) {
+    [data-sf-page='product'][data-theme-variant] .elo-header {
         display: none;
-    }
-
-    [data-sf-page='product'][data-theme-variant] :is(.elo-mobile-nav, .elo-mobile-bar) + div[aria-hidden='true'] {
-        display: none;
-    }
-
-    /* The fixed bar sits over the page end: the footer keeps room for it. */
-    [data-sf-page='product'][data-theme-variant] :is(.v1-footer, .elo-footer) {
-        padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
     }
 
     .epd-grid .epd-main,

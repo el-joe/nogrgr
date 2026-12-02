@@ -26,7 +26,7 @@
             @endforeach
         </ul>
     </nav>
-    <div class="h-20 lg:hidden" aria-hidden="true"></div>
+    <div class="sf-nav-spacer" aria-hidden="true"></div>
 @else
 <nav class="elo-mobile-nav lg:hidden" aria-label="{{ __st('shell.mobile.label') }}">
     <ul class="elo-mobile-nav-pill" role="list">
@@ -45,5 +45,5 @@
         </a>
     @endif
 </nav>
-<div class="h-24 lg:hidden" aria-hidden="true"></div>
+<div class="sf-nav-spacer" aria-hidden="true"></div>
 @endif

@@ -200,7 +200,7 @@
         </div>
 
         @if ($d['carrier']['url'])
-            <div class="sqt-livebar">
+            <div class="sf-bar sqt-livebar">
                 <a href="{{ $d['carrier']['url'] }}" target="_blank" rel="noopener noreferrer" class="sqa-btn sqa-btn-primary sqa-btn-pill mo-press"><span class="sqt-beacon" aria-hidden="true"></span>{{ __st('elora_pages.tracking.live') }}</a>
             </div>
         @endif

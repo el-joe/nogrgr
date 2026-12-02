@@ -686,17 +686,6 @@
 
 /* ---------- Phones (m 1:22186) ---------- */
 @media (max-width: 1023px) {
-    [data-sf-page='checkout'][data-theme-variant] :is(.elo-mobile-nav, .elo-mobile-bar) {
-        display: none;
-    }
-
-    [data-sf-page='checkout'][data-theme-variant] :is(.elo-mobile-nav, .elo-mobile-bar) + div[aria-hidden='true'] {
-        display: none;
-    }
-
-    [data-checkout-page] {
-        padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
-    }
 
     .elc-total {
         display: none;
@@ -824,18 +813,9 @@
         display: none;
     }
 
-    .elc-pay {
-        position: fixed;
-        inset-inline: 0;
-        bottom: 0;
-        z-index: 40;
-        padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
-        background: #fff;
-        box-shadow: 0 -4px 12px rgb(0 0 0 / 0.06);
-    }
-
+    /* "Pay" in the shared .sf-bar card above the bottom menu (315:24575). */
     .elc-pay-btn {
-        height: 52px;
+        height: 48px;
         font-size: 18px;
         border-radius: 32px;
     }

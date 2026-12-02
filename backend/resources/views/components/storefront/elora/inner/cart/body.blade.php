@@ -51,7 +51,7 @@
         @endif
 
         {{-- Phone total + "Check out" (m 1:22029) --}}
-        <div class="elo-checkout-bar lg:hidden" data-checkout-bar>
+        <div class="sf-bar elo-checkout-bar lg:hidden" data-checkout-bar>
             @if ($saved)
                 <span class="elo-bar-save">{{ __st('elora_pages.cart.you_save', ['amount' => StorefrontCart::price($saved)]) }}</span>
             @endif

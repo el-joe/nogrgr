@@ -23,4 +23,4 @@
         @endforeach
     </ul>
 </nav>
-<div class="h-20 lg:hidden" aria-hidden="true"></div>
+<div class="sf-nav-spacer" aria-hidden="true"></div>

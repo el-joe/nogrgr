@@ -10,6 +10,7 @@ import { initListing } from '../catalog/listing';
 import { initUi } from '../catalog/ui';
 import { initCommerce } from '../commerce/index.js';
 import { initVariantPicker } from '../catalog/variant-picker';
+import { initQtyStepper } from '../core/qty-stepper';
 
 export function initEcommet() {
     initCart();
@@ -20,6 +21,7 @@ export function initEcommet() {
     initUi(document);
     initCommerce(document);
     initVariantPicker();
+    initQtyStepper(document);
 
     if (document.querySelector('[data-product-page]')) {
         import('../catalog/product').then(({ initProduct }) => initProduct(document));

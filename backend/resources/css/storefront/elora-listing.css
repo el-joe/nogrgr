@@ -604,8 +604,8 @@
     .elp-fab {
         position: fixed;
         inset-inline: 0;
-        bottom: calc(16px + env(safe-area-inset-bottom));
-        z-index: 30;
+        bottom: var(--sf-bar-bottom, 16px);
+        z-index: 39;
         display: flex;
         justify-content: center;
         pointer-events: none;
@@ -798,13 +798,7 @@
     /* ---------- Listing page chrome on phones (m 1:21453) ---------- */
     /* The phone frame draws the search pill instead of the logo bar, and no tab bar. */
     @media (max-width: 1023px) {
-        .sf-page[data-theme-variant][data-sf-page^='listing-'] {
-            padding-bottom: 67px;
-        }
-
-        .sf-page[data-theme-variant][data-sf-page^='listing-'] .elo-header > .lg\:hidden,
-        .sf-page[data-theme-variant][data-sf-page^='listing-'] :is(.elo-mobile-nav, .elo-mobile-bar),
-        .sf-page[data-theme-variant][data-sf-page^='listing-'] :is(.elo-mobile-nav, .elo-mobile-bar) + [aria-hidden='true'] {
+        .sf-page[data-theme-variant][data-sf-page^='listing-'] .elo-header > .lg\:hidden {
             display: none !important;
         }
     }

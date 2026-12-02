@@ -883,15 +883,6 @@
         font-size: 12px;
     }
 
-    .elo-checkout-bar {
-        position: fixed;
-        inset-inline: 0;
-        bottom: calc(64px + env(safe-area-inset-bottom));
-        z-index: 30;
-        background: #fff;
-        box-shadow: 0 -4px 12px rgb(0 0 0 / 0.06);
-    }
-
     /* Mini cart drawer (Storefront additions 137:112132 / m 137:112323) */
     .elo-drawer-panel {
         position: absolute;

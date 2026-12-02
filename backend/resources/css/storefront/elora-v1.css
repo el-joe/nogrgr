@@ -2277,7 +2277,6 @@
     [data-theme-variant='1'] .elo-mobile-cart { width: 80px; height: 80px; }
     [data-theme-variant='1'] :is(.elo-mobile-nav-pill a > .ui-icon, .elo-mobile-cart .ui-icon) { width: 28px; height: 28px; }
     [data-theme-variant='1'] .elo-mobile-nav-pill a { min-height: 44px; font-size: 12px; }
-    [data-theme-variant='1'] .elo-mobile-nav + div { height: 112px; }
 }
 
 /* Home rails, 768-1023: the Figma desktop card (the phone rules of the block above 1024 are put back). */

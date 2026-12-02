@@ -73,7 +73,7 @@
                     <div class="elc-summary-region" data-checkout-summary-region>
                         <x-sf::elora.inner.checkout.summary :cart="$cart" />
                     </div>
-                    <div class="elc-pay">
+                    <div class="sf-bar elc-pay">
                         <button type="submit" class="elc-pay-btn" data-pay-button aria-describedby="sf-checkout-address-pay-reason" @disabled($payBlocked)>{{ __st('checkout.pay_total', ['total' => $payTotal]) }}</button>
                         <p id="sf-checkout-address-pay-reason" class="elc-pay-reason" data-pay-reason hidden><x-ui::icon name="info" :size="14" /><span></span></p>
                     </div>
