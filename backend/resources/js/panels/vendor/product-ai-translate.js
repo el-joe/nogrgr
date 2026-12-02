@@ -42,7 +42,7 @@ function bind(root) {
         busy(button, true);
 
         try {
-            const response = await http.post(root.dataset.previewUrl, { locales: locales() });
+            const response = await http.post(root.dataset.previewUrl, { locales: locales(), regenerate: button === regenerate });
             const translations = response?.data?.translations ?? {};
             reset();
 

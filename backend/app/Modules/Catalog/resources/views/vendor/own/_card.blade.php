@@ -9,7 +9,7 @@
 @php
     $staff = auth('vendor')->user();
     $canManage = (bool) $staff?->can('catalog.own-products.manage');
-    $canAd = (bool) $staff?->can('marketing.ads.manage') && \App\Modules\Ai\Services\Tools\OpenAiTools::configured();
+    $canAd = (bool) $staff?->can('marketing.ads.manage') && \App\Modules\Ai\Support\AiActions::available(...\App\Modules\Ai\Support\AiActions::videoAd());
     $badge = $product->is_active ? [__('catalog::vendor.products.already_added'), 'purple'] : [__('catalog::vendor.products.hidden'), 'neutral'];
     $onSale = (bool) $product->sale_price?->isPositive();
     $variants = $product->variants->count();

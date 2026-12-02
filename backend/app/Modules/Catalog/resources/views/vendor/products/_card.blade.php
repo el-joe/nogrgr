@@ -12,7 +12,7 @@
 @php
     $staff = auth('vendor')->user();
     $canManage = (bool) $staff?->can('catalog.products.manage');
-    $canAd = (bool) $staff?->can('marketing.ads.manage') && \App\Modules\Ai\Services\Tools\OpenAiTools::configured();
+    $canAd = (bool) $staff?->can('marketing.ads.manage') && \App\Modules\Ai\Support\AiActions::available(...\App\Modules\Ai\Support\AiActions::videoAd());
     $band = $cheapest ? \App\Modules\Catalog\Support\OpportunityScore::belowMarket($cheapest->marginPercent()) : null;
     $bandLabel = $band ? $band['low'].'% – '.$band['high'].'%' : null;
     $badge = match (true) {

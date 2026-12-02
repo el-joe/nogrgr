@@ -27,7 +27,7 @@ class ProductAiTranslationController extends Controller
         $storeProduct = $this->product($request, $product);
 
         try {
-            $preview = $this->translations->preview($storeProduct, $request->locales());
+            $preview = $this->translations->preview($storeProduct, $request->locales(), $request->boolean('regenerate'));
         } catch (DomainException $exception) {
             return JsonResponder::error($exception->getMessage(), 422);
         }

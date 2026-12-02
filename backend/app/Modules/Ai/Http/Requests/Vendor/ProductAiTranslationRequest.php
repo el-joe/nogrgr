@@ -36,6 +36,7 @@ class ProductAiTranslationRequest extends FormRequest
         return [
             'locales' => ['required', 'array', 'min:1', 'max:20'],
             'locales.*' => ['required', 'string', 'distinct', 'regex:/^[a-z]{2,3}([_-][A-Za-z]{2,4})?$/'],
+            'regenerate' => ['nullable', 'boolean'],
         ];
     }
 

@@ -2,10 +2,10 @@
 
 namespace App\Modules\Ai\Support;
 
+use App\Modules\Ai\Enums\AiAction;
 use App\Modules\Ai\Enums\SocialPlatform;
 use App\Modules\Ai\Services\Product\ProductAiTranslationService;
 use App\Modules\Ai\Services\Quota\AiQuotaService;
-use App\Modules\Ai\Services\Tools\OpenAiTools;
 use App\Modules\Billing\Enums\PlanLimit;
 use App\Modules\Catalog\Models\StoreProduct;
 use App\Modules\Localization\Repositories\Contracts\CountryRepositoryContract;
@@ -29,7 +29,7 @@ class ProductAiToolsPresenter
     {
         $staff = auth('vendor')->user();
 
-        if (! OpenAiTools::configured() || $staff === null || ! $staff->can('update', $product) || ! tenancy()->initialized) {
+        if (! AiActions::available(AiAction::PriceFinder, AiAction::SocialCaption) || $staff === null || ! $staff->can('update', $product) || ! tenancy()->initialized) {
             return null;
         }
 

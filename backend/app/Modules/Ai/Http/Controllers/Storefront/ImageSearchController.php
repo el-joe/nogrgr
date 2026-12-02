@@ -2,11 +2,12 @@
 
 namespace App\Modules\Ai\Http\Controllers\Storefront;
 
+use App\Modules\Ai\Enums\AiAction;
 use App\Modules\Ai\Exceptions\AiQuotaExceededException;
 use App\Modules\Ai\Exceptions\AiRequestException;
 use App\Modules\Ai\Http\Requests\Storefront\ImageSearchRequest;
 use App\Modules\Ai\Services\ImageSearch\ImageSearchService;
-use App\Modules\Ai\Services\Tools\OpenAiTools;
+use App\Modules\Ai\Support\AiActions;
 use App\Modules\Ai\Support\RemoteImageFetcher;
 use App\Modules\Storefront\Services\Catalog\ProductCards;
 use App\Modules\Storefront\Services\Catalog\ProductIndex;
@@ -31,7 +32,7 @@ class ImageSearchController extends Controller
 
     public function __invoke(ImageSearchRequest $request): JsonResponse
     {
-        if (! OpenAiTools::configured()) {
+        if (! AiActions::available(AiAction::ImageSearch)) {
             return $this->error('unavailable', __st('search.image.errors.unavailable'), 503);
         }
 

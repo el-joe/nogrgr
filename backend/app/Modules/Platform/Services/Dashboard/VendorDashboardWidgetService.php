@@ -2,7 +2,7 @@
 
 namespace App\Modules\Platform\Services\Dashboard;
 
-use App\Modules\Ai\Services\Tools\OpenAiTools;
+use App\Modules\Ai\Support\AiActions;
 use App\Modules\Billing\Services\Finance\FinancePageService;
 use App\Modules\Catalog\DTOs\Vendor\OpportunityInsightData;
 use App\Modules\Catalog\Enums\RequestKind;
@@ -66,7 +66,7 @@ class VendorDashboardWidgetService extends BaseService
             'flash_sale' => $staff->can('flash-sales.manage'),
             'join_sale' => $staff->can('flash-sales.manage'),
             'join_coupon' => $staff->can('coupons.manage'),
-            'create_ad' => $staff->can('marketing.ads.manage') && OpenAiTools::configured(),
+            'create_ad' => $staff->can('marketing.ads.manage') && AiActions::available(...AiActions::videoAd()),
         ];
         $seesSales = $staff->can('flash-sales.view');
         $seesCoupons = $staff->can('coupons.view');

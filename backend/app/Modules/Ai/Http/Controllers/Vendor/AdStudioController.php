@@ -7,8 +7,8 @@ use App\Modules\Ai\Enums\VideoAdPlatform;
 use App\Modules\Ai\Enums\VideoAdStatus;
 use App\Modules\Ai\Exceptions\AiQuotaExceededException;
 use App\Modules\Ai\Http\Requests\Vendor\VideoAdRequest;
-use App\Modules\Ai\Services\Tools\OpenAiTools;
 use App\Modules\Ai\Services\VideoAds\VideoAdStudioService;
+use App\Modules\Ai\Support\AiActions;
 use App\Shared\Http\Controller;
 use App\Shared\Http\JsonResponder;
 use DomainException;
@@ -37,7 +37,8 @@ class AdStudioController extends Controller
 
         return view('ai::vendor.ad-studio.index', [
             'canManage' => $this->canManage($request),
-            'configured' => OpenAiTools::configured(),
+            'configured' => AiActions::available(...AiActions::videoAd()),
+            'unavailableReason' => AiActions::reason(...AiActions::videoAd()),
             'quota' => $quota,
             'active' => $this->studio->activeCount(),
             'platforms' => VideoAdPlatform::options(),
@@ -70,7 +71,7 @@ class AdStudioController extends Controller
         } catch (AiQuotaExceededException $exception) {
             return JsonResponder::error($exception->getMessage(), 429, ['quota' => $exception->status->toClient()]);
         } catch (DomainException $exception) {
-            return JsonResponder::error($exception->getMessage(), OpenAiTools::configured() ? 422 : 503);
+            return JsonResponder::error($exception->getMessage(), AiActions::available(...AiActions::videoAd()) ? 422 : 503);
         }
 
         return JsonResponder::success((string) __('ai::ad_studio.queued'), [

@@ -5,7 +5,7 @@ namespace App\Modules\Ai\Services\Translation;
 use App\Modules\Ai\Contracts\ReportsTokenUsage;
 use App\Modules\Ai\Contracts\TranslationClient;
 use App\Modules\Ai\Enums\AiErrorType;
-use App\Modules\Ai\Enums\TranslationProvider;
+use App\Modules\Ai\Enums\AiProvider;
 use App\Modules\Ai\Exceptions\AiRequestException;
 use App\Modules\Ai\Support\OpenAiCompatibleClient;
 
@@ -19,11 +19,30 @@ final class OpenAiCompatibleTranslationClient implements ReportsTokenUsage, Tran
 {
     public const CHUNK_SIZE = 50;
 
+    private float $temperature = 0.2;
+
     public function __construct(private readonly OpenAiCompatibleClient $client) {}
 
-    public function provider(): TranslationProvider
+    public function provider(): AiProvider
     {
         return $this->client->config()->provider;
+    }
+
+    public function model(): string
+    {
+        return $this->client->config()->model;
+    }
+
+    /**
+     * A copy that writes a fresh variation ("Regenerate": higher temperature and an
+     * explicit request for different wording).
+     */
+    public function varied(): self
+    {
+        $copy = new self($this->client);
+        $copy->temperature = 0.9;
+
+        return $copy;
     }
 
     public function tokenUsage(): array
@@ -68,7 +87,7 @@ final class OpenAiCompatibleTranslationClient implements ReportsTokenUsage, Tran
             ['role' => 'system', 'content' => $this->instructions($from, $to, $glossary)],
             ['role' => 'user', 'content' => (string) json_encode(['texts' => $payload], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)],
         ], [
-            'temperature' => 0.2,
+            'temperature' => $this->temperature,
             'response_format' => ['type' => 'json_object'],
         ]);
 
@@ -105,6 +124,10 @@ final class OpenAiCompatibleTranslationClient implements ReportsTokenUsage, Tran
             'Keep placeholders exactly as written ({{ name }}, {name}, :name, %s), HTML tags and attributes, Markdown, URLs, e-mail addresses, numbers and SKUs.',
             'Use natural, concise wording for an online store; do not add explanations.',
         ];
+
+        if ($this->temperature > 0.5) {
+            $lines[] = 'This is a regeneration: the previous wording was not accepted. Write a clearly different, fresh phrasing with the same meaning.';
+        }
 
         if ($glossary !== []) {
             $terms = [];

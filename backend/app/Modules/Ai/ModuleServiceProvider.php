@@ -6,9 +6,9 @@ use App\Modules\Ai\Console\IndexProductImagesCommand;
 use App\Modules\Ai\Console\TranslateDeltasCommand;
 use App\Modules\Ai\Contracts\TranslationClient;
 use App\Modules\Ai\Enums\AdminTranslationKind;
+use App\Modules\Ai\Enums\AiAction;
 use App\Modules\Ai\Enums\LogoColor;
 use App\Modules\Ai\Enums\LogoStyle;
-use App\Modules\Ai\Enums\TranslationPurpose;
 use App\Modules\Ai\Events\AdminTranslationRunUpdated;
 use App\Modules\Ai\Http\Controllers\Vendor\AiLogoController;
 use App\Modules\Ai\Listeners\GenerateLanguage;
@@ -29,9 +29,9 @@ use App\Modules\Ai\Repositories\Eloquent\VideoAdRepository;
 use App\Modules\Ai\Services\AdminTranslation\AdminTranslationRunService;
 use App\Modules\Ai\Services\Logo\LogoGeneratorService;
 use App\Modules\Ai\Services\Product\ProductAiTranslationService;
-use App\Modules\Ai\Services\Tools\OpenAiTools;
-use App\Modules\Ai\Services\Translation\TranslationClientFactory;
+use App\Modules\Ai\Services\Providers\AiClientFactory;
 use App\Modules\Ai\Services\VideoAds\VideoAdStudioService;
+use App\Modules\Ai\Support\AiActions;
 use App\Modules\Ai\Support\ProductAiToolsPresenter;
 use App\Modules\Catalog\Events\ProductCreated;
 use App\Modules\Catalog\Events\ProductUpdated;
@@ -68,8 +68,10 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
     {
         parent::register();
 
-        // Default client = custom translations provider (decision #44); paid runs ask the factory.
-        $this->app->bind(TranslationClient::class, static fn ($app): TranslationClient => $app->make(TranslationClientFactory::class)->for(TranslationPurpose::Custom));
+        // One factory per request / job (memoised availability). The plain TranslationClient is the
+        // custom-translation action (per-field buttons, single keys, suggestions — decision #185).
+        $this->app->scoped(AiClientFactory::class);
+        $this->app->bind(TranslationClient::class, static fn ($app): TranslationClient => $app->make(AiClientFactory::class)->translation(AiAction::CustomTranslation));
     }
 
     public function boot(): void
@@ -110,18 +112,19 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
             $view->with('aiTools', $product instanceof StoreProduct ? app(ProductAiToolsPresenter::class)->present($product) : null);
         });
 
-        // VEN-034a AI logo generator card of Appearance › Logo (OpenAI images only).
+        // VEN-034a AI logo generator card of Appearance › Logo (disabled with the reason while its provider is unavailable).
         View::composer('ai::vendor.ai-logo.card', static function (ViewInstance $view): void {
             if (array_key_exists('aiLogo', $view->getData())) {
                 return;
             }
 
             $staff = auth('vendor')->user();
-            $available = OpenAiTools::configured() && tenancy()->initialized && $staff !== null && $staff->can('store.appearance.manage');
+            $available = tenancy()->initialized && $staff !== null && $staff->can('store.appearance.manage');
             $quota = $available ? app(LogoGeneratorService::class)->quota((int) tenant()?->getTenantKey()) : null;
             $view->with('aiLogo', $quota === null ? null : [
                 'used_label' => AiLogoController::usedLabel($quota->used, $quota->max),
                 'store_name' => (string) (tenant()?->name ?? ''),
+                'unavailable' => AiActions::reason(AiAction::AiLogo),
                 'styles' => LogoStyle::options(),
                 'colors' => LogoColor::options(),
                 'urls' => ['generate' => vendor_route('store.appearance.ai-logo.generate'), 'apply' => vendor_route('store.appearance.ai-logo.apply')],
@@ -130,7 +133,7 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
 
         // VEN-010c AI Advertising Studio modal (dashboard, product pages, studio page) and the
         // VEN-009e dashboard "Successful advertisements" widget: hidden without
-        // marketing.ads.view; the wizard needs marketing.ads.manage and an OpenAI key.
+        // marketing.ads.view; the wizard needs marketing.ads.manage and available script + image providers.
         View::composer(['ai::vendor.ad-studio.modal', 'ai::vendor.ad-studio.dashboard-widget', 'ai::vendor.ad-studio.open-button'], static function (ViewInstance $view): void {
             if (array_key_exists('adStudio', $view->getData())) {
                 return;
@@ -146,9 +149,12 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
 
             $tenantId = (int) tenant()?->getTenantKey();
             $studio = app(VideoAdStudioService::class);
-            $canCreate = OpenAiTools::configured() && $staff->can('marketing.ads.manage');
+            $canManageAds = $staff->can('marketing.ads.manage');
+            $canCreate = $canManageAds && AiActions::available(...AiActions::videoAd());
             $view->with('adStudio', [
                 'canCreate' => $canCreate,
+                'unavailable' => $canManageAds && ! $canCreate ? AiActions::reason(...AiActions::videoAd()) : null,
+                'voiceNotice' => $canCreate && ! AiActions::available(AiAction::AdVoiceOver) ? (string) __('ai::providers.unavailable.voice_over') : null,
                 'config' => $canCreate ? $studio->studio($tenantId) : null,
                 'options' => $canCreate ? $studio->options() : null,
                 'latest' => $view->name() === 'ai::vendor.ad-studio.dashboard-widget' ? $studio->latest(8, $canCreate) : [],

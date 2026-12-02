@@ -6,18 +6,18 @@ use App\Modules\Ai\Contracts\ReportsTokenUsage;
 use App\Modules\Ai\Contracts\TranslationClient;
 use App\Modules\Ai\DTOs\AiProviderConfig;
 use App\Modules\Ai\DTOs\AiUsageContext;
+use App\Modules\Ai\Enums\AiAction;
 use App\Modules\Ai\Enums\AiErrorType;
 use App\Modules\Ai\Enums\AiFeature;
 use App\Modules\Ai\Enums\StoreTranslationSection;
-use App\Modules\Ai\Enums\TranslationPurpose;
 use App\Modules\Ai\Events\StoreTranslationRunUpdated;
 use App\Modules\Ai\Exceptions\AiRequestException;
 use App\Modules\Ai\Jobs\FinishStoreTranslationRun;
 use App\Modules\Ai\Jobs\TranslateStoreChunk;
 use App\Modules\Ai\Notifications\StoreTranslationRunNotification;
 use App\Modules\Ai\Repositories\Contracts\StoreTranslationItemRepositoryContract;
+use App\Modules\Ai\Services\Providers\AiClientFactory;
 use App\Modules\Ai\Services\Translation\GuardedTranslator;
-use App\Modules\Ai\Services\Translation\TranslationClientFactory;
 use App\Modules\Ai\Support\StoreTranslationRegistry;
 use App\Modules\Identity\Repositories\Contracts\VendorStaffRepositoryContract;
 use App\Modules\Localization\Enums\TranslationRunStatus;
@@ -71,7 +71,7 @@ class StoreTranslationRunService extends BaseService
         private readonly StoreTranslationItemRepositoryContract $items,
         private readonly StoreTranslationRegistry $registry,
         private readonly TenantRepositoryContract $tenants,
-        private readonly TranslationClientFactory $clients,
+        private readonly AiClientFactory $clients,
         private readonly LanguageService $languages,
         private readonly LanguageRepositoryContract $languageRows,
         private readonly GuardedTranslator $translator,
@@ -93,7 +93,7 @@ class StoreTranslationRunService extends BaseService
             return;
         }
 
-        $provider = $this->clients->providerFor(TranslationPurpose::Paid);
+        $provider = $this->clients->providerFor(AiAction::StoreTranslation);
         $chunks = $tenant->run(fn (): array => $this->chunks($run->language_code));
         $total = array_sum(array_map(static fn (array $chunk): int => count($chunk['keys']), $chunks));
 
@@ -408,7 +408,7 @@ class StoreTranslationRunService extends BaseService
 
     private function client(): TranslationClient
     {
-        return $this->client ??= $this->clients->for(TranslationPurpose::Paid);
+        return $this->client ??= $this->clients->translation(AiAction::StoreTranslation);
     }
 
     private function run(int $runId): ?StoreTranslationRun

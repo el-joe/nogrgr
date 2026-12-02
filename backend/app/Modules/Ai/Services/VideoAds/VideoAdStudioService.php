@@ -19,7 +19,7 @@ use App\Modules\Ai\Models\VideoAd;
 use App\Modules\Ai\Repositories\Contracts\VideoAdRepositoryContract;
 use App\Modules\Ai\Services\Product\ProductAiTranslationService;
 use App\Modules\Ai\Services\Quota\AiQuotaService;
-use App\Modules\Ai\Services\Tools\OpenAiTools;
+use App\Modules\Ai\Support\AiActions;
 use App\Modules\Ai\Support\VideoAdLive;
 use App\Modules\Billing\Enums\PlanLimit;
 use App\Modules\Catalog\DTOs\Vendor\StoreProductView;
@@ -65,8 +65,8 @@ class VideoAdStudioService extends BaseService
      */
     public function create(VideoAdRequestData $data, ?int $staffId, int $tenantId): VideoAd
     {
-        if (! OpenAiTools::configured()) {
-            throw new DomainException((string) __('ai::ad_studio.errors.not_configured'));
+        if (! AiActions::available(...AiActions::videoAd())) {
+            throw new DomainException((string) AiActions::reason(...AiActions::videoAd()));
         }
 
         $this->ensureQuota($tenantId);

@@ -1,13 +1,31 @@
 <?php
 
 return [
-    'translation_provider' => [
+    'ai_provider' => [
         'openai' => 'OpenAI',
         'freellmapi' => 'FreeLLMAPI (مستضاف ذاتيًا)',
     ],
-    'translation_purpose' => [
-        'custom' => 'الترجمات المخصصة',
-        'paid' => 'ترجمة المتجر الكاملة المدفوعة',
+    'ai_action' => [
+        'product_translation' => 'ترجمة منتج واحد',
+        'custom_translation' => 'الترجمات المخصّصة',
+        'store_translation' => 'ترجمة المتجر',
+        'admin_translation' => 'توليد لغات الإدارة',
+        'social_caption' => 'تعليقات منشورات التواصل',
+        'social_image' => 'صورة منشور التواصل',
+        'ad_script' => 'نص إعلان الفيديو',
+        'ad_images' => 'مشاهد إعلان الفيديو',
+        'ad_voice_over' => 'التعليق الصوتي لإعلان الفيديو',
+        'ai_logo' => 'الشعار بالذكاء الاصطناعي',
+        'price_finder' => 'مكتشف الأسعار بالذكاء الاصطناعي',
+        'image_search' => 'البحث بالصورة',
+    ],
+    'ai_capability' => [
+        'chat' => 'توليد النصوص',
+        'vision' => 'فهم الصور',
+        'web_search' => 'أداة البحث في الويب',
+        'image_generation' => 'توليد الصور',
+        'speech' => 'تحويل النص إلى كلام',
+        'embeddings' => 'التضمينات',
     ],
     'ai_error_type' => [
         'not_configured' => 'مزوّد الذكاء الاصطناعي غير مُعدّ بعد. أضف الرابط ومفتاح API من التكاملات › ترجمة الذكاء الاصطناعي.',

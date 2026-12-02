@@ -3,7 +3,9 @@
 namespace App\Modules\Integrations\Enums;
 
 use App\Modules\Affiliates\Enums\RateType;
-use App\Modules\Ai\Enums\TranslationProvider;
+use App\Modules\Ai\Enums\AiAction;
+use App\Modules\Ai\Enums\AiProvider;
+use App\Modules\Ai\Services\Providers\AiCapabilityMap;
 use App\Modules\Integrations\DTOs\SettingField;
 use App\Modules\Localization\Enums\GeocodingProvider;
 use App\Shared\Enums\Concerns\HasEnumHelpers;
@@ -158,19 +160,7 @@ enum IntegrationSection: string
                 new SettingField('zone_name', required: true, maxLength: 191),
                 new SettingField('ssl_for_saas', SettingFieldType::Toggle, default: true),
             ],
-            self::Ai => [
-                new SettingField('provider', SettingFieldType::Select, true, TranslationProvider::options(), TranslationProvider::FreeLlmApi->value),
-                new SettingField('custom_provider', SettingFieldType::Select, true, TranslationProvider::options(), TranslationProvider::FreeLlmApi->value),
-                new SettingField('paid_provider', SettingFieldType::Select, true, TranslationProvider::options(), TranslationProvider::OpenAi->value),
-                new SettingField('openai_base_url', SettingFieldType::Url, true, default: TranslationProvider::OpenAi->defaultBaseUrl()),
-                new SettingField('openai_api_key', SettingFieldType::Secret),
-                new SettingField('openai_model', required: true, maxLength: 120, default: TranslationProvider::OpenAi->defaultModel()),
-                new SettingField('openai_embedding_model', maxLength: 120, default: 'text-embedding-3-small'),
-                new SettingField('openai_image_model', maxLength: 120, default: 'gpt-image-1'),
-                new SettingField('freellmapi_base_url', SettingFieldType::Url, true, default: TranslationProvider::FreeLlmApi->defaultBaseUrl()),
-                new SettingField('freellmapi_api_key', SettingFieldType::Secret),
-                new SettingField('freellmapi_model', required: true, maxLength: 120, default: TranslationProvider::FreeLlmApi->defaultModel()),
-            ],
+            self::Ai => self::aiFields(),
             // Public API: no "Enabled" switch, the token is optional (#112).
             self::Neozena => [
                 new SettingField('base_url', SettingFieldType::Url, true, default: 'https://neozena.com/api/catalog'),
@@ -276,19 +266,7 @@ enum IntegrationSection: string
                 'zone_name' => ['services.cloudflare.zone_name'],
                 'ssl_for_saas' => ['services.cloudflare.ssl_for_saas'],
             ],
-            self::Ai => [
-                'provider' => ['ai.translation.provider'],
-                'custom_provider' => ['ai.translation.custom_provider'],
-                'paid_provider' => ['ai.translation.paid_provider'],
-                'openai_base_url' => ['ai.providers.openai.base_url', 'openai.base_uri'],
-                'openai_api_key' => ['ai.providers.openai.api_key', 'openai.api_key'],
-                'openai_model' => ['ai.providers.openai.model'],
-                'openai_embedding_model' => ['ai.providers.openai.embedding_model'],
-                'openai_image_model' => ['ai.providers.openai.image_model'],
-                'freellmapi_base_url' => ['ai.providers.freellmapi.base_url'],
-                'freellmapi_api_key' => ['ai.providers.freellmapi.api_key'],
-                'freellmapi_model' => ['ai.providers.freellmapi.model'],
-            ],
+            self::Ai => self::aiConfigMap(),
             self::Neozena => [],
             self::Geocoding => [
                 'enabled' => ['services.geocoding.enabled'],
@@ -337,6 +315,57 @@ enum IntegrationSection: string
             return [];
         }
 
-        return $this === self::Ai ? TranslationProvider::values() : [];
+        return $this === self::Ai ? AiProvider::values() : [];
+    }
+
+    /**
+     * AI section (decision #185): one provider select per AI action — offering only the
+     * providers able to do it (AiCapabilityMap) — then each provider's connection and one
+     * model per task.
+     *
+     * @return list<SettingField>
+     */
+    private static function aiFields(): array
+    {
+        $fields = [];
+
+        foreach (AiAction::cases() as $action) {
+            $fields[] = new SettingField($action->settingKey(), SettingFieldType::Select, true, AiCapabilityMap::options($action), $action->defaultProvider()->value);
+        }
+
+        foreach (AiProvider::cases() as $provider) {
+            $fields[] = new SettingField($provider->value.'_base_url', SettingFieldType::Url, true, default: $provider->defaultBaseUrl());
+            $fields[] = new SettingField($provider->value.'_api_key', SettingFieldType::Secret);
+
+            foreach ($provider->tasks() as $task) {
+                $fields[] = new SettingField($provider->value.'_'.$task->configKey(), required: true, maxLength: 120, default: $task->defaultModel($provider));
+            }
+        }
+
+        return $fields;
+    }
+
+    /**
+     * @return array<string, list<string>>
+     */
+    private static function aiConfigMap(): array
+    {
+        $map = [];
+
+        foreach (AiAction::cases() as $action) {
+            $map[$action->settingKey()] = [$action->configPath()];
+        }
+
+        foreach (AiProvider::cases() as $provider) {
+            $base = 'ai.providers.'.$provider->value;
+            $map[$provider->value.'_base_url'] = $provider === AiProvider::OpenAi ? [$base.'.base_url', 'openai.base_uri'] : [$base.'.base_url'];
+            $map[$provider->value.'_api_key'] = $provider === AiProvider::OpenAi ? [$base.'.api_key', 'openai.api_key'] : [$base.'.api_key'];
+
+            foreach ($provider->tasks() as $task) {
+                $map[$provider->value.'_'.$task->configKey()] = [$base.'.'.$task->configKey()];
+            }
+        }
+
+        return $map;
     }
 }

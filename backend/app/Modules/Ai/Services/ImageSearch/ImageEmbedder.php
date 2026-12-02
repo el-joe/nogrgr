@@ -2,9 +2,11 @@
 
 namespace App\Modules\Ai\Services\ImageSearch;
 
+use App\Modules\Ai\Enums\AiAction;
 use App\Modules\Ai\Enums\AiErrorType;
+use App\Modules\Ai\Enums\AiTask;
 use App\Modules\Ai\Exceptions\AiRequestException;
-use App\Modules\Ai\Services\Tools\OpenAiTools;
+use App\Modules\Ai\Services\Providers\AiClientFactory;
 use App\Modules\Ai\Support\OpenAiCompatibleClient;
 
 /**
@@ -44,7 +46,15 @@ class ImageEmbedder
      */
     public function vector(OpenAiCompatibleClient $client, string $text): array
     {
-        return self::normalize($client->embedding($text, OpenAiTools::embeddingModel(), self::DIMENSIONS));
+        return self::normalize($client->embedding($text, self::embeddingModel(), self::DIMENSIONS));
+    }
+
+    /**
+     * Embedding model of the image-search provider (Admin › Integrations › AI).
+     */
+    public static function embeddingModel(): string
+    {
+        return app(AiClientFactory::class)->model(AiAction::ImageSearch, AiTask::Embedding);
     }
 
     /**

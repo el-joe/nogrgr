@@ -3,6 +3,7 @@
 namespace App\Modules\Ai\Services\VideoAds;
 
 use App\Modules\Ai\DTOs\AiUsageContext;
+use App\Modules\Ai\Enums\AiAction;
 use App\Modules\Ai\Enums\AiErrorType;
 use App\Modules\Ai\Enums\AiFeature;
 use App\Modules\Ai\Enums\VideoAdOutput;
@@ -14,7 +15,9 @@ use App\Modules\Ai\Models\VideoAd;
 use App\Modules\Ai\Notifications\VideoAdNotification;
 use App\Modules\Ai\Repositories\Contracts\VideoAdRepositoryContract;
 use App\Modules\Ai\Services\Product\ProductAiTranslationService;
-use App\Modules\Ai\Services\Tools\OpenAiTools;
+use App\Modules\Ai\Services\Providers\AiActionRunner;
+use App\Modules\Ai\Services\Providers\AiSession;
+use App\Modules\Ai\Support\AiActions;
 use App\Modules\Ai\Support\OpenAiCompatibleClient;
 use App\Modules\Catalog\DTOs\Vendor\StoreProductView;
 use App\Modules\Catalog\Models\CatalogMedia;
@@ -33,7 +36,7 @@ use Throwable;
 
 /**
  * Generates one AI Advertising Studio ad (VEN-010c, queued job, tenant context, OpenAI
- * only — decision #43). Inside ONE OpenAiTools::run() (= one `video_ad` usage row against
+ * only — decision #43). Inside ONE AiActionRunner::run() (= one `video_ad` usage row against
  * the plan's monthly `ai_ads`):
  *   1. script (chat, JSON): headline, hook, N scene captions + shot descriptions, voice-over, social caption + hashtags;
  *   2. scenes (OpenAI images): from the product photo as reference when it has one
@@ -46,7 +49,7 @@ use Throwable;
 class VideoAdGenerator extends BaseService
 {
     public function __construct(
-        private readonly OpenAiTools $tools,
+        private readonly AiActionRunner $runner,
         private readonly VideoAdRepositoryContract $ads,
         private readonly StoreProductRepositoryContract $products,
         private readonly StoreCatalogReader $reader,
@@ -87,9 +90,10 @@ class VideoAdGenerator extends BaseService
             $view = $this->reader->view($product);
             $reference = $this->productImage($product);
 
-            $assets = $this->tools->run(
+            $assets = $this->runner->run(
+                AiAction::AdScript,
                 new AiUsageContext(AiFeature::VideoAd, $tenantId, 'video_ad:'.$ad->id),
-                fn (OpenAiCompatibleClient $client): array => $this->create($client, $ad, $view, $reference, $disk),
+                fn (AiSession $session): array => $this->create($session, $ad, $view, $reference, $disk),
                 timeout: 180,
             );
 
@@ -106,15 +110,16 @@ class VideoAdGenerator extends BaseService
     }
 
     /**
-     * Script, scene images and voice-over (all OpenAI calls of one ad).
+     * Script (text provider of `ad_script`), scene images (`ad_images`) and voice-over
+     * (`ad_voice_over`) of one ad — each client from the provider layer (decision #185).
      *
      * @param  array{binary: string, mime: string, extension: string}|null  $reference
      * @return array{images: list<string>, captions: list<string>, audio: string|null}
      */
-    private function create(OpenAiCompatibleClient $client, VideoAd $ad, StoreProductView $view, ?array $reference, Filesystem $disk): array
+    private function create(AiSession $session, VideoAd $ad, StoreProductView $view, ?array $reference, Filesystem $disk): array
     {
         $count = self::sceneCount($ad->duration);
-        $script = $this->script($client, $ad, $view, $count);
+        $script = $this->script($session->client(AiAction::AdScript), $ad, $view, $count);
         $this->ads->update($ad, $script);
         $this->advance($ad, VideoAdStatus::Visuals, 15);
 
@@ -124,9 +129,10 @@ class VideoAdGenerator extends BaseService
 
         foreach (array_slice($script['scenes'], 0, $generated) as $index => $scene) {
             $prompt = $this->scenePrompt($ad, $view->name, $scene['visual'], $reference !== null);
+            $painter = $session->client(AiAction::AdImages);
             $binary = $reference !== null
-                ? $client->editImage($reference['binary'], $reference['mime'], $prompt, OpenAiTools::imageModel(), $ad->aspect->imageSize())
-                : $client->images($prompt, OpenAiTools::imageModel(), 1, $ad->aspect->imageSize())[0];
+                ? $painter->editImage($reference['binary'], $reference['mime'], $prompt, $painter->config()->model, $ad->aspect->imageSize())
+                : $painter->images($prompt, $painter->config()->model, 1, $ad->aspect->imageSize())[0];
             $path = $ad->directory().'/scene-'.($index + 1).'.png';
             $disk->put($path, $binary);
             $images[] = $path;
@@ -142,12 +148,13 @@ class VideoAdGenerator extends BaseService
         $audio = null;
         $voice = $ad->voice->openAiVoice();
 
-        if ($voice !== null && trim((string) $script['voiceover']) !== '') {
+        if ($voice !== null && trim((string) $script['voiceover']) !== '' && AiActions::available(AiAction::AdVoiceOver)) {
             $this->advance($ad, VideoAdStatus::Voice, 75);
-            $model = OpenAiTools::ttsModel();
-            $instructions = str_contains($model, '4o') ? 'Speak naturally in '.$this->languageName($ad->locale).', '.$ad->tone->prompt().', like a social media ad voice-over.' : null;
+            $speaker = $session->client(AiAction::AdVoiceOver);
+            $model = $speaker->config()->model;
+            $instructions = ! str_starts_with($model, 'tts-1') ? 'Speak naturally in '.$this->languageName($ad->locale).', '.$ad->tone->prompt().', like a social media ad voice-over.' : null;
             $audio = $ad->directory().'/voice.mp3';
-            $disk->put($audio, $client->speech((string) $script['voiceover'], $voice, $model, $instructions));
+            $disk->put($audio, $speaker->speech((string) $script['voiceover'], $voice, $model, $instructions));
         }
 
         return ['images' => $images, 'captions' => $captions, 'audio' => $audio];
@@ -162,7 +169,7 @@ class VideoAdGenerator extends BaseService
         $words = (int) floor(($ad->duration - 1) * 2.3);
         $country = $ad->country_id !== null ? $this->countries->find($ad->country_id)?->name : null;
 
-        $answer = OpenAiTools::json($client, [
+        $answer = AiActionRunner::json($client, [
             ['role' => 'system', 'content' => 'You are a senior performance-marketing copywriter writing short vertical video ads for an online store. '
                 .'Answer ONLY with a JSON object {"headline": string, "hook": string, "scenes": [{"caption": string, "visual": string}], "voiceover": string, "caption": string, "hashtags": [string]}. '
                 .'Exactly '.$count.' scenes for a '.$ad->duration.'-second ad on '.$ad->platform->label().'. '

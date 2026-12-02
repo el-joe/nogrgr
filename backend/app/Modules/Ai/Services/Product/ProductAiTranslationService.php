@@ -2,13 +2,15 @@
 
 namespace App\Modules\Ai\Services\Product;
 
-use App\Modules\Ai\Contracts\TranslationClient;
 use App\Modules\Ai\DTOs\AiUsageContext;
 use App\Modules\Ai\DTOs\TranslationItemData;
+use App\Modules\Ai\Enums\AiAction;
 use App\Modules\Ai\Enums\AiFeature;
 use App\Modules\Ai\Enums\StoreTranslationSection;
 use App\Modules\Ai\Exceptions\AiRequestException;
+use App\Modules\Ai\Services\Providers\AiClientFactory;
 use App\Modules\Ai\Services\Translation\GuardedTranslator;
+use App\Modules\Ai\Services\Translation\OpenAiCompatibleTranslationClient;
 use App\Modules\Catalog\Enums\StoreProductChange;
 use App\Modules\Catalog\Events\Store\StoreProductsChanged;
 use App\Modules\Catalog\Models\Product;
@@ -63,6 +65,7 @@ class ProductAiTranslationService extends BaseService
         private readonly LanguageRepositoryContract $languages,
         private readonly ContentTranslationLockRepositoryContract $locks,
         private readonly GuardedTranslator $translator,
+        private readonly AiClientFactory $clients,
     ) {}
 
     /**
@@ -125,10 +128,16 @@ class ProductAiTranslationService extends BaseService
      *
      * @throws DomainException when no language / nothing to translate / the provider fails
      */
-    public function preview(StoreProduct $product, array $locales): array
+    public function preview(StoreProduct $product, array $locales, bool $regenerate = false): array
     {
         $this->guardLocales($locales);
-        $client = app(TranslationClient::class);
+        $client = $this->clients->translation(AiAction::ProductTranslation);
+
+        // "Regenerate" (as the old project): a fresh variation of wording, never the same text again.
+        if ($regenerate && $client instanceof OpenAiCompatibleTranslationClient) {
+            $client = $client->varied();
+        }
+
         $context = new AiUsageContext(AiFeature::ProductTranslation, tenancy()->initialized ? (int) tenant()?->getTenantKey() : null, 'store_product:'.$product->id);
         $glossary = $this->glossary($product);
         $result = [];

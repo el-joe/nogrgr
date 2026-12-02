@@ -14,8 +14,13 @@ use Throwable;
 
 /**
  * Minimal HTTP client for any OpenAI-compatible API (OpenAI, FreeLLMAPI): chat
- * completions and the model list. Retries 429/5xx with backoff, then maps failures
- * to AiErrorType. Used by every AI translation provider.
+ * completions, Responses (web search + structured output), images, speech, embeddings
+ * and the model list. Retries 429/5xx with backoff, then maps failures to AiErrorType.
+ * Built only by AiClientFactory (decision #185) with the model of the action's task.
+ *
+ * Model generations differ on sampling parameters (newer OpenAI models reject
+ * `temperature` and want `max_completion_tokens`): when the provider answers 400 naming
+ * one of those parameters, the call is repeated once without / with the renamed one.
  */
 final class OpenAiCompatibleClient
 {
@@ -57,11 +62,11 @@ final class OpenAiCompatibleClient
     {
         $this->guardConfigured();
 
-        $response = $this->send(fn (PendingRequest $request): Response => $request->post('/chat/completions', [
+        $response = $this->adaptive($options, fn (array $options): array => $this->send(fn (PendingRequest $request): Response => $request->post('/chat/completions', [
             'model' => $this->config->model,
             'messages' => $messages,
             ...$options,
-        ]));
+        ])));
 
         $this->usage['prompt'] += (int) data_get($response, 'usage.prompt_tokens', 0);
         $this->usage['completion'] += (int) data_get($response, 'usage.completion_tokens', 0);
@@ -107,38 +112,81 @@ final class OpenAiCompatibleClient
     }
 
     /**
-     * Output text of an OpenAI Responses API call (POST /responses), e.g. with the built-in
-     * `web_search` tool (AI price finder).
+     * One OpenAI Responses API call (POST /responses): built-in tools such as
+     * `web_search`, image input and structured output (`text.format` json_schema).
      *
-     * @param  array<string, mixed>  $options  tools, temperature…
+     * @param  string|list<array<string, mixed>>  $input  text, or message items (input_text / input_image parts)
+     * @param  array<string, mixed>  $options  tools, text, include, reasoning…
+     * @return array{text: string, citations: list<array{url: string, title: string}>, raw: array<string, mixed>}
      */
-    public function respond(string $input, array $options = []): string
+    public function responses(string|array $input, array $options = []): array
     {
         $this->guardConfigured();
 
-        $response = $this->send(fn (PendingRequest $request): Response => $request->post('/responses', [
+        $response = $this->adaptive($options, fn (array $options): array => $this->send(fn (PendingRequest $request): Response => $request->post('/responses', [
             'model' => $this->config->model,
             'input' => $input,
             ...$options,
-        ]));
+        ])));
         $this->usage['prompt'] += (int) data_get($response, 'usage.input_tokens', 0);
         $this->usage['completion'] += (int) data_get($response, 'usage.output_tokens', 0);
 
-        $text = is_string($response['output_text'] ?? null) ? $response['output_text'] : '';
+        $text = '';
+        $citations = [];
 
         foreach ((array) ($response['output'] ?? []) as $item) {
             foreach (is_array($item) ? (array) ($item['content'] ?? []) : [] as $part) {
-                if (is_array($part) && ($part['type'] ?? null) === 'output_text' && is_string($part['text'] ?? null)) {
+                if (! is_array($part)) {
+                    continue;
+                }
+
+                if (($part['type'] ?? null) === 'refusal') {
+                    throw new AiRequestException(AiErrorType::InvalidResponse, 'Refused: '.mb_substr((string) ($part['refusal'] ?? ''), 0, 200));
+                }
+
+                if (($part['type'] ?? null) === 'output_text' && is_string($part['text'] ?? null)) {
                     $text .= $part['text'];
+
+                    foreach ((array) ($part['annotations'] ?? []) as $annotation) {
+                        if (is_array($annotation) && ($annotation['type'] ?? null) === 'url_citation' && is_string($annotation['url'] ?? null)) {
+                            $citations[$annotation['url']] = ['url' => $annotation['url'], 'title' => (string) ($annotation['title'] ?? '')];
+                        }
+                    }
                 }
             }
+
+            // Sources the search tool consulted (include: web_search_call.action.sources).
+            foreach (is_array($item) && ($item['type'] ?? null) === 'web_search_call' ? (array) data_get($item, 'action.sources', []) : [] as $source) {
+                if (is_array($source) && is_string($source['url'] ?? null)) {
+                    $citations[$source['url']] ??= ['url' => $source['url'], 'title' => (string) ($source['title'] ?? '')];
+                }
+            }
+        }
+
+        if ($text === '' && is_string($response['output_text'] ?? null)) {
+            $text = $response['output_text'];
+        }
+
+        if (($response['status'] ?? 'completed') === 'incomplete') {
+            throw new AiRequestException(AiErrorType::InvalidResponse, 'Incomplete response: '.(string) data_get($response, 'incomplete_details.reason', 'unknown'));
         }
 
         if (trim($text) === '') {
             throw new AiRequestException(AiErrorType::InvalidResponse, 'Empty response.');
         }
 
-        return $text;
+        return ['text' => $text, 'citations' => array_values($citations), 'raw' => $response];
+    }
+
+    /**
+     * Output text of a Responses API call.
+     *
+     * @param  string|list<array<string, mixed>>  $input
+     * @param  array<string, mixed>  $options
+     */
+    public function respond(string|array $input, array $options = []): string
+    {
+        return $this->responses($input, $options)['text'];
     }
 
     /**
@@ -151,10 +199,6 @@ final class OpenAiCompatibleClient
         $this->guardConfigured();
 
         $body = ['model' => $model, 'prompt' => $prompt, 'n' => $count, 'size' => $size];
-
-        if (str_starts_with($model, 'dall-e')) {
-            $body['response_format'] = 'b64_json';
-        }
 
         $response = $this->send(fn (PendingRequest $request): Response => $request->post('/images/generations', $body));
         $this->usage['prompt'] += (int) data_get($response, 'usage.input_tokens', 0);
@@ -238,6 +282,36 @@ final class OpenAiCompatibleClient
     }
 
     /**
+     * Runs a call; when the provider rejects a sampling parameter this model generation
+     * does not take (400 naming `temperature` / `max_tokens`), repeats it once without it
+     * (`max_tokens` → `max_completion_tokens`).
+     *
+     * @param  array<string, mixed>  $options
+     * @param  callable(array<string, mixed>): array<string, mixed>  $call
+     * @return array<string, mixed>
+     */
+    private function adaptive(array $options, callable $call): array
+    {
+        for ($attempt = 0; ; $attempt++) {
+            try {
+                return $call($options);
+            } catch (AiRequestException $exception) {
+                $param = $exception->param;
+
+                if ($attempt >= 2 || ! in_array($param, ['temperature', 'max_tokens', 'top_p'], true) || ! array_key_exists($param, $options)) {
+                    throw $exception;
+                }
+
+                if ($param === 'max_tokens') {
+                    $options['max_completion_tokens'] = $options['max_tokens'];
+                }
+
+                unset($options[$param]);
+            }
+        }
+    }
+
+    /**
      * @param  callable(PendingRequest): Response  $call
      * @return array<string, mixed>
      */
@@ -292,6 +366,7 @@ final class OpenAiCompatibleClient
             throw new AiRequestException(
                 AiErrorType::fromResponse($response->status(), is_string($code) ? $code : null),
                 is_string($response->json('error.message')) ? $response->json('error.message') : 'HTTP '.$response->status(),
+                param: $response->status() === 400 && is_string($response->json('error.param')) ? $response->json('error.param') : null,
             );
         }
 

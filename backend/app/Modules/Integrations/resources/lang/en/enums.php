@@ -7,7 +7,7 @@ return [
         'apple' => 'Apple login',
         'broadcasting' => 'Reverb / Pusher',
         'cloudflare' => 'Cloudflare / DNS',
-        'ai' => 'AI translation',
+        'ai' => 'AI',
         'neozena' => 'Neozena catalog',
         'geocoding' => 'Geocoding',
         'firebase' => 'Push notifications (Firebase)',

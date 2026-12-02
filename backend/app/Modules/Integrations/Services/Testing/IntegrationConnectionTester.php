@@ -4,7 +4,7 @@ namespace App\Modules\Integrations\Services\Testing;
 
 use App\Modules\Ai\DTOs\AiProviderConfig;
 use App\Modules\Ai\Enums\AiErrorType;
-use App\Modules\Ai\Enums\TranslationProvider;
+use App\Modules\Ai\Enums\AiProvider;
 use App\Modules\Ai\Exceptions\AiRequestException;
 use App\Modules\Ai\Support\OpenAiCompatibleClient;
 use App\Modules\Integrations\DTOs\ConnectionTestResult;
@@ -55,7 +55,7 @@ class IntegrationConnectionTester
                 IntegrationSection::Apple => $this->apple($settings),
                 IntegrationSection::Broadcasting => $this->broadcasting($settings),
                 IntegrationSection::Cloudflare => $this->cloudflare($settings),
-                IntegrationSection::Ai => $this->ai($settings, TranslationProvider::from((string) $target)),
+                IntegrationSection::Ai => $this->ai($settings, AiProvider::from((string) $target)),
                 IntegrationSection::Neozena => $this->neozena($settings),
                 IntegrationSection::Geocoding => $this->geocoding($settings),
                 IntegrationSection::Firebase => $this->firebase($settings),
@@ -224,7 +224,7 @@ class IntegrationConnectionTester
     /**
      * @param  array<string, mixed>  $settings
      */
-    private function ai(array $settings, TranslationProvider $provider): string
+    private function ai(array $settings, AiProvider $provider): string
     {
         $prefix = $provider->value.'_';
         $key = $settings[$prefix.'api_key'] ?? null;
@@ -251,8 +251,13 @@ class IntegrationConnectionTester
             }, $exception->detail);
         }
 
-        if ($model !== 'auto' && ! in_array($model, $models, true)) {
-            throw new ConnectionTestFailed(ConnectionErrorType::Misconfigured, __('integrations::admin.test.model_missing', ['model' => $model]));
+        // Every model slot of the provider must exist for the key ("auto" = the gateway picks).
+        foreach ($provider->tasks() as $task) {
+            $slot = (string) ($settings[$prefix.$task->configKey()] ?? '') ?: $task->defaultModel($provider);
+
+            if ($slot !== 'auto' && ! in_array($slot, $models, true)) {
+                throw new ConnectionTestFailed(ConnectionErrorType::Misconfigured, __('integrations::admin.test.model_missing', ['model' => $slot]));
+            }
         }
 
         return trans_choice('integrations::admin.test.models_found', count($models), ['count' => count($models)]);

@@ -14,7 +14,7 @@ use Stancl\Tenancy\Database\Concerns\CentralConnection;
  * @property int $id
  * @property int|null $tenant_id
  * @property AiFeature $feature
- * @property string $provider TranslationProvider value
+ * @property string $provider AiProvider value
  * @property string $model
  * @property int $prompt_tokens
  * @property int $completion_tokens

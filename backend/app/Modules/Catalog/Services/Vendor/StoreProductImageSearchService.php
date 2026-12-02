@@ -2,10 +2,11 @@
 
 namespace App\Modules\Catalog\Services\Vendor;
 
+use App\Modules\Ai\Enums\AiAction;
 use App\Modules\Ai\Exceptions\AiQuotaExceededException;
 use App\Modules\Ai\Exceptions\AiRequestException;
 use App\Modules\Ai\Services\ImageSearch\ImageSearchService;
-use App\Modules\Ai\Services\Tools\OpenAiTools;
+use App\Modules\Ai\Support\AiActions;
 use App\Modules\Catalog\Repositories\Contracts\StoreProductRepositoryContract;
 use App\Shared\Services\BaseService;
 use Illuminate\Http\UploadedFile;
@@ -25,7 +26,7 @@ class StoreProductImageSearchService extends BaseService
 
     public function available(): bool
     {
-        return OpenAiTools::configured();
+        return AiActions::available(AiAction::ImageSearch);
     }
 
     /**

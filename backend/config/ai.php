@@ -2,43 +2,51 @@
 
 /*
 |--------------------------------------------------------------------------
-| AI providers (decisions #43 / #44 / #69)
+| AI providers and actions (decisions #69 / #185)
 |--------------------------------------------------------------------------
 |
-| Translation may run on OpenAI or a self-hosted OpenAI-compatible FreeLLMAPI
-| gateway. `custom_provider` serves per-field / single-key translations and
-| suggestions; `paid_provider` serves purchased full-store translations. Every
-| other AI tool uses OpenAI only. Connection values come only from Admin ›
-| Integrations › AI translation (IntegrationConfigOverlay): without an API key a
-| provider reports "not configured".
+| Every AI action (Ai\Enums\AiAction) runs on the provider the admin chose for it:
+| OpenAI or a self-hosted OpenAI-compatible FreeLLMAPI gateway (chat text only).
+| Values come only from Admin › Integrations › AI (IntegrationConfigOverlay):
+| `actions.<action>` = provider, `providers.<provider>` = connection + one model per
+| task. This file holds safe defaults only — without an API key OpenAI reports "not
+| configured". Model defaults: Ai\Enums\AiTask::defaultModel().
 |
 */
 
 return [
     'timeout' => 60,
 
-    'translation' => [
-        'provider' => 'freellmapi',
-        'custom_provider' => 'freellmapi',
-        'paid_provider' => 'openai',
-    ],
+    // action value => provider value; empty = AiAction::defaultProvider().
+    'actions' => [],
 
     'providers' => [
         'openai' => [
             'base_url' => 'https://api.openai.com/v1',
             'api_key' => null,
-            'model' => 'gpt-4.1-mini',
-            // OpenAI-only tools (decision #43): image search embeddings, AI logo images.
-            'embedding_model' => 'text-embedding-3-small',
-            'image_model' => 'gpt-image-1',
-            // AI Advertising Studio voice-over (OpenAI text-to-speech).
-            'tts_model' => 'gpt-4o-mini-tts',
+            'model' => null,
+            'translation_model' => null,
+            'vision_model' => null,
+            'search_model' => null,
+            'image_model' => null,
+            'tts_model' => null,
+            'embedding_model' => null,
         ],
         'freellmapi' => [
             'base_url' => 'http://localhost:3001/v1',
             'api_key' => null,
-            'model' => 'auto',
+            'model' => null,
         ],
+    ],
+
+    /*
+    | AI price finder: listings kept need at least this match confidence (0..1), and the
+    | saved result is shown as "fresh" for this many days.
+    */
+    'price_finder' => [
+        'min_confidence' => 0.6,
+        'fresh_days' => 7,
+        'max_sources' => 12,
     ],
 
     /*

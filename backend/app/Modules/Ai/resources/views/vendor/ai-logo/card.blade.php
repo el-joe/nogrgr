@@ -17,7 +17,12 @@
                 <x-ui::select name="color" :label="__('ai::tools.logo.colors')" :options="$aiLogo['colors']" :selected="array_key_first($aiLogo['colors'])" required />
             </div>
             <div>
-                <x-ui::button type="submit" icon="sparkles" data-ai-logo-generate>{{ __('ai::tools.logo.generate') }}</x-ui::button>
+                @if ($aiLogo['unavailable'] ?? null)
+                    <x-ui::button type="button" icon="sparkles" disabled :title="$aiLogo['unavailable']" data-ai-unavailable>{{ __('ai::tools.logo.generate') }}</x-ui::button>
+                    @include('ai::partials.unavailable', ['reason' => $aiLogo['unavailable'], 'class' => 'mt-2'])
+                @else
+                    <x-ui::button type="submit" icon="sparkles" data-ai-logo-generate>{{ __('ai::tools.logo.generate') }}</x-ui::button>
+                @endif
             </div>
 
             <p class="text-sm text-ink-muted" data-ai-empty>{{ __('ai::tools.logo.empty') }}</p>

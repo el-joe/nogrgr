@@ -3,13 +3,14 @@
 namespace App\Modules\Ai\Services\SocialPosts;
 
 use App\Modules\Ai\DTOs\AiUsageContext;
+use App\Modules\Ai\Enums\AiAction;
 use App\Modules\Ai\Enums\AiErrorType;
 use App\Modules\Ai\Enums\AiFeature;
 use App\Modules\Ai\Enums\SocialPlatform;
 use App\Modules\Ai\Exceptions\AiQuotaExceededException;
 use App\Modules\Ai\Exceptions\AiRequestException;
-use App\Modules\Ai\Services\Tools\OpenAiTools;
-use App\Modules\Ai\Support\OpenAiCompatibleClient;
+use App\Modules\Ai\Services\Providers\AiActionRunner;
+use App\Modules\Ai\Services\Providers\AiSession;
 use App\Modules\Catalog\Models\StoreProduct;
 use App\Modules\Catalog\Services\Vendor\StoreCatalogReader;
 
@@ -21,7 +22,7 @@ use App\Modules\Catalog\Services\Vendor\StoreCatalogReader;
 class SocialPostService
 {
     public function __construct(
-        private readonly OpenAiTools $tools,
+        private readonly AiActionRunner $tools,
         private readonly StoreCatalogReader $reader,
     ) {}
 
@@ -35,8 +36,9 @@ class SocialPostService
         $view = $this->reader->view($product);
 
         $answer = $this->tools->run(
+            AiAction::SocialCaption,
             new AiUsageContext(AiFeature::SocialPost, (int) tenant()?->getTenantKey(), 'store_product:'.$product->id),
-            fn (OpenAiCompatibleClient $client): array => OpenAiTools::json($client, [
+            fn (AiSession $session): array => AiActionRunner::json($session->client(), [
                 ['role' => 'system', 'content' => 'You write social media posts for an online store. Answer ONLY with a JSON object {"caption": string, "hashtags": [string]}. '
                     .'Write in '.$languageName.' ('.$locale.'). '.$platform->style().' Hashtags without spaces, at most '.$platform->maxHashtags().', no "#" duplicates. Never invent discounts, prices or facts that are not given.'],
                 ['role' => 'user', 'content' => json_encode([

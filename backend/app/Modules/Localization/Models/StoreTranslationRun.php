@@ -27,7 +27,7 @@ use Stancl\Tenancy\Database\Concerns\CentralConnection;
  * @property int $failed_items
  * @property int $attempts
  * @property string|null $last_error
- * @property string|null $provider AI provider of the last start (TranslationProvider value)
+ * @property string|null $provider AI provider of the last start (AiProvider value)
  * @property string|null $model
  * @property int $prompt_tokens
  * @property int $completion_tokens

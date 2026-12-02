@@ -1,13 +1,31 @@
 <?php
 
 return [
-    'translation_provider' => [
+    'ai_provider' => [
         'openai' => 'OpenAI',
         'freellmapi' => 'FreeLLMAPI (self-hosted)',
     ],
-    'translation_purpose' => [
-        'custom' => 'Custom translations',
-        'paid' => 'Paid full-store translations',
+    'ai_action' => [
+        'product_translation' => 'Translate one product',
+        'custom_translation' => 'Custom translations',
+        'store_translation' => 'Store translation',
+        'admin_translation' => 'Admin language generation',
+        'social_caption' => 'Social post captions',
+        'social_image' => 'Social post image',
+        'ad_script' => 'Video ad script',
+        'ad_images' => 'Video ad scenes',
+        'ad_voice_over' => 'Video ad voice-over',
+        'ai_logo' => 'AI logo',
+        'price_finder' => 'AI price finder',
+        'image_search' => 'Search by image',
+    ],
+    'ai_capability' => [
+        'chat' => 'Text generation',
+        'vision' => 'Image understanding',
+        'web_search' => 'Web search tool',
+        'image_generation' => 'Image generation',
+        'speech' => 'Text to speech',
+        'embeddings' => 'Embeddings',
     ],
     'ai_error_type' => [
         'not_configured' => 'The AI provider is not configured yet. Add its URL and API key in Integrations › AI translation.',

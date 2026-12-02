@@ -3,7 +3,7 @@
 namespace App\Modules\Reporting\Services\Reports;
 
 use App\Modules\Ai\Enums\AiFeature;
-use App\Modules\Ai\Enums\TranslationProvider;
+use App\Modules\Ai\Enums\AiProvider;
 use App\Modules\Reporting\DTOs\ReportColumn;
 use App\Modules\Reporting\DTOs\ReportFilterData;
 use App\Modules\Reporting\DTOs\ReportSummary;
@@ -54,7 +54,7 @@ final class AiUsageReport extends BaseReport
         return [
             new ReportColumn('tenant_name', __('reporting::reports.columns.store'), 'text', true, static fn (object $row): string => $row->tenant_name ?? __('reporting::reports.platform'), static fn (object $row): ?string => isset($row->tenant_slug) ? (string) $row->tenant_slug : null),
             new ReportColumn('feature', __('reporting::reports.columns.ai_feature'), 'text', true, static fn (object $row): string => AiFeature::tryFrom((string) $row->feature)?->label() ?? (string) $row->feature),
-            new ReportColumn('provider', __('reporting::reports.columns.ai_provider'), 'text', true, static fn (object $row): string => TranslationProvider::tryFrom((string) $row->provider)?->label() ?? (string) $row->provider, static fn (object $row): string => (string) $row->model),
+            new ReportColumn('provider', __('reporting::reports.columns.ai_provider'), 'text', true, static fn (object $row): string => AiProvider::tryFrom((string) $row->provider)?->label() ?? (string) $row->provider, static fn (object $row): string => (string) $row->model),
             new ReportColumn('calls', __('reporting::reports.columns.ai_calls'), 'number'),
             new ReportColumn('prompt_tokens', __('reporting::reports.columns.ai_prompt_tokens'), 'number'),
             new ReportColumn('completion_tokens', __('reporting::reports.columns.ai_completion_tokens'), 'number'),

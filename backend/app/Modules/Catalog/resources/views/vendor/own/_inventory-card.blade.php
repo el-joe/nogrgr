@@ -10,7 +10,7 @@
 @php
     $staff = auth('vendor')->user();
     $canManage = (bool) $staff?->can('catalog.own-products.manage');
-    $canAd = (bool) $staff?->can('marketing.ads.manage') && \App\Modules\Ai\Services\Tools\OpenAiTools::configured();
+    $canAd = (bool) $staff?->can('marketing.ads.manage') && \App\Modules\Ai\Support\AiActions::available(...\App\Modules\Ai\Support\AiActions::videoAd());
     $image = \App\Modules\Catalog\Services\Vendor\OwnProductService::primaryImageUrl($product, 'card');
     $tracked = (bool) $product->manage_stock;
     $out = $tracked && (int) $product->stock <= 0;

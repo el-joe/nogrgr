@@ -7,7 +7,7 @@ return [
         'apple' => 'الدخول عبر Apple',
         'broadcasting' => 'Reverb / Pusher',
         'cloudflare' => 'Cloudflare / DNS',
-        'ai' => 'ترجمة الذكاء الاصطناعي',
+        'ai' => 'الذكاء الاصطناعي',
         'neozena' => 'كتالوج Neozena',
         'geocoding' => 'تحديد العناوين',
         'firebase' => 'الإشعارات الفورية (Firebase)',

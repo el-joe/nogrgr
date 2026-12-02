@@ -12,7 +12,7 @@
 @php
     $staff = auth('vendor')->user();
     $canManage = (bool) $staff?->can('catalog.products.manage');
-    $withAd = ($adFlow ?? false) && (bool) $staff?->can('marketing.ads.manage') && \App\Modules\Ai\Services\Tools\OpenAiTools::configured();
+    $withAd = ($adFlow ?? false) && (bool) $staff?->can('marketing.ads.manage') && \App\Modules\Ai\Support\AiActions::available(...\App\Modules\Ai\Support\AiActions::videoAd());
     $image = $product->media->first()?->url();
     $tab = $tab ?? null;
     $isRejected = $tab === \App\Modules\Catalog\Enums\NewProductTab::Rejected;

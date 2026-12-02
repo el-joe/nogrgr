@@ -2,7 +2,7 @@
 
 namespace App\Modules\Ai\Contracts;
 
-use App\Modules\Ai\Enums\TranslationProvider;
+use App\Modules\Ai\Enums\AiProvider;
 use App\Modules\Ai\Exceptions\AiRequestException;
 
 /**
@@ -12,7 +12,7 @@ use App\Modules\Ai\Exceptions\AiRequestException;
  */
 interface TranslationClient
 {
-    public function provider(): TranslationProvider;
+    public function provider(): AiProvider;
 
     /**
      * Translate every text from one locale to another, keeping order and keys,

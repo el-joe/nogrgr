@@ -13,9 +13,13 @@
 <x-vendor::layout :title="__('ai::ad_studio.title')" page="vendor-ad-studio">
     <div class="grid gap-6" data-ad-library @if ($openAd) data-open-ad="{{ $openAd }}" @endif @if ($startProduct) data-start-product="{{ $startProduct['id'] }}" data-start-name="{{ $startProduct['name'] }}" data-start-image="{{ $startProduct['image'] }}" @endif>
         <x-ui::page-header :title="__('ai::ad_studio.title')" :subtitle="__('ai::ad_studio.page_subtitle')" :breadcrumbs="[__('navigation.vendor.marketing') => null, __('ai::ad_studio.title') => null]">
-            @if ($canManage && $configured)
+            @if ($canManage)
                 <x-slot:actions>
-                    <x-ui::button icon="sparkles" class="max-sm:w-full" data-ad-studio-open>{{ __('ai::ad_studio.create') }}</x-ui::button>
+                    @if ($configured)
+                        <x-ui::button icon="sparkles" class="max-sm:w-full" data-ad-studio-open>{{ __('ai::ad_studio.create') }}</x-ui::button>
+                    @else
+                        <x-ui::button icon="sparkles" class="max-sm:w-full" disabled :title="$unavailableReason" data-ai-unavailable>{{ __('ai::ad_studio.create') }}</x-ui::button>
+                    @endif
                 </x-slot:actions>
             @endif
         </x-ui::page-header>
@@ -23,7 +27,7 @@
         @unless ($configured)
             <div class="flex items-center gap-3 rounded-card bg-warning-bg px-4 py-3 text-sm text-ink" role="status">
                 <x-ui::icon name="alert-triangle" :size="20" class="text-warning" />
-                <p>{{ __('ai::ad_studio.errors.not_configured') }}</p>
+                <p data-ai-unavailable-reason>{{ $unavailableReason }}</p>
             </div>
         @endunless
 

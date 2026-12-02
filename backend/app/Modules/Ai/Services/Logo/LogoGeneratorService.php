@@ -4,14 +4,15 @@ namespace App\Modules\Ai\Services\Logo;
 
 use App\Modules\Ai\DTOs\AiQuotaStatus;
 use App\Modules\Ai\DTOs\AiUsageContext;
+use App\Modules\Ai\Enums\AiAction;
 use App\Modules\Ai\Enums\AiFeature;
 use App\Modules\Ai\Enums\LogoColor;
 use App\Modules\Ai\Enums\LogoStyle;
 use App\Modules\Ai\Exceptions\AiQuotaExceededException;
 use App\Modules\Ai\Exceptions\AiRequestException;
+use App\Modules\Ai\Services\Providers\AiActionRunner;
+use App\Modules\Ai\Services\Providers\AiSession;
 use App\Modules\Ai\Services\Quota\AiQuotaService;
-use App\Modules\Ai\Services\Tools\OpenAiTools;
-use App\Modules\Ai\Support\OpenAiCompatibleClient;
 use App\Modules\Billing\Enums\PlanLimit;
 use App\Modules\Storefront\Services\Appearance\StoreAppearanceService;
 use DomainException;
@@ -32,7 +33,7 @@ class LogoGeneratorService
     public const DIRECTORY = 'ai-logos';
 
     public function __construct(
-        private readonly OpenAiTools $tools,
+        private readonly AiActionRunner $runner,
         private readonly AiQuotaService $quota,
         private readonly StoreAppearanceService $appearance,
     ) {}
@@ -53,9 +54,10 @@ class LogoGeneratorService
             .$style->prompt().', '.$color->prompt().'. Centered icon with the store name in clear readable lettering, '
             .'on a plain white background, vector style, no mockup, no photo, no extra text.';
 
-        $images = $this->tools->run(
+        $images = $this->runner->run(
+            AiAction::AiLogo,
             new AiUsageContext(AiFeature::LogoGeneration, $tenantId, 'logo'),
-            static fn (OpenAiCompatibleClient $client): array => $client->images($prompt, OpenAiTools::imageModel(), self::OPTIONS),
+            static fn (AiSession $session): array => $session->client()->images($prompt, $session->client()->config()->model, self::OPTIONS),
             timeout: 180,
         );
 

@@ -4,13 +4,14 @@ namespace App\Modules\Ai\Services\PriceFinder;
 
 use App\Modules\Ai\DTOs\AiQuotaStatus;
 use App\Modules\Ai\DTOs\AiUsageContext;
+use App\Modules\Ai\Enums\AiAction;
 use App\Modules\Ai\Enums\AiErrorType;
 use App\Modules\Ai\Enums\AiFeature;
 use App\Modules\Ai\Exceptions\AiQuotaExceededException;
 use App\Modules\Ai\Exceptions\AiRequestException;
+use App\Modules\Ai\Services\Providers\AiActionRunner;
+use App\Modules\Ai\Services\Providers\AiSession;
 use App\Modules\Ai\Services\Quota\AiQuotaService;
-use App\Modules\Ai\Services\Tools\OpenAiTools;
-use App\Modules\Ai\Support\OpenAiCompatibleClient;
 use App\Modules\Billing\Enums\PlanLimit;
 use App\Modules\Catalog\Models\StoreProduct;
 use App\Modules\Catalog\Services\Vendor\StoreCatalogReader;
@@ -34,7 +35,7 @@ class PriceFinderService
     private const MAX_MINOR = 10_000_000;
 
     public function __construct(
-        private readonly OpenAiTools $tools,
+        private readonly AiActionRunner $tools,
         private readonly AiQuotaService $quota,
         private readonly StoreCatalogReader $reader,
     ) {}
@@ -50,8 +51,9 @@ class PriceFinderService
         $query = trim($view->name.($view->sku ? ' '.$view->sku : ''));
 
         $hits = $this->tools->run(
+            AiAction::PriceFinder,
             new AiUsageContext(AiFeature::PriceFinder, $tenantId, 'store_product:'.$product->id),
-            fn (OpenAiCompatibleClient $client): array => self::parse($client->respond(self::prompt($view->name, $view->summary, $country), [
+            fn (AiSession $session): array => self::parse($session->client()->respond(self::prompt($view->name, $view->summary, $country), [
                 'tools' => [['type' => 'web_search', 'user_location' => ['type' => 'approximate', 'country' => $country->iso2]]],
             ])),
         );

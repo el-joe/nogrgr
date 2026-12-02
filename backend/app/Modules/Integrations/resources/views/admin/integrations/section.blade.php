@@ -1,12 +1,16 @@
 {{--
     Admin › Integrations › one settings tab (ADM-100d Mail, 100e Google login, 100f Apple
-    login, 100h Reverb/Pusher, 100j Cloudflare/DNS, AI translation, Neozena, Geocoding —
+    login, 100h Reverb/Pusher, 100j Cloudflare/DNS, AI (provider per action, models per
+    task, capability matrix — decision #185), Neozena, Geocoding —
     Figma Admin Panel 53:18783 / 79:87472), and Admin › Settings › Platform tabs (billing,
     commerce, domains — decision #69, same card layout without status / test).
     One form per tab; secrets masked; test result inline + toast.
 --}}
 @php
-    use App\Modules\Ai\Enums\TranslationProvider;
+    use App\Modules\Ai\Enums\AiAction;
+    use App\Modules\Ai\Enums\AiProvider;
+    use App\Modules\Ai\Services\Providers\AiCapabilityMap;
+    use App\Modules\Ai\Support\AiActions;
     use App\Modules\Integrations\Enums\IntegrationSection;
 
     /** @var IntegrationSection $section */
@@ -24,27 +28,47 @@
         @method('PUT')
 
         @if ($section === IntegrationSection::Ai)
+            {{-- Provider per AI action (decision #185): only providers able to do the action are offered. --}}
             <x-ui::card>
                 <div class="mb-5 flex items-start gap-3">
                     <span class="grid size-10 shrink-0 place-items-center rounded-control bg-subtle text-ink"><x-ui::icon :name="$section->icon()" :size="20" /></span>
                     <div class="min-w-0">
-                        <h2 class="text-base font-semibold text-ink">{{ __($base.'.title') }}</h2>
-                        <p class="text-[13px] text-ink-secondary">{{ __($base.'.description') }}</p>
+                        <h2 class="text-base font-semibold text-ink">{{ __($base.'.actions_title') }}</h2>
+                        <p class="text-[13px] text-ink-secondary">{{ __($base.'.actions_description') }}</p>
                     </div>
                 </div>
-                <div class="grid gap-5 md:grid-cols-3">
-                    @foreach (['provider', 'custom_provider', 'paid_provider'] as $key)
-                        @include('integrations::admin.integrations._field', ['field' => $fields[$key], 'state' => $form[$key], 'editable' => $canManage])
+                <div class="grid gap-6">
+                    @foreach (collect(AiAction::cases())->groupBy(fn (AiAction $action): string => $action->group()) as $group => $actions)
+                        <fieldset class="grid gap-3">
+                            <legend class="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-muted">{{ __($base.'.groups.'.$group) }}</legend>
+                            <div class="grid gap-x-5 gap-y-4 md:grid-cols-2">
+                                @foreach ($actions as $action)
+                                    @php
+                                        $field = $fields[$action->settingKey()];
+                                        $state = AiActions::unavailable($action);
+                                        $single = count($field->options) === 1;
+                                    @endphp
+                                    <div class="grid gap-1.5" data-ai-action="{{ $action->value }}">
+                                        <x-ui::select :name="$field->key" :label="$action->label()" :options="$field->options" :selected="$form[$field->key]['value']" required :search="false" :disabled="! $canManage"
+                                            :helper="$action->description().($single ? ' '.__($base.'.only_provider', ['provider' => array_values($field->options)[0]]) : '')" />
+                                        <p class="flex items-start gap-1.5 text-xs {{ $state === null ? 'text-success' : 'text-warning' }}" data-ai-action-state>
+                                            <x-ui::icon :name="$state === null ? 'check-circle' : 'alert-triangle'" :size="14" class="mt-0.5 shrink-0" />
+                                            <span>{{ $state === null ? __($base.'.state.ready') : __($base.'.state.unavailable').' — '.$state->reason }}</span>
+                                        </p>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </fieldset>
                     @endforeach
                 </div>
             </x-ui::card>
 
             <div class="grid items-start gap-6 lg:grid-cols-2">
-                @foreach (TranslationProvider::cases() as $provider)
+                @foreach (AiProvider::cases() as $provider)
                     <x-ui::card>
                         <div class="mb-5 flex items-start justify-between gap-3">
                             <div class="flex min-w-0 items-start gap-3">
-                                <span class="grid size-10 shrink-0 place-items-center rounded-control bg-subtle text-ink"><x-ui::icon :name="$provider === TranslationProvider::OpenAi ? 'openai' : 'server'" :size="20" /></span>
+                                <span class="grid size-10 shrink-0 place-items-center rounded-control bg-subtle text-ink"><x-ui::icon :name="$provider === AiProvider::OpenAi ? 'openai' : 'server'" :size="20" /></span>
                                 <div class="min-w-0">
                                     <h3 class="text-base font-semibold text-ink">{{ $provider->label() }}</h3>
                                     <p class="text-[13px] text-ink-secondary">{{ __($base.'.providers.'.$provider->value) }}</p>
@@ -53,8 +77,14 @@
                             @include('integrations::admin.integrations._status', ['key' => $provider->value, 'status' => $statuses[$provider->value]['status']])
                         </div>
                         <div class="grid gap-5">
-                            @foreach ($provider === TranslationProvider::OpenAi ? ['base_url', 'api_key', 'model', 'embedding_model', 'image_model'] : ['base_url', 'api_key', 'model'] as $suffix)
+                            @foreach (['base_url', 'api_key'] as $suffix)
                                 @include('integrations::admin.integrations._field', ['field' => $fields[$provider->value.'_'.$suffix], 'state' => $form[$provider->value.'_'.$suffix], 'editable' => $canManage])
+                            @endforeach
+                        </div>
+                        <h4 class="mb-3 mt-6 text-sm font-semibold text-ink">{{ __($base.'.models_title') }}</h4>
+                        <div class="grid gap-5 {{ count($provider->tasks()) > 1 ? 'sm:grid-cols-2' : '' }}">
+                            @foreach ($provider->tasks() as $task)
+                                @include('integrations::admin.integrations._field', ['field' => $fields[$provider->value.'_'.$task->configKey()], 'state' => $form[$provider->value.'_'.$task->configKey()], 'editable' => $canManage])
                             @endforeach
                         </div>
                         <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
@@ -67,6 +97,56 @@
                 @endforeach
             </div>
             <p class="text-xs text-ink-secondary">{{ __($base.'.save_first') }}</p>
+
+            @if (Route::has('admin.ai.retailers.index'))
+                <x-ui::card>
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div class="flex min-w-0 items-start gap-3">
+                            <span class="grid size-10 shrink-0 place-items-center rounded-control bg-subtle text-ink"><x-ui::icon name="tag" :size="20" /></span>
+                            <div class="min-w-0">
+                                <h2 class="text-base font-semibold text-ink">{{ __($base.'.retailers_title') }}</h2>
+                                <p class="text-[13px] text-ink-secondary">{{ __($base.'.retailers_description') }}</p>
+                            </div>
+                        </div>
+                        <x-ui::button variant="secondary" icon="arrow-right" :href="route('admin.ai.retailers.index')">{{ __($base.'.retailers_open') }}</x-ui::button>
+                    </div>
+                </x-ui::card>
+            @endif
+
+            {{-- Read-only capability matrix: AI action × provider (AiCapabilityMap). --}}
+            <x-ui::card>
+                <div class="mb-4">
+                    <h2 class="text-base font-semibold text-ink">{{ __($base.'.matrix_title') }}</h2>
+                    <p class="text-[13px] text-ink-secondary">{{ __($base.'.matrix_description') }}</p>
+                </div>
+                <div class="relative overflow-x-auto rounded-card border border-line">
+                    <table class="w-full min-w-[560px] text-start text-sm" data-ai-matrix>
+                        <thead class="bg-subtle text-xs text-ink-secondary">
+                            <tr>
+                                <th scope="col" class="px-4 py-3 text-start font-medium">{{ __($base.'.matrix_action') }}</th>
+                                @foreach (AiProvider::cases() as $provider)
+                                    <th scope="col" class="px-4 py-3 text-start font-medium">{{ $provider->label() }}</th>
+                                @endforeach
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-line">
+                            @foreach (AiCapabilityMap::matrix() as $row)
+                                <tr>
+                                    <th scope="row" class="px-4 py-3 text-start font-medium text-ink">{{ $row['action']->label() }}</th>
+                                    @foreach ($row['cells'] as $cell)
+                                        <td class="px-4 py-3 align-top">
+                                            <span class="inline-flex items-start gap-1.5 {{ $cell['supported'] ? 'text-success' : 'text-ink-secondary' }}">
+                                                <x-ui::icon :name="$cell['supported'] ? 'check' : 'x'" :size="16" class="mt-0.5 shrink-0" />
+                                                <span>{{ $cell['supported'] ? __($base.'.matrix_yes') : __($base.'.matrix_no').' — '.$cell['reason'] }}</span>
+                                            </span>
+                                        </td>
+                                    @endforeach
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </x-ui::card>
         @else
             <x-ui::card class="max-w-3xl">
                 <div class="mb-5 flex items-start justify-between gap-3">

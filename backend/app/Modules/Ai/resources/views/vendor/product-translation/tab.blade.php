@@ -19,8 +19,16 @@
             <h2 class="text-base font-semibold text-ink">{{ __('ai::product_translation.title') }}</h2>
             <p class="text-sm text-ink-secondary">{{ __('ai::product_translation.subtitle') }}</p>
         </div>
+        @php($aiUnavailable = \App\Modules\Ai\Support\AiActions::reason(\App\Modules\Ai\Enums\AiAction::ProductTranslation))
         @if ($aiCanManage && count($aiLanguages) > 1)
-            <x-ui::button type="button" size="sm" icon="sparkles" data-overlay-open="product-ai-translate-modal">{{ __('ai::product_translation.translate') }}</x-ui::button>
+            @if ($aiUnavailable === null)
+                <x-ui::button type="button" size="sm" icon="sparkles" data-overlay-open="product-ai-translate-modal">{{ __('ai::product_translation.translate') }}</x-ui::button>
+            @else
+                <div class="grid justify-items-end gap-1">
+                    <x-ui::button type="button" size="sm" icon="sparkles" disabled :title="$aiUnavailable" data-ai-unavailable>{{ __('ai::product_translation.translate') }}</x-ui::button>
+                    @include('ai::partials.unavailable', ['reason' => $aiUnavailable])
+                </div>
+            @endif
         @endif
     </div>
 

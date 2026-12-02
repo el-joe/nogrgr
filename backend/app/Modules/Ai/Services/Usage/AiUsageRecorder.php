@@ -6,7 +6,9 @@ use App\Modules\Ai\Contracts\ReportsTokenUsage;
 use App\Modules\Ai\Contracts\TranslationClient;
 use App\Modules\Ai\DTOs\AiProviderConfig;
 use App\Modules\Ai\DTOs\AiUsageContext;
+use App\Modules\Ai\Enums\AiTask;
 use App\Modules\Ai\Repositories\Contracts\AiUsageLogRepositoryContract;
+use App\Modules\Ai\Services\Translation\OpenAiCompatibleTranslationClient;
 use Closure;
 use Throwable;
 
@@ -50,7 +52,7 @@ class AiUsageRecorder
                 'tenant_id' => $context->tenantId ?? (tenancy()->initialized ? (int) tenant()?->getTenantKey() : null),
                 'feature' => $context->feature,
                 'provider' => $client->provider()->value,
-                'model' => AiProviderConfig::fromConfig($client->provider())->model,
+                'model' => $client instanceof OpenAiCompatibleTranslationClient ? $client->model() : AiProviderConfig::fromConfig($client->provider(), AiTask::Translation)->model,
                 'prompt_tokens' => max(0, $prompt),
                 'completion_tokens' => max(0, $completion),
                 'subject' => $context->subject,
@@ -61,7 +63,7 @@ class AiUsageRecorder
     }
 
     /**
-     * One row per OpenAI tool action (price finder, social posts, logo, image search /
+     * One row per metered AI tool run (price finder, social posts, logo, image search /
      * indexing), written even without reported tokens: these rows are what the monthly
      * plan quotas count (AiQuotaService).
      */

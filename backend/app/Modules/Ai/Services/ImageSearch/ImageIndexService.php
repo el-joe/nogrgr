@@ -3,10 +3,11 @@
 namespace App\Modules\Ai\Services\ImageSearch;
 
 use App\Modules\Ai\DTOs\AiUsageContext;
+use App\Modules\Ai\Enums\AiAction;
 use App\Modules\Ai\Enums\AiFeature;
 use App\Modules\Ai\Repositories\Contracts\ImageEmbeddingRepositoryContract;
-use App\Modules\Ai\Services\Tools\OpenAiTools;
-use App\Modules\Ai\Support\OpenAiCompatibleClient;
+use App\Modules\Ai\Services\Providers\AiActionRunner;
+use App\Modules\Ai\Services\Providers\AiSession;
 use App\Modules\Catalog\Enums\StoreProductSource;
 use App\Modules\Catalog\Models\CatalogMedia;
 use App\Modules\Catalog\Repositories\Contracts\ProductRepositoryContract;
@@ -31,7 +32,7 @@ class ImageIndexService
         private readonly ProductRepositoryContract $products,
         private readonly StoreProductRepositoryContract $storeProducts,
         private readonly ImageEmbedder $embedder,
-        private readonly OpenAiTools $tools,
+        private readonly AiActionRunner $runner,
     ) {}
 
     /**
@@ -72,7 +73,7 @@ class ImageIndexService
     private function sync(bool $central, int $productId, Collection $media, ?int $tenantId, bool $force): int
     {
         $images = $media->filter(static fn (CatalogMedia $item): bool => str_starts_with((string) $item->mime_type, 'image/') || $item->mime_type === null)->take(self::MAX_IMAGES)->values();
-        $model = OpenAiTools::embeddingModel().'@'.ImageEmbedder::DIMENSIONS;
+        $model = ImageEmbedder::embeddingModel().'@'.ImageEmbedder::DIMENSIONS;
         $known = $this->embeddings->hashes($central, $productId);
         $this->embeddings->prune($central, $productId, $images->pluck('path')->all());
 
@@ -84,7 +85,8 @@ class ImageIndexService
 
         $context = new AiUsageContext(AiFeature::ImageIndex, $tenantId, ($central ? 'product:' : 'store_product:').$productId);
 
-        return $this->tools->run($context, function (OpenAiCompatibleClient $client) use ($todo, $central, $productId, $model): int {
+        return $this->runner->run(AiAction::ImageSearch, $context, function (AiSession $session) use ($todo, $central, $productId, $model): int {
+            $client = $session->client();
             $done = 0;
 
             foreach ($todo as $item) {

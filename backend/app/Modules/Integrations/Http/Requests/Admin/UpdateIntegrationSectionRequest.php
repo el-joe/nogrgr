@@ -2,7 +2,7 @@
 
 namespace App\Modules\Integrations\Http\Requests\Admin;
 
-use App\Modules\Ai\Enums\TranslationProvider;
+use App\Modules\Ai\Enums\AiAction;
 use App\Modules\Integrations\DTOs\IntegrationSettingsData;
 use App\Modules\Integrations\Enums\IntegrationSection;
 use App\Modules\Integrations\Enums\SettingFieldType;
@@ -14,7 +14,9 @@ use Illuminate\Validation\Validator;
 /**
  * Save one Integrations card. Rules come from IntegrationSection::fields(): required
  * fields only while the card is enabled; secrets may stay blank when one is stored;
- * the Apple key file must be a readable private key.
+ * the Apple key file must be a readable private key. AI: a provider's key is never
+ * forced — an action whose provider has no key is simply shown as unavailable, so a
+ * platform running only one provider can still save (decision #185).
  */
 class UpdateIntegrationSectionRequest extends FormRequest
 {
@@ -64,7 +66,7 @@ class UpdateIntegrationSectionRequest extends FormRequest
                 }
 
                 $submitted = $field->type === SettingFieldType::File ? $this->file($field->key) : $this->input($field->key);
-                $required = $field->required || ($section === IntegrationSection::Ai && $this->aiKeyRequired($field->key));
+                $required = $field->required;
 
                 if ($required && $enabled && blank($submitted) && ! $service->hasStored($section, $field->key)) {
                     $validator->errors()->add($field->key, __('validation.required', ['attribute' => $this->attributes()[$field->key] ?? $field->key]));
@@ -86,6 +88,12 @@ class UpdateIntegrationSectionRequest extends FormRequest
 
         foreach ($this->section()->fields() as $field) {
             $attributes[$field->key] = __('integrations::admin.sections.'.$this->section()->value.'.fields.'.$field->key);
+        }
+
+        if ($this->section() === IntegrationSection::Ai) {
+            foreach (AiAction::cases() as $action) {
+                $attributes[$action->settingKey()] = $action->label();
+            }
         }
 
         return $attributes;
@@ -120,19 +128,5 @@ class UpdateIntegrationSectionRequest extends FormRequest
         }
 
         return new IntegrationSettingsData($this->section(), $values, $files);
-    }
-
-    /**
-     * An AI provider's key is required as soon as that provider serves a purpose.
-     */
-    private function aiKeyRequired(string $key): bool
-    {
-        foreach (TranslationProvider::cases() as $provider) {
-            if ($key === $provider->value.'_api_key' && $provider->requiresApiKey()) {
-                return in_array($provider->value, [$this->input('provider'), $this->input('custom_provider'), $this->input('paid_provider')], true);
-            }
-        }
-
-        return false;
     }
 }

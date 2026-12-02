@@ -8,9 +8,9 @@ use App\Modules\Ai\DTOs\AiUsageContext;
 use App\Modules\Ai\DTOs\TranslationItemData;
 use App\Modules\Ai\Enums\AdminTranslationKind;
 use App\Modules\Ai\Enums\AdminTranslationRunStatus;
+use App\Modules\Ai\Enums\AiAction;
 use App\Modules\Ai\Enums\AiErrorType;
 use App\Modules\Ai\Enums\AiFeature;
-use App\Modules\Ai\Enums\TranslationPurpose;
 use App\Modules\Ai\Events\AdminTranslationRunUpdated;
 use App\Modules\Ai\Exceptions\AdminTranslationException;
 use App\Modules\Ai\Exceptions\AiRequestException;
@@ -20,8 +20,8 @@ use App\Modules\Ai\Jobs\TranslateAdminChunk;
 use App\Modules\Ai\Models\AdminTranslationRun;
 use App\Modules\Ai\Notifications\AdminTranslationRunNotification;
 use App\Modules\Ai\Repositories\Contracts\AdminTranslationRunRepositoryContract;
+use App\Modules\Ai\Services\Providers\AiClientFactory;
 use App\Modules\Ai\Services\Translation\GuardedTranslator;
-use App\Modules\Ai\Services\Translation\TranslationClientFactory;
 use App\Modules\Ai\Services\Usage\AiUsageRecorder;
 use App\Modules\Ai\Support\AdminTranslationRegistry;
 use App\Modules\Identity\Repositories\Contracts\AdminRepositoryContract;
@@ -64,7 +64,7 @@ class AdminTranslationRunService extends BaseService
     public function __construct(
         private readonly AdminTranslationRunRepositoryContract $runs,
         private readonly AdminTranslationRegistry $registry,
-        private readonly TranslationClientFactory $clients,
+        private readonly AiClientFactory $clients,
         private readonly GuardedTranslator $translator,
         private readonly LanguageRepositoryContract $languages,
         private readonly AdminRepositoryContract $admins,
@@ -219,7 +219,7 @@ class AdminTranslationRunService extends BaseService
             return;
         }
 
-        $provider = $this->clients->providerFor(TranslationPurpose::Custom);
+        $provider = $this->clients->providerFor(AiAction::AdminTranslation);
         $chunks = [];
         $sections = [];
 
@@ -475,7 +475,7 @@ class AdminTranslationRunService extends BaseService
 
     private function client(): TranslationClient
     {
-        return $this->client ??= $this->clients->for(TranslationPurpose::Custom);
+        return $this->client ??= $this->clients->translation(AiAction::AdminTranslation);
     }
 
     /**

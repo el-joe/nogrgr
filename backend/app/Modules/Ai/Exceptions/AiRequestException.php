@@ -16,6 +16,7 @@ final class AiRequestException extends RuntimeException
         public readonly AiErrorType $type,
         public readonly ?string $detail = null,
         ?Throwable $previous = null,
+        public readonly ?string $param = null,
     ) {
         parent::__construct((string) $type->label(), $type->httpStatus(), $previous);
     }

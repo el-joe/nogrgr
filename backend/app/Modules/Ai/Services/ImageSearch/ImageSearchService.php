@@ -3,12 +3,13 @@
 namespace App\Modules\Ai\Services\ImageSearch;
 
 use App\Modules\Ai\DTOs\AiUsageContext;
+use App\Modules\Ai\Enums\AiAction;
 use App\Modules\Ai\Enums\AiFeature;
 use App\Modules\Ai\Exceptions\AiQuotaExceededException;
 use App\Modules\Ai\Exceptions\AiRequestException;
 use App\Modules\Ai\Repositories\Contracts\ImageEmbeddingRepositoryContract;
-use App\Modules\Ai\Services\Tools\OpenAiTools;
-use App\Modules\Ai\Support\OpenAiCompatibleClient;
+use App\Modules\Ai\Services\Providers\AiActionRunner;
+use App\Modules\Ai\Services\Providers\AiSession;
 use App\Modules\Catalog\Enums\StoreProductSource;
 use App\Modules\Catalog\Repositories\Contracts\StoreProductRepositoryContract;
 
@@ -30,7 +31,7 @@ class ImageSearchService
         private readonly ImageEmbeddingRepositoryContract $embeddings,
         private readonly StoreProductRepositoryContract $storeProducts,
         private readonly ImageEmbedder $embedder,
-        private readonly OpenAiTools $tools,
+        private readonly AiActionRunner $runner,
     ) {}
 
     /**
@@ -44,9 +45,10 @@ class ImageSearchService
      */
     public function search(string $binary, string $mime, array $storeProductIds, int $tenantId): array
     {
-        $query = $this->tools->run(
+        $query = $this->runner->run(
+            AiAction::ImageSearch,
             new AiUsageContext(AiFeature::ImageSearch, $tenantId, 'image_search'),
-            fn (OpenAiCompatibleClient $client): array => $this->embedder->embed($client, $binary, $mime)['vector'],
+            fn (AiSession $session): array => $this->embedder->embed($session->client(), $binary, $mime)['vector'],
         );
 
         return $this->rank($query, $storeProductIds);

@@ -2,8 +2,9 @@
 
 namespace App\Modules\Ai\Console;
 
+use App\Modules\Ai\Enums\AiAction;
 use App\Modules\Ai\Jobs\IndexProductImages;
-use App\Modules\Ai\Services\Tools\OpenAiTools;
+use App\Modules\Ai\Support\AiActions;
 use App\Modules\Catalog\Enums\StoreProductSource;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\StoreProduct;
@@ -26,8 +27,8 @@ class IndexProductImagesCommand extends Command
 
     public function handle(): int
     {
-        if (! OpenAiTools::configured()) {
-            $this->error((string) __('ai::tools.errors.openai_missing'));
+        if (! AiActions::available(AiAction::ImageSearch)) {
+            $this->error((string) (AiActions::reason(AiAction::ImageSearch) ?? __('ai::tools.errors.generic')));
 
             return self::FAILURE;
         }
