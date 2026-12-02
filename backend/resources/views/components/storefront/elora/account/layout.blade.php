@@ -62,6 +62,7 @@
                     @endif
                     <p class="eac-mhead-title" aria-hidden="true">{{ $title }}</p>
                     @if ($actions !== null && trim((string) $actions) !== '')<div class="eac-mhead-actions">{{ $actions }}</div>@endif
+                    <x-sf::search-button class="eac-mhead-search" />
                 </div>
             @endif
             @if ($strip)

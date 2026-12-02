@@ -69,21 +69,15 @@
     <script type="application/json" id="sf-product">{!! json_encode($island, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
 
     <div class="sqd" data-product-page data-product="{{ $page->view->id() }}">
-        {{-- Phone bar: back, search, favourite, share (m 1:77427) --}}
-        <div class="sqp-mbar lg:hidden">
+        {{-- Phone action row under the theme top bar (316:26699): back · favourite + share. The search lives in the top bar. --}}
+        <div class="sqd-mactions lg:hidden">
             <a href="{{ url()->previous() !== url()->current() ? url()->previous() : route('storefront.home') }}" class="sqp-round mo-press" aria-label="{{ __st('shell.back') }}"><span class="sqp-ico sqp-ico-back ltr:rotate-180" aria-hidden="true"></span></a>
-            <form method="GET" action="{{ route('storefront.search') }}" role="search" class="sqp-search">
-                <span class="sqp-ico sqp-ico-search" aria-hidden="true"></span>
-                <label for="sqd-search" class="sr-only">{{ __st('shell.search_submit') }}</label>
-                <input id="sqd-search" type="search" name="q" placeholder="{{ __st('shell.search') }}" enterkeyhint="search" autocomplete="off" required>
-                @if ($imageSearch)
-                    <button type="button" class="sqp-camera" data-image-search-open aria-label="{{ __st('search.image.open') }}"><span class="sqp-ico sqp-ico-camera" aria-hidden="true"></span></button>
+            <div class="flex gap-2">
+                @if ($favoriteUrl)
+                    <button type="button" class="sqp-round sqd-heart mo-press" data-favorite data-favorite-url="{{ $favoriteUrl }}" data-product-id="{{ $page->view->id() }}" aria-pressed="{{ $page->favorited ? 'true' : 'false' }}" aria-label="{{ __st('product.favorite') }}"><span class="sqp-ico sqp-ico-heart" aria-hidden="true"></span></button>
                 @endif
-            </form>
-            @if ($favoriteUrl)
-                <button type="button" class="sqp-round sqd-heart mo-press" data-favorite data-favorite-url="{{ $favoriteUrl }}" data-product-id="{{ $page->view->id() }}" aria-pressed="{{ $page->favorited ? 'true' : 'false' }}" aria-label="{{ __st('product.favorite') }}"><span class="sqp-ico sqp-ico-heart" aria-hidden="true"></span></button>
-            @endif
-            <button type="button" class="sqp-round mo-press" data-sq-share data-share-title="{{ $page->name }}" data-share-url="{{ $page->url }}" data-share-done="{{ __st('souqify_pages.product.link_copied') }}" aria-label="{{ __st('souqify_pages.product.share') }}"><span class="sqp-ico sqp-ico-share" aria-hidden="true"></span></button>
+                <button type="button" class="sqp-round mo-press" data-sq-share data-share-title="{{ $page->name }}" data-share-url="{{ $page->url }}" data-share-done="{{ __st('souqify_pages.product.link_copied') }}" aria-label="{{ __st('souqify_pages.product.share') }}"><span class="sqp-ico sqp-ico-share" aria-hidden="true"></span></button>
+            </div>
         </div>
 
         <div class="sqd-wrap">

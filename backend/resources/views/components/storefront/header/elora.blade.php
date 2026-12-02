@@ -14,6 +14,8 @@
     $customer = auth('customer')->user();
     $context = app(\App\Modules\Storefront\Services\StorefrontContext::class);
     $home = request()->routeIs('storefront.home');
+    /* The phone theme bar of the variant (with its search) also heads the product page (shell spec, section 3). */
+    $themeBar = $home || request()->routeIs('storefront.product');
     /* Every variant draws the Essence navbar 1:20866 and category menu 1:20989 (palette from the
        variant tokens); only the phone home header differs (v1 m 1:21411, Bloom m 1:24149). */
     $v1 = $context->theme()->variant === 1;
@@ -67,7 +69,7 @@
     <div class="lg:hidden">
         @if ($mobileTitle)
             <x-sf::mobile-bar :title="$mobileTitle" :back="$back" />
-        @elseif ($home && $v1)
+        @elseif ($themeBar && $v1)
             {{-- v1 phone (m 1:21411): greeting + delivery place, order updates, search pill. --}}
             @php($updates = Route::has($customer ? 'storefront.orders.index' : 'storefront.account.login') ? route($customer ? 'storefront.orders.index' : 'storefront.account.login') : null)
             <div class="v1-mhead">
@@ -85,7 +87,7 @@
                 </div>
                 <x-sf::header.search variant="elora-mobile" />
             </div>
-        @elseif ($home && $context->theme()->variant === 2)
+        @elseif ($themeBar && $context->theme()->variant === 2)
             {{-- Bloom phone (m 1:24149): #121212 bar — menu (categories), store logo, order-updates bell in a white disc; the search pill straddles the hero. --}}
             @php($updates = Route::has($customer ? 'storefront.orders.index' : 'storefront.account.login') ? route($customer ? 'storefront.orders.index' : 'storefront.account.login') : null)
             <div class="bloom-mhead">
@@ -102,7 +104,7 @@
                 </div>
                 <x-sf::header.search variant="elora-mobile" class="bloom-mhead-search" />
             </div>
-        @elseif ($home && $context->theme()->variant === 3)
+        @elseif ($themeBar && $context->theme()->variant === 3)
             {{-- Noir phone (m 1:24489): white bar — menu (categories) + logo at the start, cart with the navy count badge at the end; the search pill (m 1:24528) straddles the hero. --}}
             <div class="noir-mhead">
                 <div class="noir-mhead-row">
@@ -116,7 +118,7 @@
                 </div>
                 <x-sf::header.search variant="elora-mobile" class="noir-mhead-search" />
             </div>
-        @elseif ($home && $context->theme()->variant === 4)
+        @elseif ($themeBar && $context->theme()->variant === 4)
             {{-- Coral phone (m 1:24870): avatar, greeting + delivery place and the menu (categories) at the end; the search pill (m 1:24916) straddles the hero. --}}
             <div class="coral-mhead">
                 <div class="coral-mhead-row">
@@ -133,7 +135,7 @@
                 </div>
                 <x-sf::header.search variant="elora-mobile" class="coral-mhead-search" />
             </div>
-        @elseif ($home && $context->theme()->variant === 5)
+        @elseif ($themeBar && $context->theme()->variant === 5)
             {{-- Breeze phone (m 1:25484 / 1:25518): store logo + menu (categories) on the grey page, then the search pill and a round camera button. --}}
             <div class="brz-mhead">
                 <div class="brz-mhead-row">
@@ -149,7 +151,7 @@
                     @endif
                 </div>
             </div>
-        @elseif ($home && $context->theme()->variant === 6)
+        @elseif ($themeBar && $context->theme()->variant === 6)
             {{-- Velvet phone (m 1:26029 / 1:26042 / 1:26433): greeting + delivery place + order-updates bell, the search pill with the round camera button, then the swipeable category tabs ("All" active, orange underline). --}}
             @php($updates = Route::has($customer ? 'storefront.orders.index' : 'storefront.account.login') ? route($customer ? 'storefront.orders.index' : 'storefront.account.login') : null)
             <div class="vlv-mhead">
@@ -171,7 +173,7 @@
                         <button type="button" class="brz-mhead-cam mo-press" data-image-search-open aria-label="{{ __st('search.image.open') }}" title="{{ __st('search.image.open') }}"><span class="vlv-ico vlv-ico-camera" aria-hidden="true"></span></button>
                     @endif
                 </div>
-                @if ($menu !== [])
+                @if ($home && $menu !== [])
                     <nav class="swiper vlv-tabs" data-rail='{"spaceBetween":0}' aria-label="{{ __st('shell.nav.categories') }}">
                         <div class="swiper-wrapper">
                             <a href="{{ route('storefront.home') }}" class="swiper-slide vlv-tab is-active" aria-current="page">{{ __st('elora.home.all') }}</a>
@@ -182,7 +184,7 @@
                     </nav>
                 @endif
             </div>
-        @elseif ($home && $context->theme()->variant > 1)
+        @elseif ($themeBar && $context->theme()->variant > 1)
             {{-- v2–v6 phone (m 1:24137 …): dark bar — menu (categories), store logo, white search pill. --}}
             <div class="bg-[#121212] px-4 pb-4 pt-4">
                 <div class="mb-4 flex items-center gap-3">
@@ -194,7 +196,7 @@
                 </div>
                 <x-sf::header.search variant="elora-mobile" />
             </div>
-        @elseif ($home)
+        @elseif ($themeBar)
             <div class="elo-mobile-hero px-4 pb-4 pt-5">
                 <div class="mb-4 flex items-center gap-3 text-white">
                     <span class="grid size-11 shrink-0 place-items-center rounded-full bg-white/20" aria-hidden="true"><x-ui::icon name="user" :size="22" /></span>
@@ -218,6 +220,6 @@
     </div>
 </header>
 <x-sf::preferences />
-@if (request()->routeIs('storefront.home') && $context->theme()->variant > 1 && ! $mobileTitle)
+@if ($themeBar && $context->theme()->variant > 1 && ! $mobileTitle)
     <x-sf::elora.menu-drawer />
 @endif

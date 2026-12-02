@@ -48,6 +48,7 @@
                     <p class="eac-mhead-sub">{{ $meta }}</p>
                 </div>
                 <a href="{{ $invoice }}" target="_blank" rel="noopener" class="eac-round mo-press" aria-label="{{ __st('orders.download_invoice') }}"><x-ui::icon name="elo-download" :size="20" /></a>
+                <x-sf::search-button />
             </div>
         </x-slot:mobileHead>
 
@@ -252,6 +253,7 @@
                         <p class="eac-mhead-sub" dir="ltr">{{ $d['carrier']['tracking'] ?: $d['number'] }}</p>
                     </div>
                     <span class="eac-transit"><x-ui::icon name="box" :size="18" />{{ $d['status_label'] }}</span>
+                    <x-sf::search-button />
                 </div>
             </div>
 

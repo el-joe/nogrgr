@@ -70,7 +70,7 @@
         @endif
         <x-sf::footer :family="$family" />
         <x-sf::mobile-nav :family="$family" :active="$nav" />
-        @if ($family === 'ecommet' && ! $mobileTitle)
+        @if ($family === 'ecommet')
             <x-sf::mobile-nav.categories-drawer />
         @endif
     </div>

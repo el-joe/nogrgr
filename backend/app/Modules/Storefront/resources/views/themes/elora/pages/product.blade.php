@@ -50,18 +50,15 @@
 
     <div class="epd" data-product-page data-product="{{ $page->view->id() }}">
         <div class="epd-wrap">
-            {{-- Phone bar: back, search, favourite, share (m 1:22005) --}}
+            {{-- Phone action row under the theme top bar (315:24172): back · favourite + share. The search lives in the top bar. --}}
             <div class="epd-mbar lg:hidden">
-                <a href="{{ url()->previous() !== url()->current() ? url()->previous() : route('storefront.home') }}" class="epd-circle" aria-label="{{ __st('shell.back') }}"><x-ui::icon name="chevron-left" :size="24" class="rtl:-scale-x-100" /></a>
-                <form method="GET" action="{{ route('storefront.search') }}" role="search" class="epd-msearch">
-                    <x-ui::icon name="search" :size="20" />
-                    <label for="epd-search" class="sr-only">{{ __st('shell.search_submit') }}</label>
-                    <input id="epd-search" type="search" name="q" placeholder="{{ __st('shell.search') }}" enterkeyhint="search">
-                </form>
-                @if ($favoriteUrl)
-                    <button type="button" class="epd-circle" data-favorite data-favorite-url="{{ $favoriteUrl }}" data-product-id="{{ $page->view->id() }}" aria-pressed="{{ $page->favorited ? 'true' : 'false' }}" aria-label="{{ __st('product.favorite') }}"><x-ui::icon name="elo-heart" :size="20" /></button>
-                @endif
-                <button type="button" class="epd-circle" data-elo-share data-share-title="{{ $page->name }}" data-share-url="{{ $page->url }}" data-share-done="{{ __st('elora_pages.product.link_copied') }}" aria-label="{{ __st('elora_pages.product.share') }}"><x-ui::icon name="elo-share" :size="24" /></button>
+                <a href="{{ url()->previous() !== url()->current() ? url()->previous() : route('storefront.home') }}" class="epd-circle mo-press" aria-label="{{ __st('shell.back') }}"><x-ui::icon name="chevron-left" :size="24" class="rtl:-scale-x-100" /></a>
+                <div class="epd-mbar-actions">
+                    @if ($favoriteUrl)
+                        <button type="button" class="epd-circle" data-favorite data-favorite-url="{{ $favoriteUrl }}" data-product-id="{{ $page->view->id() }}" aria-pressed="{{ $page->favorited ? 'true' : 'false' }}" aria-label="{{ __st('product.favorite') }}"><x-ui::icon name="elo-heart" :size="20" /></button>
+                    @endif
+                    <button type="button" class="epd-circle" data-elo-share data-share-title="{{ $page->name }}" data-share-url="{{ $page->url }}" data-share-done="{{ __st('elora_pages.product.link_copied') }}" aria-label="{{ __st('elora_pages.product.share') }}"><x-ui::icon name="elo-share" :size="24" /></button>
+                </div>
             </div>
 
             @if ($weight)

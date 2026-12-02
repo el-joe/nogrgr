@@ -1184,7 +1184,7 @@
             --sf-nav-rest: 68px;
             --sf-bar-h: 40px;
             --sf-bar-inset: 16px;
-            --sf-bar-max: 361px;
+            --sf-bar-max: none;
             --sf-bar-pad: 0px;
             --sf-bar-radius: 0px;
             --sf-bar-shadow: none;
@@ -1286,6 +1286,23 @@
         .sf-nav-spacer {
             display: none;
         }
+    }
+
+    /* Round action of a phone title bar (search; language and notifications join it): 40, Souqify 38. */
+    .sf-topbtn {
+        display: grid;
+        flex-shrink: 0;
+        width: var(--sf-topbtn-size, 40px);
+        height: var(--sf-topbtn-size, 40px);
+        place-items: center;
+        border: 1px solid var(--sf-border);
+        border-radius: 999px;
+        background: var(--sf-surface, #fff);
+        color: var(--sf-ink);
+    }
+
+    body[data-theme-family='souqify'] {
+        --sf-topbtn-size: 38px;
     }
 
     @keyframes sf-bar-rise {

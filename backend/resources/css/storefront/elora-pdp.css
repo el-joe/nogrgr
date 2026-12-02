@@ -43,11 +43,23 @@
 }
 
 /* ---------- Phone bar ---------- */
+/* Phone action row under the theme top bar: back at the start, favourite + share at the end. */
 .epd-mbar {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 12px;
     padding-block: 12px;
+}
+
+.epd-mbar-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.epd-mbar .epd-circle {
+    border-color: #d9d9d9;
+    background: #fff;
 }
 
 .epd-circle {
@@ -73,29 +85,6 @@
 
 .epd-circle[aria-pressed='true'] svg {
     fill: currentColor;
-}
-
-.epd-msearch {
-    display: flex;
-    flex: 1;
-    min-width: 0;
-    height: 48px;
-    align-items: center;
-    gap: 8px;
-    padding-inline: 12px;
-    border: 1px solid #d9d9d9;
-    border-radius: 999px;
-    background: #f5f5f5;
-    color: var(--epd-gray);
-}
-
-.epd-msearch input {
-    flex: 1;
-    min-width: 0;
-    height: 100%;
-    background: transparent;
-    font-size: 14px;
-    outline: none;
 }
 
 /* ---------- Free-shipping bar / breadcrumb (desktop) ---------- */
@@ -1084,11 +1073,12 @@
     }
 }
 
-/* Phones: the bottom menu stays; the shell spacer keeps room for the bar and the menu. */
+/* Phones: the theme top bar and the bottom menu stay; the shell spacer keeps room for the bar and the menu. */
 @media (max-width: 1023px) {
-    [data-sf-page='product'][data-theme-variant] .elo-header {
-        display: none;
-    }
+    /* The search pill of these theme bars hangs below the bar (it straddles the hero on the home page). */
+    [data-theme-variant='2'] .epd-mbar { margin-top: 32px; }
+    [data-theme-variant='3'] .epd-mbar { margin-top: 38px; }
+    [data-theme-variant='4'] .epd-mbar { margin-top: 22px; }
 
     .epd-grid .epd-main,
     .epd-grid .epd-buy {

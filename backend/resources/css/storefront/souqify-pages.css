@@ -1545,10 +1545,8 @@
     .sqd-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
     .sqd-info { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 16px; min-width: 0; }
 
-    /* Phones: the page has its own top bar; the tab bar stays under the add-to-cart bar. */
-    @media (max-width: 1023px) {
-        [data-sf-page='product'] .sq-header { display: none; }
-    }
+    /* Phones: action row under the theme top bar - back at the start, favourite + share at the end. */
+    .sqd-mactions { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px 0; }
 
     /* Gallery */
     .sqd-gallery { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; min-width: 0; }

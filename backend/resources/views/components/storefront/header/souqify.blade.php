@@ -18,6 +18,8 @@
     $context = app(\App\Modules\Storefront\Services\StorefrontContext::class);
     $customer = auth('customer')->user();
     $home = request()->routeIs('storefront.home');
+    /* The phone theme bar of the variant (with its search) also heads the product page (shell spec, section 3). */
+    $themeBar = $home || request()->routeIs('storefront.product');
     $account = $customer ? (Route::has('storefront.account.profile') ? route('storefront.account.profile') : null) : (Route::has('storefront.account.login') ? route('storefront.account.login') : null);
     $country = $context->country();
     $fresh = $context->theme()->variant === 2;
@@ -100,7 +102,7 @@
     <div class="lg:hidden">
         @if ($mobileTitle)
             <x-sf::mobile-bar :title="$mobileTitle" :back="$back" />
-        @elseif ($home && ($greet || $kids))
+        @elseif ($themeBar && ($greet || $kids))
             <div @class(['sq-mobile-head px-4', 'sq-mobile-head-home pb-3 pt-4' => $greet, 'sq-mobile-head-kids pb-1 pt-3' => $kids])>
                 <div @class(['flex items-center gap-[7px]', 'mb-3' => $greet])>
                     @if ($account)
@@ -129,7 +131,7 @@
                     <x-sf::header.search variant="souqify-mobile" />
                 @endunless
             </div>
-            @if ($kids && $menu !== [] && Route::has('storefront.categories.index'))
+            @if ($home && $kids && $menu !== [] && Route::has('storefront.categories.index'))
                 {{-- Category tabs under the head (m 1:79300): "All" + the top categories, a swipeable rail. --}}
                 <nav class="sq-mtabs" aria-label="{{ __st('shell.nav.categories') }}">
                     <div class="swiper" data-rail='{"spaceBetween":0}'>
@@ -142,7 +144,7 @@
                     </div>
                 </nav>
             @endif
-        @elseif ($home)
+        @elseif ($themeBar)
             <div @class(['sq-mobile-head px-4 pb-5 pt-4', 'sq-mobile-head-fresh' => $fresh, 'sq-mobile-head-tech' => $tech, 'sq-mobile-head-style' => $style])>
                 <div class="mb-4 flex items-center gap-3 text-white">
                     @if ($fresh)
@@ -163,7 +165,7 @@
                 </div>
                 <x-sf::header.search variant="souqify-mobile" />
             </div>
-            @if ($tech && $menu !== [] && Route::has('storefront.categories.index'))
+            @if ($home && $tech && $menu !== [] && Route::has('storefront.categories.index'))
                 {{-- Category tabs under the search pill (m 1:78634): "All" + the top categories, a swipeable rail. --}}
                 <nav class="sq-mtabs" aria-label="{{ __st('shell.nav.categories') }}">
                     <div class="swiper" data-rail='{"spaceBetween":0}'>
@@ -185,7 +187,7 @@
         @endif
     </div>
 </header>
-@if ($home && ! $mobileTitle)
+@if ($themeBar && ! $mobileTitle)
     <x-sf::souqify.menu-drawer />
 @endif
 <x-sf::preferences />

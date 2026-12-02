@@ -1,4 +1,7 @@
-{{-- Mobile app bar of the account / auth frames: back · title · cart (when the cart exists). --}}
+{{--
+    Mobile app bar of the account / auth frames (Elora, Souqify): back · title · language · cart ·
+    search. The end group is the action area: page actions first, search always last (shell spec, section 3).
+--}}
 @props(['title', 'back' => null])
 <div class="flex h-14 items-center gap-3 border-b border-sf-border bg-white px-4">
     @if ($back)
@@ -7,4 +10,5 @@
     <p class="min-w-0 flex-1 truncate text-lg font-semibold text-sf-ink">{{ $title }}</p>
     <x-sf::lang-switch compact />
     <x-sf::header.cart compact />
+    <x-sf::search-button />
 </div>

@@ -3,7 +3,7 @@
     (logo, Best-Selling / 5-Star Rated / New In / Categories mega-dropdown, search with
     autocomplete, locale → preferences panel, account, cart with count). Desktop keeps the
     red nav sticky; phones get the white bar (logo, search pill, locale, menu) that hides on
-    scroll down. Account-style pages pass $mobileTitle for the "‹ Title 🛒" bar instead.
+    scroll down. Account-style pages pass $mobileTitle: same bar, then "‹ Title" as the first content line.
 --}}
 @props(['mobileTitle' => null, 'back' => null])
 @php
@@ -93,19 +93,27 @@
     </div>
 
     {{-- Phones / tablets --}}
+    {{-- The same bar on every page (search always in it); title pages put "‹ Title" as the first line under it (316:24936). --}}
     <div class="lg:hidden">
-        @if ($mobileTitle)
-            <x-sf::mobile-bar :title="$mobileTitle" :back="$back" />
-        @else
-            <div class="flex h-[60px] items-center gap-3 bg-white px-4 shadow-[0_2px_6px_rgba(0,0,0,0.06)]">
-                <x-sf::logo size="sm" />
-                <x-sf::header.search variant="ecommet-mobile" class="min-w-0 flex-1" />
+        <div class="flex h-[60px] items-center gap-3 bg-white px-4 shadow-[0_2px_6px_rgba(0,0,0,0.06)]">
+            <x-sf::logo size="sm" />
+            <x-sf::header.search variant="ecommet-mobile" class="min-w-0 flex-1" />
+            <div class="flex shrink-0 items-center gap-3" data-sf-top-actions>
                 <x-sf::locale-button tone="dark" compact />
                 <a href="{{ route('storefront.categories.index') }}" class="grid size-8 shrink-0 place-items-center text-eco-black" aria-label="{{ __st('shell.nav.categories') }}" data-sheet-open="sf-cat-drawer" aria-haspopup="dialog" aria-controls="sf-cat-drawer" aria-expanded="false"><x-ui::icon name="menu" :size="24" /></a>
             </div>
-        @endif
+        </div>
     </div>
 </header>
+@if ($mobileTitle)
+    {{-- Title pages (cart, checkout, account, auth, CMS): the title is the first line of the content, 20 Medium. --}}
+    <div class="flex items-center gap-1 px-4 pt-3 lg:hidden">
+        @if ($back)
+            <a href="{{ $back }}" class="-ms-2 grid size-8 shrink-0 place-items-center text-eco-black" aria-label="{{ __st('shell.back') }}"><x-ui::icon name="chevron-left" :size="22" class="rtl:-scale-x-100" /></a>
+        @endif
+        <p class="min-w-0 flex-1 truncate text-xl font-medium text-eco-black">{{ $mobileTitle }}</p>
+    </div>
+@endif
 <x-sf::preferences />
 @if ($freeShipping)
     <x-sf::modal id="sf-free-shipping" :title="__st('shell.free_shipping.title')" size="md">
