@@ -81,6 +81,7 @@ Route::middleware('auth:vendor')->group(function (): void {
             Route::get('create', 'create')->name('create');
             Route::post('/', 'store')->name('store');
             Route::get('products/search', 'products')->name('products.search');
+            Route::post('share-check', 'shareCheck')->name('share-check');
             Route::get('for-product/{product}', 'availableForProduct')->whereNumber('product')->name('available-for-product');
             Route::post('for-product/{product}', 'attachProduct')->whereNumber('product')->name('attach-product');
             Route::get('{flashSale}/edit', 'edit')->whereNumber('flashSale')->name('edit');

@@ -26,5 +26,19 @@
         </x-ui::empty-state>
     @else
         <x-ui::radio-group name="flash_sale_id" :label="__('commerce::vendor_promotions.flash_sales.attach.sale')" :options="$options" :value="$current ?? array_key_first($options)" required />
+        @if (($shareWarnings ?? []) !== [])
+            {{-- Advice only: these sales discount more than the store earns on the product. --}}
+            <div class="grid gap-1.5 rounded-control bg-warning-bg px-3 py-2.5 text-[13px] text-warning" role="note" data-share-warning>
+                <p class="flex items-start gap-2 font-medium">
+                    <x-ui::icon name="alert-triangle" :size="16" class="mt-0.5 shrink-0" />
+                    <span>{{ __('commerce::vendor_promotions.flash_sales.share_warning.attach') }}</span>
+                </p>
+                <ul class="grid gap-1 ps-6">
+                    @foreach ($shareWarnings as $saleId => $warning)
+                        <li>{{ __('commerce::vendor_promotions.flash_sales.share_warning.attach_line', ['sale' => $sales->firstWhere('id', $saleId)?->title, 'percent' => rtrim(rtrim(number_format((float) $sales->firstWhere('id', $saleId)?->discount_percentage, 2, '.', ''), '0'), '.'), 'country' => $warning->country, 'share' => $warning->share->format()]) }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
     @endif
 </form>

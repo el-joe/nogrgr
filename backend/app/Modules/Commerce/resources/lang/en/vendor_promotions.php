@@ -44,6 +44,14 @@ return [
         'central_note' => 'Nogrgr flash sales (:names) apply to your store automatically; you cannot edit them.',
         'central_note_empty' => 'Nogrgr flash sales apply to your store automatically; you cannot edit them.',
         'products_count' => '{0} No products|{1} 1 product|[2,*] :count products',
+        'share_warning' => [
+            'title_one' => 'This discount is higher than your profit on 1 product. You would pay the difference on every sale.',
+            'title_many' => 'This discount is higher than your profit on :count products. You would pay the difference on every sale.',
+            'line' => ':product — :country: your profit :profit, discount :discount, your share :share per unit',
+            'hint' => 'A flash sale is deducted from your share, and the percent applies to the whole price (cost and fixed shipping included). You can still save; lower the percent or raise your markup to avoid a loss.',
+            'attach' => 'On this product the discount is higher than your profit in:',
+            'attach_line' => ':sale (:percent%) — :country: your share :share per unit',
+        ],
         'attach' => [
             'title' => 'Add to flash sale',
             'sale' => 'Flash sale',

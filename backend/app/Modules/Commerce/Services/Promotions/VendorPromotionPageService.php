@@ -326,6 +326,17 @@ class VendorPromotionPageService
     }
 
     /**
+     * The store's products behind the given refs (refs the store no longer sells are absent).
+     *
+     * @param  list<ProductRef>  $refs
+     * @return array<string, StoreProduct> keyed by ProductRef::key()
+     */
+    public function productsFor(array $refs): array
+    {
+        return $this->findProducts($refs);
+    }
+
+    /**
      * @param  list<ProductRef>  $refs
      * @return array<string, StoreProduct> keyed by ProductRef::key()
      */

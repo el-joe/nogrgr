@@ -33,6 +33,66 @@ const debounce = (callback, wait = 300) => {
     };
 };
 
+/*
+ * Store flash sale form (VEN-041a): asks the server which picked products the typed
+ * percent would sell at a loss for the store and lists them in [data-share-warning].
+ * Advice only — it never blocks saving; the maths stays in Commerce\Pricing.
+ */
+const shareCheckTimers = new WeakMap();
+const shareCheckRuns = new WeakMap();
+
+async function checkFlashSaleShare(form) {
+    const box = form.querySelector('[data-share-warning]');
+
+    if (!box) {
+        return;
+    }
+
+    const run = (shareCheckRuns.get(form) ?? 0) + 1;
+    shareCheckRuns.set(form, run);
+
+    const body = new FormData();
+    body.append('discount_percentage', form.elements.discount_percentage?.value ?? '');
+    form.querySelectorAll('select[name="products[]"] option:checked').forEach((option) => body.append('products[]', option.value));
+    form.querySelectorAll('select[name="country_ids[]"] option:checked').forEach((option) => body.append('country_ids[]', option.value));
+
+    let warnings = [];
+
+    try {
+        warnings = (await http.post(form.dataset.shareCheckUrl, body, { silent: true, toast: false }))?.data?.warnings ?? [];
+    } catch {
+        // A half-typed percent is not an error for the vendor: keep the last advice.
+        return;
+    }
+
+    if (shareCheckRuns.get(form) !== run) {
+        return;
+    }
+
+    const title = box.querySelector('[data-share-warning-title]');
+    const list = box.querySelector('[data-share-warning-list]');
+
+    title.textContent = warnings.length === 1 ? title.dataset.one : title.dataset.many.replace(':count', String(warnings.length));
+    list.replaceChildren(...warnings.map((warning) => {
+        const item = document.createElement('li');
+        item.textContent = warning.text;
+
+        return item;
+    }));
+    box.hidden = warnings.length === 0;
+}
+
+function scheduleFlashSaleShareCheck(target) {
+    const form = target.closest?.('form[data-share-check-url]');
+
+    if (!form || !target.matches('[name="discount_percentage"], [name="products[]"], [name="country_ids[]"]')) {
+        return;
+    }
+
+    clearTimeout(shareCheckTimers.get(form));
+    shareCheckTimers.set(form, setTimeout(() => checkFlashSaleShare(form), 350));
+}
+
 function reloadTables(root = document) {
     root.querySelectorAll('[data-datatable-card]').forEach((card) => card.dispatchEvent(new CustomEvent('datatable:reload', { detail: { keepPage: true } })));
 }
@@ -402,6 +462,8 @@ export default function initCatalog(page) {
     document.addEventListener('input', (event) => {
         const target = event.target;
 
+        scheduleFlashSaleShareCheck(target);
+
         if (target.closest('[data-price-list-form]') && target.matches('[data-preview-field]')) {
             previewPriceList(target.closest('[data-price-list-form]'));
         }
@@ -421,6 +483,8 @@ export default function initCatalog(page) {
 
     document.addEventListener('change', (event) => {
         const target = event.target;
+
+        scheduleFlashSaleShareCheck(target);
 
         if (target.closest('[data-price-list-form]') && target.matches('[data-preview-field]')) {
             previewPriceList(target.closest('[data-price-list-form]'));

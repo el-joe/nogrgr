@@ -318,3 +318,42 @@ it('searches the flash-sale product picker case-insensitively over imported and 
         ->and($ids('سماعات'))->toBe(['central:'.$this->central->id])
         ->and($ids('en'))->not->toContain('own:'.$this->own->id);
 });
+
+it('warns, without blocking, when a flash sale percent is above the store profit on a product', function (): void {
+    $this->central->forceFill(['base_price' => 10000])->save();
+    $this->tenant->run(fn () => $this->catalog->forceFill(['markup' => ['default' => ['profit_type' => 'percentage', 'profit_value' => 25]]])->save());
+    ($this->as)();
+    $keys = ['central:'.$this->central->id, 'own:'.$this->own->id];
+
+    // cost 100.00 + 25 % = 125.00: 30 % off is 37.50 against a 25.00 profit → share −12.50.
+    $warnings = $this->postJson(($this->url)('/flash-sales/share-check'), ['discount_percentage' => '30%', 'products' => $keys])
+        ->assertOk()->json('data.warnings');
+
+    expect($warnings)->toHaveCount(1)
+        ->and($warnings[0]['key'])->toBe('central:'.$this->central->id)
+        ->and($warnings[0]['profit'])->toBe('$25.00')
+        ->and($warnings[0]['share'])->toContain('12.50')
+        ->and($warnings[0]['text'])->toContain('Wireless Earbuds Pro');
+
+    // 20 % off is exactly the profit (25.00): the share is 0, not negative; own products never lose.
+    $this->postJson(($this->url)('/flash-sales/share-check'), ['discount_percentage' => '20', 'products' => $keys])->assertOk()->assertJsonPath('data.warnings', []);
+    $this->postJson(($this->url)('/flash-sales/share-check'), ['discount_percentage' => '', 'products' => []])->assertOk()->assertJsonPath('data.warnings', []);
+
+    // Advice only: the losing sale still saves, and its edit form opens with the warning.
+    $this->post(($this->url)('/flash-sales'), vendorSalePayload([$keys[0]], ['discount_percentage' => '30']), $this->ajax)->assertCreated();
+    $sale = $this->tenant->run(fn () => StoreFlashSale::query()->latest('id')->firstOrFail());
+    $this->get(($this->url)("/flash-sales/{$sale->id}/edit"), $this->ajax)->assertOk()->assertSee(__('commerce::vendor_promotions.flash_sales.share_warning.title_one'));
+    $this->get(($this->url)("/flash-sales/for-product/{$this->catalog->id}"), $this->ajax)->assertOk()->assertSee(__('commerce::vendor_promotions.flash_sales.share_warning.attach'));
+});
+
+it('forbids the flash sale share check without the manage permission', function (): void {
+    $viewer = $this->tenant->run(function (): VendorStaff {
+        $staff = VendorStaff::factory()->create();
+        $staff->givePermissionTo('flash-sales.view');
+
+        return $staff;
+    });
+    $this->actingAsVendor($viewer, $this->tenant);
+
+    $this->postJson(($this->url)('/flash-sales/share-check'), ['discount_percentage' => '30', 'products' => []])->assertForbidden();
+});
