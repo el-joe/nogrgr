@@ -2,6 +2,7 @@
 
 namespace App\Modules\Integrations\Enums;
 
+use App\Modules\Affiliates\Enums\RateType;
 use App\Modules\Ai\Enums\TranslationProvider;
 use App\Modules\Integrations\DTOs\SettingField;
 use App\Modules\Localization\Enums\GeocodingProvider;
@@ -212,7 +213,9 @@ enum IntegrationSection: string
             ],
             self::Affiliates => [
                 new SettingField('cookie_days', SettingFieldType::Number, true, default: 30, min: 1, max: 365),
+                new SettingField('default_commission_type', SettingFieldType::Select, true, RateType::options(), RateType::Percentage->value),
                 new SettingField('default_commission_bps', SettingFieldType::Number, true, default: 3000, min: 0, max: 10000),
+                new SettingField('default_commission_fixed_cents', SettingFieldType::Number, true, default: 0, min: 0, max: 100000000),
                 new SettingField('min_payout_cents', SettingFieldType::Number, true, default: 5000, min: 0, max: 100000000),
             ],
         };

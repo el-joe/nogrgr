@@ -6,6 +6,7 @@ use App\Modules\Affiliates\DTOs\PromoCodeData;
 use App\Modules\Affiliates\Exceptions\AffiliateRuleException;
 use App\Modules\Affiliates\Models\AffiliatePromoCode;
 use App\Modules\Affiliates\Repositories\Contracts\PromoCodeRepositoryContract;
+use App\Modules\Platform\Models\Tenant;
 use App\Shared\Money\Money;
 use App\Shared\Services\BaseService;
 use Illuminate\Support\Str;
@@ -37,7 +38,8 @@ class PromoCodeService extends BaseService
     /**
      * Paid central sign-up (old AffiliateService::validateCoupon): the code exists and is
      * usable (active, in its dates, uses left), its affiliate is active, the plan price
-     * (USD minor units) reaches min_spend, and it is not the affiliate's own e-mail.
+     * (USD minor units) reaches min_spend, and it is not the affiliate's own e-mail nor
+     * the owner e-mail of the store a vendor affiliate belongs to.
      *
      * @throws AffiliateRuleException
      */
@@ -53,7 +55,12 @@ class PromoCodeService extends BaseService
             throw AffiliateRuleException::promoCodeMinSpend(Money::ofMinor($promo->min_spend));
         }
 
-        if ($promo->affiliate->email !== null && Str::lower($promo->affiliate->email) === Str::lower(trim($email))) {
+        $ownEmails = array_filter([
+            Str::lower((string) $promo->affiliate->email),
+            $promo->affiliate->tenant_id !== null ? Str::lower((string) Tenant::query()->whereKey($promo->affiliate->tenant_id)->value('owner_email')) : null,
+        ]);
+
+        if (in_array(Str::lower(trim($email)), $ownEmails, true)) {
             throw AffiliateRuleException::promoCodeOwn();
         }
 

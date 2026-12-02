@@ -16,7 +16,10 @@ use Stancl\Tenancy\Database\Concerns\CentralConnection;
 
 /**
  * A referred store: pending at sign-up, approved on its first paid subscription
- * payment (commission on that payment, rate snapshotted at sign-up).
+ * payment (commission on that payment, rate snapshotted at sign-up). `alt_commission_*`
+ * is the second snapshotted rate when a promo code and the same affiliate's link both
+ * apply (the higher commission is paid); `store_override` = the store's own rate
+ * (tenants.affiliate_commission_bps) replaced the snapshot.
  *
  * @property int $id
  * @property int $affiliate_id
@@ -30,6 +33,9 @@ use Stancl\Tenancy\Database\Concerns\CentralConnection;
  * @property int $paid_amount
  * @property RateType $commission_type
  * @property int $commission_value
+ * @property RateType|null $alt_commission_type
+ * @property int|null $alt_commission_value
+ * @property bool $store_override
  * @property ConversionStatus $status
  * @property string|null $note
  * @property Carbon|null $approved_at
@@ -52,7 +58,8 @@ class AffiliateConversion extends Model
      */
     protected $fillable = [
         'affiliate_id', 'click_id', 'promo_code_id', 'source', 'tenant_id', 'payment_log_id', 'sale_amount',
-        'commission_amount', 'paid_amount', 'commission_type', 'commission_value', 'status', 'note',
+        'commission_amount', 'paid_amount', 'commission_type', 'commission_value', 'alt_commission_type',
+        'alt_commission_value', 'store_override', 'status', 'note',
         'approved_at', 'paid_at', 'reversed_at',
     ];
 
@@ -66,6 +73,9 @@ class AffiliateConversion extends Model
             'status' => ConversionStatus::class,
             'commission_type' => RateType::class,
             'commission_value' => 'integer',
+            'alt_commission_type' => RateType::class,
+            'alt_commission_value' => 'integer',
+            'store_override' => 'boolean',
             'sale_amount' => 'integer',
             'commission_amount' => 'integer',
             'paid_amount' => 'integer',
@@ -88,6 +98,16 @@ class AffiliateConversion extends Model
     public function rateLabel(): string
     {
         return CommissionCalculator::label($this->commission_type, $this->commission_value);
+    }
+
+    /**
+     * The rate that also applied (promo code vs referral link) but paid less, if any.
+     */
+    public function altRateLabel(): ?string
+    {
+        return $this->alt_commission_type !== null && $this->alt_commission_value !== null
+            ? CommissionCalculator::label($this->alt_commission_type, $this->alt_commission_value)
+            : null;
     }
 
     /**

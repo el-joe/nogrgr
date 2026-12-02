@@ -217,7 +217,7 @@ return [
     'commission' => [
         'title' => 'Markup & affiliate commission',
         'hint' => 'The vendor\'s default markup on the product price (0–1000 %). It is added on top of the price, not split with the platform.',
-        'affiliate_hint' => 'Paid to the referring affiliate on the store\'s first subscription payment.',
+        'affiliate_hint' => 'Paid to the referring affiliate on the store\'s first paid subscription payment, instead of the affiliate\'s or promo code\'s own rate. 0 = no store rate, the affiliate\'s rate applies. A commission that was already approved does not change.',
         'save' => 'Save',
         'updated' => 'Markup and commission saved.',
     ],

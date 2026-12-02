@@ -103,14 +103,26 @@ it('saves the program settings in the database', function (): void {
     $this->actingAs(affiliateAdmin(['affiliates.view', 'affiliates.settings.manage']), 'admin');
 
     $this->get(route('admin.affiliates.settings.edit'), ['X-Requested-With' => 'XMLHttpRequest'])->assertOk()->assertSee(__('affiliates::admin.settings.title'));
-    $this->putJson(route('admin.affiliates.settings.update'), ['cookie_days' => 0, 'default_commission' => 120, 'min_payout' => -1])
+    $this->putJson(route('admin.affiliates.settings.update'), ['cookie_days' => 0, 'default_commission_type' => 'percentage', 'default_commission' => 120, 'min_payout' => -1])
         ->assertUnprocessable()->assertJsonValidationErrors(['cookie_days', 'default_commission', 'min_payout']);
-    $this->putJson(route('admin.affiliates.settings.update'), ['cookie_days' => 45, 'default_commission' => '25.5', 'min_payout' => '75.00'])->assertOk();
+    $this->putJson(route('admin.affiliates.settings.update'), ['cookie_days' => 45, 'default_commission' => '25.5', 'min_payout' => '75.00'])
+        ->assertUnprocessable()->assertJsonValidationErrors(['default_commission_type']);
+    $this->putJson(route('admin.affiliates.settings.update'), ['cookie_days' => 45, 'default_commission_type' => 'percentage', 'default_commission' => '25.5', 'min_payout' => '75.00'])->assertOk();
 
     $settings = app(ProgramSettingsService::class);
     expect($settings->cookieDays())->toBe(45)
         ->and($settings->defaultCommissionBps())->toBe(2550)
         ->and($settings->minPayout()->minor)->toBe(7500);
+});
+
+it('saves a fixed program default commission next to the percentage one', function (): void {
+    $this->actingAs(affiliateAdmin(['affiliates.view', 'affiliates.settings.manage']), 'admin');
+
+    $this->putJson(route('admin.affiliates.settings.update'), ['cookie_days' => 30, 'default_commission_type' => 'fixed', 'default_commission' => '120', 'min_payout' => '50'])->assertOk();
+
+    $settings = app(ProgramSettingsService::class);
+    expect($settings->defaultCommission())->toBe([RateType::Fixed, 12000])
+        ->and($settings->defaultCommissionBps())->toBe(3000);
 });
 
 it('pays out an affiliate with a proof file (ADM-060b)', function (): void {

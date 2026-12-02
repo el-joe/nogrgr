@@ -2,6 +2,7 @@
 
 namespace App\Modules\Affiliates\Http\Controllers\Admin;
 
+use App\Modules\Affiliates\Enums\RateType;
 use App\Modules\Affiliates\Http\Requests\ProgramSettingsRequest;
 use App\Modules\Affiliates\Services\ProgramSettingsService;
 use App\Shared\Http\Concerns\RendersRemoteModals;
@@ -26,7 +27,9 @@ class ProgramSettingsController extends Controller
     {
         return $this->remoteModal($request, 'affiliates::admin.accounts._settings-form', [
             'cookieDays' => $this->settings->cookieDays(),
-            'defaultCommission' => $this->settings->defaultCommissionBps() / 100,
+            'types' => RateType::options(),
+            'defaultCommissionType' => $this->settings->defaultCommissionType(),
+            'defaultCommission' => $this->settings->defaultCommission()[1] / 100,
             'minPayout' => $this->settings->minPayout(),
         ], new RemoteModalPage('admin', (string) __('affiliates::admin.settings.title'), route('admin.affiliates.index'), 'admin-affiliates', null, null, [
             __('navigation.admin.affiliates') => null,

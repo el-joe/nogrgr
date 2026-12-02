@@ -93,9 +93,11 @@ class SettingsStep implements LegacyStepHandler
         if (($groups['affiliates']['default_commission_bps'] ?? null) !== null) {
             $type = $context->source->central()->table('app_settings')->where('key', 'affiliate_default_commission_type')->value('value');
 
+            // Old value is a percent or a USD amount; both become ×100 (basis points / cents).
             if ($type === 'fixed') {
+                $groups['affiliates']['default_commission_fixed_cents'] = $groups['affiliates']['default_commission_bps'];
+                $groups['affiliates']['default_commission_type'] = 'fixed';
                 unset($groups['affiliates']['default_commission_bps']);
-                $context->report->issue(LegacyIssueLevel::Warning, 'central', 'settings', 'affiliate_default_commission_type', 'Fixed default affiliate commission has no new equivalent (percentage only); program default kept');
             }
         }
 

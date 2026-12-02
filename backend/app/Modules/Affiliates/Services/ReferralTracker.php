@@ -11,9 +11,10 @@ use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Cookie;
 
 /**
- * `?ref=<affiliate code>` on the central website: records one click per visitor and
- * affiliate (a repeat visit inside the cookie window reuses the open click) and keeps
- * the click id in the `nogrgr_ref` cookie for ProgramSettingsService::cookieDays().
+ * `?ref=<affiliate code>` on the central website: records one click per visitor and keeps
+ * the click id in the `nogrgr_ref` cookie for ProgramSettingsService::cookieDays(). The
+ * first referrer wins (old rule): while the visitor still has an open click, a later
+ * `?ref` of any affiliate records nothing and the cookie keeps its original expiry.
  * Bots, prefetches and unknown / inactive codes are ignored.
  */
 class ReferralTracker extends BaseService
@@ -46,10 +47,8 @@ class ReferralTracker extends BaseService
             return null;
         }
 
-        $current = $this->currentClick($request);
-
-        if ($current !== null && $current->affiliate_id === $affiliate->id) {
-            return $current;
+        if ($this->currentClick($request) !== null) {
+            return null;
         }
 
         /** @var AffiliateClick $click */

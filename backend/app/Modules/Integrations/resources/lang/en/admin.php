@@ -259,12 +259,16 @@ return [
             'description' => 'Referral cookie lifetime, default commission and minimum payout of the affiliate program.',
             'fields' => [
                 'cookie_days' => 'Referral cookie (days)',
+                'default_commission_type' => 'Default commission type',
                 'default_commission_bps' => 'Default commission (basis points)',
+                'default_commission_fixed_cents' => 'Default fixed commission (US cents)',
                 'min_payout_cents' => 'Minimum payout (US cents)',
             ],
             'help' => [
                 'cookie_days' => 'A store that signs up within this many days of the affiliate link is credited to the affiliate.',
-                'default_commission_bps' => '100 = 1 %. 3000 = 30 % of the first paid subscription payment.',
+                'default_commission_type' => 'How a new conversion is paid when the affiliate has no rate of its own: a percentage of the first paid subscription payment, or a fixed amount.',
+                'default_commission_bps' => 'Used when the type is percentage. 100 = 1 %. 3000 = 30 % of the first paid subscription payment.',
+                'default_commission_fixed_cents' => 'Used when the type is fixed. 2500 = $25.00, never more than the payment itself.',
                 'min_payout_cents' => '5000 = $50.00. Payouts below this amount are refused unless they empty the balance.',
             ],
         ],

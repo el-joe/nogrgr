@@ -127,7 +127,75 @@ it('attributes a promo code before the click and counts its use', function (): v
     expect($conversion->affiliate_id)->toBe($other->id)
         ->and($conversion->source)->toBe(ConversionSource::PromoCode)
         ->and($conversion->commission_value)->toBe(2000)
+        ->and($conversion->click_id)->toBeNull()
+        ->and($conversion->alt_commission_value)->toBeNull()
+        ->and($click->refresh()->converted_at)->toBeNull()
         ->and($promo->refresh()->uses)->toBe(1);
+});
+
+it('keeps the first referrer while its click is open', function (): void {
+    Affiliate::factory()->create(['code' => 'SECOND22']);
+    $this->withHeader('User-Agent', 'Mozilla/5.0 Test')->get(route('central.home', ['ref' => 'AHMED10X']))->assertOk();
+    $clickId = AffiliateClick::query()->sole()->id;
+
+    $this->withCookie(ReferralTracker::COOKIE, (string) $clickId)->withHeader('User-Agent', 'Mozilla/5.0 Test')
+        ->get(route('central.home', ['ref' => 'SECOND22']))->assertOk()->assertCookieMissing(ReferralTracker::COOKIE);
+
+    expect(AffiliateClick::query()->sole()->affiliate_id)->toBe($this->affiliate->id);
+});
+
+it('pays the higher commission when a promo code and the link of the same affiliate apply', function (int $promoBps, int $expected, ConversionSource $source, int $rate, int $other): void {
+    AffiliatePromoCode::query()->create(['affiliate_id' => $this->affiliate->id, 'code' => 'AHMED20', 'discount_type' => RateType::Percentage, 'discount_value' => 2000, 'commission_type' => RateType::Percentage, 'commission_value' => $promoBps, 'ends_at' => now()->addMonth()]);
+    $click = AffiliateClick::query()->create(['affiliate_id' => $this->affiliate->id]);
+    $tenant = affiliateTenant();
+    $registration = VendorRegistration::factory()->create(['meta' => ['affiliate_click_id' => $click->id, 'affiliate_promo_code' => 'AHMED20']]);
+
+    app(RecordReferralOnRegistration::class)->handle(new RegistrationCompleted($registration, $tenant));
+    app(ApproveConversionOnPayment::class)->handle(new PaymentCaptured(capturedLog($tenant, 8000)));
+
+    $conversion = AffiliateConversion::query()->sole();
+    expect($conversion->status)->toBe(ConversionStatus::Approved)
+        ->and($conversion->commission_amount)->toBe($expected)
+        ->and($conversion->source)->toBe($source)
+        ->and($conversion->commission_value)->toBe($rate)
+        ->and($conversion->alt_commission_value)->toBe($other)
+        ->and($conversion->promo_code_id)->not->toBeNull()
+        ->and($click->refresh()->converted_at)->not->toBeNull()
+        ->and($this->affiliate->refresh()->balance)->toBe($expected)
+        ->and($this->affiliate->total_earned)->toBe($expected);
+})->with([
+    'link 30 % beats code 10 % of $80.00' => [1000, 2400, ConversionSource::Link, 3000, 1000],
+    'code 40 % beats link 30 % of $80.00' => [4000, 3200, ConversionSource::PromoCode, 4000, 3000],
+]);
+
+it('pays the store rate of the referred store when the admin set one', function (): void {
+    $click = AffiliateClick::query()->create(['affiliate_id' => $this->affiliate->id]);
+    $tenant = affiliateTenant();
+    app(RecordReferralOnRegistration::class)->handle(new RegistrationCompleted(VendorRegistration::factory()->create(['meta' => ['affiliate_click_id' => $click->id]]), $tenant));
+    $tenant->forceFill(['affiliate_commission_bps' => 1250])->save();
+
+    app(ApproveConversionOnPayment::class)->handle(new PaymentCaptured(capturedLog($tenant, 10000, ['purpose' => PaymentPurpose::Renewal])));
+
+    $conversion = AffiliateConversion::query()->sole();
+    expect($conversion->commission_amount)->toBe(1250)
+        ->and($conversion->store_override)->toBeTrue()
+        ->and($conversion->commission_value)->toBe(1250)
+        ->and($conversion->alt_commission_value)->toBe(3000)
+        ->and($this->affiliate->refresh()->balance)->toBe(1250);
+});
+
+it('snapshots a fixed program default and caps it at the payment', function (): void {
+    $this->useSettings(IntegrationSection::Affiliates, ['cookie_days' => 30, 'default_commission_type' => 'fixed', 'default_commission_fixed_cents' => 12000, 'default_commission_bps' => 3000, 'min_payout_cents' => 5000]);
+    $click = AffiliateClick::query()->create(['affiliate_id' => $this->affiliate->id]);
+    $tenant = affiliateTenant();
+    app(RecordReferralOnRegistration::class)->handle(new RegistrationCompleted(VendorRegistration::factory()->create(['meta' => ['affiliate_click_id' => $click->id]]), $tenant));
+
+    app(ApproveConversionOnPayment::class)->handle(new PaymentCaptured(capturedLog($tenant, 9900)));
+
+    $conversion = AffiliateConversion::query()->sole();
+    expect($conversion->commission_type)->toBe(RateType::Fixed)
+        ->and($conversion->commission_value)->toBe(12000)
+        ->and($conversion->commission_amount)->toBe(9900);
 });
 
 it('rejects a self-referral', function (): void {

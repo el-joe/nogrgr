@@ -27,10 +27,15 @@ use Illuminate\Support\Str;
  * Conversion lifecycle (commission only on the referred store's FIRST paid
  * subscription payment, reversed on refund):
  *
- *   recordSignup()       RegistrationCompleted → pending conversion from the promo code
- *                        (registration meta `affiliate_promo_code`, wins) or the referral
- *                        click (meta `affiliate_click_id`, else the visitor's cookie);
- *                        self-referrals are stored as rejected. The rate is snapshotted.
+ *   recordSignup()       RegistrationCompleted → one pending conversion per store from the
+ *                        promo code (registration meta `affiliate_promo_code`) and / or the
+ *                        referral click (meta `affiliate_click_id`, else the visitor's
+ *                        cookie). Code and link of the SAME affiliate: both rates are
+ *                        snapshotted and the higher commission is paid (old rule "higher
+ *                        wins, only the difference is credited" — one conversion, credited
+ *                        once). Code and link of DIFFERENT affiliates: the code's affiliate
+ *                        keeps the store, the other click stays unconverted (never a double
+ *                        pay). Self-referrals are stored as rejected.
  *   approveForPayment()  PaymentCaptured (registration / renewal, amount > 0, store
  *                        known) → the store's pending conversion is approved on that
  *                        payment and the affiliate balance credited. Later payments find
@@ -40,6 +45,14 @@ use Illuminate\Support\Str;
  *                        / paid → reversed, the commission leaves earned + balance (the
  *                        balance may go negative when it was already paid out).
  *   reject()             admin: pending → rejected.
+ *
+ * Rate precedence (decision #177), resolved when the payment is approved:
+ *   1. the store's own rate, tenants.affiliate_commission_bps > 0 (admin › vendor ›
+ *      Commission; a percentage, 0 = not set) — read at approval because the store row
+ *      does not exist before sign-up;
+ *   2. else the higher commission of the snapshotted promo-code rate (the code's own
+ *      commission, else the affiliate's) and the snapshotted link rate;
+ *   3. the affiliate's rate = its own commission, else the program default (type + value).
  * Invariant: balance = total_earned − total_paid.
  */
 class ConversionService extends BaseService
@@ -62,7 +75,13 @@ class ConversionService extends BaseService
         $promo = is_string($meta['affiliate_promo_code'] ?? null) ? $this->promoCodes->findByCode($meta['affiliate_promo_code']) : null;
         $promo = $promo !== null && $promo->isUsable() && $promo->affiliate?->isActive() ? $promo : null;
         $clickId = filter_var($meta['affiliate_click_id'] ?? $fallbackClickId, FILTER_VALIDATE_INT);
-        $click = $promo === null && $clickId !== false ? $this->tracker->openClick($clickId) : null;
+        $click = $clickId !== false ? $this->tracker->openClick($clickId) : null;
+
+        // A code and a link of different affiliates never pay twice: the code's affiliate keeps the store.
+        if ($promo !== null && $click !== null && $click->affiliate_id !== $promo->affiliate_id) {
+            $click = null;
+        }
+
         $affiliate = $promo?->affiliate ?? $click?->affiliate;
 
         if (! $affiliate instanceof Affiliate || ! $affiliate->isActive()) {
@@ -71,6 +90,12 @@ class ConversionService extends BaseService
 
         $conversion = $this->transaction(function () use ($affiliate, $tenant, $registration, $promo, $click): AffiliateConversion {
             [$type, $value] = $this->rateFor($affiliate, $promo);
+            [$altType, $altValue] = $promo !== null && $click !== null ? $this->accounts->commissionFor($affiliate) : [null, null];
+
+            if ($altType === $type && $altValue === $value) {
+                [$altType, $altValue] = [null, null];
+            }
+
             $selfReferral = $this->isSelfReferral($affiliate, $tenant, $registration);
 
             /** @var AffiliateConversion $conversion */
@@ -82,6 +107,8 @@ class ConversionService extends BaseService
                 'tenant_id' => $tenant->id,
                 'commission_type' => $type,
                 'commission_value' => $value,
+                'alt_commission_type' => $altType,
+                'alt_commission_value' => $altValue,
                 'status' => $selfReferral ? ConversionStatus::Rejected : ConversionStatus::Pending,
                 'note' => $selfReferral ? (string) __('affiliates::admin.conversions.self_referral') : null,
             ]);
@@ -130,12 +157,13 @@ class ConversionService extends BaseService
                 return null;
             }
 
-            $commission = CommissionCalculator::amount($conversion->commission_type, $conversion->commission_value, $log->amount_minor);
+            $rate = $this->resolveRate($conversion, $tenantId, $log->amount_minor);
+            $commission = $rate['commission_amount'];
 
             $this->conversions->update($conversion, [
+                ...$rate,
                 'payment_log_id' => $log->id,
                 'sale_amount' => $log->amount_minor,
-                'commission_amount' => $commission,
                 'status' => ConversionStatus::Approved,
                 'approved_at' => now(),
             ]);
@@ -219,6 +247,55 @@ class ConversionService extends BaseService
         $this->dispatchAfterCommit(new AffiliateConversionReversed($conversion));
 
         return $conversion;
+    }
+
+    /**
+     * The rate paid on the first payment (class doc, "Rate precedence"): the store's own
+     * rate, else the higher commission of the snapshotted promo-code and link rates. The
+     * rate that lost stays on the conversion as `alt_commission_*`.
+     *
+     * @return array<string, mixed>
+     */
+    private function resolveRate(AffiliateConversion $conversion, int $tenantId, int $saleMinor): array
+    {
+        $type = $conversion->commission_type;
+        $value = $conversion->commission_value;
+        $storeBps = (int) Tenant::query()->whereKey($tenantId)->value('affiliate_commission_bps');
+
+        if ($storeBps > 0) {
+            return [
+                'commission_type' => RateType::Percentage,
+                'commission_value' => $storeBps,
+                'alt_commission_type' => $type,
+                'alt_commission_value' => $value,
+                'store_override' => true,
+                'commission_amount' => CommissionCalculator::amount(RateType::Percentage, $storeBps, $saleMinor),
+            ];
+        }
+
+        $amount = CommissionCalculator::amount($type, $value, $saleMinor);
+        $altType = $conversion->alt_commission_type;
+        $altValue = $conversion->alt_commission_value;
+
+        if ($altType === null || $altValue === null) {
+            return ['commission_amount' => $amount];
+        }
+
+        $altAmount = CommissionCalculator::amount($altType, $altValue, $saleMinor);
+
+        if ($altAmount <= $amount) {
+            return ['commission_amount' => $amount];
+        }
+
+        // The other rate pays more: it becomes the conversion's rate and source.
+        return [
+            'source' => $conversion->source === ConversionSource::PromoCode ? ConversionSource::Link : ConversionSource::PromoCode,
+            'commission_type' => $altType,
+            'commission_value' => $altValue,
+            'alt_commission_type' => $type,
+            'alt_commission_value' => $value,
+            'commission_amount' => $altAmount,
+        ];
     }
 
     /**
