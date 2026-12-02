@@ -2,6 +2,7 @@
 
 namespace App\Modules\Storefront\DTOs\Catalog;
 
+use App\Modules\Catalog\Enums\BadgeType;
 use App\Modules\Storefront\Enums\ListingKind;
 use App\Modules\Storefront\Enums\ListingSort;
 use App\Modules\Storefront\Enums\SalesPeriod;
@@ -30,6 +31,7 @@ final readonly class ListingQuery
     /**
      * @param  list<int>  $categoryIds  extra category filter (any of)
      * @param  array<int, list<string>>  $options  attribute id => option names (any of, per attribute)
+     * @param  BadgeType|null  $pin  badge list shown first, in badge order, ahead of the sort (decision #173)
      */
     public function __construct(
         public ListingKind $kind,
@@ -53,6 +55,7 @@ final readonly class ListingQuery
         public ?string $minInput = null,
         public ?string $maxInput = null,
         public ?string $saleKey = null,
+        public ?BadgeType $pin = null,
     ) {}
 
     public static function fromRequest(Request $request, ListingKind $kind, int $perPage = self::PER_PAGE): self
@@ -110,6 +113,8 @@ final readonly class ListingQuery
             minInput: $minInput,
             maxInput: $maxInput,
             saleKey: preg_match('/^(central|vendor):\d{1,10}$/', (string) $request->string('flash_sale')) === 1 ? (string) $request->string('flash_sale') : null,
+            // The New-in page leads with the New-in badge list while it is sorted the default way (same as the home rail).
+            pin: $kind === ListingKind::NewIn && $sort === ListingSort::Newest ? BadgeType::NewIn : null,
         );
     }
 

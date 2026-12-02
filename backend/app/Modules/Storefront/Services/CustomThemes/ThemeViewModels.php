@@ -270,6 +270,7 @@ class ThemeViewModels
             'breadcrumbs' => array_map(fn (Category $category): array => ['name' => (string) $category->name, 'url' => $this->categoryUrl($category)], $page->breadcrumbs),
             'category' => $page->category !== null ? $this->category($page->category) : null,
             'best_selling' => $page->bestSelling,
+            'badge' => $page->badge,
             'sold_count' => $page->soldCount,
             'delivery' => $page->delivery === null ? null : [
                 'label' => (string) $page->delivery['label'],

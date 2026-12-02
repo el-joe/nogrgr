@@ -2,6 +2,7 @@
 
 namespace App\Modules\Storefront\Services\Catalog;
 
+use App\Modules\Catalog\Enums\BadgeType;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Commerce\DTOs\Promotions\PromotionFlashSale;
 use App\Modules\Commerce\Services\Promotions\FlashSaleCatalog;
@@ -60,6 +61,7 @@ class HomeService
         private readonly StorefrontContext $context,
         private readonly BadgeShelves $badges,
         private readonly ProductIndex $index,
+        private readonly BadgeSections $badgeSections,
     ) {}
 
     /**
@@ -87,19 +89,22 @@ class HomeService
      * Extra data of the Elora and Souqify home variants (Figma "Elora Variants" 1:15432 … 1:28992): top
      * categories with images, product rails (trending / top rated / new / offers), the
      * "Recommended for you" rows and the store's badge shelves (badge order, decision #79).
+     * Trending / New in / Featured / Recommended follow their badge lists (BadgeSections, decision #173);
+     * `featured` is [] when the theme should keep its own data for that section.
      *
-     * @return array{categories: list<Category>, trending: list<ProductCardData>, topRated: list<ProductCardData>, newRail: list<ProductCardData>, offers: list<ProductCardData>, recommended: list<list<ProductCardData>>, badges: list<array{id: int, name: string, cards: list<ProductCardData>}>}
+     * @return array{categories: list<Category>, trending: list<ProductCardData>, topRated: list<ProductCardData>, newRail: list<ProductCardData>, offers: list<ProductCardData>, featured: list<ProductCardData>, recommended: list<list<ProductCardData>>, badges: list<array{id: int, name: string, cards: list<ProductCardData>}>}
      */
     public function elora(): array
     {
-        $recommended = $this->listing->listing(new ListingQuery(kind: ListingKind::NewIn, sort: ListingSort::Recommended, page: 1, perPage: self::RAIL * self::RECOMMENDED_ROWS));
+        $recommended = $this->listing->listing(new ListingQuery(kind: ListingKind::NewIn, sort: ListingSort::Recommended, page: 1, perPage: self::RAIL * self::RECOMMENDED_ROWS, pin: BadgeType::Recommended));
 
         return [
             'categories' => array_slice(array_map(static fn (array $node): Category => $node['category'], $this->categories->tree()), 0, self::CATEGORIES),
-            'trending' => $this->cards->make($this->listing->rail(ListingKind::BestSelling, self::RAIL)),
+            'trending' => $this->cards->make($this->badgeSections->trending(self::RAIL)),
             'topRated' => $this->cards->make($this->listing->rail(ListingKind::TopRated, self::RAIL)),
-            'newRail' => $this->cards->make($this->listing->rail(ListingKind::NewIn, self::RAIL)),
+            'newRail' => $this->cards->make($this->badgeSections->newIn(self::RAIL)),
             'offers' => $this->cards->make($this->listing->rail(ListingKind::Offers, self::RAIL)),
+            'featured' => $this->cards->make($this->badgeSections->featured(self::RAIL)),
             'recommended' => array_values(array_filter(array_chunk($recommended->cards, self::RAIL))),
             'badges' => $this->badges->shelves(self::RAIL),
         ];
@@ -273,7 +278,8 @@ class HomeService
     public function tab(string $key, int $page = 1, int $perPage = self::GRID, ?ListingSort $recommendedSort = null): ?ListingResult
     {
         if ($key === 'recommended') {
-            return $this->listing->listing(new ListingQuery(kind: ListingKind::NewIn, sort: $recommendedSort ?? ListingSort::Recommended, page: $page, perPage: $perPage));
+            // The Recommended badge list leads (its own order), then the store's usual order.
+            return $this->listing->listing(new ListingQuery(kind: ListingKind::NewIn, sort: $recommendedSort ?? ListingSort::Recommended, page: $page, perPage: $perPage, pin: BadgeType::Recommended));
         }
 
         $category = $this->categories->findBySlug($key);
@@ -299,7 +305,7 @@ class HomeService
 
     public function grid(ListingKind $kind, int $page = 1, int $perPage = self::GRID): ListingResult
     {
-        return $this->listing->listing(new ListingQuery(kind: $kind, sort: $kind->defaultSort(), page: $page, perPage: $perPage, period: SalesPeriod::Days30));
+        return $this->listing->listing(new ListingQuery(kind: $kind, sort: $kind->defaultSort(), page: $page, perPage: $perPage, period: SalesPeriod::Days30, pin: $kind === ListingKind::NewIn ? BadgeType::NewIn : null));
     }
 
     /**

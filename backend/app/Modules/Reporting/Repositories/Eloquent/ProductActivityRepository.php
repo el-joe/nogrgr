@@ -90,6 +90,21 @@ class ProductActivityRepository extends BaseRepository implements ProductActivit
             ->selectRaw('p.*, tenants.name AS tenant_name, tenants.slug AS tenant_slug');
     }
 
+    public function unitsByDaySince(string $day): array
+    {
+        return $this->central()->table('product_daily_facts')
+            ->where('day', '>=', $day)
+            ->where('units', '>', 0)
+            ->get(['tenant_id', 'store_product_id', 'day', 'units'])
+            ->map(static fn (object $row): array => [
+                'tenant_id' => (int) $row->tenant_id,
+                'store_product_id' => (int) $row->store_product_id,
+                'day' => substr((string) $row->day, 0, 10),
+                'units' => (int) $row->units,
+            ])
+            ->all();
+    }
+
     private function scoped(ReportFilterData $filters): QueryBuilder
     {
         return $this->central()->table('product_daily_facts')

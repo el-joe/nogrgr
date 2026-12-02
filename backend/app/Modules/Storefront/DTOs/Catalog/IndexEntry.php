@@ -15,7 +15,8 @@ final readonly class IndexEntry
 {
     /**
      * @param  list<int>  $categoryIds
-     * @param  list<int>  $badgeIds
+     * @param  list<int>  $badgeIds  the product's badges in the shopping country (decision #173)
+     * @param  array<int, int>  $badgePositions  badge id => position in the platform's list of that badge (inherited placements only)
      * @param  array<int, list<string>>  $options  attribute id => option names (variation filters)
      * @param  array{key?: string, percentage: float, starts_at: string, ends_at: string}|null  $flash
      */
@@ -45,6 +46,7 @@ final readonly class IndexEntry
         public ?int $stockLeft = null,
         public ?int $weightGrams = null,
         public ?string $summary = null,
+        public array $badgePositions = [],
     ) {}
 
     /**

@@ -1457,3 +1457,12 @@
     .brz-cat:is(:hover, :focus-visible), .brz-card:hover, .brz-flash-next:hover { transform: none; }
     .brz-shop-tile:hover .brz-shop-img { transform: none; }
 }
+
+/* Product badge in the "N% Sold" tag slot (decision #173): same tag, long names cut off. */
+.brz-card-badge {
+    display: block;
+    max-width: 70%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    align-content: center;
+}

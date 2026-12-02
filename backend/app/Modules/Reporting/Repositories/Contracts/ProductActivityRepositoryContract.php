@@ -35,4 +35,12 @@ interface ProductActivityRepositoryContract extends RepositoryContract
      * Per store product: views, add-to-cart, orders, units, revenue.
      */
     public function byProduct(ReportFilterData $filters): QueryBuilder;
+
+    /**
+     * Units sold per store product and day since a day (every store) — the input of the
+     * Trending-now ranking (Catalog\Services\TrendingRankingService).
+     *
+     * @return list<array{tenant_id: int, store_product_id: int, day: string, units: int}>
+     */
+    public function unitsByDaySince(string $day): array;
 }

@@ -102,6 +102,15 @@ class ProductBadgeRepository extends BaseRepository implements ProductBadgeRepos
         $this->append($badge, $productIds);
     }
 
+    public function badgeIdsWithCountryList(int $countryId): array
+    {
+        if ($countryId === ProductBadgeAssignment::ALL_COUNTRIES) {
+            return [];
+        }
+
+        return array_map('intval', ProductBadgeAssignment::query()->where('country_id', $countryId)->distinct()->pluck('product_badge_id')->all());
+    }
+
     /**
      * @return Builder<ProductBadgeAssignment>
      */

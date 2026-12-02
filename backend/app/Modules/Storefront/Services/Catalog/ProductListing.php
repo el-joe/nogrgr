@@ -2,6 +2,7 @@
 
 namespace App\Modules\Storefront\Services\Catalog;
 
+use App\Modules\Catalog\Enums\BadgeType;
 use App\Modules\Catalog\Models\Attribute;
 use App\Modules\Catalog\Models\AttributeOption;
 use App\Modules\Catalog\Models\Category;
@@ -22,7 +23,7 @@ use Carbon\CarbonImmutable;
  * country): scope per entry point, filters, sort, page + facets of the whole result.
  *
  *   best selling = units sold in the period (paid orders), then lifetime sold count
- *   new in       = newest store products
+ *   new in       = the New-in badge list first (its own order), then the newest store products
  *   top rated    = average ≥ 4 then review count (needs reviews)
  *   offers       = products with a discount (live flash sale or list price)
  */
@@ -65,7 +66,7 @@ class ProductListing
      */
     public function rail(ListingKind $kind, int $limit, ?Category $category = null, array $exclude = []): array
     {
-        $query = new ListingQuery(kind: $kind, sort: $kind->defaultSort(), perPage: $limit, period: SalesPeriod::Days30);
+        $query = new ListingQuery(kind: $kind, sort: $kind->defaultSort(), perPage: $limit, period: SalesPeriod::Days30, pin: $kind === ListingKind::NewIn && $category === null ? BadgeType::NewIn : null);
         $entries = array_values(array_filter($this->scope($query, $category), static fn (IndexEntry $entry): bool => ! in_array($entry->id, $exclude, true)));
 
         return array_slice($this->sort($entries, $query), 0, $limit);
@@ -220,7 +221,10 @@ class ProductListing
         $badgePos = $query->sort === ListingSort::BestSelling ? array_flip(app(BadgeShelves::class)->bestSellingIds()) : [];
         $term = $query->term;
 
-        usort($entries, fn (IndexEntry $a, IndexEntry $b): int => match ($query->sort) {
+        // A pinned badge list (New in, Recommended) leads in its own order; the rest keeps the sort.
+        $pin = $query->pin !== null ? array_flip(app(BadgeShelves::class)->typeIds($query->pin)) : [];
+
+        usort($entries, fn (IndexEntry $a, IndexEntry $b): int => ($pin[$a->id] ?? PHP_INT_MAX) <=> ($pin[$b->id] ?? PHP_INT_MAX) ?: match ($query->sort) {
             ListingSort::Recommended => [$b->featured, $a->sortOrder, $b->soldCount] <=> [$a->featured, $b->sortOrder, $a->soldCount],
             ListingSort::Relevance => [$this->relevance($b, (string) $term), $b->soldCount] <=> [$this->relevance($a, (string) $term), $a->soldCount],
             ListingSort::BestSelling => [$badgePos[$a->id] ?? PHP_INT_MAX, $sold[$b->id] ?? 0, $b->soldCount, $b->rating, $b->createdAt] <=> [$badgePos[$b->id] ?? PHP_INT_MAX, $sold[$a->id] ?? 0, $a->soldCount, $a->rating, $a->createdAt],

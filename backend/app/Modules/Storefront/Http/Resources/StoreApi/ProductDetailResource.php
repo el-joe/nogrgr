@@ -54,6 +54,8 @@ class ProductDetailResource extends JsonResource
             'stock' => $page->stock,
             'sold_count' => $page->soldCount,
             'best_selling' => $page->bestSelling,
+            'badge' => $page->badge,
+            'badge_type' => $page->badgeType,
             'favorited' => $this->favorited,
             'attributes' => $page->attributes,
             'variants' => array_map(static fn (array $variant): array => [

@@ -39,6 +39,7 @@ use App\Modules\Catalog\Repositories\Contracts\StoreCategoryRepositoryContract;
 use App\Modules\Catalog\Repositories\Contracts\StorePriceListRunRepositoryContract;
 use App\Modules\Catalog\Repositories\Contracts\StoreProductRepositoryContract;
 use App\Modules\Catalog\Repositories\Contracts\TenantChangeRequestRepositoryContract;
+use App\Modules\Catalog\Repositories\Contracts\TrendingScoreRepositoryContract;
 use App\Modules\Catalog\Repositories\Eloquent\AttributeRepository;
 use App\Modules\Catalog\Repositories\Eloquent\BrandRequestRepository;
 use App\Modules\Catalog\Repositories\Eloquent\CatalogImportRepository;
@@ -57,6 +58,7 @@ use App\Modules\Catalog\Repositories\Eloquent\StoreCategoryRepository;
 use App\Modules\Catalog\Repositories\Eloquent\StorePriceListRunRepository;
 use App\Modules\Catalog\Repositories\Eloquent\StoreProductRepository;
 use App\Modules\Catalog\Repositories\Eloquent\TenantChangeRequestRepository;
+use App\Modules\Catalog\Repositories\Eloquent\TrendingScoreRepository;
 use App\Modules\Catalog\Services\Imports\ScheduledCatalogSync;
 use App\Modules\Catalog\Support\RequestsBadgeCounter;
 use App\Modules\Catalog\Support\VendorRequestsBadgeCounter;
@@ -101,6 +103,7 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
         ProductOverrideRepositoryContract::class => ProductOverrideRepository::class,
         StoreCategoryRepositoryContract::class => StoreCategoryRepository::class,
         StoreBadgeRepositoryContract::class => StoreBadgeRepository::class,
+        TrendingScoreRepositoryContract::class => TrendingScoreRepository::class,
     ];
 
     public function register(): void

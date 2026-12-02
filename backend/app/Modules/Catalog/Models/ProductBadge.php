@@ -9,6 +9,7 @@ use App\Modules\Catalog\Enums\BadgeType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Spatie\Translatable\HasTranslations;
 use Stancl\Tenancy\Database\Concerns\CentralConnection;
 
@@ -22,6 +23,7 @@ use Stancl\Tenancy\Database\Concerns\CentralConnection;
  * @property BadgeAutoFill $auto_fill
  * @property int $auto_fill_limit
  * @property int $sort_order
+ * @property-read Pivot|null $pivot product_badge_product row (country_id, sort_order) when loaded through Product::badges()
  */
 class ProductBadge extends Model implements AiTranslatable
 {

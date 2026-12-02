@@ -157,7 +157,12 @@
                 {{-- Product info (1:74614) --}}
                 <div class="sqd-info">
                     <div class="sqd-titlebox">
-                        @if ($page->bestSelling)
+                        {{-- The product's own badge (decision #173); the computed tags only when it has none. --}}
+                        @if ($page->badge && $page->badgeUrl())
+                            <a href="{{ $page->badgeUrl() }}" class="sqd-tag" data-badge="{{ $page->badgeType }}" dir="auto">{{ $page->badge }}</a>
+                        @elseif ($page->badge)
+                            <span class="sqd-tag" data-badge="{{ $page->badgeType }}" dir="auto">{{ $page->badge }}</span>
+                        @elseif ($page->bestSelling)
                             <a href="{{ route('storefront.best-sellers') }}" class="sqd-tag">{{ __st('catalog.card.best_selling_tag') }}</a>
                         @elseif ($page->flash)
                             <span class="sqd-tag">{{ __st('souqify_pages.product.flash_tag') }}</span>

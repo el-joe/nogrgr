@@ -36,10 +36,12 @@ use App\Modules\Storefront\Repositories\Eloquent\StorePageRepository;
 use App\Modules\Storefront\Repositories\Eloquent\StoreSocialLinkRepository;
 use App\Modules\Storefront\Repositories\Eloquent\ThemeRepository;
 use App\Modules\Storefront\Services\Appearance\StorefrontAppearance;
+use App\Modules\Storefront\Services\Catalog\BadgeSections;
 use App\Modules\Storefront\Services\Catalog\BadgeShelves;
 use App\Modules\Storefront\Services\Catalog\CategoryCatalog;
 use App\Modules\Storefront\Services\Catalog\ProductCards;
 use App\Modules\Storefront\Services\Catalog\ProductIndex;
+use App\Modules\Storefront\Services\Catalog\ProductListing;
 use App\Modules\Storefront\Services\CustomThemes\CustomThemePackageStore;
 use App\Modules\Storefront\Services\CustomThemes\CustomTwigThemeRenderer;
 use App\Modules\Storefront\Services\StorefrontContext;
@@ -81,6 +83,8 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
         $this->app->scoped(ProductIndex::class);
         $this->app->scoped(CategoryCatalog::class);
         $this->app->scoped(BadgeShelves::class);
+        $this->app->scoped(BadgeSections::class);
+        $this->app->scoped(ProductListing::class);
         $this->app->scoped(ProductCards::class);
 
         // Store appearance read model (promo bar, links, fonts) memoised per request (VEN-034).

@@ -12,6 +12,7 @@ use App\Modules\Storefront\DTOs\Catalog\ProductCardData;
 use App\Modules\Storefront\Enums\ListingKind;
 use App\Modules\Storefront\Enums\ListingSort;
 use App\Modules\Storefront\Enums\SectionProductSource;
+use App\Modules\Storefront\Services\Catalog\BadgeSections;
 use App\Modules\Storefront\Services\Catalog\BadgeShelves;
 use App\Modules\Storefront\Services\Catalog\CategoryCatalog;
 use App\Modules\Storefront\Services\Catalog\ProductCards;
@@ -31,7 +32,6 @@ class SectionProductResolver
 {
     /** Theme rail data key → listing behind it (for "theme default" with another limit). */
     private const DATA_KINDS = [
-        'trending' => ListingKind::BestSelling,
         'best' => ListingKind::BestSelling,
         'newRail' => ListingKind::NewIn,
         'topRated' => ListingKind::TopRated,
@@ -45,6 +45,7 @@ class SectionProductResolver
         private readonly CategoryCatalog $categories,
         private readonly BadgeShelves $badges,
         private readonly ProductBadgeRepositoryContract $badgeRepository,
+        private readonly BadgeSections $badgeSections,
     ) {}
 
     /**
@@ -91,6 +92,11 @@ class SectionProductResolver
     {
         if ($dataKey === 'deals') {
             return $this->listing->flashDeals($limit);
+        }
+
+        // Trending follows its badge list / the sales-velocity ranking (decision #173), like the theme's own rail.
+        if ($dataKey === 'trending') {
+            return $this->badgeSections->trending($limit);
         }
 
         $kind = self::DATA_KINDS[$dataKey ?? ''] ?? null;

@@ -25,7 +25,9 @@
         @else
             <span class="grid size-full place-items-center text-sf-muted" data-fly-image><x-ui::icon name="image" :size="40" /></span>
         @endif
-        @if ($sold !== null)<span class="noir-wc-sold" data-shimmer>{{ __st('elora.card.sold_percent', ['percent' => $sold]) }}</span>@endif
+        {{-- The tag slot: the flash "N% Sold", else the product's badge in the same tag (decision #173). --}}
+        @if ($sold !== null)<span class="noir-wc-sold" data-shimmer>{{ __st('elora.card.sold_percent', ['percent' => $sold]) }}</span>
+        @elseif ($card->badge)<span class="noir-wc-sold noir-wc-badge" data-badge="{{ $card->badgeType }}" dir="auto" title="{{ $card->badge }}">{{ $card->badge }}</span>@endif
         @if ($favoriteUrl)
             <button type="button" class="noir-wc-heart" data-favorite data-favorite-url="{{ $favoriteUrl }}" data-product-id="{{ $card->id }}" aria-pressed="{{ $card->favorited ? 'true' : 'false' }}" aria-label="{{ __st('elora.card.favorite', ['name' => $card->name]) }}">
                 <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path class="mo-heart-fill" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12.6 20.3a1.3 1.3 0 0 1-1.2 0C8.7 18.9 3 15.3 3 9.6A4.9 4.9 0 0 1 7.9 4.7c1.7 0 3.2.8 4.1 2.1a4.9 4.9 0 0 1 4.1-2.1A4.9 4.9 0 0 1 21 9.6c0 5.7-5.7 9.3-8.4 10.7Z"/></svg>

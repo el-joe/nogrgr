@@ -6,8 +6,10 @@ use App\Modules\Catalog\DTOs\Vendor\StoreProductView;
 use App\Modules\Catalog\Enums\StoreProductSource;
 use App\Modules\Catalog\Models\Attribute;
 use App\Modules\Catalog\Models\AttributeOption;
+use App\Modules\Catalog\Models\ProductBadgeAssignment;
 use App\Modules\Catalog\Models\StoreProduct;
 use App\Modules\Catalog\Models\StoreProductVariant;
+use App\Modules\Catalog\Repositories\Contracts\ProductBadgeRepositoryContract;
 use App\Modules\Catalog\Services\Vendor\StoreCatalogReader;
 use App\Modules\Catalog\Services\Vendor\StoreProductPricingService;
 use App\Modules\Commerce\DTOs\Promotions\FlashDiscount;
@@ -59,6 +61,7 @@ class ProductIndex
         private readonly StockReservationService $stock,
         private readonly StoreCountries $countries,
         private readonly StorefrontContext $context,
+        private readonly ProductBadgeRepositoryContract $badges,
     ) {}
 
     /**
@@ -148,8 +151,10 @@ class ProductIndex
     {
         $entries = [];
         $attributeIds = [];
+        // Badges that have their own list for this country: there the country rows replace the default ones.
+        $countryLists = array_flip($this->badges->badgeIdsWithCountryList($countryId));
 
-        $this->products->eachActiveChunk(self::CHUNK, function (Collection $products) use ($countryId, $liveSales, &$entries, &$attributeIds): void {
+        $this->products->eachActiveChunk(self::CHUNK, function (Collection $products) use ($countryId, $liveSales, $countryLists, &$entries, &$attributeIds): void {
             /** @var Collection<int, StoreProduct> $products */
             $views = $this->reader->views($products);
             $refs = [];
@@ -185,6 +190,7 @@ class ProductIndex
                 }
 
                 $sale = $flash !== null ? ($liveSales[$flash->source->value.':'.$flash->flashSaleId] ?? null) : null;
+                $badgePositions = $this->badgePositions($view, $countryId, $countryLists);
                 $entries[$view->id()] = new IndexEntry(
                     id: $view->id(),
                     name: $view->name,
@@ -199,7 +205,7 @@ class ProductIndex
                     inStock: $priced['in_stock'],
                     hasVariants: count($priced['variants']) > 0,
                     categoryIds: [...$view->categoryIds, ...array_map(static fn (mixed $id): int => StoreOwnCategory::idFor((int) $id), $view->product->store_category_ids ?? [])],
-                    badgeIds: $view->product->badge_ids !== null ? array_map('intval', $view->product->badge_ids) : $view->badgeIds,
+                    badgeIds: $badgePositions !== null ? array_keys($badgePositions) : array_values(array_map('intval', $view->product->badge_ids ?? [])),
                     options: $options,
                     featured: $view->product->is_featured,
                     soldCount: max((int) $view->product->sold_count, (int) ($view->central->sold_count ?? 0)),
@@ -211,6 +217,7 @@ class ProductIndex
                     stockLeft: $priced['stock_left'],
                     weightGrams: $view->weightGrams > 0 ? $view->weightGrams : null,
                     summary: self::shortSummary($view->summary),
+                    badgePositions: $badgePositions ?? [],
                 );
             }
         });
@@ -220,6 +227,34 @@ class ProductIndex
             ->all();
 
         return ['entries' => $entries, 'attributes' => $attributes];
+    }
+
+    /**
+     * Inherited badges of a product in the shopping country, badge id => position in the platform's
+     * list (decision #173, the old rule): a badge with a list for this country uses that list, every
+     * other badge its default list (country 0). null = the store placed the product itself
+     * (`badge_ids`, decision #74), which applies in every country.
+     *
+     * @param  array<int, int>  $countryLists  badge ids (as keys) that have rows for the country
+     * @return array<int, int>|null
+     */
+    private function badgePositions(StoreProductView $view, int $countryId, array $countryLists): ?array
+    {
+        if ($view->product->badge_ids !== null) {
+            return null;
+        }
+
+        $positions = [];
+
+        foreach ($view->central->badges ?? [] as $badge) {
+            $wanted = isset($countryLists[$badge->id]) ? $countryId : ProductBadgeAssignment::ALL_COUNTRIES;
+
+            if ((int) $badge->pivot?->getAttribute('country_id') === $wanted) {
+                $positions[(int) $badge->id] = (int) $badge->pivot?->getAttribute('sort_order');
+            }
+        }
+
+        return $positions;
     }
 
     /**
@@ -409,7 +444,7 @@ class ProductIndex
     {
         $tenant = tenancy()->initialized ? (string) tenant()?->getTenantKey() : 'central';
 
-        return 'sf:index:v3:'.self::version($tenant).':'.$tenant.':'.($this->context->countryId() ?? 0).':'.($this->context->visibilityCountryId() ?? 0).':'.app()->getLocale();
+        return 'sf:index:v4:'.self::version($tenant).':'.$tenant.':'.($this->context->countryId() ?? 0).':'.($this->context->visibilityCountryId() ?? 0).':'.app()->getLocale();
     }
 
     /**

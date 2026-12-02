@@ -148,9 +148,12 @@
                         </a>
                     </span>
                 </div>
-                @if ($page->bestSelling || $page->category)
+                @if ($page->badge || $page->bestSelling || $page->category)
                     <div class="flex flex-wrap items-center gap-2">
-                        @if ($page->bestSelling)<a href="{{ route('storefront.best-sellers') }}" class="eco-tag-red">{{ __st('catalog.card.best_selling_tag') }}</a>@endif
+                        {{-- The product's own badge (decision #173); the computed best-seller tag only when it has none. --}}
+                        @if ($page->badge && $page->badgeUrl())<a href="{{ $page->badgeUrl() }}" class="eco-tag-red" data-badge="{{ $page->badgeType }}" dir="auto">{{ $page->badge }}</a>
+                        @elseif ($page->badge)<span class="eco-tag-red" data-badge="{{ $page->badgeType }}" dir="auto">{{ $page->badge }}</span>
+                        @elseif ($page->bestSelling)<a href="{{ route('storefront.best-sellers') }}" class="eco-tag-red">{{ __st('catalog.card.best_selling_tag') }}</a>@endif
                         @if ($page->category)<a href="{{ route('storefront.category', ['slug' => $page->category->slug]) }}" class="inline-flex items-center gap-1 text-xs text-eco-gray underline">{{ __st('product.in_category', ['category' => $page->category->name]) }}<x-ui::icon name="chevron-right" :size="14" class="no-underline rtl:-scale-x-100" /></a>@endif
                     </div>
                 @endif

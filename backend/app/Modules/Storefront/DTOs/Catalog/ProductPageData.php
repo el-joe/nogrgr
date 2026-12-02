@@ -63,7 +63,22 @@ final readonly class ProductPageData
         /** Souqify: the "Explore Products" rail. */
         public array $explore = [],
         public int $weightGrams = 0,
+        /** The product's badge in the shopping country (name + BadgeType value), as on its card (decision #173). */
+        public ?string $badge = null,
+        public ?string $badgeType = null,
     ) {}
+
+    /**
+     * Listing page behind the badge tag (null = the tag is plain text).
+     */
+    public function badgeUrl(): ?string
+    {
+        return match ($this->badgeType) {
+            'best_selling' => route('storefront.best-sellers'),
+            'new_in' => route('storefront.new-in'),
+            default => null,
+        };
+    }
 
     /**
      * First gallery video (drives the floating video popup), null when there is none.

@@ -78,6 +78,7 @@ class HomeController extends Controller
                 'top_rated_rail' => CatalogCards::present($extra['topRated'], $request),
                 'new_rail' => CatalogCards::present($extra['newRail'], $request),
                 'offers' => CatalogCards::present($extra['offers'], $request),
+                'featured' => CatalogCards::present($extra['featured'], $request),
                 'recommended' => array_map(static fn (array $row): array => CatalogCards::present($row, $request), $extra['recommended']),
                 'badges' => array_map(static fn (array $shelf): array => ['id' => $shelf['id'], 'name' => $shelf['name'], 'items' => CatalogCards::present($shelf['cards'], $request)], $extra['badges']),
             ];

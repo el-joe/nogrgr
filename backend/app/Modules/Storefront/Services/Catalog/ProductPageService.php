@@ -87,6 +87,8 @@ class ProductPageService
 
         $stock = $selected !== null ? ($priced['variants'][$selected['id']]['stock'] ?? null) : null;
         $perPage = $this->relatedPerPage();
+        $indexed = $this->index->entry($view->id());
+        $badge = $indexed !== null && $indexed->badgeIds !== [] ? app(BadgeShelves::class)->forProduct($indexed->badgeIds) : null;
         $related = $this->related($view->id(), $category, 0, $perPage * max(1, $relatedPages));
         $extra = $this->extraRails($view->id(), $related['cards']);
 
@@ -126,6 +128,8 @@ class ProductPageService
             recommended: $extra['recommended'],
             explore: $extra['explore'],
             weightGrams: $view->weightGrams,
+            badge: $badge !== null ? (string) $badge->name : null,
+            badgeType: $badge?->type->value,
         );
     }
 

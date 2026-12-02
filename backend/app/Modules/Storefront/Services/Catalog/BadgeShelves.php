@@ -10,10 +10,12 @@ use App\Modules\Storefront\DTOs\Catalog\IndexEntry;
 use App\Modules\Storefront\DTOs\Catalog\ProductCardData;
 
 /**
- * Product badges on the storefront (decision #74 / #79): the active central badges that
+ * Product badges on the storefront (decision #74 / #79 / #173): the active central badges that
  * hold sellable products, each with its products in the store's badge order (the store's
  * own placements by their drag order, then the inherited platform ones in platform order,
- * StoreTaxonomyReader::badgeMembers()), and badge names for the card tags.
+ * StoreTaxonomyReader::badgeMembers()), and badge names for the card tags. Membership is the
+ * shopping country's: the product index already resolved each product's badges for it
+ * (a badge's country list when it has one, else its default list).
  */
 class BadgeShelves
 {
@@ -22,8 +24,8 @@ class BadgeShelves
      */
     private ?array $badges = null;
 
-    /** @var list<int>|null */
-    private ?array $bestSelling = null;
+    /** @var array<string, list<int>> */
+    private array $typeIds = [];
 
     public function __construct(
         private readonly ProductBadgeRepositoryContract $repository,
@@ -57,43 +59,65 @@ class BadgeShelves
      */
     public function entries(ProductBadge $badge, int $limit = 12): array
     {
-        $members = $this->taxonomy->badgeMembers($badge);
         $entries = $this->index->entries();
-        $result = [];
 
-        foreach ([...$members['store'], ...$members['admin']] as $id) {
-            if (isset($entries[$id]) && ! isset($result[$id])) {
-                $result[$id] = $entries[$id];
-            }
-
-            if (count($result) >= $limit) {
-                break;
-            }
-        }
-
-        return array_values($result);
+        return array_map(static fn (int $id): IndexEntry => $entries[$id], array_slice($this->memberIds($badge), 0, $limit));
     }
 
     /**
-     * Store product ids of the active Best-selling badge list, in badge order (manual picks or the
-     * auto-filled top sellers); [] when the badge is off or empty.
+     * Store product ids of the active badge list of a type, in badge order (manual picks or the
+     * auto-filled list); [] when the badge is off or empty.
      *
+     * @return list<int>
+     */
+    public function typeIds(BadgeType $type): array
+    {
+        return $this->typeIds[$type->value] ??= (function () use ($type): array {
+            foreach ($this->badges() as $badge) {
+                if ($badge->type === $type) {
+                    return $this->memberIds($badge);
+                }
+            }
+
+            return [];
+        })();
+    }
+
+    /**
+     * @return list<IndexEntry>
+     */
+    public function typeEntries(BadgeType $type, int $limit): array
+    {
+        $entries = $this->index->entries();
+
+        return array_map(static fn (int $id): IndexEntry => $entries[$id], array_slice($this->typeIds($type), 0, $limit));
+    }
+
+    /**
      * @return list<int>
      */
     public function bestSellingIds(): array
     {
-        return $this->bestSelling ??= (function (): array {
-            $badge = $this->repository->findByType(BadgeType::BestSelling);
+        return $this->typeIds(BadgeType::BestSelling);
+    }
 
-            if ($badge === null || ! $badge->is_active) {
-                return [];
-            }
+    /**
+     * Sellable members of a badge in the shopping country: the store's own placements (store
+     * order), then the inherited ones in the platform's order.
+     *
+     * @return list<int>
+     */
+    private function memberIds(ProductBadge $badge): array
+    {
+        $members = $this->taxonomy->badgeMembers($badge);
+        $entries = $this->index->entries();
+        $onBadge = static fn (int $id): bool => isset($entries[$id]) && in_array($badge->id, $entries[$id]->badgeIds, true);
+        $store = array_values(array_filter($members['store'], $onBadge));
+        $admin = array_values(array_filter($members['admin'], $onBadge));
+        $order = array_flip($admin);
+        usort($admin, static fn (int $a, int $b): int => [$entries[$a]->badgePositions[$badge->id] ?? PHP_INT_MAX, $order[$a]] <=> [$entries[$b]->badgePositions[$badge->id] ?? PHP_INT_MAX, $order[$b]]);
 
-            $members = $this->taxonomy->badgeMembers($badge);
-            $entries = $this->index->entries();
-
-            return array_values(array_filter([...$members['store'], ...$members['admin']], static fn (int $id): bool => isset($entries[$id])));
-        })();
+        return array_values(array_unique([...$store, ...$admin]));
     }
 
     /**

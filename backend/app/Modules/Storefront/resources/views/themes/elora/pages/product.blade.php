@@ -100,7 +100,12 @@
                                     @endforelse
                                 </div>
                             </div>
-                            @if ($page->bestSelling)
+                            {{-- The product's own badge (decision #173); the computed best-seller tag only when it has none. --}}
+                            @if ($page->badge && $page->badgeUrl())
+                                <a href="{{ $page->badgeUrl() }}" class="epd-badge" data-badge="{{ $page->badgeType }}" dir="auto">{{ $page->badge }}</a>
+                            @elseif ($page->badge)
+                                <span class="epd-badge" data-badge="{{ $page->badgeType }}" dir="auto">{{ $page->badge }}</span>
+                            @elseif ($page->bestSelling)
                                 <a href="{{ route('storefront.best-sellers') }}" class="epd-badge">{{ __st('catalog.card.best_selling_tag') }}</a>
                             @endif
                             @if ($gallery !== [])

@@ -32,6 +32,7 @@ final class CatalogCards
 
             $items[] = (new ProductSummaryResource($entry, $card->favorited))->toArray($request) + [
                 'badge' => $card->badge,
+                'badge_type' => $card->badgeType,
                 'ribbon' => $card->ribbon,
                 'ribbon_kind' => $card->ribbonKind,
                 'sold_count' => $card->soldCount,

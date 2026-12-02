@@ -57,7 +57,8 @@
                     <x-sf::souqify.section.side :cards="$section['cards'] ?? $rails[$section['data']]" :section="$section" />
                     @break
                 @case('featured')
-                    <x-sf::souqify.section.featured :cards="$section['cards'] ?? $rails[$section['data']]" :offers="$rails['offers']" :section="$section" />
+                    {{-- Featured badge list (decision #173); the theme's own data while the store has none. --}}
+                    <x-sf::souqify.section.featured :cards="$section['cards'] ?? (($featured ?? []) !== [] ? $featured : $rails[$section['data']])" :offers="$rails['offers']" :section="$section" />
                     @break
                 @case('shop-categories')
                     <x-sf::souqify.section.shop-categories :categories="$categories" :style="$section['style']" />

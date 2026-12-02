@@ -9,7 +9,8 @@ use App\Shared\Repositories\Contracts\RepositoryContract;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
- * Badge lists use country_id 0 (every country) from the admin hub.
+ * Badge lists use country_id 0 (every country) from the admin hub; lists migrated from the old
+ * system may also hold rows for one country, which replace the default list there.
  *
  * @extends RepositoryContract<ProductBadge>
  */
@@ -62,4 +63,11 @@ interface ProductBadgeRepositoryContract extends RepositoryContract
      * @param  list<int>  $productIds
      */
     public function replace(ProductBadge $badge, array $productIds): void;
+
+    /**
+     * Badges that have their own product list for the country.
+     *
+     * @return list<int>
+     */
+    public function badgeIdsWithCountryList(int $countryId): array;
 }

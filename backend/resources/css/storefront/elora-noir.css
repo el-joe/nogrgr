@@ -1771,3 +1771,11 @@ span.noir-cat-img,
     height: 100%;
     object-fit: contain;
 }
+
+/* Product badge in the "N% Sold" tag slot (decision #173): same tag, long names cut off. */
+.noir-wc-badge {
+    max-width: 80%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
