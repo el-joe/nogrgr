@@ -10,7 +10,8 @@ use App\Modules\Catalog\Events\ProductOfferedToStores;
 use App\Modules\Catalog\Events\ProductUpdated;
 use App\Modules\Catalog\Jobs\ConvertCatalogMedia;
 use App\Modules\Catalog\Jobs\GenerateVideoPoster;
-use App\Modules\Catalog\Jobs\Requests\NotifyStoreStaff;
+use App\Modules\Catalog\Jobs\NotifyStoreOfNewProducts;
+use App\Modules\Catalog\Jobs\SendNewProductsDigest;
 use App\Modules\Catalog\Listeners\NotifyStoresOfOfferedProduct;
 use App\Modules\Catalog\Models\Attribute;
 use App\Modules\Catalog\Models\Category;
@@ -19,7 +20,6 @@ use App\Modules\Catalog\Models\ProductBadge;
 use App\Modules\Catalog\Models\ProductBadgeAssignment;
 use App\Modules\Catalog\Models\ProductLabel;
 use App\Modules\Catalog\Models\ProductVariant;
-use App\Modules\Catalog\Notifications\RequestUpdateNotification;
 use App\Modules\Catalog\Services\Media\ImageVariantConverter;
 use App\Modules\Catalog\Services\Media\VideoPosterGenerator;
 use App\Modules\Commerce\Pricing\CountryPriceTable;
@@ -33,7 +33,6 @@ use App\Shared\Money\Money;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -642,24 +641,28 @@ it('notifies only the stores that newly see a published product', function (): v
     Event::assertDispatchedTimes(ProductOfferedToStores::class, 3);
 });
 
-it('sends the new-product notification to the owner and queues it for the store staff', function (): void {
-    Notification::fake();
+it('buffers an offered product and sends one digest job per targeted active store (decision #181)', function (): void {
     Queue::fake();
     $product = Product::factory()->create(['sku' => 'NG-NEW', 'name' => ['en' => 'Linen Dress', 'ar' => 'فستان']]);
-    $mailOnly = productTenant();
-    $mailOnly->forceFill(['owner_email' => 'owner-'.Str::lower(Str::random(6)).'@example.test'])->save();
+    $second = Product::factory()->create();
+    $target = productTenant();
     $other = productTenant();
     $suspended = productTenant();
     $suspended->forceFill(['status' => TenantStatus::Suspended])->save();
 
-    app(NotifyStoresOfOfferedProduct::class)->handle(new ProductOfferedToStores($product->id, allStores: true, exceptTenantIds: [$other->id]));
+    $listener = app(NotifyStoresOfOfferedProduct::class);
+    $listener->handle(new ProductOfferedToStores($product->id, allStores: true, exceptTenantIds: [$other->id]));
+    $listener->handle(new ProductOfferedToStores($second->id, allStores: true, exceptTenantIds: [$other->id]));
 
-    Notification::assertSentOnDemand(RequestUpdateNotification::class, fn (RequestUpdateNotification $notification, array $channels, object $notifiable): bool => $notification->eventName === 'product_assigned'
-        && $notification->parameters['sku'] === 'NG-NEW'
-        && $notifiable->routes['mail'] === $mailOnly->owner_email);
-    Queue::assertPushed(NotifyStoreStaff::class, fn (NotifyStoreStaff $job): bool => $job->tenantId === $mailOnly->id && $job->vendorRoute === 'catalog.products.new.show' && $job->routeParameters === ['central' => $product->id]);
-    Queue::assertNotPushed(NotifyStoreStaff::class, fn (NotifyStoreStaff $job): bool => in_array($job->tenantId, [$other->id, $suspended->id], true));
-    expect(__('catalog::requests.notifications.product_assigned.title'))->not->toBe('catalog::requests.notifications.product_assigned.title');
+    Queue::assertPushed(SendNewProductsDigest::class);
+    Queue::assertNotPushed(NotifyStoreOfNewProducts::class);
+
+    app()->call([new SendNewProductsDigest, 'handle']);
+
+    Queue::assertPushed(NotifyStoreOfNewProducts::class, fn (NotifyStoreOfNewProducts $job): bool => $job->tenantId === $target->id
+        && collect($job->productIds)->sort()->values()->all() === collect([$product->id, $second->id])->sort()->values()->all());
+    Queue::assertNotPushed(NotifyStoreOfNewProducts::class, fn (NotifyStoreOfNewProducts $job): bool => in_array($job->tenantId, [$other->id, $suspended->id], true));
+    expect(__('catalog::requests.notifications.new_products.title'))->not->toBe('catalog::requests.notifications.new_products.title');
 });
 
 it('stores every uploaded primary image, gallery image and video as a real file', function (): void {

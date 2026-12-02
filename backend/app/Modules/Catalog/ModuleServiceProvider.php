@@ -8,7 +8,9 @@ use App\Modules\Catalog\Enums\ImportDriver;
 use App\Modules\Catalog\Enums\RequestKind;
 use App\Modules\Catalog\Events\CatalogImportFinished;
 use App\Modules\Catalog\Events\ProductOfferedToStores;
+use App\Modules\Catalog\Events\Store\StoreProductsChanged;
 use App\Modules\Catalog\Jobs\RefreshBadgeAutoFill;
+use App\Modules\Catalog\Listeners\ForgetNewProductsCount;
 use App\Modules\Catalog\Listeners\NotifyCatalogImportFinished;
 use App\Modules\Catalog\Listeners\NotifyStoresOfOfferedProduct;
 use App\Modules\Catalog\Listeners\Requests\SendRequestNotifications;
@@ -37,6 +39,7 @@ use App\Modules\Catalog\Repositories\Contracts\RequestPaymentRepositoryContract;
 use App\Modules\Catalog\Repositories\Contracts\StoreBadgeRepositoryContract;
 use App\Modules\Catalog\Repositories\Contracts\StoreCategoryRepositoryContract;
 use App\Modules\Catalog\Repositories\Contracts\StorePriceListRunRepositoryContract;
+use App\Modules\Catalog\Repositories\Contracts\StoreProductRejectionRepositoryContract;
 use App\Modules\Catalog\Repositories\Contracts\StoreProductRepositoryContract;
 use App\Modules\Catalog\Repositories\Contracts\TenantChangeRequestRepositoryContract;
 use App\Modules\Catalog\Repositories\Contracts\TrendingScoreRepositoryContract;
@@ -56,10 +59,12 @@ use App\Modules\Catalog\Repositories\Eloquent\RequestPaymentRepository;
 use App\Modules\Catalog\Repositories\Eloquent\StoreBadgeRepository;
 use App\Modules\Catalog\Repositories\Eloquent\StoreCategoryRepository;
 use App\Modules\Catalog\Repositories\Eloquent\StorePriceListRunRepository;
+use App\Modules\Catalog\Repositories\Eloquent\StoreProductRejectionRepository;
 use App\Modules\Catalog\Repositories\Eloquent\StoreProductRepository;
 use App\Modules\Catalog\Repositories\Eloquent\TenantChangeRequestRepository;
 use App\Modules\Catalog\Repositories\Eloquent\TrendingScoreRepository;
 use App\Modules\Catalog\Services\Imports\ScheduledCatalogSync;
+use App\Modules\Catalog\Support\NewProductsBadgeCounter;
 use App\Modules\Catalog\Support\RequestsBadgeCounter;
 use App\Modules\Catalog\Support\VendorRequestsBadgeCounter;
 use App\Modules\Identity\Models\Admin;
@@ -99,6 +104,7 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
         EditRequestRepositoryContract::class => EditRequestRepository::class,
         TenantChangeRequestRepositoryContract::class => TenantChangeRequestRepository::class,
         StoreProductRepositoryContract::class => StoreProductRepository::class,
+        StoreProductRejectionRepositoryContract::class => StoreProductRejectionRepository::class,
         StorePriceListRunRepositoryContract::class => StorePriceListRunRepository::class,
         ProductOverrideRepositoryContract::class => ProductOverrideRepository::class,
         StoreCategoryRepositoryContract::class => StoreCategoryRepository::class,
@@ -110,7 +116,7 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
     {
         parent::register();
 
-        $this->app->tag([RequestsBadgeCounter::class, VendorRequestsBadgeCounter::class], PanelBadgeCounter::TAG);
+        $this->app->tag([RequestsBadgeCounter::class, VendorRequestsBadgeCounter::class, NewProductsBadgeCounter::class], PanelBadgeCounter::TAG);
     }
 
     public function boot(): void
@@ -119,6 +125,7 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
 
         Event::listen(CatalogImportFinished::class, NotifyCatalogImportFinished::class);
         Event::listen(ProductOfferedToStores::class, NotifyStoresOfOfferedProduct::class);
+        Event::listen(StoreProductsChanged::class, ForgetNewProductsCount::class);
 
         $this->bootRequests();
 

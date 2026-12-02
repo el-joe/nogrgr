@@ -20,6 +20,7 @@ import { t } from '../../core/i18n';
 import { notify } from '../../core/notify';
 import { loadSortable, closeOverlay, confirmDialog } from '../core.js';
 import { bindRemoteModals } from '../remote-modal.js';
+import { notifyChanged } from '../ui/live.js';
 import initProductAiTranslate from './product-ai-translate.js';
 import initAiTools from './ai-tools.js';
 import initCatalogLists from './catalog-lists.js';
@@ -307,16 +308,40 @@ function syncMarketRows(form) {
     }
 }
 
-/* ---------- New products import (VEN-011) ---------- */
+/* ---------- New products review (VEN-011, decision #181): approve = import, reject, restore ---------- */
+
+/* Sidebar "New products" count follows the decision (the server answers the new pending count). */
+function syncPendingBadge(count) {
+    if (!Number.isInteger(count)) {
+        return;
+    }
+
+    document.querySelectorAll('[data-nav-badge="catalog-new"]').forEach((badge) => {
+        badge.textContent = count > 99 ? '99+' : String(count);
+        badge.hidden = count === 0;
+    });
+}
 
 async function importProducts(url, payload) {
     try {
-        await http.post(url, payload);
+        const response = await http.post(url, payload);
+        syncPendingBadge(response?.data?.pending);
         reloadTables();
+        // Tab counts, the header line and "Add all" follow the list (live regions).
+        notifyChanged();
         return true;
     } catch {
         return false;
     }
+}
+
+/* A decision button that asks first carries data-confirm-title / data-confirm-text. */
+async function confirmedReview(button) {
+    if (button.dataset.confirmTitle === undefined) {
+        return true;
+    }
+
+    return confirmDialog({ title: button.dataset.confirmTitle, message: button.dataset.confirmText, tone: 'danger' });
 }
 
 /* ---------- Product sort (VEN-014) ---------- */
@@ -539,12 +564,21 @@ export default function initCatalog(page) {
             return;
         }
 
-        const bulk = event.target.closest('[data-bulk-import]');
+        const reviewOne = event.target.closest('[data-review-one]');
+
+        if (reviewOne) {
+            reviewOne.setAttribute('data-loading', '');
+            await importProducts(reviewOne.dataset.url, { ids: [reviewOne.dataset.id] });
+            reviewOne.removeAttribute('data-loading');
+            return;
+        }
+
+        const bulk = event.target.closest('[data-bulk-review]');
 
         if (bulk) {
             const ids = selectedIds('new-products');
 
-            if (ids.length > 0) {
+            if (ids.length > 0 && (await confirmedReview(bulk))) {
                 await importProducts(bulk.dataset.url, { ids });
             }
 
@@ -563,13 +597,13 @@ export default function initCatalog(page) {
             return;
         }
 
-        const previewImport = event.target.closest('[data-preview-import]');
+        const previewReview = event.target.closest('[data-preview-review]');
 
-        if (previewImport) {
-            const modal = previewImport.closest('.ui-overlay');
+        if (previewReview) {
+            const modal = previewReview.closest('.ui-overlay');
             const id = modal?.querySelector('[data-preview-for]')?.dataset.previewFor;
 
-            if (id && (await importProducts(previewImport.dataset.url, { ids: [id] }))) {
+            if (id && (await importProducts(previewReview.dataset.url, { ids: [id] }))) {
                 closeOverlay(modal, { force: true });
             }
 

@@ -43,6 +43,7 @@ class RequestUpdateNotification extends PanelNotification
     {
         return [
             'product_assigned' => EmailTemplateEvent::VendorRequestUpdate,
+            'new_products' => EmailTemplateEvent::VendorRequestUpdate,
             'admin_replied' => EmailTemplateEvent::VendorRequestUpdate,
             'status_changed' => EmailTemplateEvent::VendorRequestUpdate,
             'payment_requested' => EmailTemplateEvent::VendorRequestUpdate,

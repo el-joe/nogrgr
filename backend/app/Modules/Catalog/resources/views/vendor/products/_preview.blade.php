@@ -2,7 +2,8 @@
     New product preview (VEN-011a, Vendor Panel (new screens) 83:104358): how it looks on the
     storefront — image, price with the store's default markup (Commerce\Pricing via the
     store price table after adding), profit and countries.
-    Data: $product (central Product), $countries, $imported, $defaultPercentage, $unit (UnitPrice).
+    Data: $product (central Product), $countries, $imported, $rejected (decision #181),
+    $defaultPercentage, $unit (UnitPrice).
 --}}
 @php
     $image = $product->media->first()?->url();
@@ -29,5 +30,7 @@
     <p class="text-xs text-ink-muted">{{ __('catalog::vendor.new.preview_hint') }}</p>
     @if ($imported)
         <p class="rounded-control bg-success-bg p-3 text-sm text-success">{{ __('catalog::vendor.new.already') }}</p>
+    @elseif ($rejected ?? false)
+        <p class="rounded-control bg-danger-bg p-3 text-sm text-danger">{{ __('catalog::vendor.new.rejected_note') }}</p>
     @endif
 </div>

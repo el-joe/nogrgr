@@ -2,6 +2,7 @@
 
 namespace App\Modules\Catalog\Repositories\Eloquent;
 
+use App\Modules\Catalog\Enums\AssignmentScope;
 use App\Modules\Catalog\Enums\OwnProductSection;
 use App\Modules\Catalog\Enums\StockFilter;
 use App\Modules\Catalog\Enums\StoreProductFilter;
@@ -10,11 +11,15 @@ use App\Modules\Catalog\Enums\StoreProductSource;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\StoreProduct;
 use App\Modules\Catalog\Models\StoreProductMarket;
+use App\Modules\Catalog\Repositories\Contracts\StoreProductRejectionRepositoryContract;
 use App\Modules\Catalog\Repositories\Contracts\StoreProductRepositoryContract;
 use App\Modules\Catalog\Support\CatalogSearch;
+use App\Modules\Catalog\Support\StoreSellingCategories;
+use App\Modules\Platform\Models\Tenant;
 use App\Shared\Repositories\BaseRepository;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\LazyCollection;
 
@@ -23,6 +28,11 @@ use Illuminate\Support\LazyCollection;
  */
 class StoreProductRepository extends BaseRepository implements StoreProductRepositoryContract
 {
+    public function __construct(
+        private readonly StoreSellingCategories $sellingCategories,
+        private readonly StoreProductRejectionRepositoryContract $rejections,
+    ) {}
+
     protected function model(): string
     {
         return StoreProduct::class;
@@ -94,7 +104,27 @@ class StoreProductRepository extends BaseRepository implements StoreProductRepos
 
     public function offeredCentral(int $tenantId): Builder
     {
-        return Product::query()->published()->offeredTo($tenantId);
+        $query = Product::query()->published();
+        $current = tenant();
+        $tenant = $current instanceof Tenant && (int) $current->getTenantKey() === $tenantId ? $current : Tenant::query()->find($tenantId);
+        $categoryIds = $this->sellingCategories->expandedFor($tenant instanceof Tenant ? $tenant : null);
+
+        if ($categoryIds === []) {
+            return $query->offeredTo($tenantId);
+        }
+
+        // Explicitly assigned products stay offered whatever their category; products open
+        // to every store only inside the store's approved categories (decision #181).
+        $assigned = static fn (QueryBuilder $exists) => $exists->selectRaw('1')->from('product_tenant_assignments')
+            ->whereColumn('product_tenant_assignments.product_id', 'products.id')
+            ->where('product_tenant_assignments.tenant_id', $tenantId);
+        $inCategories = static fn (QueryBuilder $exists) => $exists->selectRaw('1')->from('category_product')
+            ->whereColumn('category_product.product_id', 'products.id')
+            ->whereIn('category_product.category_id', $categoryIds);
+
+        return $query->where(static fn (Builder $offered) => $offered
+            ->whereExists($assigned)
+            ->orWhere(static fn (Builder $open) => $open->where('products.assignment_scope', AssignmentScope::All)->whereExists($inCategories)));
     }
 
     public function rankByMargin(Builder $query): Builder
@@ -155,7 +185,81 @@ class StoreProductRepository extends BaseRepository implements StoreProductRepos
 
     public function newCentral(int $tenantId, array $filters = []): Builder
     {
-        $query = $this->offeredCentral($tenantId)->whereNotIn('products.id', $this->importedCentralIds());
+        return $this->applyCentralFilters($this->excludeDecided($this->offeredCentral($tenantId)), $filters);
+    }
+
+    public function rejectedCentral(array $filters = []): Builder
+    {
+        $ids = $this->rejections->centralIds();
+
+        return $this->applyCentralFilters(Product::query()->published()->whereIn('products.id', $ids === [] ? [0] : $ids), $filters);
+    }
+
+    /**
+     * Leaves out the central products the store already decided on: approved
+     * (`store_products`) or rejected (`store_product_rejections`). When the tenant database
+     * sits on the same MySQL server as the central one, this is an anti-join on the two
+     * unique indexes inside the one central query; otherwise (other server, SQLite) the
+     * decided ids are read from the tenant database and bound as a list.
+     *
+     * @param  Builder<Product>  $query
+     * @return Builder<Product>
+     */
+    private function excludeDecided(Builder $query): Builder
+    {
+        $database = $this->tenantDatabaseOnCentralServer($query);
+
+        if ($database === null) {
+            $decided = [...$this->importedCentralIds(), ...$this->rejections->centralIds()];
+
+            return $decided === [] ? $query : $query->whereNotIn('products.id', $decided);
+        }
+
+        foreach (['store_products', 'store_product_rejections'] as $table) {
+            $query->whereNotExists(static fn (QueryBuilder $exists) => $exists->selectRaw('1')
+                ->from($database.'.'.$table)
+                ->whereColumn($database.'.'.$table.'.central_product_id', 'products.id'));
+        }
+
+        return $query;
+    }
+
+    /**
+     * Name of the tenant database when the central connection can read it directly (same
+     * MySQL server and account), else null.
+     *
+     * @param  Builder<Product>  $query
+     */
+    private function tenantDatabaseOnCentralServer(Builder $query): ?string
+    {
+        $central = $query->getModel()->getConnection();
+        $tenant = $this->query()->getModel()->getConnection();
+        $database = (string) $tenant->getDatabaseName();
+
+        if (! in_array($central->getDriverName(), ['mysql', 'mariadb'], true) || $tenant->getDriverName() !== $central->getDriverName()) {
+            return null;
+        }
+
+        if ($database === '' || str_contains($database, '.') || str_contains($database, '`') || $central->getTablePrefix() !== '' || $tenant->getTablePrefix() !== '') {
+            return null;
+        }
+
+        foreach (['host', 'port', 'unix_socket', 'username'] as $key) {
+            if (($central->getConfig($key) ?? null) != ($tenant->getConfig($key) ?? null)) {
+                return null;
+            }
+        }
+
+        return $database;
+    }
+
+    /**
+     * @param  Builder<Product>  $query
+     * @param  array<string, mixed>  $filters  search, category_id
+     * @return Builder<Product>
+     */
+    private function applyCentralFilters(Builder $query, array $filters): Builder
+    {
         $search = is_string($filters['search'] ?? null) ? trim($filters['search']) : '';
         $categoryId = filter_var($filters['category_id'] ?? null, FILTER_VALIDATE_INT);
 
@@ -348,7 +452,7 @@ class StoreProductRepository extends BaseRepository implements StoreProductRepos
 
     /**
      * @param  list<int>  $centralIds
-     * @param  (callable(\Illuminate\Database\Query\Builder): mixed)|null  $scope
+     * @param  (callable(QueryBuilder): mixed)|null  $scope
      * @return array<int, list<int>>
      */
     private function pivotMap(string $table, string $column, array $centralIds, ?callable $scope = null): array

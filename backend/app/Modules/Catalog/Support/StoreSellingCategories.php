@@ -1,0 +1,128 @@
+<?php
+
+namespace App\Modules\Catalog\Support;
+
+use App\Modules\Catalog\Repositories\Contracts\CategoryRepositoryContract;
+use App\Modules\Platform\Models\Tenant;
+
+/**
+ * The central categories a store is approved to sell in (decision #181):
+ * `tenants.selling_category_ids` (top-level categories, changed only through an approved
+ * tenant change request) expanded with every sub-category. An empty list means the store
+ * has no category restriction (stores created before categories were chosen at sign-up) —
+ * the same reading as the storefront menu (CategoryCatalog).
+ */
+final class StoreSellingCategories
+{
+    /**
+     * @var array<int, int|null>|null
+     */
+    private ?array $parents = null;
+
+    public function __construct(private readonly CategoryRepositoryContract $categories) {}
+
+    /**
+     * Approved category ids with all their descendants; [] = unrestricted.
+     *
+     * @return list<int>
+     */
+    public function expandedFor(?Tenant $tenant): array
+    {
+        return $this->expand(self::approved($tenant));
+    }
+
+    /**
+     * @return list<int>
+     */
+    public static function approved(?Tenant $tenant): array
+    {
+        $ids = array_filter(array_map('intval', (array) ($tenant?->selling_category_ids ?? [])), static fn (int $id): bool => $id > 0);
+
+        return array_values(array_unique($ids));
+    }
+
+    /**
+     * Whether a store approved for `$approved` (top-level ids, [] = unrestricted) sells in
+     * at least one of `$categoryIds` (any depth).
+     *
+     * @param  list<int>  $approved
+     * @param  list<int>  $categoryIds
+     */
+    public function sellsAny(array $approved, array $categoryIds): bool
+    {
+        if ($approved === []) {
+            return true;
+        }
+
+        $approved = array_flip($approved);
+
+        foreach ($categoryIds as $id) {
+            foreach ($this->chain((int) $id) as $ancestor) {
+                if (isset($approved[$ancestor])) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @param  list<int>  $ids
+     * @return list<int>
+     */
+    private function expand(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        $wanted = array_flip($ids);
+        $expanded = $ids;
+
+        foreach (array_keys($this->parents()) as $id) {
+            foreach ($this->chain($id) as $ancestor) {
+                if (isset($wanted[$ancestor])) {
+                    $expanded[] = $id;
+
+                    break;
+                }
+            }
+        }
+
+        return array_values(array_unique($expanded));
+    }
+
+    /**
+     * The category and its ancestors, nearest first.
+     *
+     * @return list<int>
+     */
+    private function chain(int $id): array
+    {
+        $parents = $this->parents();
+        $chain = [];
+        $guard = 0;
+
+        while ($guard++ < 12) {
+            $chain[] = $id;
+            $parent = $parents[$id] ?? null;
+
+            if ($parent === null) {
+                break;
+            }
+
+            $id = $parent;
+        }
+
+        return $chain;
+    }
+
+    /**
+     * @return array<int, int|null>
+     */
+    private function parents(): array
+    {
+        return $this->parents ??= $this->categories->parentMap();
+    }
+}

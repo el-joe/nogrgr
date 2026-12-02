@@ -56,7 +56,10 @@ interface StoreProductRepositoryContract extends RepositoryContract
     public function importedCentralIds(): array;
 
     /**
-     * Central products offered to the tenant (published, scope all or assigned).
+     * Central products offered to the tenant (decision #181): published and either
+     * explicitly assigned to it, or open to every store inside the store's approved
+     * selling categories with their sub-categories (no restriction for a store without
+     * approved categories).
      *
      * @return Builder<Product>
      */
@@ -91,12 +94,22 @@ interface StoreProductRepositoryContract extends RepositoryContract
     public function categoryPeers(int $tenantId, array $productIds): array;
 
     /**
-     * Offered central products not in the store yet. Filters: search, category_id.
+     * Pending review (decision #181, computed, never stored): offered central products
+     * the store neither approved (no `store_products` row) nor rejected. Filters: search,
+     * category_id.
      *
      * @param  array<string, mixed>  $filters
      * @return Builder<Product>
      */
     public function newCentral(int $tenantId, array $filters = []): Builder;
+
+    /**
+     * Published central products the store rejected. Filters: search, category_id.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return Builder<Product>
+     */
+    public function rejectedCentral(array $filters = []): Builder;
 
     public function nextSortOrder(): int;
 

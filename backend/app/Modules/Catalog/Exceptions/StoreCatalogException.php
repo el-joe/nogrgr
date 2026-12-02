@@ -15,6 +15,16 @@ class StoreCatalogException extends DomainException
         return new self(__('catalog::vendor.errors.not_offered'));
     }
 
+    public static function notPending(): self
+    {
+        return new self(__('catalog::vendor.errors.not_pending'));
+    }
+
+    public static function notRejected(): self
+    {
+        return new self(__('catalog::vendor.errors.not_rejected'));
+    }
+
     public static function nothingToImport(): self
     {
         return new self(__('catalog::vendor.errors.nothing_to_import'));

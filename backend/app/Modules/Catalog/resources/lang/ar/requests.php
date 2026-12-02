@@ -220,6 +220,7 @@ return [
         'payment_not_payable' => 'طلب الدفع هذا غير متاح للدفع.',
     ],
     'notifications' => [
+        'new_products' => ['title' => 'منتجات جديدة بانتظار مراجعتك', 'body' => 'عدد المنتجات الجديدة بانتظار المراجعة في :store: :count. وافق عليها أو ارفضها من «المنتجات الجديدة» — لن تظهر في متجرك قبل موافقتك.'],
         'product_assigned' => ['title' => 'منتج جديد أُضيف لك', 'body' => 'المنتج :product (:sku) بانتظارك في المنتجات الجديدة — راجعه وأضفه إلى متجرك.'],
         'admin_replied' => ['title' => 'رد جديد على :reference', 'body' => 'ردّت المنصة على "‎:subject": :excerpt'],
         'vendor_replied' => ['title' => 'ردّ :store على :reference', 'body' => '"‎:subject": :excerpt'],

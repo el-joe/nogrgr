@@ -64,7 +64,10 @@ Route::middleware('auth:vendor')->prefix('catalog')->name('catalog.')->group(fun
             Route::get('new', [NewProductController::class, 'index'])->name('new');
             Route::get('new/data', [NewProductController::class, 'data'])->name('new.data');
             Route::get('sort', [ProductSortController::class, 'index'])->name('sort');
+            // New products review (decision #181): approve = import, reject, restore.
             Route::post('new/import', [NewProductController::class, 'import'])->middleware('throttle:30,1')->name('new.import');
+            Route::post('new/reject', [NewProductController::class, 'reject'])->middleware('throttle:30,1')->name('new.reject');
+            Route::post('new/restore', [NewProductController::class, 'restore'])->middleware('throttle:30,1')->name('new.restore');
             Route::post('sort', [ProductSortController::class, 'update'])->name('sort.update');
         });
     });

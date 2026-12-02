@@ -28,10 +28,10 @@ return [
                 ['key' => 'analytics.profitability', 'label' => 'reporting::vendor_analytics.tabs.profitability', 'route' => 'vendor.analytics', 'permission' => 'analytics.view', 'query' => ['tab' => 'profitability']],
                 ['key' => 'analytics.returns', 'label' => 'navigation.vendor.returns_analytics', 'route' => 'vendor.sales.returns.analytics', 'permission' => 'returns.view'],
             ]],
-            ['key' => 'catalog', 'type' => 'group', 'label' => 'navigation.vendor.catalog', 'icon' => 'tp-products', 'children' => [
+            ['key' => 'catalog', 'type' => 'group', 'label' => 'navigation.vendor.catalog', 'icon' => 'tp-products', 'badge' => 'catalog-new', 'children' => [
                 ['key' => 'catalog.opportunities', 'label' => 'navigation.vendor.opportunities', 'route' => 'vendor.catalog.opportunities.index', 'permission' => 'catalog.products.view'],
                 ['key' => 'catalog.products', 'label' => 'navigation.vendor.all_products', 'route' => 'vendor.catalog.products.index', 'permission' => 'catalog.products.view', 'active' => ['vendor.catalog.products.index', 'vendor.catalog.products.edit']],
-                ['key' => 'catalog.new', 'label' => 'navigation.vendor.new_products', 'route' => 'vendor.catalog.products.new', 'permission' => 'catalog.products.manage', 'active' => ['vendor.catalog.products.new', 'vendor.catalog.products.new.*']],
+                ['key' => 'catalog.new', 'label' => 'navigation.vendor.new_products', 'route' => 'vendor.catalog.products.new', 'permission' => 'catalog.products.manage', 'badge' => 'catalog-new', 'active' => ['vendor.catalog.products.new', 'vendor.catalog.products.new.*']],
                 ['key' => 'catalog.own-products', 'label' => 'navigation.vendor.own_products', 'route' => 'vendor.catalog.own-products.index', 'permission' => 'catalog.own-products.view', 'active' => ['vendor.catalog.own-products.index', 'vendor.catalog.own-products.show', 'vendor.catalog.own-products.create', 'vendor.catalog.own-products.edit']],
                 ['key' => 'catalog.categories', 'label' => 'navigation.vendor.store_categories', 'route' => 'vendor.catalog.categories.index', 'permission' => 'catalog.categories.view', 'active' => ['vendor.catalog.categories.index', 'vendor.catalog.categories.products', 'vendor.catalog.categories.create', 'vendor.catalog.categories.edit']],
                 ['key' => 'catalog.own-inventory', 'label' => 'navigation.vendor.inventory', 'route' => 'vendor.catalog.own-products.inventory', 'permission' => 'catalog.own-products.view'],

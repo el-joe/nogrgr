@@ -15,6 +15,7 @@ use App\Modules\Catalog\Models\ProductLabel;
 use App\Modules\Catalog\Models\StoreProduct;
 use App\Modules\Catalog\Models\StoreProductMarket;
 use App\Modules\Catalog\Repositories\Contracts\ProductBadgeRepositoryContract;
+use App\Modules\Catalog\Repositories\Contracts\StoreProductRejectionRepositoryContract;
 use App\Modules\Catalog\Repositories\Contracts\StoreProductRepositoryContract;
 use App\Modules\Catalog\Services\CategoryService;
 use App\Modules\Catalog\Services\ProductLabelService;
@@ -29,7 +30,8 @@ use LogicException;
 
 /**
  * Vendor-side catalog of imported central products (VEN-010 … 015): import = add
- * store_products rows (idempotent, nothing copied, decision #65), active / featured
+ * store_products rows (idempotent, nothing copied, decision #65; this is also the
+ * "approve" of the new products review, decision #181), active / featured
  * toggles, removal, sort, store business data (markups, category / badge placement),
  * opportunity markets. Central content changes only through approved edit requests.
  */
@@ -41,6 +43,7 @@ class StoreCatalogService extends BaseService
         private readonly CategoryService $categories,
         private readonly ProductBadgeRepositoryContract $badges,
         private readonly ProductLabelService $labels,
+        private readonly StoreProductRejectionRepositoryContract $rejections,
     ) {}
 
     public static function tenantId(): int
@@ -95,6 +98,13 @@ class StoreCatalogService extends BaseService
 
         if (($filters['added'] ?? null) === 'no') {
             $query->whereNotIn('products.id', $this->store->importedCentralIds());
+        }
+
+        // A product the store rejected under New products is not a chance any more (#181).
+        $rejected = $this->rejections->centralIds();
+
+        if ($rejected !== []) {
+            $query->whereNotIn('products.id', $rejected);
         }
 
         // Today's chances country chip: every central product sells in every store country
@@ -389,10 +399,13 @@ class StoreCatalogService extends BaseService
     }
 
     /**
-     * Adds a central product to the store: one store_products row, nothing copied.
+     * Adds a central product to the store: one store_products row, nothing copied. An
+     * earlier rejection of the product is cleared (approving wins, decision #181).
      */
     private function importOne(Product $central, int $sortOrder): StoreProduct
     {
+        $this->rejections->restore([$central->id]);
+
         /** @var StoreProduct $product */
         $product = $this->store->create([
             'source' => StoreProductSource::Central,

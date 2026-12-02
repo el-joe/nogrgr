@@ -99,6 +99,7 @@ class ProductService extends BaseService
             'published' => $product->status === ProductStatus::Published,
             'scope' => $product->assignment_scope,
             'tenants' => array_map('intval', $product->assignedTenants()->pluck('tenants.id')->all()),
+            'categories' => array_map('intval', $product->categories()->pluck('categories.id')->all()),
         ];
         $this->transaction(function () use ($product, $data): void {
             $this->products->update($product, [
@@ -162,6 +163,15 @@ class ProductService extends BaseService
 
         foreach ($changed as $id) {
             $this->dispatchAfterCommit(new ProductUpdated($id));
+        }
+
+        // Newly published products reach the stores' review lists: one digest per store (#181).
+        if ($target === ProductStatus::Published) {
+            foreach ($products->whereIn('id', $changed) as $product) {
+                $this->dispatchAfterCommit($product->assignment_scope === AssignmentScope::All
+                    ? new ProductOfferedToStores($product->id, allStores: true)
+                    : new ProductOfferedToStores($product->id, array_map('intval', $product->assignedTenants()->pluck('tenants.id')->all())));
+            }
         }
 
         return count($changed);
@@ -321,7 +331,10 @@ class ProductService extends BaseService
      * by the assignment scope) get the "new product for you" notification. Admin form
      * only; imports never notify.
      *
-     * @param  array{published: bool, scope: AssignmentScope, tenants: list<int>}|null  $before  null = new product
+     * A category added to a product that was already visible to every store reaches only
+     * the stores that sell the new category and none of the old ones (#181).
+     *
+     * @param  array{published: bool, scope: AssignmentScope, tenants: list<int>, categories: list<int>}|null  $before  null = new product
      */
     private function offerToStores(Product $product, ProductData $data, ?array $before): void
     {
@@ -343,6 +356,14 @@ class ProductService extends BaseService
 
         if (! $wasVisible || $before['scope'] !== AssignmentScope::All) {
             $this->dispatchAfterCommit(new ProductOfferedToStores($product->id, allStores: true, exceptTenantIds: $wasVisible ? $before['tenants'] : []));
+
+            return;
+        }
+
+        $added = array_values(array_diff(array_map('intval', $data->categoryIds), $before['categories']));
+
+        if ($added !== []) {
+            $this->dispatchAfterCommit(new ProductOfferedToStores($product->id, allStores: true, addedCategoryIds: $added));
         }
     }
 
