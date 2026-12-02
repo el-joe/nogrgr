@@ -81,7 +81,6 @@ return [
         'close' => 'Close the categories menu',
     ],
     'mobile' => [
-        'hi' => 'Hi, :name',
         'deliver_to' => 'Deliver to :place',
         'my_cart' => 'My Cart',
     ],

@@ -4,7 +4,7 @@
     start, sub-categories in a grey column, incl. store-own categories), logo, search pill
     with autocomplete, flag · "En/ SAR" (preferences panel), Favorite, Cart (count badge in
     the variant accent, opens the mini cart), "Welcome / Sign in / Register".
-    Phone home (m 1:21125; Bloom m 1:24149 with the bell and a search pill over the hero): accent header — greeting + delivery place, notifications-free
+    Phone home (m 1:21125; Bloom m 1:24149 with the bell and a search pill over the hero): accent header — account block (x-sf::account-chip) + delivery place,
     no bell (there is no customer notification page), white search pill. Other phone pages: compact logo bar, or the
     "‹ Title" app bar when $mobileTitle is set.
 --}}
@@ -74,13 +74,13 @@
             @php($updates = Route::has($customer ? 'storefront.orders.index' : 'storefront.account.login') ? route($customer ? 'storefront.orders.index' : 'storefront.account.login') : null)
             <div class="v1-mhead">
                 <div class="v1-mhead-row">
-                    <span class="v1-mhead-avatar" aria-hidden="true"><x-ui::icon name="user" :size="22" /></span>
-                    <div class="min-w-0 flex-1">
-                        <p class="v1-mhead-hi truncate text-lg font-medium leading-[23px]">{{ $customer ? __st('elora.mobile.hi', ['name' => \Illuminate\Support\Str::of((string) $customer->name)->before(' ')]) : __st('shell.welcome') }} <span aria-hidden="true">&#128075;</span></p>
-                        <button type="button" data-sheet-open="sf-preferences" class="v1-mhead-place inline-flex max-w-full items-center gap-1 text-xs font-medium tracking-[0.5px]" aria-haspopup="dialog">
-                            <span class="truncate">{{ $context->country()?->name ? __st('elora.mobile.deliver_to', ['place' => $context->country()->name]) : __st('shell.preferences.title') }}</span><span class="v1-mhead-pin" aria-hidden="true"></span>
-                        </button>
-                    </div>
+                    <x-sf::account-chip tone="light" class="min-w-0 flex-1">
+                        <x-slot:sub>
+                            <button type="button" data-sheet-open="sf-preferences" class="v1-mhead-place inline-flex max-w-full items-center gap-1 text-xs font-medium tracking-[0.5px]" aria-haspopup="dialog">
+                                <span class="truncate">{{ $context->country()?->name ? __st('elora.mobile.deliver_to', ['place' => $context->country()->name]) : __st('shell.preferences.title') }}</span><span class="v1-mhead-pin" aria-hidden="true"></span>
+                            </button>
+                        </x-slot:sub>
+                    </x-sf::account-chip>
                     @if ($updates)
                         <a href="{{ $updates }}" class="v1-mhead-bell mo-press" aria-label="{{ __st('elora.home.order_updates') }}"><span aria-hidden="true"></span></a>
                     @endif
@@ -122,13 +122,13 @@
             {{-- Coral phone (m 1:24870): avatar, greeting + delivery place and the menu (categories) at the end; the search pill (m 1:24916) straddles the hero. --}}
             <div class="coral-mhead">
                 <div class="coral-mhead-row">
-                    <span class="coral-mhead-avatar" aria-hidden="true"><x-ui::icon name="user" :size="22" /></span>
-                    <div class="min-w-0 flex-1">
-                        <p class="coral-mhead-hi truncate">{{ $customer ? __st('elora.mobile.hi', ['name' => \Illuminate\Support\Str::of((string) $customer->name)->before(' ')]) : __st('shell.welcome') }} <span aria-hidden="true">&#128075;</span></p>
-                        <button type="button" data-sheet-open="sf-preferences" class="coral-mhead-place" aria-haspopup="dialog">
-                            <span class="truncate">{{ $context->country()?->name ? __st('elora.mobile.deliver_to', ['place' => $context->country()->name]) : __st('shell.preferences.title') }}</span><span class="v1-mhead-pin" aria-hidden="true"></span>
-                        </button>
-                    </div>
+                    <x-sf::account-chip class="min-w-0 flex-1">
+                        <x-slot:sub>
+                            <button type="button" data-sheet-open="sf-preferences" class="coral-mhead-place" aria-haspopup="dialog">
+                                <span class="truncate">{{ $context->country()?->name ? __st('elora.mobile.deliver_to', ['place' => $context->country()->name]) : __st('shell.preferences.title') }}</span><span class="v1-mhead-pin" aria-hidden="true"></span>
+                            </button>
+                        </x-slot:sub>
+                    </x-sf::account-chip>
                     @if (Route::has('storefront.categories.index'))
                         <a href="{{ route('storefront.categories.index') }}" data-sheet-open="elo-cat-drawer" aria-haspopup="dialog" class="coral-mhead-menu" aria-label="{{ __st('shell.nav.categories') }}"><span class="nz-ico nz-ico-menu" aria-hidden="true"></span><span>{{ __st('elora.menu.label') }}</span></a>
                     @endif
@@ -156,13 +156,13 @@
             @php($updates = Route::has($customer ? 'storefront.orders.index' : 'storefront.account.login') ? route($customer ? 'storefront.orders.index' : 'storefront.account.login') : null)
             <div class="vlv-mhead">
                 <div class="vlv-mhead-row">
-                    <span class="v1-mhead-avatar vlv-mhead-avatar" aria-hidden="true"><x-ui::icon name="user" :size="22" /></span>
-                    <div class="min-w-0 flex-1">
-                        <p class="vlv-mhead-hi truncate">{{ $customer ? __st('elora.mobile.hi', ['name' => \Illuminate\Support\Str::of((string) $customer->name)->before(' ')]) : __st('shell.welcome') }} <span aria-hidden="true">&#128075;</span></p>
-                        <button type="button" data-sheet-open="sf-preferences" class="vlv-mhead-place" aria-haspopup="dialog">
-                            <span class="truncate">{{ $context->country()?->name ? __st('elora.mobile.deliver_to', ['place' => $context->country()->name]) : __st('shell.preferences.title') }}</span><span class="vlv-ico vlv-ico-chevron" aria-hidden="true"></span>
-                        </button>
-                    </div>
+                    <x-sf::account-chip class="min-w-0 flex-1">
+                        <x-slot:sub>
+                            <button type="button" data-sheet-open="sf-preferences" class="vlv-mhead-place" aria-haspopup="dialog">
+                                <span class="truncate">{{ $context->country()?->name ? __st('elora.mobile.deliver_to', ['place' => $context->country()->name]) : __st('shell.preferences.title') }}</span><span class="vlv-ico vlv-ico-chevron" aria-hidden="true"></span>
+                            </button>
+                        </x-slot:sub>
+                    </x-sf::account-chip>
                     @if ($updates)
                         <a href="{{ $updates }}" class="vlv-mhead-bell mo-press" aria-label="{{ __st('elora.home.order_updates') }}"><span class="vlv-ico vlv-ico-bell" aria-hidden="true"></span></a>
                     @endif
@@ -199,13 +199,13 @@
         @elseif ($themeBar)
             <div class="elo-mobile-hero px-4 pb-4 pt-5">
                 <div class="mb-4 flex items-center gap-3 text-white">
-                    <span class="grid size-11 shrink-0 place-items-center rounded-full bg-white/20" aria-hidden="true"><x-ui::icon name="user" :size="22" /></span>
-                    <div class="min-w-0 flex-1">
-                        <p class="truncate text-lg font-semibold">{{ $customer ? __st('elora.mobile.hi', ['name' => \Illuminate\Support\Str::of((string) $customer->name)->before(' ')]) : __st('shell.welcome') }}</p>
-                        <button type="button" data-sheet-open="sf-preferences" class="inline-flex max-w-full items-center gap-1 text-xs text-white/90" aria-haspopup="dialog">
-                            <span class="truncate">{{ $context->country()?->name ? __st('elora.mobile.deliver_to', ['place' => $context->country()->name]) : __st('shell.preferences.title') }}</span><x-ui::icon name="chevron-down" :size="14" />
-                        </button>
-                    </div>
+                    <x-sf::account-chip tone="light" class="min-w-0 flex-1">
+                        <x-slot:sub>
+                            <button type="button" data-sheet-open="sf-preferences" class="inline-flex max-w-full items-center gap-1 text-xs text-white/90" aria-haspopup="dialog">
+                                <span class="truncate">{{ $context->country()?->name ? __st('elora.mobile.deliver_to', ['place' => $context->country()->name]) : __st('shell.preferences.title') }}</span><x-ui::icon name="chevron-down" :size="14" />
+                            </button>
+                        </x-slot:sub>
+                    </x-sf::account-chip>
                     <x-sf::account-link compact class="grid size-10 place-items-center rounded-full bg-white !text-elo-primary" />
                 </div>
                 <x-sf::header.search variant="elora-mobile" />

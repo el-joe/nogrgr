@@ -8,7 +8,7 @@
     Phone home (m 1:77852 …): accent gradient header — categories menu, logo, round cart,
     white search pill. Fresh (v2, m 1:78208): logo at the start, menu at the end (the cart is in
     the tab bar), the pill overlapping the hero below. Style (v6, m 1:79693): the same on white —
-    accent logo, the Figma accent menu lines, the bordered pill overlapping the hero. Kids (v5, m 1:79267): avatar + greeting,
+    accent logo, the Figma accent menu lines, the bordered pill overlapping the hero. Kids (v5, m 1:79267): account block (x-sf::account-chip, client item 12),
     accent search / cart icons, category tabs. Other phone pages: compact logo + search + cart bar, or the "‹ Title"
     app bar when $mobileTitle is set.
 --}}
@@ -105,17 +105,13 @@
         @elseif ($themeBar && ($greet || $kids))
             <div @class(['sq-mobile-head px-4', 'sq-mobile-head-home pb-3 pt-4' => $greet, 'sq-mobile-head-kids pb-1 pt-3' => $kids])>
                 <div @class(['flex items-center gap-[7px]', 'mb-3' => $greet])>
-                    @if ($account)
-                        <a href="{{ $account }}" class="sq-mhead-avatar mo-press" aria-label="{{ __st('shell.account') }}"><x-ui::icon name="user" :size="22" /></a>
-                    @else
-                        <span class="sq-mhead-avatar" aria-hidden="true"><x-ui::icon name="user" :size="22" /></span>
-                    @endif
-                    <div class="grid min-w-0 flex-1 gap-[3px]">
-                        <p class="sq-mhead-hi truncate">{{ $customer ? __st('elora.mobile.hi', ['name' => \Illuminate\Support\Str::of((string) $customer->name)->before(' ')]) : __st('shell.welcome') }} <span aria-hidden="true">&#128075;</span></p>
-                        <button type="button" data-sheet-open="sf-preferences" class="sq-mhead-place" aria-haspopup="dialog">
-                            <span class="truncate">{{ $country?->name ? __st('elora.mobile.deliver_to', ['place' => $country->name]) : __st('shell.preferences.title') }}</span><span class="sq-ico sq-ico-v4-chevron" aria-hidden="true"></span>
-                        </button>
-                    </div>
+                    <x-sf::account-chip class="min-w-0 flex-1">
+                        <x-slot:sub>
+                            <button type="button" data-sheet-open="sf-preferences" class="sq-mhead-place" aria-haspopup="dialog">
+                                <span class="truncate">{{ $country?->name ? __st('elora.mobile.deliver_to', ['place' => $country->name]) : __st('shell.preferences.title') }}</span><span class="sq-ico sq-ico-v4-chevron" aria-hidden="true"></span>
+                            </button>
+                        </x-slot:sub>
+                    </x-sf::account-chip>
                     @if ($kids)
                         <div class="ms-auto flex items-center gap-[21px]">
                             @if (Route::has('storefront.search'))

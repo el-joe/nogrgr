@@ -81,7 +81,6 @@ return [
         'close' => 'أغلق قائمة الأقسام',
     ],
     'mobile' => [
-        'hi' => 'مرحبًا، :name',
         'deliver_to' => 'التوصيل إلى :place',
         'my_cart' => 'سلتي',
     ],

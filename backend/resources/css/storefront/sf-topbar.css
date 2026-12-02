@@ -1,0 +1,59 @@
+/*
+ * Phone / tablet top-bar account block, language and notifications bell (client items 12
+ * and 13, storefront shell spec section 4). Shared by the three families: each theme bar
+ * only picks a look for its buttons (.sf-hacts-disc / -tint / -bare, .sf-hbtn-plain).
+ * Nothing here applies at 1024px and above, where these elements are not rendered.
+ */
+@layer components {
+    /* Account block: default avatar 44 + "Login / Register" (16 Medium + chevron) or the name (18 Medium). */
+    .sf-acct {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        color: var(--sf-ink, #121212);
+    }
+
+    .sf-acct-light {
+        color: #fdfdfd;
+    }
+
+    .sf-acct-avatar {
+        display: block;
+        flex: none;
+        width: 44px;
+        height: 44px;
+        overflow: hidden;
+        border-radius: 999px;
+    }
+
+    .sf-acct-avatar img {
+        width: 44px;
+        height: 44px;
+        object-fit: contain;
+    }
+
+    .sf-acct-text {
+        display: grid;
+        min-width: 0;
+        gap: 3px;
+        justify-items: start;
+    }
+
+    .sf-acct-name {
+        display: inline-flex;
+        max-width: 100%;
+        min-width: 0;
+        align-items: center;
+        gap: 4px;
+        color: inherit;
+        font-size: 18px;
+        font-weight: 500;
+        line-height: 23px;
+    }
+
+    .sf-acct.is-guest .sf-acct-name {
+        font-size: 16px;
+        line-height: 20px;
+    }
+}

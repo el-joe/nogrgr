@@ -4,6 +4,7 @@ return [
     'welcome' => 'مرحبًا',
     'hello' => 'أهلًا',
     'sign_in_register' => 'تسجيل الدخول / إنشاء حساب',
+    'login_register' => 'تسجيل الدخول / إنشاء حساب',
     'account' => 'الحساب',
     'cart' => 'السلة',
     'favorite' => 'المفضلة',

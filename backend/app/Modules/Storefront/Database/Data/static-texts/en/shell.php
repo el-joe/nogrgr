@@ -4,6 +4,7 @@ return [
     'welcome' => 'Welcome',
     'hello' => 'Hello',
     'sign_in_register' => 'Sign in / Register',
+    'login_register' => 'Login / Register',
     'account' => 'Account',
     'cart' => 'Cart',
     'favorite' => 'Favorite',

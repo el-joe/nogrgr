@@ -40,6 +40,9 @@ const paymentImages = readdirSync('resources/images/payments')
 /** Elora art used by <img> via Vite::asset: Velvet "FLASH SALE" artwork (Figma 1:29078, elora/velvet/flash) and the v1 flash-sale fallback banner (elora/v1/flash). */
 const velvetArt = ['resources/images/elora/bg-velvet/flash-logo.avif', 'resources/images/elora/flash-sale.avif'];
 
+/** Storefront default avatar of the phone account block (x-sf::account-chip, shell spec section 4), used by <img> via Vite::asset. */
+const storefrontArt = ['resources/images/storefront/avatar-default.svg'];
+
 /** Store fonts a vendor can pick in Appearance (VEN-034b, StoreFont::cssEntry()), loaded only when chosen. */
 const storeFonts = readdirSync('resources/css/storefront/fonts')
     .filter((file) => file.endsWith('.css'))
@@ -48,7 +51,7 @@ const storeFonts = readdirSync('resources/css/storefront/fonts')
 export default defineConfig({
     plugins: [
         laravel({
-            input: [...surfaces.flatMap((surface) => [`resources/css/${surface}.css`, `resources/js/${surface}.js`]), ...demoImages, ...centralImages, ...vendorBrand, ...vendorAnalyticsArt, ...paymentImages, ...velvetArt, ...storeFonts, 'resources/js/storefront/custom-theme.js'],
+            input: [...surfaces.flatMap((surface) => [`resources/css/${surface}.css`, `resources/js/${surface}.js`]), ...demoImages, ...centralImages, ...vendorBrand, ...vendorAnalyticsArt, ...paymentImages, ...velvetArt, ...storefrontArt, ...storeFonts, 'resources/js/storefront/custom-theme.js'],
             refresh: ['resources/views/**', 'app/Modules/**/resources/views/**', 'app/Modules/**/routes/**', 'lang/**'],
         }),
         tailwindcss(),
