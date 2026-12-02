@@ -4,6 +4,7 @@ namespace App\Modules\Storefront\Database\Seeders;
 
 use App\Modules\Catalog\DTOs\Vendor\OwnProductData;
 use App\Modules\Catalog\Models\Category;
+use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\StoreProduct;
 use App\Modules\Catalog\Services\Vendor\OwnProductService;
 use App\Modules\Commerce\DTOs\Payments\StoreGatewaySettingsData;
@@ -14,6 +15,8 @@ use App\Modules\Identity\Models\Admin;
 use App\Modules\Identity\Models\Customer;
 use App\Modules\Identity\Models\CustomerAddress;
 use App\Modules\Identity\Models\VendorStaff;
+use App\Modules\Inventory\Services\BranchService;
+use App\Modules\Inventory\Services\StockService;
 use App\Modules\Localization\Models\Country;
 use App\Modules\Platform\Models\Tenant;
 use App\Modules\Shipping\DTOs\FixedShippingCostData;
@@ -35,7 +38,8 @@ use Illuminate\Http\UploadedFile;
  * changed, every account uses the model factories' default password.
  *
  *   central()            admin account, fixed shipping rates (USD per gram), a rule whose only
- *                        band stops at 5 kg (the "no band covers the weight" case, #139)
+ *                        band stops at 5 kg (the "no band covers the weight" case, #139),
+ *                        branch stock of demo products that have none
  *   forTenant()->run()   staff with the owner role, shopper + one saved address, own products,
  *                        the platform's storefront gateways switched on
  *
@@ -56,6 +60,9 @@ class QaStoreSeeder extends Seeder
     public const CAPPED_COUNTRY = 'AE';
 
     public const CAPPED_MAX_GRAMS = 5000;
+
+    /** Units per demo product (or variant) in the default branch when it has no stock at all. */
+    public const DEMO_STOCK = 40;
 
     /**
      * slug => [en, ar, price USD, weight g, stock, demo image, demo category]
@@ -85,6 +92,7 @@ class QaStoreSeeder extends Seeder
         $this->admin();
         $this->fixedRates();
         $this->cappedRule();
+        $this->demoStock();
     }
 
     public function run(): void
@@ -158,6 +166,33 @@ class QaStoreSeeder extends Seeder
                 'bands' => [['name' => 'Up to 5 kg', 'min_weight_grams' => 0, 'max_weight_grams' => self::CAPPED_MAX_GRAMS, 'price' => Money::of(7)->minor]],
             ]],
         ));
+    }
+
+    /**
+     * Branch stock of the demo catalog. DemoStoreSeeder only sets `products.stock`; the
+     * first admin save of a product rewrites that total from its (empty) branch grid, which
+     * turns the whole QA catalog out of stock. Only demo products without stock are topped up.
+     */
+    private function demoStock(): void
+    {
+        $branch = app(BranchService::class)->defaultOrCreate();
+
+        if ($branch === null) {
+            return;
+        }
+
+        $stock = app(StockService::class);
+
+        foreach (Product::query()->where('slug', 'like', 'demo-%')->with('variants')->get() as $product) {
+            $levels = $stock->levels($product);
+
+            if (array_sum(array_map('array_sum', $levels)) > 0) {
+                continue;
+            }
+
+            $variantIds = $product->variants->modelKeys();
+            $stock->saveLevels($product, [$branch->id => array_fill_keys($variantIds === [] ? [0] : $variantIds, self::DEMO_STOCK)], $variantIds);
+        }
     }
 
     private function staff(): void
