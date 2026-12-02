@@ -81,6 +81,17 @@ class StoreCategoryRepository extends BaseRepository implements StoreCategoryRep
             ->all();
     }
 
+    public function allPositions(): array
+    {
+        $positions = [];
+
+        foreach (StoreCategoryPosition::query()->toBase()->get(['category_ref', 'store_product_id', 'position']) as $row) {
+            $positions[(string) $row->category_ref][(int) $row->store_product_id] = (int) $row->position;
+        }
+
+        return $positions;
+    }
+
     public function savePositions(string $categoryRef, array $storeProductIds): void
     {
         StoreCategoryPosition::query()->where('category_ref', $categoryRef)->delete();

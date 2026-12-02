@@ -17,11 +17,21 @@ final class MoneyPresenter
 {
     private ?Currency $display = null;
 
+    /** Code of the last useDisplayCurrency() call; the same code again needs no lookup (scoped per request). */
+    private ?string $requested = null;
+
     public function __construct(private readonly CurrencyRepositoryContract $currencies) {}
 
     public function useDisplayCurrency(?string $code): void
     {
-        $currency = $code !== null && $code !== '' ? $this->currencies->findByCode(strtoupper($code)) : null;
+        $code = $code !== null && $code !== '' ? strtoupper($code) : '';
+
+        if ($this->requested === $code) {
+            return;
+        }
+
+        $this->requested = $code;
+        $currency = $code !== '' ? $this->currencies->findByCode($code) : null;
         $this->display = $currency !== null && $currency->is_active && ! $currency->isBase() ? $currency : null;
     }
 

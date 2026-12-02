@@ -6,6 +6,7 @@ use App\Modules\Shipping\Models\ShippingCompany;
 use App\Modules\Shipping\Models\ShippingDayRule;
 use App\Modules\Shipping\Repositories\Contracts\ShippingCompanyRepositoryContract;
 use App\Shared\Repositories\BaseRepository;
+use App\Shared\Support\RequestMemo;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\DB;
@@ -61,13 +62,17 @@ class ShippingCompanyRepository extends BaseRepository implements ShippingCompan
 
     public function defaultCompanyId(int $countryId): ?int
     {
-        $id = $this->defaults()->where('country_id', $countryId)->value('shipping_company_id');
+        return RequestMemo::remember('shipping-default-company:'.$countryId, function () use ($countryId): ?int {
+            $id = $this->defaults()->where('country_id', $countryId)->value('shipping_company_id');
 
-        return $id === null ? null : (int) $id;
+            return $id === null ? null : (int) $id;
+        });
     }
 
     public function setDefault(int $countryId, ?int $companyId): void
     {
+        RequestMemo::forget('shipping-default-company:');
+
         if ($companyId === null) {
             $this->defaults()->where('country_id', $countryId)->delete();
 

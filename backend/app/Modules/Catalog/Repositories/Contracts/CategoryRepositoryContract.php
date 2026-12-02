@@ -13,11 +13,12 @@ use Illuminate\Database\Eloquent\Collection;
 interface CategoryRepositoryContract extends RepositoryContract
 {
     /**
-     * Every category (flat) in tree order, with `products_count`.
+     * Every category (flat) in tree order, with `products_count` unless `$withCounts` is false
+     * (the storefront taxonomy never shows counts; the count subquery is the costly part).
      *
      * @return Collection<int, Category>
      */
-    public function allForTree(): Collection;
+    public function allForTree(bool $withCounts = true): Collection;
 
     /**
      * Active top-level categories in menu order (sign-up "store categories" picker).

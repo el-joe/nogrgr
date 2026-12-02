@@ -38,11 +38,11 @@ class CategoryService extends BaseService
      *
      * @return list<array{category: Category, depth: int, children: list<array<string, mixed>>}>
      */
-    public function tree(): array
+    public function tree(bool $withCounts = true): array
     {
         $byParent = [];
 
-        foreach ($this->categories->allForTree() as $category) {
+        foreach ($this->categories->allForTree($withCounts) as $category) {
             $byParent[$category->parent_id ?? 0][] = $category;
         }
 
@@ -64,7 +64,7 @@ class CategoryService extends BaseService
      *
      * @return array<int, array{category: Category, depth: int, path: string}>
      */
-    public function flatten(): array
+    public function flatten(bool $withCounts = true): array
     {
         $flat = [];
         $walk = function (array $nodes, string $prefix) use (&$walk, &$flat): void {
@@ -74,7 +74,7 @@ class CategoryService extends BaseService
                 $walk($node['children'], $path);
             }
         };
-        $walk($this->tree(), '');
+        $walk($this->tree($withCounts), '');
 
         return $flat;
     }

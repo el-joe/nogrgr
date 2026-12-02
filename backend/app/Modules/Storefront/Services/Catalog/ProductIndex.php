@@ -31,6 +31,8 @@ use App\Modules\Storefront\Services\StorefrontContext;
 use App\Modules\Storefront\Support\StoreOwnCategory;
 use App\Shared\Money\Money;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Cache\LockProvider;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 
@@ -42,6 +44,11 @@ use Illuminate\Support\Str;
  * search, home rails and the sitemap all read this one list, so a card never shows a
  * product the cart would refuse. Cached for a few minutes (and never past the next flash
  * sale start / end); product pages re-price live through ProductPageService.
+ *
+ * Cache layout (decision #188): a small head (product id → slice, attributes, used category
+ * ids) plus slices of CHUNK_ENTRIES products, so the menu reads only the head and a product
+ * page / favorites one slice; listings, search and home rails read every slice. A miss is
+ * rebuilt under a lock (one build per key, the others wait and read it).
  */
 class ProductIndex
 {
@@ -49,8 +56,17 @@ class ProductIndex
 
     private const CHUNK = 100;
 
+    /** Products per cached slice: a product page reads one slice, not the whole catalog. */
+    public const CHUNK_ENTRIES = 200;
+
+    private const BUILD_LOCK_SECONDS = 60;
+
+    private const BUILD_WAIT_SECONDS = 20;
+
     /**
-     * @var array<string, array{entries: array<int, IndexEntry>, attributes: array<int, string>}>
+     * Per-request memo per index key: the head, loaded slices and (once every slice is read) all entries.
+     *
+     * @var array<string, array{meta?: array{ids: array<int, int>, chunks: int, attributes: array<int, string>, categories: list<int>}, chunks?: array<int, array<int, IndexEntry>>, entries?: array<int, IndexEntry>}>
      */
     private array $memo = [];
 
@@ -72,12 +88,36 @@ class ProductIndex
      */
     public function entries(): array
     {
-        return $this->load()['entries'];
+        $key = $this->key();
+
+        if (isset($this->memo[$key]['entries'])) {
+            return $this->memo[$key]['entries'];
+        }
+
+        $meta = $this->meta($key);
+        $entries = [];
+
+        for ($chunk = 0; $chunk < $meta['chunks']; $chunk++) {
+            $entries += $this->chunk($key, $chunk);
+        }
+
+        return $this->memo[$key]['entries'] = $entries;
     }
 
+    /**
+     * One product of the index; reads only the cached slice that holds it (product page, cart, favorites).
+     */
     public function entry(int $id): ?IndexEntry
     {
-        return $this->entries()[$id] ?? null;
+        $key = $this->key();
+
+        if (isset($this->memo[$key]['entries'])) {
+            return $this->memo[$key]['entries'][$id] ?? null;
+        }
+
+        $chunk = $this->meta($key)['ids'][$id] ?? null;
+
+        return $chunk === null ? null : ($this->chunk($key, $chunk)[$id] ?? null);
     }
 
     /**
@@ -87,12 +127,32 @@ class ProductIndex
      */
     public function attributes(): array
     {
-        return $this->load()['attributes'];
+        return $this->meta($this->key())['attributes'];
+    }
+
+    /**
+     * Every category id the indexed products are placed in (central ids and StoreOwnCategory
+     * negative ids), without loading the products: the header menu and category browser need
+     * only this.
+     *
+     * @return list<int>
+     */
+    public function categoryIds(): array
+    {
+        return $this->meta($this->key())['categories'];
     }
 
     public function forget(): void
     {
-        app('cache')->store()->forget($this->key());
+        $key = $this->key();
+        $store = app('cache')->store();
+        $chunks = $store->get($key.':meta')['chunks'] ?? 0;
+
+        for ($chunk = 0; $chunk < $chunks; $chunk++) {
+            $store->forget($key.':c'.$chunk);
+        }
+
+        $store->forget($key.':meta');
         $this->memo = [];
     }
 
@@ -111,39 +171,118 @@ class ProductIndex
     }
 
     /**
-     * @return array{entries: array<int, IndexEntry>, attributes: array<int, string>}
+     * The index head: product id => slice number (store order), attributes, used categories.
+     * Cached as one small entry next to the slices (decision #188); a miss rebuilds the whole
+     * index under a lock, so concurrent requests wait for one build instead of all building.
+     *
+     * @return array{ids: array<int, int>, chunks: int, attributes: array<int, string>, categories: list<int>}
      */
-    private function load(): array
+    private function meta(string $key): array
     {
-        $key = $this->key();
-
-        if (isset($this->memo[$key])) {
-            return $this->memo[$key];
+        if (isset($this->memo[$key]['meta'])) {
+            return $this->memo[$key]['meta'];
         }
 
         $countryId = $this->context->countryId();
 
         if ($countryId === null || ! $this->countries->isAvailable($countryId)) {
-            return $this->memo[$key] = ['entries' => [], 'attributes' => []];
+            $this->memo[$key]['entries'] = [];
+
+            return $this->memo[$key]['meta'] = ['ids' => [], 'chunks' => 0, 'attributes' => [], 'categories' => []];
         }
 
-        $cached = app('cache')->store()->get($key);
+        $store = app('cache')->store();
+        $meta = $this->validMeta($store->get($key.':meta'));
 
-        if (is_array($cached) && isset($cached['entries'], $cached['attributes']) && array_filter($cached['entries'], 'is_array') === $cached['entries']) {
-            return $this->memo[$key] = [
-                'entries' => array_map(static fn (array $entry): IndexEntry => IndexEntry::fromArray($entry), $cached['entries']),
-                'attributes' => $cached['attributes'],
-            ];
+        if ($meta !== null) {
+            return $this->memo[$key]['meta'] = $meta;
         }
 
+        $build = function () use ($store, $key, $countryId): array {
+            // Another request may have finished the build while this one waited for the lock.
+            if (($meta = $this->validMeta($store->get($key.':meta'))) !== null) {
+                return $meta;
+            }
+
+            return $this->buildAndStore($key, $countryId);
+        };
+
+        try {
+            $meta = $store->getStore() instanceof LockProvider
+                ? $store->lock($key.':build', self::BUILD_LOCK_SECONDS)->block(self::BUILD_WAIT_SECONDS, $build)
+                : $build();
+        } catch (LockTimeoutException) {
+            $meta = $this->buildAndStore($key, $countryId);
+        }
+
+        return $this->memo[$key]['meta'] = $meta;
+    }
+
+    /**
+     * @return array<int, IndexEntry>
+     */
+    private function chunk(string $key, int $chunk): array
+    {
+        if (isset($this->memo[$key]['chunks'][$chunk])) {
+            return $this->memo[$key]['chunks'][$chunk];
+        }
+
+        $cached = app('cache')->store()->get($key.':c'.$chunk);
+
+        if (! is_array($cached) || array_filter($cached, 'is_array') !== $cached) {
+            // Slice evicted before its head: rebuild everything once, then read the fresh slice.
+            $this->memo = [];
+            $countryId = (int) $this->context->countryId();
+            $this->memo[$key]['meta'] = $this->buildAndStore($key, $countryId);
+            $cached = app('cache')->store()->get($key.':c'.$chunk);
+            $cached = is_array($cached) ? $cached : [];
+        }
+
+        return $this->memo[$key]['chunks'][$chunk] = array_map(static fn (array $entry): IndexEntry => IndexEntry::fromArray($entry), $cached);
+    }
+
+    /**
+     * Builds the index and stores it as slices of CHUNK_ENTRIES products plus the head.
+     *
+     * @return array{ids: array<int, int>, chunks: int, attributes: array<int, string>, categories: list<int>}
+     */
+    private function buildAndStore(string $key, int $countryId): array
+    {
         $sales = $this->flashSales->all($countryId);
         $built = $this->build($countryId, $sales->filter(fn (PromotionFlashSale $sale): bool => $sale->isLive())->keyBy(fn (PromotionFlashSale $sale): string => $sale->key())->all());
-        app('cache')->store()->put($key, [
-            'entries' => array_map(static fn (IndexEntry $entry): array => $entry->toArray(), $built['entries']),
-            'attributes' => $built['attributes'],
-        ], $this->ttl($sales->all()));
+        $ttl = $this->ttl($sales->all());
+        $store = app('cache')->store();
+        $ids = [];
+        $categories = [];
+        $slices = array_chunk($built['entries'], self::CHUNK_ENTRIES, true);
 
-        return $this->memo[$key] = $built;
+        foreach ($slices as $number => $slice) {
+            foreach ($slice as $id => $entry) {
+                $ids[$id] = $number;
+
+                foreach ($entry->categoryIds as $categoryId) {
+                    $categories[(int) $categoryId] = true;
+                }
+            }
+
+            $store->put($key.':c'.$number, array_map(static fn (IndexEntry $entry): array => $entry->toArray(), $slice), $ttl);
+            $this->memo[$key]['chunks'][$number] = $slice;
+        }
+
+        $meta = ['ids' => $ids, 'chunks' => count($slices), 'attributes' => $built['attributes'], 'categories' => array_keys($categories)];
+        // The head is written last: a reader that finds it finds every slice.
+        $store->put($key.':meta', $meta, $ttl);
+        $this->memo[$key]['entries'] = $built['entries'];
+
+        return $meta;
+    }
+
+    /**
+     * @return array{ids: array<int, int>, chunks: int, attributes: array<int, string>, categories: list<int>}|null
+     */
+    private function validMeta(mixed $meta): ?array
+    {
+        return is_array($meta) && isset($meta['ids'], $meta['chunks'], $meta['attributes'], $meta['categories']) && is_int($meta['chunks']) ? $meta : null;
     }
 
     /**
@@ -462,7 +601,7 @@ class ProductIndex
     {
         $tenant = tenancy()->initialized ? (string) tenant()?->getTenantKey() : 'central';
 
-        return 'sf:index:v5:'.self::version($tenant).':'.$tenant.':'.($this->context->countryId() ?? 0).':'.($this->context->visibilityCountryId() ?? 0).':'.app()->getLocale();
+        return 'sf:index:v6:'.self::version($tenant).':'.$tenant.':'.($this->context->countryId() ?? 0).':'.($this->context->visibilityCountryId() ?? 0).':'.app()->getLocale();
     }
 
     /**

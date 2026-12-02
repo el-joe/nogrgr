@@ -51,6 +51,13 @@ interface StoreCategoryRepositoryContract extends RepositoryContract
     public function positions(string $categoryRef): array;
 
     /**
+     * Product order of every category in one query: category ref => (store product id => position).
+     *
+     * @return array<string, array<int, int>>
+     */
+    public function allPositions(): array;
+
+    /**
      * Replaces the product order of a category.
      *
      * @param  list<int>  $storeProductIds

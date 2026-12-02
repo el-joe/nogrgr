@@ -20,10 +20,10 @@ class CategoryRepository extends BaseRepository implements CategoryRepositoryCon
         return Category::class;
     }
 
-    public function allForTree(): Collection
+    public function allForTree(bool $withCounts = true): Collection
     {
         return $this->query()
-            ->withCount('products')
+            ->when($withCounts, static fn ($query) => $query->withCount('products'))
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get();

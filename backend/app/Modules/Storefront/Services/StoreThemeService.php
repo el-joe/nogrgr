@@ -11,6 +11,7 @@ use App\Modules\Storefront\Models\Theme;
 use App\Modules\Storefront\Repositories\Contracts\CustomThemeRepositoryContract;
 use App\Modules\Storefront\Repositories\Contracts\ThemeRepositoryContract;
 use App\Shared\Services\BaseService;
+use App\Shared\Support\StoreLayoutCache;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Validation\ValidationException;
 
@@ -54,15 +55,21 @@ class StoreThemeService extends BaseService
      */
     public function resolve(?int $countryId): ResolvedThemeData
     {
-        $builtIn = $this->resolveBuiltIn($countryId);
-
         if (! tenancy()->initialized) {
-            return $builtIn;
+            return $this->resolveBuiltIn($countryId);
         }
 
-        $live = $this->customThemes->liveVersionForTenant((int) tenant()?->getTenantKey());
+        // Cached per store + country (decision #188); dropped by a theme setting save
+        // (StoreSettingRepository), forget() (custom theme publish / switch) and admin theme changes.
+        $row = StoreLayoutCache::remember('theme', [$countryId], function () use ($countryId): array {
+            $builtIn = $this->resolveBuiltIn($countryId);
+            $live = $this->customThemes->liveVersionForTenant((int) tenant()?->getTenantKey());
+            $theme = $live !== null ? $builtIn->withCustom((int) $live->id, (string) $live->name) : $builtIn;
 
-        return $live !== null ? $builtIn->withCustom((int) $live->id, (string) $live->name) : $builtIn;
+            return [$theme->slug, $theme->family->value, $theme->variant, $theme->name, $theme->customVersionId, $theme->id];
+        });
+
+        return new ResolvedThemeData($row[0], ThemeFamily::from($row[1]), $row[2], $row[3], $row[4], $row[5]);
     }
 
     /**
@@ -239,6 +246,7 @@ class StoreThemeService extends BaseService
     {
         $this->memo = [];
         $this->customThemes->forget();
+        StoreLayoutCache::bump(tenancy()->initialized ? tenant()?->getTenantKey() : null);
     }
 
     /**

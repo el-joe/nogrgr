@@ -20,6 +20,13 @@ interface StoreBadgeRepositoryContract extends RepositoryContract
     public function positions(int $badgeId): array;
 
     /**
+     * Every badge's order in one query: badge id => (store product id => position).
+     *
+     * @return array<int, array<int, int>>
+     */
+    public function allPositions(): array;
+
+    /**
      * @param  list<int>  $storeProductIds
      */
     public function savePositions(int $badgeId, array $storeProductIds): void;

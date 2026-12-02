@@ -5,6 +5,7 @@ namespace App\Modules\Catalog\Services\Vendor;
 use App\Modules\Catalog\DTOs\Vendor\StoreCategoryRow;
 use App\Modules\Catalog\Enums\RecordStatus;
 use App\Modules\Catalog\Enums\StoreProductSource;
+use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\ProductBadge;
 use App\Modules\Catalog\Models\StoreCategory;
 use App\Modules\Catalog\Models\StoreProduct;
@@ -30,8 +31,8 @@ class StoreTaxonomyReader
     /** @var array{rows: array<int, StoreProduct>, categories: array<int, list<int>>, badges: array<int, list<int>>}|null */
     private ?array $snapshot = null;
 
-    /** Request the snapshot was built for (controllers are reused across requests in tests / Octane). */
-    private ?int $snapshotRequest = null;
+    /** Request + store the snapshot was built for (controllers are reused across requests in tests / Octane). */
+    private ?string $snapshotRequest = null;
 
     public function __construct(
         private readonly StoreProductRepositoryContract $products,
@@ -40,9 +41,26 @@ class StoreTaxonomyReader
         private readonly CategoryService $central,
     ) {}
 
+    /** @var list<StoreCategoryRow>|null every category row of the snapshot's request */
+    private ?array $categoryRows = null;
+
+    /** @var array<string, array<int, int>>|null category ref => product positions, one query per request */
+    private ?array $positions = null;
+
+    /** @var array<int, array<int, int>>|null badge id => product positions, one query per request */
+    private ?array $badgeOrder = null;
+
+    /** @var array<int, array{category: Category, depth: int, path: string}>|null */
+    private ?array $centralFlat = null;
+
     public function flush(): void
     {
+        $this->centralFlat = null;
+        $this->badgeOrder = null;
         $this->snapshot = null;
+        $this->categoryRows = null;
+        $this->positions = null;
+        $this->badgeOrder = null;
     }
 
     /**
@@ -52,11 +70,22 @@ class StoreTaxonomyReader
      */
     public function categories(bool $visibleOnly = false): array
     {
+        $this->snapshot();
+        $rows = $this->categoryRows ??= $this->buildCategories();
+
+        return $visibleOnly ? array_values(array_filter($rows, static fn (StoreCategoryRow $row): bool => $row->visible)) : $rows;
+    }
+
+    /**
+     * @return list<StoreCategoryRow>
+     */
+    private function buildCategories(): array
+    {
         $members = $this->memberships();
         $settings = $this->categories->centralSettings();
         $rows = [];
 
-        foreach ($this->central->flatten() as $id => $node) {
+        foreach ($this->centralCategories() as $id => $node) {
             $category = $node['category'];
             $ref = StoreCategoryRef::central($id);
 
@@ -98,7 +127,7 @@ class StoreTaxonomyReader
 
         usort($rows, static fn (StoreCategoryRow $a, StoreCategoryRow $b): int => [$a->sortOrder ?? PHP_INT_MAX, $a->isOwn() ? 1 : 0, $a->path] <=> [$b->sortOrder ?? PHP_INT_MAX, $b->isOwn() ? 1 : 0, $b->path]);
 
-        return $visibleOnly ? array_values(array_filter($rows, static fn (StoreCategoryRow $row): bool => $row->visible)) : $rows;
+        return $rows;
     }
 
     public function find(StoreCategoryRef $ref): ?StoreCategoryRow
@@ -110,7 +139,7 @@ class StoreTaxonomyReader
         }
 
         if ($ref->isCentral()) {
-            $node = $this->central->flatten()[$ref->id] ?? null;
+            $node = $this->centralCategories()[$ref->id] ?? null;
 
             if ($node !== null && $node['category']->status === RecordStatus::Active) {
                 return new StoreCategoryRow($ref, (string) $node['category']->name, $node['path'], $node['category']->thumbnailUrl(), true, false, null, [], central: $node['category']);
@@ -167,7 +196,8 @@ class StoreTaxonomyReader
             $product->badge_ids === null ? $admin[] = $product->id : $store[] = $product->id;
         }
 
-        $positions = $this->badgePositions->positions($badge->id);
+        $this->badgeOrder ??= $this->badgePositions->allPositions();
+        $positions = $this->badgeOrder[(int) $badge->id] ?? [];
 
         return ['admin' => $admin, 'store' => $this->sortByPositions($store, $positions)];
     }
@@ -228,7 +258,14 @@ class StoreTaxonomyReader
      */
     private function ordered(StoreCategoryRef $ref, array $ids): array
     {
-        return $this->sortByPositions($ids, $this->categories->positions($ref->key()));
+        if ($ids === []) {
+            return [];
+        }
+
+        $this->snapshot();
+        $this->positions ??= $this->categories->allPositions();
+
+        return $this->sortByPositions($ids, $this->positions[$ref->key()] ?? []);
     }
 
     /**
@@ -265,17 +302,35 @@ class StoreTaxonomyReader
     }
 
     /**
+     * Central categories flattened (no product counts: the vendor pages count store products
+     * themselves), once per snapshot.
+     *
+     * @return array<int, array{category: Category, depth: int, path: string}>
+     */
+    private function centralCategories(): array
+    {
+        $this->snapshot();
+
+        return $this->centralFlat ??= $this->central->flatten(false);
+    }
+
+    /**
      * @return array{rows: array<int, StoreProduct>, categories: array<int, list<int>>, badges: array<int, list<int>>}
      */
     private function snapshot(): array
     {
-        $request = spl_object_id(app('request'));
+        // One snapshot per request AND store: the reader is scoped, and a console loop over stores keeps one request.
+        $request = spl_object_id(app('request')).':'.(tenancy()->initialized ? tenant()?->getTenantKey() : 'central');
 
         if ($this->snapshot !== null && $this->snapshotRequest === $request) {
             return $this->snapshot;
         }
 
         $this->snapshotRequest = $request;
+        $this->categoryRows = null;
+        $this->positions = null;
+        $this->badgeOrder = null;
+        $this->centralFlat = null;
 
         $rows = $this->products->placementRows()->keyBy('id')->all();
         $centralIds = [];

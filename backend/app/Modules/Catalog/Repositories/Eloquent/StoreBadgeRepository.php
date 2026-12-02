@@ -25,6 +25,17 @@ class StoreBadgeRepository extends BaseRepository implements StoreBadgeRepositor
             ->all();
     }
 
+    public function allPositions(): array
+    {
+        $positions = [];
+
+        foreach ($this->query()->toBase()->get(['badge_id', 'store_product_id', 'position']) as $row) {
+            $positions[(int) $row->badge_id][(int) $row->store_product_id] = (int) $row->position;
+        }
+
+        return $positions;
+    }
+
     public function savePositions(int $badgeId, array $storeProductIds): void
     {
         $this->query()->where('badge_id', $badgeId)->delete();

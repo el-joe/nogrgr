@@ -8,6 +8,7 @@ use App\Modules\Storefront\Models\CustomTheme;
 use App\Modules\Storefront\Models\Theme;
 use App\Modules\Storefront\Repositories\Contracts\ThemeRepositoryContract;
 use App\Shared\Services\BaseService;
+use App\Shared\Support\StoreLayoutCache;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -60,6 +61,7 @@ class ThemeCatalogService extends BaseService
         }
 
         $theme->forceFill(['is_active' => $active])->save();
+        StoreLayoutCache::bump();
 
         return $theme;
     }
@@ -74,6 +76,7 @@ class ThemeCatalogService extends BaseService
             Theme::query()->whereKeyNot($theme->id)->where('is_default', true)->update(['is_default' => false]);
             $theme->forceFill(['is_default' => true])->save();
         });
+        StoreLayoutCache::bump();
 
         return $theme;
     }
@@ -93,6 +96,7 @@ class ThemeCatalogService extends BaseService
         $theme->replaceTranslations('description', array_filter($data->description, static fn (?string $text): bool => $text !== null && $text !== ''));
         $theme->preview_path = $path;
         $theme->save();
+        StoreLayoutCache::bump();
 
         if ($old !== $path) {
             $this->images->delete($old);
@@ -111,6 +115,7 @@ class ThemeCatalogService extends BaseService
         $ids = Country::query()->whereKey($countryIds)->pluck('id')->map(static fn ($id): int => (int) $id)->all();
         $theme->countries()->sync($ids);
         $theme->unsetRelation('countries');
+        StoreLayoutCache::bump();
 
         return $theme;
     }

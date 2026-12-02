@@ -12,6 +12,7 @@ use App\Modules\Shipping\Support\RuleDefinition;
 use App\Modules\Shipping\Support\ZoneDefinition;
 use App\Shared\Money\Money;
 use App\Shared\Repositories\BaseRepository;
+use App\Shared\Support\RequestMemo;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -26,6 +27,12 @@ class ShippingRuleRepository extends BaseRepository implements ShippingRuleRepos
     }
 
     public function definitionForCountry(int $countryId): ?RuleDefinition
+    {
+        // A product page / cart quotes several times per request (decision #188).
+        return RequestMemo::remember('shipping-rule:'.$countryId, fn (): ?RuleDefinition => $this->loadDefinition($countryId));
+    }
+
+    private function loadDefinition(int $countryId): ?RuleDefinition
     {
         $rule = $this->query()
             ->where('status', ShippingRuleStatus::Active)

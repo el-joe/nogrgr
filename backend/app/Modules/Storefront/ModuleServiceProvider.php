@@ -10,6 +10,7 @@ use App\Modules\Commerce\Events\PromotionsChanged;
 use App\Modules\Platform\Events\TenantProvisioned;
 use App\Modules\Storefront\Console\DemoStoreCommand;
 use App\Modules\Storefront\Console\QaStoresCommand;
+use App\Modules\Storefront\Console\StorefrontPerfCommand;
 use App\Modules\Storefront\Console\SyncStorePagesCommand;
 use App\Modules\Storefront\Console\ThemeDocsCommand;
 use App\Modules\Storefront\Http\Middleware\ApplyCustomThemeSecurityHeaders;
@@ -137,7 +138,7 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
         $this->app['router']->pushMiddlewareToGroup('web', EnsureStoreAvailable::class);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([SyncStorePagesCommand::class, DemoStoreCommand::class, QaStoresCommand::class, ThemeDocsCommand::class]);
+            $this->commands([SyncStorePagesCommand::class, DemoStoreCommand::class, QaStoresCommand::class, ThemeDocsCommand::class, StorefrontPerfCommand::class]);
         }
     }
 }

@@ -64,6 +64,7 @@ use App\Modules\Catalog\Repositories\Eloquent\StoreProductRepository;
 use App\Modules\Catalog\Repositories\Eloquent\TenantChangeRequestRepository;
 use App\Modules\Catalog\Repositories\Eloquent\TrendingScoreRepository;
 use App\Modules\Catalog\Services\Imports\ScheduledCatalogSync;
+use App\Modules\Catalog\Services\Vendor\StoreTaxonomyReader;
 use App\Modules\Catalog\Support\NewProductsBadgeCounter;
 use App\Modules\Catalog\Support\RequestsBadgeCounter;
 use App\Modules\Catalog\Support\VendorRequestsBadgeCounter;
@@ -115,6 +116,9 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
     public function register(): void
     {
         parent::register();
+
+        // One taxonomy snapshot per request (menus, listings, rails all read the same store taxonomy).
+        $this->app->scoped(StoreTaxonomyReader::class);
 
         $this->app->tag([RequestsBadgeCounter::class, VendorRequestsBadgeCounter::class, NewProductsBadgeCounter::class], PanelBadgeCounter::TAG);
     }

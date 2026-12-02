@@ -210,10 +210,9 @@ class CategoryCatalog
         $all = $this->all();
         $used = [];
 
-        foreach ($this->index->entries() as $entry) {
-            foreach ($entry->categoryIds as $id) {
-                $used[$id] = true;
-            }
+        // The index head carries the used category ids: the menu never loads the products.
+        foreach ($this->index->categoryIds() as $id) {
+            $used[$id] = true;
         }
 
         $tenant = tenancy()->initialized ? tenant() : null;

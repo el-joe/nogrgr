@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Shared\Performance\ServerTiming;
+use App\Shared\Support\RequestMemo;
 use App\Shared\Validation\LocalizedAttributeValidator;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Model;
@@ -16,7 +18,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        $this->app->scoped(RequestMemo::class);
     }
 
     public function boot(): void
@@ -27,6 +29,8 @@ class AppServiceProvider extends ServiceProvider
         $this->bootBladeNamespaces();
         $this->bootParallelTestingIsolation();
         $this->bootValidator();
+
+        ServerTiming::register($this->app);
     }
 
     /**

@@ -21,7 +21,8 @@ use Stancl\Tenancy\Middleware;
 /**
  * stancl/tenancy wiring: DB-per-tenant named `nogrgr_tenant_{id}` (+ `_test_{token}`
  * in parallel test processes, + `.sqlite` on SQLite), provisioning pipeline,
- * per-tenant permission cache, 404 for unknown hosts.
+ * per-tenant permission cache, 404 for unknown hosts, cached host → tenant lookup
+ * (TenantResolverCache, decision #188).
  */
 class TenancyServiceProvider extends ServiceProvider
 {
@@ -39,6 +40,7 @@ class TenancyServiceProvider extends ServiceProvider
         $this->bootEvents();
         $this->bootIdentificationFailures();
         $this->makeTenancyMiddlewareHighestPriority();
+        TenantResolverCache::enable();
     }
 
     /**

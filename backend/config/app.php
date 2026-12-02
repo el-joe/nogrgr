@@ -42,6 +42,13 @@ return [
     'debug' => (bool) env('APP_DEBUG', false),
 
     /*
+     * Dev-only request measurement (App\Shared\Performance\ServerTiming): a `Server-Timing`
+     * header with total time and DB time + query count per connection. Defaults to on for
+     * APP_ENV=local with APP_DEBUG=true; never active in production, whatever the value.
+     */
+    'server_timing' => (bool) env('APP_SERVER_TIMING', env('APP_ENV') === 'local' && (bool) env('APP_DEBUG', false)),
+
+    /*
     |--------------------------------------------------------------------------
     | Application URL
     |--------------------------------------------------------------------------
