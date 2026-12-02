@@ -182,6 +182,7 @@ return [
         'selling_countries' => 'دول البيع',
         'domains' => 'النطاقات',
         'payment_gateways' => 'بوابات الدفع',
+        'payment_readiness' => 'جاهزية الدفع',
         'compliance' => 'مركز الامتثال',
         'language_purchases' => 'مشتريات اللغات',
         'roles' => 'الأدوار والصلاحيات',

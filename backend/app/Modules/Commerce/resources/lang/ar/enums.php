@@ -21,6 +21,7 @@ return [
     'stock_reservation_status' => ['reserved' => 'محجوز', 'committed' => 'مؤكد', 'deducted' => 'مخصوم', 'released' => 'محرر'],
     'cart_line_issue' => ['inactive' => 'غير متاح', 'variant_unavailable' => 'الخيار غير متاح', 'not_sold_in_country' => 'غير متاح في دولتك', 'out_of_stock' => 'نفد من المخزون', 'insufficient_stock' => 'مخزون محدود'],
     'payment_source' => ['tenant' => 'حساب المتجر', 'central' => 'حساب المنصة'],
+    'readiness_state' => ['ok' => 'مكتمل', 'attention' => 'يحتاج انتباهًا', 'optional' => 'اختياري'],
     'gateway_connection' => ['connected' => 'متصل', 'not_connected' => 'غير متصل'],
     'checkout_attempt_status' => ['processing' => 'قيد المعالجة', 'completed' => 'مكتمل', 'failed' => 'فشل'],
     'checkout_block' => ['store_order_limit' => 'تم بلوغ حد الطلبات', 'empty_cart' => 'السلة فارغة', 'sign_in_required' => 'تسجيل الدخول مطلوب', 'no_address' => 'لا يوجد عنوان', 'unavailable_items' => 'منتجات غير متاحة', 'shipping_unavailable' => 'الشحن غير متاح', 'no_gateway' => 'لا توجد طريقة دفع', 'gateway_unavailable' => 'طريقة الدفع غير متاحة', 'coupon_invalid' => 'قسيمة غير صالحة', 'stock_changed' => 'تغير المخزون'],

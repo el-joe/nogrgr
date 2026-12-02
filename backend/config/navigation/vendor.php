@@ -84,6 +84,7 @@ return [
                 ['key' => 'settings.countries', 'label' => 'navigation.vendor.selling_countries', 'route' => 'vendor.settings.countries.edit', 'permission' => 'settings.countries.view'],
                 ['key' => 'settings.domains', 'label' => 'navigation.vendor.domains', 'route' => 'vendor.settings.domains.index', 'permission' => 'settings.domains.view'],
                 ['key' => 'settings.payment-gateways', 'label' => 'navigation.vendor.payment_gateways', 'route' => 'vendor.settings.payment-gateways.index', 'permission' => 'settings.payment-gateways.view'],
+                ['key' => 'settings.payment-readiness', 'label' => 'navigation.vendor.payment_readiness', 'route' => 'vendor.settings.payment-readiness', 'permission' => 'settings.payment-gateways.view', 'active' => 'vendor.settings.payment-readiness*'],
                 ['key' => 'settings.translations', 'label' => 'navigation.vendor.translations', 'route' => 'vendor.settings.translations', 'permission' => 'settings.translations.view', 'active' => 'vendor.settings.translations*'],
                 ['key' => 'settings.return-policy', 'label' => 'navigation.vendor.return_policy', 'route' => 'vendor.settings.return-policy', 'permission' => 'settings.return-policy.view', 'active' => 'vendor.settings.return-policy*'],
                 ['key' => 'settings.email-templates', 'label' => 'navigation.admin.email_templates', 'route' => 'vendor.settings.email-templates.index', 'permission' => 'settings.email-templates.view', 'active' => 'vendor.settings.email-templates.*'],

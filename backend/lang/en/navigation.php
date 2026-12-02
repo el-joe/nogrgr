@@ -182,6 +182,7 @@ return [
         'selling_countries' => 'Selling countries',
         'domains' => 'Domains',
         'payment_gateways' => 'Payment gateways',
+        'payment_readiness' => 'Payment readiness',
         'compliance' => 'Compliance center',
         'language_purchases' => 'Language purchases',
         'roles' => 'Roles & permissions',

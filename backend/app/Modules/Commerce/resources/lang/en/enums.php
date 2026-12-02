@@ -21,6 +21,7 @@ return [
     'stock_reservation_status' => ['reserved' => 'Reserved', 'committed' => 'Committed', 'deducted' => 'Deducted', 'released' => 'Released'],
     'cart_line_issue' => ['inactive' => 'Unavailable', 'variant_unavailable' => 'Option unavailable', 'not_sold_in_country' => 'Not sold in your country', 'out_of_stock' => 'Out of stock', 'insufficient_stock' => 'Limited stock'],
     'payment_source' => ['tenant' => 'Store account', 'central' => 'Platform account'],
+    'readiness_state' => ['ok' => 'Done', 'attention' => 'Needs attention', 'optional' => 'Optional'],
     'gateway_connection' => ['connected' => 'Connected', 'not_connected' => 'Not connected'],
     'checkout_attempt_status' => ['processing' => 'Processing', 'completed' => 'Completed', 'failed' => 'Failed'],
     'checkout_block' => ['store_order_limit' => 'Order limit reached', 'empty_cart' => 'Empty cart', 'sign_in_required' => 'Sign-in required', 'no_address' => 'No address', 'unavailable_items' => 'Unavailable items', 'shipping_unavailable' => 'Shipping unavailable', 'no_gateway' => 'No payment method', 'gateway_unavailable' => 'Payment method unavailable', 'coupon_invalid' => 'Coupon invalid', 'stock_changed' => 'Stock changed'],

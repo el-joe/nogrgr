@@ -108,7 +108,10 @@
                 </div>
 
                 <x-ui::card class="content-start">
-                    <h2 class="ui-card-title mb-4 font-semibold text-ink">{{ __('commerce::gateways.readiness.title') }}</h2>
+                    <div class="mb-4 flex items-center justify-between gap-3">
+                        <h2 class="ui-card-title font-semibold text-ink">{{ __('commerce::gateways.readiness.title') }}</h2>
+                        <a href="{{ vendor_route('settings.payment-readiness') }}" class="inline-flex items-center gap-1 text-[13px] font-medium text-ink-brand hover:underline">{{ __('commerce::readiness.full_report') }}<x-ui::icon name="chevron-right" :size="14" data-flip /></a>
+                    </div>
                     <ul class="divide-y divide-line">
                         @foreach ($readiness as $check)
                             <li class="flex items-center gap-3 py-3">

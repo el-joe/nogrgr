@@ -4,6 +4,7 @@ use App\Modules\Commerce\Http\Controllers\Vendor\CouponController;
 use App\Modules\Commerce\Http\Controllers\Vendor\FlashSaleController;
 use App\Modules\Commerce\Http\Controllers\Vendor\OrderController;
 use App\Modules\Commerce\Http\Controllers\Vendor\PaymentGatewayController;
+use App\Modules\Commerce\Http\Controllers\Vendor\PaymentReadinessController;
 use App\Modules\Commerce\Http\Controllers\Vendor\SettlementController;
 use Illuminate\Support\Facades\Route;
 
@@ -12,6 +13,7 @@ use Illuminate\Support\Facades\Route;
 |   vendor.sales.orders.*                orders (VEN-020 / 021), {order} = order uuid
 |   vendor.finance.settle.*              pay platform (VEN-021d), {payment} = payment log id
 |   vendor.settings.payment-gateways.*   store gateways (VEN-078 / 078a, the sidebar name)
+|   vendor.settings.payment-readiness    payment readiness report (VEN-078b)
 |   vendor.marketing.coupons.*           coupons (VEN-040 / 040a), {coupon} = store coupon id
 |                                        (visibility: central coupon id)
 |   vendor.marketing.flash-sales.*       flash sales (VEN-041 / 041a / 041b), {flashSale} =
@@ -54,6 +56,11 @@ Route::middleware('auth:vendor')->group(function (): void {
             Route::post('{code}/primary', 'primary')->whereAlpha('code')->name('primary');
         });
     });
+
+    // Payment readiness report (VEN-078b): read-only, same permission as the gateways list.
+    Route::get('settings/payment-readiness', [PaymentReadinessController::class, 'index'])
+        ->middleware('permission:settings.payment-gateways.view,vendor')
+        ->name('settings.payment-readiness');
 
     Route::prefix('marketing/coupons')->name('marketing.coupons.')->controller(CouponController::class)->group(function (): void {
         Route::middleware('permission:coupons.view,vendor')->group(function (): void {
