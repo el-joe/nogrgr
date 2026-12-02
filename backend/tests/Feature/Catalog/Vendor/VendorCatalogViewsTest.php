@@ -55,9 +55,11 @@ it('shows the purple Create your Ad CTA only with ad access', function (): void 
     $data = fn () => ($this->as)()->getJson(($this->url)('catalog/products/data?draw=1&start=0&length=12'))->json('data.0.card');
 
     config(['ai.providers.openai.api_key' => null]);
+    app()->forgetScopedInstances();
     expect($data())->not->toContain('data-ad-studio-open');
 
     config(['ai.providers.openai.api_key' => 'test-key']);
+    app()->forgetScopedInstances();
     expect($data())->toContain('data-ad-studio-open')->toContain('vnd-card-cta-purple');
 });
 

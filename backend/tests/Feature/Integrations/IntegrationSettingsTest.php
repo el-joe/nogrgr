@@ -1,5 +1,8 @@
 <?php
 
+use App\Modules\Ai\Enums\AiAction;
+use App\Modules\Ai\Enums\AiProvider;
+use App\Modules\Ai\Services\Providers\AiClientFactory;
 use App\Modules\Integrations\Enums\IntegrationSection;
 use App\Modules\Integrations\Mail\IntegrationTestMail;
 use App\Modules\Integrations\Models\IntegrationSetting;
@@ -238,28 +241,47 @@ it('tests the Reverb app with a signed Pusher-protocol request', function (): vo
         ->and(config('reverb.apps.apps.0.secret'))->toBe('reverb-secret-7Hd2');
 });
 
-it('saves the AI translation routing and tests each provider', function (): void {
+it('saves the provider of each AI action and tests each provider', function (): void {
     $admin = integrationsAdmin('integrations.manage');
+    $payload = static function (array $overrides = []): array {
+        $fields = [];
 
+        foreach (AiAction::cases() as $action) {
+            $fields[$action->settingKey()] = $action->defaultProvider()->value;
+        }
+
+        foreach (AiProvider::cases() as $provider) {
+            $fields[$provider->value.'_base_url'] = $provider === AiProvider::OpenAi ? 'https://api.openai.com/v1' : 'http://llm.local:3001/v1';
+            $fields[$provider->value.'_api_key'] = '';
+
+            foreach ($provider->tasks() as $task) {
+                $fields[$provider->value.'_'.$task->configKey()] = $provider === AiProvider::OpenAi ? 'gpt-4.1-mini' : 'auto';
+            }
+        }
+
+        return $overrides + $fields;
+    };
+
+    // A provider is only accepted for the actions it can do (capability map, decision #187).
     $this->actingAs($admin, 'admin')
-        ->putJson($this->centralUrl('/admin/integrations/ai'), [
-            'provider' => 'freellmapi', 'custom_provider' => 'freellmapi', 'paid_provider' => 'openai',
-            'openai_base_url' => 'https://api.openai.com/v1', 'openai_api_key' => '', 'openai_model' => 'gpt-4.1-mini',
-            'freellmapi_base_url' => 'http://llm.local:3001/v1', 'freellmapi_api_key' => '', 'freellmapi_model' => 'auto',
-        ])
+        ->putJson($this->centralUrl('/admin/integrations/ai'), $payload([AiAction::PriceFinder->settingKey() => 'freellmapi', AiAction::AiLogo->settingKey() => 'freellmapi']))
         ->assertUnprocessable()
-        ->assertJsonValidationErrors('openai_api_key');
+        ->assertJsonValidationErrors([AiAction::PriceFinder->settingKey(), AiAction::AiLogo->settingKey()]);
+
+    // No key is forced: an action without a connected provider is shown as unavailable instead.
+    $this->actingAs($admin, 'admin')->putJson($this->centralUrl('/admin/integrations/ai'), $payload())->assertOk();
+    expect(app(AiClientFactory::class)->availability(AiAction::PriceFinder)->available)->toBeFalse();
 
     $this->actingAs($admin, 'admin')
-        ->putJson($this->centralUrl('/admin/integrations/ai'), [
-            'provider' => 'freellmapi', 'custom_provider' => 'freellmapi', 'paid_provider' => 'openai',
-            'openai_base_url' => 'https://api.openai.com/v1', 'openai_api_key' => 'sk-proj-abcdefghijklYt4q', 'openai_model' => 'gpt-4.1-mini',
-            'freellmapi_base_url' => 'http://llm.local:3001/v1', 'freellmapi_api_key' => '', 'freellmapi_model' => 'auto',
-        ])
+        ->putJson($this->centralUrl('/admin/integrations/ai'), $payload(['openai_api_key' => 'sk-proj-abcdefghijklYt4q', AiAction::StoreTranslation->settingKey() => 'freellmapi']))
         ->assertOk()
         ->assertJsonMissing(['sk-proj-abcdefghijklYt4q']);
 
-    expect(config('ai.translation.paid_provider'))->toBe('openai')
+    app()->forgetScopedInstances();
+
+    expect(config(AiAction::StoreTranslation->configPath()))->toBe('freellmapi')
+        ->and(app(AiClientFactory::class)->providerFor(AiAction::StoreTranslation))->toBe(AiProvider::FreeLlmApi)
+        ->and(app(AiClientFactory::class)->availability(AiAction::PriceFinder)->available)->toBeTrue()
         ->and(config('ai.providers.freellmapi.base_url'))->toBe('http://llm.local:3001/v1')
         ->and(config('openai.api_key'))->toBe('sk-proj-abcdefghijklYt4q');
 

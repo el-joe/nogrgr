@@ -78,7 +78,7 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
         parent::register();
 
         // One factory per request / job (memoised availability). The plain TranslationClient is the
-        // custom-translation action (per-field buttons, single keys, suggestions — decision #185).
+        // custom-translation action (per-field buttons, single keys, suggestions — decision #187).
         $this->app->scoped(AiClientFactory::class);
         $this->app->bind(TranslationClient::class, static fn ($app): TranslationClient => $app->make(AiClientFactory::class)->translation(AiAction::CustomTranslation));
     }

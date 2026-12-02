@@ -7,7 +7,7 @@ use App\Modules\Ai\Enums\AiCapability;
 use App\Modules\Ai\Enums\AiProvider;
 
 /**
- * The one capability map of the platform (decision #185): AI action × provider →
+ * The one capability map of the platform (decision #187): AI action × provider →
  * supported or not, with a translatable reason. Derived from AiAction::requires() and
  * AiProvider::capabilities(), so adding an action or a provider needs no second table.
  * Read by the admin settings (provider selects, matrix), the settings request

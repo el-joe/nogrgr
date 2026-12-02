@@ -2,7 +2,7 @@
 
 use App\Modules\Ai\Contracts\TranslationClient;
 use App\Modules\Ai\Enums\AiErrorType;
-use App\Modules\Ai\Enums\TranslationProvider;
+use App\Modules\Ai\Enums\AiProvider;
 use App\Modules\Ai\Exceptions\AiRequestException;
 use App\Modules\Catalog\Models\StoreCategory;
 use App\Modules\Identity\Models\VendorStaff;
@@ -31,9 +31,9 @@ function fakeTranslationClient(bool $fail = false): void
     {
         public function __construct(private readonly bool $fail) {}
 
-        public function provider(): TranslationProvider
+        public function provider(): AiProvider
         {
-            return TranslationProvider::FreeLlmApi;
+            return AiProvider::FreeLlmApi;
         }
 
         public function translate(array $texts, string $from, string $to, array $glossary = []): array

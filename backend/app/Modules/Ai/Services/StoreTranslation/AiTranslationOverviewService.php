@@ -235,7 +235,7 @@ class AiTranslationOverviewService extends BaseService
     }
 
     /**
-     * "Translate one part" (decision #185): a run limited to the chosen sections. No
+     * "Translate one part" (decision #187): a run limited to the chosen sections. No
      * payment — a bought language is already paid for, a free language is free; only new
      * or changed texts of those parts are translated (as "Run again").
      *

@@ -5,7 +5,7 @@ namespace App\Modules\Ai\Enums;
 use App\Shared\Enums\Concerns\HasEnumHelpers;
 
 /**
- * Every AI action of the platform (decision #185). Each one has its own provider setting
+ * Every AI action of the platform (decision #187). Each one has its own provider setting
  * (Admin › Integrations › AI › "Provider per action"), resolved only through
  * AiClientFactory. `requires()` is what the provider must be able to do; `task()` picks
  * the model slot.

@@ -110,7 +110,7 @@ class VideoAdGenerator extends BaseService
 
     /**
      * Script (text provider of `ad_script`), scene images (`ad_images`) and voice-over
-     * (`ad_voice_over`) of one ad — each client from the provider layer (decision #185).
+     * (`ad_voice_over`) of one ad — each client from the provider layer (decision #187).
      *
      * @param  array{binary: string, mime: string, extension: string}|null  $reference
      * @return array{images: list<string>, captions: list<string>, audio: string|null}

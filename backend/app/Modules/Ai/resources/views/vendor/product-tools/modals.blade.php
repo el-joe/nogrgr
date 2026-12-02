@@ -1,5 +1,5 @@
 {{--
-    Product AI tools modals of a product page (decision #185).
+    Product AI tools modals of a product page (decision #187).
     VEN-010b "Fetch AI price data": market country → saved result with its age (min ·
     median · max in USD, your price, suggested price, cited sources with links, what was
     left out) and an explicit "Fetch" / "Fetch again" that queues a job; the modal shows the

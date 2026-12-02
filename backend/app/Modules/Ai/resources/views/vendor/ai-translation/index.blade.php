@@ -113,7 +113,7 @@
             </x-ui::card>
         </div>
 
-        {{-- "Translate one part" (decision #185): one language, chosen parts, no payment. --}}
+        {{-- "Translate one part" (decision #187): one language, chosen parts, no payment. --}}
         <x-ui::card :title="__('ai::ai_translation.parts.title')" :subtitle="__('ai::ai_translation.parts.subtitle')" data-ai-translation-parts>
             @if ($partLanguages === [])
                 <x-ui::empty-state icon="languages" compact :title="__('ai::ai_translation.parts.none_title')" :description="__('ai::ai_translation.parts.none_body')" />

@@ -319,7 +319,7 @@ enum IntegrationSection: string
     }
 
     /**
-     * AI section (decision #185): one provider select per AI action — offering only the
+     * AI section (decision #187): one provider select per AI action — offering only the
      * providers able to do it (AiCapabilityMap) — then each provider's connection and one
      * model per task.
      *

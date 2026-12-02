@@ -15,7 +15,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Admin › Integrations › AI › Trusted retailers (decision #185): the per-country retailer
+ * Admin › Integrations › AI › Trusted retailers (decision #187): the per-country retailer
  * list of the AI price finder. View = integrations.view, changes = integrations.manage.
  */
 class TrustedRetailerController extends Controller

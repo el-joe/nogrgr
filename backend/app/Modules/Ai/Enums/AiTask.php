@@ -5,7 +5,7 @@ namespace App\Modules\Ai\Enums;
 use App\Shared\Enums\Concerns\HasEnumHelpers;
 
 /**
- * Model slot of a provider (Admin › Integrations › AI, decision #185): each AI action
+ * Model slot of a provider (Admin › Integrations › AI, decision #187): each AI action
  * runs on the model of its task, so translation, web search or images can each use the
  * model that fits. Defaults follow the provider's current documentation (checked
  * 2026-12-03); every slot is editable in the admin.

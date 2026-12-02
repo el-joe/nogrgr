@@ -1,6 +1,6 @@
 {{--
     Reason an AI action cannot run now (AiAvailability::reason — provider cannot do it, not
-    connected, last test failed), shown next to its disabled button (decision #185).
+    connected, last test failed), shown next to its disabled button (decision #187).
     @param string $reason  @param string|null $class
 --}}
 <p class="flex items-start gap-1.5 text-xs text-warning {{ $class ?? '' }}" role="note" data-ai-unavailable-reason>

@@ -21,7 +21,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Per-product AI tools of the vendor panel (decision #185, metered by the plan's monthly
+ * Per-product AI tools of the vendor panel (decision #187, metered by the plan's monthly
  * `ai_calls`): VEN-010b "Fetch AI price data" (queued, saved per product + country, a
  * suggestion only) and VEN-010c AI social posts. Imported products under catalog.products
  * (catalog.products.manage), own products under catalog.own-products

@@ -17,7 +17,7 @@ use App\Modules\Localization\Repositories\Contracts\CountryRepositoryContract;
  * View data of the product AI tools (VEN-010b price data / VEN-010c social posts) on a
  * product page: null when the staff member cannot manage the product. Each tool carries
  * `unavailable` — the reason its button is disabled while its provider cannot run
- * (decision #185) — so the tools stay visible and never fail on click.
+ * (decision #187) — so the tools stay visible and never fail on click.
  */
 class ProductAiToolsPresenter
 {

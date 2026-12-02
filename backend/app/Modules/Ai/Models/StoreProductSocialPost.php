@@ -11,7 +11,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * Saved AI social post of one store product for one platform and language (tenant DB,
- * decision #185): the generated caption + hashtags, `text` = what the vendor copies (and
+ * decision #187): the generated caption + hashtags, `text` = what the vendor copies (and
  * may edit), and an optional AI image on the store's public disk (`ai-social/<product>/`).
  *
  * @property int $id

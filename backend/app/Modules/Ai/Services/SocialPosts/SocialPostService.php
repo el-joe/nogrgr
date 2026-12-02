@@ -36,7 +36,7 @@ use Illuminate\Support\Str;
 use Throwable;
 
 /**
- * "Generate social media posts" of a store product (decision #185, as the old project):
+ * "Generate social media posts" of a store product (decision #187, as the old project):
  * a caption + hashtags per platform and per store language, and optionally one AI image
  * (platform-agnostic, made from the product photo). Posts are SAVED per store product
  * (tenant DB) so the vendor can reopen, edit and copy them; nothing is posted anywhere.

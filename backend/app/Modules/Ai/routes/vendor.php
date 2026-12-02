@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Route;
 | (settings.languages.view: page, status, history | settings.languages.manage: buy a
 | language, payment result / cancel, translate one part [.parts], run again, retry).
 | VEN-010b "Fetch AI price data" + VEN-010c AI social posts of one product (provider per
-| action, decision #185; plan `ai_calls`): vendor.catalog.products.ai-price[.show]|ai-social*
+| action, decision #187; plan `ai_calls`): vendor.catalog.products.ai-price[.show]|ai-social*
 | (catalog.products.manage) and vendor.catalog.own-products.ai-price[.show]|ai-social*
 | (catalog.own-products.manage).
 | VEN-034a AI logo generator: vendor.store.appearance.ai-logo.generate|apply

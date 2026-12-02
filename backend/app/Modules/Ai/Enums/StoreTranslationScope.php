@@ -6,7 +6,7 @@ use App\Shared\Enums\Concerns\HasEnumHelpers;
 
 /**
  * Parts of a store a vendor can translate on their own ("Translate one part", decision
- * #185): each is one or more sections of the store translation run.
+ * #187): each is one or more sections of the store translation run.
  */
 enum StoreTranslationScope: string
 {

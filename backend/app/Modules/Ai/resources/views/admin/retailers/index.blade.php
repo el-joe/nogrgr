@@ -1,5 +1,5 @@
 {{--
-    Admin › Integrations › AI › Trusted retailers (decision #185): per-country retailer
+    Admin › Integrations › AI › Trusted retailers (decision #187): per-country retailer
     domains the AI price finder searches. Server-side table with search + country filter;
     add / edit / delete need integrations.manage.
 --}}

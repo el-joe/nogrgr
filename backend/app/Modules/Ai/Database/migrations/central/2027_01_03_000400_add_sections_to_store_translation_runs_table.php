@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Decision #185: a store translation run may cover selected parts of the store only.
+ * Decision #187: a store translation run may cover selected parts of the store only.
  * `sections` = list of StoreTranslationSection values; null = the whole store (as before).
  */
 return new class extends Migration

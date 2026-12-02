@@ -53,12 +53,12 @@ beforeEach(function (): void {
     Http::preventStrayRequests();
 
     $this->useSettings(IntegrationSection::Ai, [
-        'provider' => 'freellmapi',
-        'custom_provider' => 'freellmapi',
-        'paid_provider' => 'openai',
+        'action_custom_translation_provider' => 'freellmapi',
+        'action_store_translation_provider' => 'openai',
         'openai_base_url' => 'https://paid-ai.test/v1',
         'openai_api_key' => 'sk-db-paid-key',
         'openai_model' => 'gpt-db-model',
+        'openai_translation_model' => 'gpt-db-model',
         'freellmapi_base_url' => 'http://free-llm.test/v1',
         'freellmapi_model' => 'auto',
     ]);

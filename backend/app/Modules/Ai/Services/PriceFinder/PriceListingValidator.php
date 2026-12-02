@@ -5,7 +5,7 @@ namespace App\Modules\Ai\Services\PriceFinder;
 use App\Modules\Ai\Enums\ListingCondition;
 
 /**
- * Step 3 of the price finder (decision #185): the model's listings are never trusted as
+ * Step 3 of the price finder (decision #187): the model's listings are never trusted as
  * they come. In PHP: drop listings that are not the same product, below the confidence
  * threshold, used / refurbished, malformed, from a retailer outside the country's trusted
  * list, not among the pages the search tool actually opened (invented links), in a currency

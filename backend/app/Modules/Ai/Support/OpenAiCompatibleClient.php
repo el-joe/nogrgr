@@ -16,7 +16,7 @@ use Throwable;
  * Minimal HTTP client for any OpenAI-compatible API (OpenAI, FreeLLMAPI): chat
  * completions, Responses (web search + structured output), images, speech, embeddings
  * and the model list. Retries 429/5xx with backoff, then maps failures to AiErrorType.
- * Built only by AiClientFactory (decision #185) with the model of the action's task.
+ * Built only by AiClientFactory (decision #187) with the model of the action's task.
  *
  * Model generations differ on sampling parameters (newer OpenAI models reject
  * `temperature` and want `max_completion_tokens`): when the provider answers 400 naming

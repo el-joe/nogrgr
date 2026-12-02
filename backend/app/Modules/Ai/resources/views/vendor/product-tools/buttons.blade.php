@@ -1,5 +1,5 @@
 {{--
-    Header buttons of a product page opening the product AI tools (decision #185):
+    Header buttons of a product page opening the product AI tools (decision #187):
     "Fetch AI price data" (#product-ai-price-modal), "Generate social media posts"
     (#product-ai-social-modal) and "Create your ad" (AI Advertising Studio, own permission
     marketing.ads.manage). A tool whose provider cannot run now stays visible but disabled,

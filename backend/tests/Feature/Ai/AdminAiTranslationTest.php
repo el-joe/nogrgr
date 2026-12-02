@@ -36,8 +36,10 @@ beforeEach(function (): void {
     Notification::fake();
     Http::preventStrayRequests();
     $this->useSettings(IntegrationSection::Ai, [
-        'custom_provider' => 'freellmapi',
-        'paid_provider' => 'openai',
+        'action_product_translation_provider' => 'freellmapi',
+        'action_custom_translation_provider' => 'freellmapi',
+        'action_admin_translation_provider' => 'freellmapi',
+        'action_store_translation_provider' => 'openai',
         'freellmapi_base_url' => 'http://free-llm.test/v1',
         'freellmapi_model' => 'auto',
     ]);

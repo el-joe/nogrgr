@@ -1,5 +1,5 @@
 {{--
-    Admin › Integrations › AI › Trusted retailers › add / edit (decision #185).
+    Admin › Integrations › AI › Trusted retailers › add / edit (decision #187).
 --}}
 @php
     /** @var \App\Modules\Ai\Models\TrustedRetailer|null $retailer */

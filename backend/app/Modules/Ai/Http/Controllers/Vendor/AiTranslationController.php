@@ -132,7 +132,7 @@ class AiTranslationController extends Controller
     }
 
     /**
-     * "Translate one part" of the store into one of its languages (no payment, decision #185).
+     * "Translate one part" of the store into one of its languages (no payment, decision #187).
      */
     public function translatePart(StoreTranslationPartRequest $request): JsonResponse
     {

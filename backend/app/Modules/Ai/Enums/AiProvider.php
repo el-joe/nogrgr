@@ -5,7 +5,7 @@ namespace App\Modules\Ai\Enums;
 use App\Shared\Enums\Concerns\HasEnumHelpers;
 
 /**
- * AI providers of the platform (decision #185): OpenAI or a self-hosted
+ * AI providers of the platform (decision #187): OpenAI or a self-hosted
  * OpenAI-compatible FreeLLMAPI gateway. What each one can do is the single capability
  * list below; AiCapabilityMap derives "which provider may serve which action" from it.
  */

@@ -8,7 +8,7 @@ use App\Modules\Ai\Services\Providers\AiClientFactory;
 
 /**
  * Static shortcut to AiClientFactory::availability() for views and guards: can these AI
- * actions run now, and if not, the sentence shown on the disabled button (decision #185).
+ * actions run now, and if not, the sentence shown on the disabled button (decision #187).
  */
 final class AiActions
 {

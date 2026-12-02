@@ -11,7 +11,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * Saved "Fetch AI price data" result of one store product in one selling country (tenant
- * DB, decision #185). Money columns are USD minor units. While a re-fetch is queued or
+ * DB, decision #187). Money columns are USD minor units. While a re-fetch is queued or
  * running the previous statistics and sources stay in place.
  *
  * @property int $id

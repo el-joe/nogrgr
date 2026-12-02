@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Trusted retailers of the AI price finder (decision #185, central): per selling country,
+ * Trusted retailers of the AI price finder (decision #187, central): per selling country,
  * the retailer domains the web search is limited to. Admin-editable (Admin › Integrations ›
  * AI › Trusted retailers). A starter list is inserted for the countries that exist.
  */

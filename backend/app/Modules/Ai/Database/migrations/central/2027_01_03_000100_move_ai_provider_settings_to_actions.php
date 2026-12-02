@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Decision #185: the AI settings move from "default / custom / paid translation provider"
+ * Decision #187: the AI settings move from "default / custom / paid translation provider"
  * to one provider per AI action. Saved choices are carried over (custom → product, custom
  * and admin translations; paid → store translation); the three old rows are removed.
  * Model and connection rows keep their keys.

@@ -1,7 +1,7 @@
 {{--
     Admin › Integrations › one settings tab (ADM-100d Mail, 100e Google login, 100f Apple
     login, 100h Reverb/Pusher, 100j Cloudflare/DNS, AI (provider per action, models per
-    task, capability matrix — decision #185), Neozena, Geocoding —
+    task, capability matrix — decision #187), Neozena, Geocoding —
     Figma Admin Panel 53:18783 / 79:87472), and Admin › Settings › Platform tabs (billing,
     commerce, domains — decision #69, same card layout without status / test).
     One form per tab; secrets masked; test result inline + toast.
@@ -28,7 +28,7 @@
         @method('PUT')
 
         @if ($section === IntegrationSection::Ai)
-            {{-- Provider per AI action (decision #185): only providers able to do the action are offered. --}}
+            {{-- Provider per AI action (decision #187): only providers able to do the action are offered. --}}
             <x-ui::card>
                 <div class="mb-5 flex items-start gap-3">
                     <span class="grid size-10 shrink-0 place-items-center rounded-control bg-subtle text-ink"><x-ui::icon :name="$section->icon()" :size="20" /></span>

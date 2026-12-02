@@ -11,7 +11,7 @@ use DomainException;
 
 /**
  * Admin › Integrations › AI › Trusted retailers: the per-country retailer list the price
- * finder's web search is limited to (decision #185).
+ * finder's web search is limited to (decision #187).
  */
 class TrustedRetailerService extends BaseService
 {

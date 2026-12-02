@@ -16,7 +16,7 @@ use Illuminate\Validation\Validator;
  * fields only while the card is enabled; secrets may stay blank when one is stored;
  * the Apple key file must be a readable private key. AI: a provider's key is never
  * forced — an action whose provider has no key is simply shown as unavailable, so a
- * platform running only one provider can still save (decision #185).
+ * platform running only one provider can still save (decision #187).
  */
 class UpdateIntegrationSectionRequest extends FormRequest
 {

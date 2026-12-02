@@ -1,5 +1,5 @@
 /**
- * Product AI tools of the vendor product pages (decision #185, plan "AI calls"):
+ * Product AI tools of the vendor product pages (decision #187, plan "AI calls"):
  *  - VEN-010b "Fetch AI price data" [data-ai-price]: per market country the saved result is
  *    read (GET) when the modal opens or the country changes; "Fetch" / "Fetch again" queues
  *    a job (POST, 202) and the modal polls the same URL until it is ready or failed.

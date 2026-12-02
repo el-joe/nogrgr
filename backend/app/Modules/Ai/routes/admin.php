@@ -32,7 +32,7 @@ Route::middleware('auth:admin')->prefix('localization/ai-translation')->name('lo
     });
 
 /*
-| Admin › Integrations › AI › Trusted retailers of the price finder (decision #185):
+| Admin › Integrations › AI › Trusted retailers of the price finder (decision #187):
 | "admin.ai.retailers.*" — list / data under integrations.view; create, edit, delete
 | under integrations.manage.
 */

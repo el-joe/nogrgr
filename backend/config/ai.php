@@ -2,7 +2,7 @@
 
 /*
 |--------------------------------------------------------------------------
-| AI providers and actions (decisions #69 / #185)
+| AI providers and actions (decisions #69 / #187)
 |--------------------------------------------------------------------------
 |
 | Every AI action (Ai\Enums\AiAction) runs on the provider the admin chose for it:

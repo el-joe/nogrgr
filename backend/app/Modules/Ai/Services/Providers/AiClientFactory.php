@@ -18,7 +18,7 @@ use App\Modules\Integrations\Services\IntegrationSettingsService;
 use Throwable;
 
 /**
- * The single place an AI client is built (decision #185, generalises the former
+ * The single place an AI client is built (decision #187, generalises the former
  * TranslationClientFactory): every AI call of the project asks for the client of an
  * AiAction and gets the provider the admin chose for that action (Admin › Integrations ›
  * AI) with the model of the action's task. A saved provider that cannot do the action

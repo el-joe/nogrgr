@@ -15,7 +15,7 @@ use Closure;
 /**
  * Runner of every metered AI tool (price finder, social posts, AI logo, image search,
  * video ads): checks the store's monthly plan quota, hands the callback an AiSession
- * (clients resolved per action through AiClientFactory — decision #185), and writes
+ * (clients resolved per action through AiClientFactory — decision #187), and writes
  * exactly one AI usage log row for the run (the row the quota counts) with the provider
  * and model that served it. A failed run writes no row, so it does not use the quota.
  */

@@ -36,7 +36,7 @@ use Illuminate\Support\Facades\Notification;
 use Throwable;
 
 /**
- * "Fetch AI price data" of a store product (decision #185) — the old project's action,
+ * "Fetch AI price data" of a store product (decision #187) — the old project's action,
  * rebuilt as a pipeline that can be trusted:
  *
  *   1. identify   title, manufacturer, model / part number, GTIN from the product; one

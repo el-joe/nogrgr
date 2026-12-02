@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * AI outputs of a store product (decision #185, tenant DB): they are store data, keyed by
+ * AI outputs of a store product (decision #187, tenant DB): they are store data, keyed by
  * the store product — never columns on the central product, nothing copied from central.
  *
  * `store_product_price_data`: the saved result of "Fetch AI price data" per selling

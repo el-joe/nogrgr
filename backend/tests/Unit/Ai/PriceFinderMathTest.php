@@ -10,7 +10,7 @@ use App\Modules\Ai\Services\PriceFinder\ProductIdentifier;
 use App\Modules\Ai\Services\Providers\AiCapabilityMap;
 
 /*
-| AI price finder (decision #185): the PHP side that decides which listings count and what
+| AI price finder (decision #187): the PHP side that decides which listings count and what
 | is reported. Pure functions — no database, no HTTP.
 */
 
