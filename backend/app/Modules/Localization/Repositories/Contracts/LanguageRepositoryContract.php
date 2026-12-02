@@ -28,5 +28,18 @@ interface LanguageRepositoryContract extends RepositoryContract
      *
      * @param  list<array<string, mixed>>  $rows
      */
+    /**
+     * @param  list<string>  $codes
+     * @return Collection<int, Language>
+     */
+    public function byCodes(array $codes): Collection;
+
+    /**
+     * code => "Name (native)" pairs for selects.
+     *
+     * @return array<string, string>
+     */
+    public function options(): array;
+
     public function upsertMany(array $rows): int;
 }

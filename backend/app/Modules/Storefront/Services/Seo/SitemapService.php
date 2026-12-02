@@ -2,11 +2,11 @@
 
 namespace App\Modules\Storefront\Services\Seo;
 
+use App\Modules\Localization\Services\StoreLanguages;
 use App\Modules\Storefront\Services\Catalog\CategoryCatalog;
 use App\Modules\Storefront\Services\Catalog\ProductCards;
 use App\Modules\Storefront\Services\Catalog\ProductIndex;
 use App\Modules\Storefront\Services\Pages\StorePageReader;
-use App\Shared\Support\Locale;
 use Carbon\CarbonInterface;
 
 /**
@@ -49,7 +49,7 @@ class SitemapService
             }
         }
 
-        $locales = array_keys(Locale::enabled());
+        $locales = app(StoreLanguages::class)->codes();
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'."\n";
 
         foreach (array_slice($urls, 0, self::MAX_URLS) as $url) {

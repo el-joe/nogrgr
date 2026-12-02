@@ -1,9 +1,13 @@
-{{-- Language switch (?lang= keeps the current page). tone: light (on brand bars) | dark. --}}
+{{-- Language switch between the store's languages (?lang= keeps the current page). tone: light (on brand bars) | dark. --}}
 @props(['tone' => 'dark', 'compact' => false])
 @php
-    $locales = \App\Shared\Support\Locale::enabled();
+    /* The store's switched-on languages (Vendor › Settings › Languages), in its order; the link goes to the next one. */
+    $locales = app(\App\Modules\Localization\Services\StoreLanguages::class)->all();
     $current = app()->getLocale();
-    $next = collect(array_keys($locales))->first(fn ($code) => $code !== $current);
+    $codes = array_map('strval', array_keys($locales));
+    $position = array_search($current, $codes, true);
+    $next = count($codes) > 1 ? $codes[(($position === false ? -1 : $position) + 1) % count($codes)] : null;
+    $next = $next !== $current ? $next : null;
     // Only a same-site path survives in ?redirect= (never echo an off-site target).
     $redirect = request()->query('redirect');
     $safeRedirect = is_string($redirect) && str_starts_with($redirect, '/') && ! str_starts_with($redirect, '//') && ! str_starts_with($redirect, '/\\') ? $redirect : null;

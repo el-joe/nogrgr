@@ -10,7 +10,7 @@ use App\Shared\Services\BaseService;
 /**
  * Applies the locale switcher: country + currency into the storefront session and the
  * cart's pricing country (so listing prices and the cart agree). The language itself
- * goes through the shared `?lang=` mechanism on the redirect.
+ * goes through the `?lang=` mechanism on the redirect (PreferencesController).
  */
 class StorefrontPreferencesService extends BaseService
 {
@@ -21,10 +21,15 @@ class StorefrontPreferencesService extends BaseService
 
     public function apply(StorefrontPreferencesData $data, CartContextData $cart): void
     {
-        $this->context->remember($data->countryId, $data->currency);
+        // The panel always posts all three fields: only a value the shopper changed (or had
+        // already picked) is a manual choice; the rest keeps following the country (#179).
+        $currency = $data->currency !== null && ($this->context->hasManualCurrency() || $data->currency !== $this->context->currencyCode()) ? $data->currency : null;
+        $countryId = $data->countryId !== null && ($this->context->hasManualCountry() || $data->countryId !== $this->context->countryId()) ? $data->countryId : null;
 
-        if ($data->countryId !== null && $this->carts->current($cart) !== null) {
-            $this->carts->switchCountry($cart, $data->countryId);
+        $this->context->remember($countryId, $currency);
+
+        if ($countryId !== null && $this->carts->current($cart) !== null) {
+            $this->carts->switchCountry($cart, $countryId);
         }
     }
 }

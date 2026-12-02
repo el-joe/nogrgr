@@ -8,7 +8,7 @@ use App\Modules\Localization\Repositories\Contracts\CountryRepositoryContract;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
- * Central ISO countries: the admin edits names, phone code, default currency and region,
+ * Central ISO countries: the admin edits names, phone code, default currency, main language and region,
  * and switches countries on/off (inactive countries disappear from stores and checkout).
  */
 class CountryService
@@ -53,6 +53,7 @@ class CountryService
             'name' => array_filter($data->name, static fn (?string $value): bool => $value !== null && $value !== ''),
             'phone_code' => $data->phoneCode !== null ? ltrim($data->phoneCode, '+') : null,
             'currency_code' => $data->currencyCode !== null ? strtoupper($data->currencyCode) : null,
+            'language_code' => $data->languageCode !== null ? strtolower($data->languageCode) : null,
             'continent' => $data->continent,
             'is_active' => $data->isActive,
         ]);

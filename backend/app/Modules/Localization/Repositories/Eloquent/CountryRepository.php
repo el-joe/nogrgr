@@ -64,6 +64,6 @@ class CountryRepository extends BaseRepository implements CountryRepositoryContr
 
     public function upsertMany(array $rows): int
     {
-        return $this->query()->upsert($rows, ['iso2'], ['iso3', 'numeric_code', 'name', 'phone_code', 'currency_code', 'flag', 'continent', 'updated_at']);
+        return $this->query()->upsert($rows, ['iso2'], ['iso3', 'numeric_code', 'name', 'phone_code', 'currency_code', 'language_code', 'flag', 'continent', 'updated_at']);
     }
 }

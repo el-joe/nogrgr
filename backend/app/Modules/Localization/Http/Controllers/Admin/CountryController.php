@@ -11,6 +11,7 @@ use App\Modules\Localization\Http\Requests\Admin\ToggleActiveRequest;
 use App\Modules\Localization\Models\Country;
 use App\Modules\Localization\Services\CountryService;
 use App\Modules\Localization\Services\CurrencyService;
+use App\Modules\Localization\Services\LanguageService;
 use App\Shared\Http\Controller;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -26,6 +27,7 @@ class CountryController extends Controller
     public function __construct(
         private readonly CountryService $countries,
         private readonly CurrencyService $currencies,
+        private readonly LanguageService $languages,
     ) {}
 
     public function index(Request $request): View
@@ -46,6 +48,7 @@ class CountryController extends Controller
         return view('localization::admin.countries.form', [
             'country' => $country,
             'currencies' => $this->currencies->options(),
+            'languages' => $this->languages->options(),
         ]);
     }
 

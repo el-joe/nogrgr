@@ -25,6 +25,13 @@ class StoreCountries extends BaseService
      */
     private array $available = [];
 
+    /**
+     * Unsorted rows per tenant and selling list (one query, whatever the language).
+     *
+     * @var array<string, Collection<int, Country>>
+     */
+    private array $loaded = [];
+
     public function __construct(
         private readonly CountryRepositoryContract $countries,
         private readonly CityRepositoryContract $cities,
@@ -38,13 +45,15 @@ class StoreCountries extends BaseService
     public function available(): Collection
     {
         $ids = $this->sellingCountryIds();
-        $key = (tenancy()->initialized ? (string) tenant()?->getTenantKey() : 'central').'|'.app()->getLocale().'|'.implode(',', $ids ?? []);
+        $store = (tenancy()->initialized ? (string) tenant()?->getTenantKey() : 'central').'|'.implode(',', $ids ?? []);
+        $key = $store.'|'.app()->getLocale();
 
         if (isset($this->available[$key])) {
             return $this->available[$key];
         }
 
-        $countries = $this->countries->active($ids);
+        // The request language can change after the first read (storefront auto language).
+        $countries = $this->loaded[$store] ??= $this->countries->active($ids);
         $collator = new Collator(app()->getLocale());
 
         return $this->available[$key] = $countries->sort(
@@ -98,6 +107,7 @@ class StoreCountries extends BaseService
     public function flush(): void
     {
         $this->available = [];
+        $this->loaded = [];
     }
 
     /**

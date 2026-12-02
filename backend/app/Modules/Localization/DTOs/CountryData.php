@@ -17,6 +17,7 @@ final class CountryData extends BaseDTO
         public readonly array $name,
         public readonly ?string $phoneCode,
         public readonly ?string $currencyCode,
+        public readonly ?string $languageCode,
         public readonly ?Continent $continent,
         public readonly bool $isActive,
     ) {}

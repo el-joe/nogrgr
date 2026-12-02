@@ -23,6 +23,7 @@ use Stancl\Tenancy\Database\Concerns\CentralConnection;
  * @property string $name
  * @property string|null $phone_code
  * @property string|null $currency_code
+ * @property string|null $language_code
  * @property string $flag
  * @property Continent|null $continent
  * @property bool $is_active
@@ -48,7 +49,7 @@ class Country extends Model
     /**
      * @var list<string>
      */
-    protected $fillable = ['iso2', 'iso3', 'numeric_code', 'name', 'phone_code', 'currency_code', 'flag', 'continent', 'is_active'];
+    protected $fillable = ['iso2', 'iso3', 'numeric_code', 'name', 'phone_code', 'currency_code', 'language_code', 'flag', 'continent', 'is_active'];
 
     /**
      * @return array<string, string>

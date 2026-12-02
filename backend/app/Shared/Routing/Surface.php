@@ -107,7 +107,7 @@ enum Surface: string
                 new RouteMount($this, 'admin', 'vendor.', ['tenant.web', 'web', 'vendor.session', 'audit.requests']),
             ],
             self::VendorAuth => [new RouteMount($this, '', 'vendor.', ['tenant.web', 'web', 'vendor.session', 'audit.requests'])],
-            self::Storefront => [new RouteMount($this, '', 'storefront.', ['tenant.web', 'web', 'customer.session', 'customer.locale', 'platform.maintenance'])],
+            self::Storefront => [new RouteMount($this, '', 'storefront.', ['tenant.web', 'web', 'customer.session', 'storefront.locale', 'customer.locale', 'platform.maintenance'])],
         };
     }
 

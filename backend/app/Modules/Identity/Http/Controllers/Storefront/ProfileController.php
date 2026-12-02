@@ -12,10 +12,10 @@ use App\Modules\Identity\Services\CustomerAddressService;
 use App\Modules\Identity\Services\CustomerProfileService;
 use App\Modules\Localization\Http\Resources\CountryResource;
 use App\Modules\Localization\Services\StoreCountries;
+use App\Modules\Localization\Services\StoreLanguages;
 use App\Modules\Storefront\Services\StorefrontContext;
 use App\Shared\Http\Concerns\RespondsWithJsonOrRedirect;
 use App\Shared\Http\Controller;
-use App\Shared\Support\Locale;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -39,7 +39,7 @@ class ProfileController extends Controller
     {
         return view('identity::storefront.account.profile', [
             'customer' => $this->customer($request),
-            'locales' => Locale::enabled(),
+            'locales' => app(StoreLanguages::class)->all(),
             'phoneCountry' => strtoupper($this->customer($request)->phone_country ?? $this->context->phoneCountry()),
             'addresses' => CustomerAddressResource::collection($this->addresses->list($this->customer($request)))->resolve($request),
             'countries' => CountryResource::collection($this->countries->available())->resolve($request),

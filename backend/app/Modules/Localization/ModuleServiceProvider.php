@@ -7,6 +7,7 @@ use App\Modules\Localization\Console\SyncStaticTextsCommand;
 use App\Modules\Localization\Enums\GeocodingProvider;
 use App\Modules\Localization\Jobs\SyncExchangeRates;
 use App\Modules\Localization\Listeners\QueueStoreTranslationRun;
+use App\Modules\Localization\Models\TenantLanguage;
 use App\Modules\Localization\Repositories\Contracts\CityRepositoryContract;
 use App\Modules\Localization\Repositories\Contracts\ContentTranslationLockRepositoryContract;
 use App\Modules\Localization\Repositories\Contracts\CountryRepositoryContract;
@@ -36,6 +37,7 @@ use App\Modules\Localization\Services\Geocoding\UnconfiguredGeocoder;
 use App\Modules\Localization\Services\StaticTexts\StaticTextCatalog;
 use App\Modules\Localization\Services\StaticTexts\StaticTextResolver;
 use App\Modules\Localization\Services\StoreCountries;
+use App\Modules\Localization\Services\StoreLanguages;
 use App\Modules\Localization\Services\Translations\TranslationFileRegistry;
 use App\Modules\Localization\Services\Translations\TranslationKeyLockService;
 use App\Modules\Localization\Support\OverridingTranslationLoader;
@@ -83,6 +85,7 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
         parent::register();
 
         $this->app->scoped(StoreCountries::class);
+        $this->app->scoped(StoreLanguages::class);
 
         require_once __DIR__.'/Support/helpers.php';
 
@@ -116,6 +119,11 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
         parent::boot();
 
         Event::listen(LanguagePurchasePaid::class, QueueStoreTranslationRun::class);
+
+        /* The cached storefront language list follows every store language change. */
+        $forgetStoreLanguages = static fn () => app(StoreLanguages::class)->forget();
+        TenantLanguage::saved($forgetStoreLanguages);
+        TenantLanguage::deleted($forgetStoreLanguages);
 
         Blade::directive('st', static fn (string $expression): string => "<?php echo e(__st({$expression})); ?>");
 

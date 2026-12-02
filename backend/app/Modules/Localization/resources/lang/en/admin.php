@@ -137,6 +137,7 @@ return [
         'fields' => [
             'phone_code' => 'Phone code',
             'currency' => 'Default currency',
+            'language' => 'Main language',
             'region' => 'Region',
         ],
         'empty_title' => 'No countries here',
@@ -145,6 +146,8 @@ return [
         'form_subtitle' => 'ISO codes and the flag come from the ISO 3166-1 list.',
         'phone_helper' => 'International dialling code without the plus (e.g. 966).',
         'no_currency' => 'No default currency',
+        'no_language' => 'No main language',
+        'language_helper' => "A first visit from this country opens the store in this language when the store has it switched on; otherwise the store's default language is used.",
         'no_region' => 'No region',
         'active_helper' => 'Disabled countries are hidden from stores, shipping and checkout.',
         'toggle' => 'Enable :name',

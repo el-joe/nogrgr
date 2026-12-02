@@ -4,7 +4,7 @@
 --}}
 @php
     $context = app(\App\Modules\Storefront\Services\StorefrontContext::class);
-    $locales = \App\Shared\Support\Locale::enabled();
+    $locales = app(\App\Modules\Localization\Services\StoreLanguages::class)->all();
     $currencies = app(\App\Modules\Localization\Services\StoreCurrencyService::class)->switcherCurrencies();
     $countries = app(\App\Modules\Localization\Services\StoreCountries::class)->available()
         ->map(fn ($country) => ['id' => $country->id, 'iso2' => strtolower($country->iso2), 'flag' => $country->flag, 'name' => $country->name])->values()->all();

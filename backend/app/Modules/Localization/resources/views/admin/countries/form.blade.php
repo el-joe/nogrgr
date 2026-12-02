@@ -1,5 +1,5 @@
 {{--
-    Admin › Localization › Country edit (ADM-096): names, phone code, default currency,
+    Admin › Localization › Country edit (ADM-096): names, phone code, default currency, main language,
     region, active. ISO codes and the flag are reference data and stay as seeded.
 --}}
 @php
@@ -27,6 +27,7 @@
                 <x-ui::input name="name[ar]" :label="__('localization::admin.fields.name_ar')" :value="$country->getTranslation('name', 'ar', false)" required dir="rtl" maxlength="100" />
                 <x-ui::input name="phone_code" :label="__('localization::admin.countries.fields.phone_code')" :value="$country->phone_code" :helper="__('localization::admin.countries.phone_helper')" dir="ltr" maxlength="10" />
                 <x-ui::select name="currency_code" :label="__('localization::admin.countries.fields.currency')" :options="$currencies" :selected="$country->currency_code" :placeholder="__('localization::admin.countries.no_currency')" allow-clear />
+                <x-ui::select name="language_code" :label="__('localization::admin.countries.fields.language')" :options="$languages" :selected="$country->language_code" :placeholder="__('localization::admin.countries.no_language')" :helper="__('localization::admin.countries.language_helper')" allow-clear />
                 <x-ui::select name="continent" :label="__('localization::admin.countries.fields.region')" :options="\App\Modules\Localization\Enums\Continent::options()" :selected="$country->continent?->value" :placeholder="__('localization::admin.countries.no_region')" :search="false" allow-clear />
             </div>
             <div class="mt-5">

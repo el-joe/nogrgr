@@ -6,6 +6,7 @@ use App\Modules\Commerce\Http\Concerns\ResolvesStoreApiContext;
 use App\Modules\Storefront\Http\Requests\Storefront\UpdatePreferencesRequest;
 use App\Modules\Storefront\Services\StorefrontPreferencesService;
 use App\Shared\Http\Controller;
+use App\Shared\Http\Middleware\SetLocale;
 use App\Shared\Http\SafeRedirect;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -25,7 +26,8 @@ class PreferencesController extends Controller
 
         $target = SafeRedirect::target($request->validated('redirect'), $request) ?? route('storefront.home');
 
-        if ($data->locale !== null) {
+        // Unchanged language = no pick: an automatic language keeps following the country (#179).
+        if ($data->locale !== null && ($data->locale !== app()->getLocale() || $request->cookies->has(SetLocale::COOKIE))) {
             $target .= (str_contains($target, '?') ? '&' : '?').'lang='.$data->locale;
         }
 

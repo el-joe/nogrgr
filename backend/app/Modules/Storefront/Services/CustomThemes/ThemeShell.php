@@ -5,6 +5,7 @@ namespace App\Modules\Storefront\Services\CustomThemes;
 use App\Modules\Identity\Models\Customer;
 use App\Modules\Localization\Services\StoreCountries;
 use App\Modules\Localization\Services\StoreCurrencyService;
+use App\Modules\Localization\Services\StoreLanguages;
 use App\Modules\Storefront\Services\Appearance\StorefrontAppearance;
 use App\Modules\Storefront\Services\Catalog\CategoryCatalog;
 use App\Modules\Storefront\Services\Catalog\StorefrontShell;
@@ -44,7 +45,7 @@ class ThemeShell
             'logo_url' => StorefrontTheme::logoUrl(),
             'locale' => app()->getLocale(),
             'dir' => Locale::direction(),
-            'locales' => array_map(static fn (string $code, array $locale): array => ['code' => $code, 'name' => (string) ($locale['native'] ?? $code), 'current' => $code === app()->getLocale()], array_keys(Locale::enabled()), Locale::enabled()),
+            'locales' => array_map(static fn (string $code, array $locale): array => ['code' => $code, 'name' => (string) ($locale['native'] ?? $code), 'current' => $code === app()->getLocale()], app(StoreLanguages::class)->codes(), array_values(app(StoreLanguages::class)->all())),
             'currency' => $this->context->currencyCode(),
             'currencies' => $this->safe(fn (): array => app(StoreCurrencyService::class)->switcherCurrencies()->map(static fn (object $currency): array => ['code' => (string) $currency->code, 'name' => (string) $currency->name])->values()->all()),
             'country' => $country !== null ? ['id' => (int) $country->id, 'iso2' => strtolower((string) $country->iso2), 'name' => (string) $country->name] : null,

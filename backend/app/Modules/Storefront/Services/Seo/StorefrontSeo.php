@@ -4,6 +4,7 @@ namespace App\Modules\Storefront\Services\Seo;
 
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Commerce\Support\MoneyPresenter;
+use App\Modules\Localization\Services\StoreLanguages;
 use App\Modules\Storefront\DTOs\Catalog\ProductCardData;
 use App\Modules\Storefront\DTOs\Catalog\ProductPageData;
 use App\Modules\Storefront\DTOs\SeoData;
@@ -181,7 +182,7 @@ class StorefrontSeo
         $alternates = [];
         $glue = str_contains($canonical, '?') ? '&' : '?';
 
-        foreach (array_keys(Locale::enabled()) as $code) {
+        foreach (app(StoreLanguages::class)->codes() as $code) {
             $alternates[$code] = $canonical.$glue.'lang='.$code;
         }
 

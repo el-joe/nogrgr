@@ -4,20 +4,23 @@ namespace App\Modules\Identity\Http\Middleware;
 
 use App\Modules\Identity\Models\Customer;
 use App\Modules\Identity\Services\CustomerProfileService;
-use App\Shared\Support\Locale;
+use App\Modules\Localization\Services\StoreLanguages;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Storefront language for signed-in customers: `?lang=` (already applied by SetLocale)
- * is saved on the account; otherwise the account's saved language is applied.
- * Guests keep the cookie / default language from SetLocale.
+ * Storefront language for signed-in customers: `?lang=` (already applied by
+ * ApplyStorefrontLocale) is saved on the account; otherwise the account's saved language is
+ * applied while the store still has it on. Guests keep the language of ApplyStorefrontLocale.
  */
 class ApplyCustomerLocale
 {
-    public function __construct(private readonly CustomerProfileService $profiles) {}
+    public function __construct(
+        private readonly CustomerProfileService $profiles,
+        private readonly StoreLanguages $languages,
+    ) {}
 
     /**
      * @param  Closure(Request): Response  $next
@@ -29,9 +32,9 @@ class ApplyCustomerLocale
         if ($customer instanceof Customer) {
             $requested = $request->query('lang');
 
-            if (is_string($requested) && Locale::isSupported($requested)) {
+            if ($this->languages->supports($requested)) {
                 $this->profiles->rememberLocale($customer, $requested);
-            } elseif (Locale::isSupported($customer->locale)) {
+            } elseif ($this->languages->supports($customer->locale)) {
                 app()->setLocale((string) $customer->locale);
             }
         }

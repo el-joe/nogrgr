@@ -4,7 +4,7 @@ namespace App\Modules\Identity\Http\Requests\Storefront;
 
 use App\Modules\Identity\Http\Requests\Concerns\NormalizesPhoneInput;
 use App\Modules\Identity\Models\Customer;
-use App\Shared\Support\Locale;
+use App\Modules\Localization\Services\StoreLanguages;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Propaganistas\LaravelPhone\Rules\Phone;
@@ -43,7 +43,7 @@ class UpdateCustomerProfileRequest extends FormRequest
             'email' => ['required', 'string', 'email', 'max:191', Rule::unique(Customer::class, 'email')->ignore($id)],
             'phone_country' => ['required_with:phone', 'nullable', 'string', 'size:2', $this->phoneRegionRule()],
             'phone' => ['nullable', 'string', 'max:32', (new Phone)->countryField('phone_country'), Rule::unique(Customer::class, 'phone')->ignore($id)],
-            'locale' => ['nullable', 'string', Rule::in(array_keys(Locale::enabled()))],
+            'locale' => ['nullable', 'string', Rule::in(app(StoreLanguages::class)->codes())],
         ];
     }
 

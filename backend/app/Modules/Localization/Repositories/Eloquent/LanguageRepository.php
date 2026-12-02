@@ -32,6 +32,24 @@ class LanguageRepository extends BaseRepository implements LanguageRepositoryCon
         return $this->query()->active()->orderBy('sort_order')->orderBy('code')->get();
     }
 
+    public function byCodes(array $codes): Collection
+    {
+        return $this->query()->whereIn('code', $codes)->get();
+    }
+
+    public function options(): array
+    {
+        $options = [];
+
+        foreach ($this->query()->get(['id', 'code', 'name', 'native_name']) as $language) {
+            $options[$language->code] = $language->name === $language->native_name ? $language->name : $language->name.' ('.$language->native_name.')';
+        }
+
+        asort($options, SORT_NATURAL | SORT_FLAG_CASE);
+
+        return $options;
+    }
+
     public function upsertMany(array $rows): int
     {
         return $this->query()->upsert($rows, ['code'], ['name', 'native_name', 'direction', 'flag', 'updated_at']);

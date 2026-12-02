@@ -40,6 +40,16 @@ class LanguageService
         return $this->languages->active();
     }
 
+    /**
+     * code => label pairs for selects (every language of the catalogue).
+     *
+     * @return array<string, string>
+     */
+    public function options(): array
+    {
+        return $this->languages->options();
+    }
+
     public function activate(string $code): Language
     {
         $language = $this->findOrFail($code);

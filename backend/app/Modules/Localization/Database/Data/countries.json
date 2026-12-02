@@ -9,6 +9,7 @@
         },
         "phone_code": "376",
         "currency_code": "EUR",
+        "language_code": "ca",
         "flag": "🇦🇩",
         "continent": "europe",
         "is_active": true
@@ -23,6 +24,7 @@
         },
         "phone_code": "971",
         "currency_code": "AED",
+        "language_code": "ar",
         "flag": "🇦🇪",
         "continent": "asia",
         "is_active": true
@@ -37,6 +39,7 @@
         },
         "phone_code": "93",
         "currency_code": "AFN",
+        "language_code": "ps",
         "flag": "🇦🇫",
         "continent": "asia",
         "is_active": true
@@ -51,6 +54,7 @@
         },
         "phone_code": "1",
         "currency_code": "XCD",
+        "language_code": "en",
         "flag": "🇦🇬",
         "continent": "north_america",
         "is_active": true
@@ -65,6 +69,7 @@
         },
         "phone_code": "1",
         "currency_code": "XCD",
+        "language_code": "en",
         "flag": "🇦🇮",
         "continent": "north_america",
         "is_active": true
@@ -79,6 +84,7 @@
         },
         "phone_code": "355",
         "currency_code": "ALL",
+        "language_code": "sq",
         "flag": "🇦🇱",
         "continent": "europe",
         "is_active": true
@@ -93,6 +99,7 @@
         },
         "phone_code": "374",
         "currency_code": "AMD",
+        "language_code": "hy",
         "flag": "🇦🇲",
         "continent": "asia",
         "is_active": true
@@ -107,6 +114,7 @@
         },
         "phone_code": "244",
         "currency_code": "AOA",
+        "language_code": "pt",
         "flag": "🇦🇴",
         "continent": "africa",
         "is_active": true
@@ -121,6 +129,7 @@
         },
         "phone_code": null,
         "currency_code": null,
+        "language_code": "en",
         "flag": "🇦🇶",
         "continent": "antarctica",
         "is_active": false
@@ -135,6 +144,7 @@
         },
         "phone_code": "54",
         "currency_code": "ARS",
+        "language_code": "es",
         "flag": "🇦🇷",
         "continent": "south_america",
         "is_active": true
@@ -149,6 +159,7 @@
         },
         "phone_code": "1",
         "currency_code": "USD",
+        "language_code": "en",
         "flag": "🇦🇸",
         "continent": "oceania",
         "is_active": true
@@ -163,6 +174,7 @@
         },
         "phone_code": "43",
         "currency_code": "EUR",
+        "language_code": "de",
         "flag": "🇦🇹",
         "continent": "europe",
         "is_active": true
@@ -177,6 +189,7 @@
         },
         "phone_code": "61",
         "currency_code": "AUD",
+        "language_code": "en",
         "flag": "🇦🇺",
         "continent": "oceania",
         "is_active": true
@@ -191,6 +204,7 @@
         },
         "phone_code": "297",
         "currency_code": "AWG",
+        "language_code": "nl",
         "flag": "🇦🇼",
         "continent": "north_america",
         "is_active": true
@@ -205,6 +219,7 @@
         },
         "phone_code": "358",
         "currency_code": "EUR",
+        "language_code": "sv",
         "flag": "🇦🇽",
         "continent": "europe",
         "is_active": true
@@ -219,6 +234,7 @@
         },
         "phone_code": "994",
         "currency_code": "AZN",
+        "language_code": "az",
         "flag": "🇦🇿",
         "continent": "asia",
         "is_active": true
@@ -233,6 +249,7 @@
         },
         "phone_code": "387",
         "currency_code": "BAM",
+        "language_code": "bs",
         "flag": "🇧🇦",
         "continent": "europe",
         "is_active": true
@@ -247,6 +264,7 @@
         },
         "phone_code": "1",
         "currency_code": "BBD",
+        "language_code": "en",
         "flag": "🇧🇧",
         "continent": "north_america",
         "is_active": true
@@ -261,6 +279,7 @@
         },
         "phone_code": "880",
         "currency_code": "BDT",
+        "language_code": "bn",
         "flag": "🇧🇩",
         "continent": "asia",
         "is_active": true
@@ -275,6 +294,7 @@
         },
         "phone_code": "32",
         "currency_code": "EUR",
+        "language_code": "nl",
         "flag": "🇧🇪",
         "continent": "europe",
         "is_active": true
@@ -289,6 +309,7 @@
         },
         "phone_code": "226",
         "currency_code": "XOF",
+        "language_code": "fr",
         "flag": "🇧🇫",
         "continent": "africa",
         "is_active": true
@@ -303,6 +324,7 @@
         },
         "phone_code": "359",
         "currency_code": "BGN",
+        "language_code": "bg",
         "flag": "🇧🇬",
         "continent": "europe",
         "is_active": true
@@ -317,6 +339,7 @@
         },
         "phone_code": "973",
         "currency_code": "BHD",
+        "language_code": "ar",
         "flag": "🇧🇭",
         "continent": "asia",
         "is_active": true
@@ -331,6 +354,7 @@
         },
         "phone_code": "257",
         "currency_code": "BIF",
+        "language_code": "fr",
         "flag": "🇧🇮",
         "continent": "africa",
         "is_active": true
@@ -345,6 +369,7 @@
         },
         "phone_code": "229",
         "currency_code": "XOF",
+        "language_code": "fr",
         "flag": "🇧🇯",
         "continent": "africa",
         "is_active": true
@@ -359,6 +384,7 @@
         },
         "phone_code": "590",
         "currency_code": "EUR",
+        "language_code": "fr",
         "flag": "🇧🇱",
         "continent": "north_america",
         "is_active": true
@@ -373,6 +399,7 @@
         },
         "phone_code": "1",
         "currency_code": "BMD",
+        "language_code": "en",
         "flag": "🇧🇲",
         "continent": "north_america",
         "is_active": true
@@ -387,6 +414,7 @@
         },
         "phone_code": "673",
         "currency_code": "BND",
+        "language_code": "ms",
         "flag": "🇧🇳",
         "continent": "asia",
         "is_active": true
@@ -401,6 +429,7 @@
         },
         "phone_code": "591",
         "currency_code": "BOB",
+        "language_code": "es",
         "flag": "🇧🇴",
         "continent": "south_america",
         "is_active": true
@@ -415,6 +444,7 @@
         },
         "phone_code": "599",
         "currency_code": "USD",
+        "language_code": "nl",
         "flag": "🇧🇶",
         "continent": "north_america",
         "is_active": true
@@ -429,6 +459,7 @@
         },
         "phone_code": "55",
         "currency_code": "BRL",
+        "language_code": "pt",
         "flag": "🇧🇷",
         "continent": "south_america",
         "is_active": true
@@ -443,6 +474,7 @@
         },
         "phone_code": "1",
         "currency_code": "BSD",
+        "language_code": "en",
         "flag": "🇧🇸",
         "continent": "north_america",
         "is_active": true
@@ -457,6 +489,7 @@
         },
         "phone_code": "975",
         "currency_code": "BTN",
+        "language_code": "dz",
         "flag": "🇧🇹",
         "continent": "asia",
         "is_active": true
@@ -471,6 +504,7 @@
         },
         "phone_code": null,
         "currency_code": "NOK",
+        "language_code": "en",
         "flag": "🇧🇻",
         "continent": "antarctica",
         "is_active": false
@@ -485,6 +519,7 @@
         },
         "phone_code": "267",
         "currency_code": "BWP",
+        "language_code": "en",
         "flag": "🇧🇼",
         "continent": "africa",
         "is_active": true
@@ -499,6 +534,7 @@
         },
         "phone_code": "375",
         "currency_code": "BYN",
+        "language_code": "ru",
         "flag": "🇧🇾",
         "continent": "europe",
         "is_active": true
@@ -513,6 +549,7 @@
         },
         "phone_code": "501",
         "currency_code": "BZD",
+        "language_code": "en",
         "flag": "🇧🇿",
         "continent": "north_america",
         "is_active": true
@@ -527,6 +564,7 @@
         },
         "phone_code": "1",
         "currency_code": "CAD",
+        "language_code": "en",
         "flag": "🇨🇦",
         "continent": "north_america",
         "is_active": true
@@ -541,6 +579,7 @@
         },
         "phone_code": "61",
         "currency_code": "AUD",
+        "language_code": "en",
         "flag": "🇨🇨",
         "continent": "oceania",
         "is_active": true
@@ -555,6 +594,7 @@
         },
         "phone_code": "243",
         "currency_code": "CDF",
+        "language_code": "fr",
         "flag": "🇨🇩",
         "continent": "africa",
         "is_active": true
@@ -569,6 +609,7 @@
         },
         "phone_code": "236",
         "currency_code": "XAF",
+        "language_code": "fr",
         "flag": "🇨🇫",
         "continent": "africa",
         "is_active": true
@@ -583,6 +624,7 @@
         },
         "phone_code": "242",
         "currency_code": "XAF",
+        "language_code": "fr",
         "flag": "🇨🇬",
         "continent": "africa",
         "is_active": true
@@ -597,6 +639,7 @@
         },
         "phone_code": "41",
         "currency_code": "CHF",
+        "language_code": "de",
         "flag": "🇨🇭",
         "continent": "europe",
         "is_active": true
@@ -611,6 +654,7 @@
         },
         "phone_code": "225",
         "currency_code": "XOF",
+        "language_code": "fr",
         "flag": "🇨🇮",
         "continent": "africa",
         "is_active": true
@@ -625,6 +669,7 @@
         },
         "phone_code": "682",
         "currency_code": "NZD",
+        "language_code": "en",
         "flag": "🇨🇰",
         "continent": "oceania",
         "is_active": true
@@ -639,6 +684,7 @@
         },
         "phone_code": "56",
         "currency_code": "CLP",
+        "language_code": "es",
         "flag": "🇨🇱",
         "continent": "south_america",
         "is_active": true
@@ -653,6 +699,7 @@
         },
         "phone_code": "237",
         "currency_code": "XAF",
+        "language_code": "fr",
         "flag": "🇨🇲",
         "continent": "africa",
         "is_active": true
@@ -667,6 +714,7 @@
         },
         "phone_code": "86",
         "currency_code": "CNY",
+        "language_code": "zh",
         "flag": "🇨🇳",
         "continent": "asia",
         "is_active": true
@@ -681,6 +729,7 @@
         },
         "phone_code": "57",
         "currency_code": "COP",
+        "language_code": "es",
         "flag": "🇨🇴",
         "continent": "south_america",
         "is_active": true
@@ -695,6 +744,7 @@
         },
         "phone_code": "506",
         "currency_code": "CRC",
+        "language_code": "es",
         "flag": "🇨🇷",
         "continent": "north_america",
         "is_active": true
@@ -709,6 +759,7 @@
         },
         "phone_code": "53",
         "currency_code": "CUP",
+        "language_code": "es",
         "flag": "🇨🇺",
         "continent": "north_america",
         "is_active": true
@@ -723,6 +774,7 @@
         },
         "phone_code": "238",
         "currency_code": "CVE",
+        "language_code": "pt",
         "flag": "🇨🇻",
         "continent": "africa",
         "is_active": true
@@ -737,6 +789,7 @@
         },
         "phone_code": "599",
         "currency_code": "ANG",
+        "language_code": "nl",
         "flag": "🇨🇼",
         "continent": "north_america",
         "is_active": true
@@ -751,6 +804,7 @@
         },
         "phone_code": "61",
         "currency_code": "AUD",
+        "language_code": "en",
         "flag": "🇨🇽",
         "continent": "oceania",
         "is_active": true
@@ -765,6 +819,7 @@
         },
         "phone_code": "357",
         "currency_code": "EUR",
+        "language_code": "el",
         "flag": "🇨🇾",
         "continent": "asia",
         "is_active": true
@@ -779,6 +834,7 @@
         },
         "phone_code": "420",
         "currency_code": "CZK",
+        "language_code": "cs",
         "flag": "🇨🇿",
         "continent": "europe",
         "is_active": true
@@ -793,6 +849,7 @@
         },
         "phone_code": "49",
         "currency_code": "EUR",
+        "language_code": "de",
         "flag": "🇩🇪",
         "continent": "europe",
         "is_active": true
@@ -807,6 +864,7 @@
         },
         "phone_code": "253",
         "currency_code": "DJF",
+        "language_code": "ar",
         "flag": "🇩🇯",
         "continent": "africa",
         "is_active": true
@@ -821,6 +879,7 @@
         },
         "phone_code": "45",
         "currency_code": "DKK",
+        "language_code": "da",
         "flag": "🇩🇰",
         "continent": "europe",
         "is_active": true
@@ -835,6 +894,7 @@
         },
         "phone_code": "1",
         "currency_code": "XCD",
+        "language_code": "en",
         "flag": "🇩🇲",
         "continent": "north_america",
         "is_active": true
@@ -849,6 +909,7 @@
         },
         "phone_code": "1",
         "currency_code": "DOP",
+        "language_code": "es",
         "flag": "🇩🇴",
         "continent": "north_america",
         "is_active": true
@@ -863,6 +924,7 @@
         },
         "phone_code": "213",
         "currency_code": "DZD",
+        "language_code": "ar",
         "flag": "🇩🇿",
         "continent": "africa",
         "is_active": true
@@ -877,6 +939,7 @@
         },
         "phone_code": "593",
         "currency_code": "USD",
+        "language_code": "es",
         "flag": "🇪🇨",
         "continent": "south_america",
         "is_active": true
@@ -891,6 +954,7 @@
         },
         "phone_code": "372",
         "currency_code": "EUR",
+        "language_code": "et",
         "flag": "🇪🇪",
         "continent": "europe",
         "is_active": true
@@ -905,6 +969,7 @@
         },
         "phone_code": "20",
         "currency_code": "EGP",
+        "language_code": "ar",
         "flag": "🇪🇬",
         "continent": "africa",
         "is_active": true
@@ -919,6 +984,7 @@
         },
         "phone_code": "212",
         "currency_code": "MAD",
+        "language_code": "ar",
         "flag": "🇪🇭",
         "continent": "africa",
         "is_active": true
@@ -933,6 +999,7 @@
         },
         "phone_code": "291",
         "currency_code": "ERN",
+        "language_code": "en",
         "flag": "🇪🇷",
         "continent": "africa",
         "is_active": true
@@ -947,6 +1014,7 @@
         },
         "phone_code": "34",
         "currency_code": "EUR",
+        "language_code": "es",
         "flag": "🇪🇸",
         "continent": "europe",
         "is_active": true
@@ -961,6 +1029,7 @@
         },
         "phone_code": "251",
         "currency_code": "ETB",
+        "language_code": "am",
         "flag": "🇪🇹",
         "continent": "africa",
         "is_active": true
@@ -975,6 +1044,7 @@
         },
         "phone_code": "358",
         "currency_code": "EUR",
+        "language_code": "fi",
         "flag": "🇫🇮",
         "continent": "europe",
         "is_active": true
@@ -989,6 +1059,7 @@
         },
         "phone_code": "679",
         "currency_code": "FJD",
+        "language_code": "en",
         "flag": "🇫🇯",
         "continent": "oceania",
         "is_active": true
@@ -1003,6 +1074,7 @@
         },
         "phone_code": "500",
         "currency_code": "FKP",
+        "language_code": "en",
         "flag": "🇫🇰",
         "continent": "south_america",
         "is_active": true
@@ -1017,6 +1089,7 @@
         },
         "phone_code": "691",
         "currency_code": "USD",
+        "language_code": "en",
         "flag": "🇫🇲",
         "continent": "oceania",
         "is_active": true
@@ -1031,6 +1104,7 @@
         },
         "phone_code": "298",
         "currency_code": "DKK",
+        "language_code": "fo",
         "flag": "🇫🇴",
         "continent": "europe",
         "is_active": true
@@ -1045,6 +1119,7 @@
         },
         "phone_code": "33",
         "currency_code": "EUR",
+        "language_code": "fr",
         "flag": "🇫🇷",
         "continent": "europe",
         "is_active": true
@@ -1059,6 +1134,7 @@
         },
         "phone_code": "241",
         "currency_code": "XAF",
+        "language_code": "fr",
         "flag": "🇬🇦",
         "continent": "africa",
         "is_active": true
@@ -1073,6 +1149,7 @@
         },
         "phone_code": "44",
         "currency_code": "GBP",
+        "language_code": "en",
         "flag": "🇬🇧",
         "continent": "europe",
         "is_active": true
@@ -1087,6 +1164,7 @@
         },
         "phone_code": "1",
         "currency_code": "XCD",
+        "language_code": "en",
         "flag": "🇬🇩",
         "continent": "north_america",
         "is_active": true
@@ -1101,6 +1179,7 @@
         },
         "phone_code": "995",
         "currency_code": "GEL",
+        "language_code": "ka",
         "flag": "🇬🇪",
         "continent": "asia",
         "is_active": true
@@ -1115,6 +1194,7 @@
         },
         "phone_code": "594",
         "currency_code": "EUR",
+        "language_code": "fr",
         "flag": "🇬🇫",
         "continent": "south_america",
         "is_active": true
@@ -1129,6 +1209,7 @@
         },
         "phone_code": "44",
         "currency_code": "GBP",
+        "language_code": "en",
         "flag": "🇬🇬",
         "continent": "europe",
         "is_active": true
@@ -1143,6 +1224,7 @@
         },
         "phone_code": "233",
         "currency_code": "GHS",
+        "language_code": "en",
         "flag": "🇬🇭",
         "continent": "africa",
         "is_active": true
@@ -1157,6 +1239,7 @@
         },
         "phone_code": "350",
         "currency_code": "GIP",
+        "language_code": "en",
         "flag": "🇬🇮",
         "continent": "europe",
         "is_active": true
@@ -1171,6 +1254,7 @@
         },
         "phone_code": "299",
         "currency_code": "DKK",
+        "language_code": "da",
         "flag": "🇬🇱",
         "continent": "north_america",
         "is_active": true
@@ -1185,6 +1269,7 @@
         },
         "phone_code": "220",
         "currency_code": "GMD",
+        "language_code": "en",
         "flag": "🇬🇲",
         "continent": "africa",
         "is_active": true
@@ -1199,6 +1284,7 @@
         },
         "phone_code": "224",
         "currency_code": "GNF",
+        "language_code": "fr",
         "flag": "🇬🇳",
         "continent": "africa",
         "is_active": true
@@ -1213,6 +1299,7 @@
         },
         "phone_code": "590",
         "currency_code": "EUR",
+        "language_code": "fr",
         "flag": "🇬🇵",
         "continent": "north_america",
         "is_active": true
@@ -1227,6 +1314,7 @@
         },
         "phone_code": "240",
         "currency_code": "XAF",
+        "language_code": "es",
         "flag": "🇬🇶",
         "continent": "africa",
         "is_active": true
@@ -1241,6 +1329,7 @@
         },
         "phone_code": "30",
         "currency_code": "EUR",
+        "language_code": "el",
         "flag": "🇬🇷",
         "continent": "europe",
         "is_active": true
@@ -1255,6 +1344,7 @@
         },
         "phone_code": null,
         "currency_code": "GBP",
+        "language_code": "en",
         "flag": "🇬🇸",
         "continent": "antarctica",
         "is_active": false
@@ -1269,6 +1359,7 @@
         },
         "phone_code": "502",
         "currency_code": "GTQ",
+        "language_code": "es",
         "flag": "🇬🇹",
         "continent": "north_america",
         "is_active": true
@@ -1283,6 +1374,7 @@
         },
         "phone_code": "1",
         "currency_code": "USD",
+        "language_code": "en",
         "flag": "🇬🇺",
         "continent": "oceania",
         "is_active": true
@@ -1297,6 +1389,7 @@
         },
         "phone_code": "245",
         "currency_code": "XOF",
+        "language_code": "pt",
         "flag": "🇬🇼",
         "continent": "africa",
         "is_active": true
@@ -1311,6 +1404,7 @@
         },
         "phone_code": "592",
         "currency_code": "GYD",
+        "language_code": "en",
         "flag": "🇬🇾",
         "continent": "south_america",
         "is_active": true
@@ -1325,6 +1419,7 @@
         },
         "phone_code": "852",
         "currency_code": "HKD",
+        "language_code": "zh",
         "flag": "🇭🇰",
         "continent": "asia",
         "is_active": true
@@ -1339,6 +1434,7 @@
         },
         "phone_code": null,
         "currency_code": "AUD",
+        "language_code": "en",
         "flag": "🇭🇲",
         "continent": "antarctica",
         "is_active": false
@@ -1353,6 +1449,7 @@
         },
         "phone_code": "504",
         "currency_code": "HNL",
+        "language_code": "es",
         "flag": "🇭🇳",
         "continent": "north_america",
         "is_active": true
@@ -1367,6 +1464,7 @@
         },
         "phone_code": "385",
         "currency_code": "EUR",
+        "language_code": "hr",
         "flag": "🇭🇷",
         "continent": "europe",
         "is_active": true
@@ -1381,6 +1479,7 @@
         },
         "phone_code": "509",
         "currency_code": "HTG",
+        "language_code": "fr",
         "flag": "🇭🇹",
         "continent": "north_america",
         "is_active": true
@@ -1395,6 +1494,7 @@
         },
         "phone_code": "36",
         "currency_code": "HUF",
+        "language_code": "hu",
         "flag": "🇭🇺",
         "continent": "europe",
         "is_active": true
@@ -1409,6 +1509,7 @@
         },
         "phone_code": "62",
         "currency_code": "IDR",
+        "language_code": "id",
         "flag": "🇮🇩",
         "continent": "asia",
         "is_active": true
@@ -1423,6 +1524,7 @@
         },
         "phone_code": "353",
         "currency_code": "EUR",
+        "language_code": "en",
         "flag": "🇮🇪",
         "continent": "europe",
         "is_active": true
@@ -1437,6 +1539,7 @@
         },
         "phone_code": "972",
         "currency_code": "ILS",
+        "language_code": "he",
         "flag": "🇮🇱",
         "continent": "asia",
         "is_active": true
@@ -1451,6 +1554,7 @@
         },
         "phone_code": "44",
         "currency_code": "GBP",
+        "language_code": "en",
         "flag": "🇮🇲",
         "continent": "europe",
         "is_active": true
@@ -1465,6 +1569,7 @@
         },
         "phone_code": "91",
         "currency_code": "INR",
+        "language_code": "en",
         "flag": "🇮🇳",
         "continent": "asia",
         "is_active": true
@@ -1479,6 +1584,7 @@
         },
         "phone_code": "246",
         "currency_code": "USD",
+        "language_code": "en",
         "flag": "🇮🇴",
         "continent": "africa",
         "is_active": true
@@ -1493,6 +1599,7 @@
         },
         "phone_code": "964",
         "currency_code": "IQD",
+        "language_code": "ar",
         "flag": "🇮🇶",
         "continent": "asia",
         "is_active": true
@@ -1507,6 +1614,7 @@
         },
         "phone_code": "98",
         "currency_code": "IRR",
+        "language_code": "fa",
         "flag": "🇮🇷",
         "continent": "asia",
         "is_active": true
@@ -1521,6 +1629,7 @@
         },
         "phone_code": "354",
         "currency_code": "ISK",
+        "language_code": "is",
         "flag": "🇮🇸",
         "continent": "europe",
         "is_active": true
@@ -1535,6 +1644,7 @@
         },
         "phone_code": "39",
         "currency_code": "EUR",
+        "language_code": "it",
         "flag": "🇮🇹",
         "continent": "europe",
         "is_active": true
@@ -1549,6 +1659,7 @@
         },
         "phone_code": "44",
         "currency_code": "GBP",
+        "language_code": "en",
         "flag": "🇯🇪",
         "continent": "europe",
         "is_active": true
@@ -1563,6 +1674,7 @@
         },
         "phone_code": "1",
         "currency_code": "JMD",
+        "language_code": "en",
         "flag": "🇯🇲",
         "continent": "north_america",
         "is_active": true
@@ -1577,6 +1689,7 @@
         },
         "phone_code": "962",
         "currency_code": "JOD",
+        "language_code": "ar",
         "flag": "🇯🇴",
         "continent": "asia",
         "is_active": true
@@ -1591,6 +1704,7 @@
         },
         "phone_code": "81",
         "currency_code": "JPY",
+        "language_code": "ja",
         "flag": "🇯🇵",
         "continent": "asia",
         "is_active": true
@@ -1605,6 +1719,7 @@
         },
         "phone_code": "254",
         "currency_code": "KES",
+        "language_code": "en",
         "flag": "🇰🇪",
         "continent": "africa",
         "is_active": true
@@ -1619,6 +1734,7 @@
         },
         "phone_code": "996",
         "currency_code": "KGS",
+        "language_code": "ky",
         "flag": "🇰🇬",
         "continent": "asia",
         "is_active": true
@@ -1633,6 +1749,7 @@
         },
         "phone_code": "855",
         "currency_code": "KHR",
+        "language_code": "km",
         "flag": "🇰🇭",
         "continent": "asia",
         "is_active": true
@@ -1647,6 +1764,7 @@
         },
         "phone_code": "686",
         "currency_code": "AUD",
+        "language_code": "en",
         "flag": "🇰🇮",
         "continent": "oceania",
         "is_active": true
@@ -1661,6 +1779,7 @@
         },
         "phone_code": "269",
         "currency_code": "KMF",
+        "language_code": "ar",
         "flag": "🇰🇲",
         "continent": "africa",
         "is_active": true
@@ -1675,6 +1794,7 @@
         },
         "phone_code": "1",
         "currency_code": "XCD",
+        "language_code": "en",
         "flag": "🇰🇳",
         "continent": "north_america",
         "is_active": true
@@ -1689,6 +1809,7 @@
         },
         "phone_code": "850",
         "currency_code": "KPW",
+        "language_code": "ko",
         "flag": "🇰🇵",
         "continent": "asia",
         "is_active": true
@@ -1703,6 +1824,7 @@
         },
         "phone_code": "82",
         "currency_code": "KRW",
+        "language_code": "ko",
         "flag": "🇰🇷",
         "continent": "asia",
         "is_active": true
@@ -1717,6 +1839,7 @@
         },
         "phone_code": "965",
         "currency_code": "KWD",
+        "language_code": "ar",
         "flag": "🇰🇼",
         "continent": "asia",
         "is_active": true
@@ -1731,6 +1854,7 @@
         },
         "phone_code": "1",
         "currency_code": "KYD",
+        "language_code": "en",
         "flag": "🇰🇾",
         "continent": "north_america",
         "is_active": true
@@ -1745,6 +1869,7 @@
         },
         "phone_code": "7",
         "currency_code": "KZT",
+        "language_code": "kk",
         "flag": "🇰🇿",
         "continent": "asia",
         "is_active": true
@@ -1759,6 +1884,7 @@
         },
         "phone_code": "856",
         "currency_code": "LAK",
+        "language_code": "lo",
         "flag": "🇱🇦",
         "continent": "asia",
         "is_active": true
@@ -1773,6 +1899,7 @@
         },
         "phone_code": "961",
         "currency_code": "LBP",
+        "language_code": "ar",
         "flag": "🇱🇧",
         "continent": "asia",
         "is_active": true
@@ -1787,6 +1914,7 @@
         },
         "phone_code": "1",
         "currency_code": "XCD",
+        "language_code": "en",
         "flag": "🇱🇨",
         "continent": "north_america",
         "is_active": true
@@ -1801,6 +1929,7 @@
         },
         "phone_code": "423",
         "currency_code": "CHF",
+        "language_code": "de",
         "flag": "🇱🇮",
         "continent": "europe",
         "is_active": true
@@ -1815,6 +1944,7 @@
         },
         "phone_code": "94",
         "currency_code": "LKR",
+        "language_code": "si",
         "flag": "🇱🇰",
         "continent": "asia",
         "is_active": true
@@ -1829,6 +1959,7 @@
         },
         "phone_code": "231",
         "currency_code": "LRD",
+        "language_code": "en",
         "flag": "🇱🇷",
         "continent": "africa",
         "is_active": true
@@ -1843,6 +1974,7 @@
         },
         "phone_code": "266",
         "currency_code": "ZAR",
+        "language_code": "en",
         "flag": "🇱🇸",
         "continent": "africa",
         "is_active": true
@@ -1857,6 +1989,7 @@
         },
         "phone_code": "370",
         "currency_code": "EUR",
+        "language_code": "lt",
         "flag": "🇱🇹",
         "continent": "europe",
         "is_active": true
@@ -1871,6 +2004,7 @@
         },
         "phone_code": "352",
         "currency_code": "EUR",
+        "language_code": "lb",
         "flag": "🇱🇺",
         "continent": "europe",
         "is_active": true
@@ -1885,6 +2019,7 @@
         },
         "phone_code": "371",
         "currency_code": "EUR",
+        "language_code": "lv",
         "flag": "🇱🇻",
         "continent": "europe",
         "is_active": true
@@ -1899,6 +2034,7 @@
         },
         "phone_code": "218",
         "currency_code": "LYD",
+        "language_code": "ar",
         "flag": "🇱🇾",
         "continent": "africa",
         "is_active": true
@@ -1913,6 +2049,7 @@
         },
         "phone_code": "212",
         "currency_code": "MAD",
+        "language_code": "ar",
         "flag": "🇲🇦",
         "continent": "africa",
         "is_active": true
@@ -1927,6 +2064,7 @@
         },
         "phone_code": "377",
         "currency_code": "EUR",
+        "language_code": "fr",
         "flag": "🇲🇨",
         "continent": "europe",
         "is_active": true
@@ -1941,6 +2079,7 @@
         },
         "phone_code": "373",
         "currency_code": "MDL",
+        "language_code": "ro",
         "flag": "🇲🇩",
         "continent": "europe",
         "is_active": true
@@ -1955,6 +2094,7 @@
         },
         "phone_code": "382",
         "currency_code": "EUR",
+        "language_code": "sr",
         "flag": "🇲🇪",
         "continent": "europe",
         "is_active": true
@@ -1969,6 +2109,7 @@
         },
         "phone_code": "590",
         "currency_code": "EUR",
+        "language_code": "fr",
         "flag": "🇲🇫",
         "continent": "north_america",
         "is_active": true
@@ -1983,6 +2124,7 @@
         },
         "phone_code": "261",
         "currency_code": "MGA",
+        "language_code": "fr",
         "flag": "🇲🇬",
         "continent": "africa",
         "is_active": true
@@ -1997,6 +2139,7 @@
         },
         "phone_code": "692",
         "currency_code": "USD",
+        "language_code": "en",
         "flag": "🇲🇭",
         "continent": "oceania",
         "is_active": true
@@ -2011,6 +2154,7 @@
         },
         "phone_code": "389",
         "currency_code": "MKD",
+        "language_code": "mk",
         "flag": "🇲🇰",
         "continent": "europe",
         "is_active": true
@@ -2025,6 +2169,7 @@
         },
         "phone_code": "223",
         "currency_code": "XOF",
+        "language_code": "fr",
         "flag": "🇲🇱",
         "continent": "africa",
         "is_active": true
@@ -2039,6 +2184,7 @@
         },
         "phone_code": "95",
         "currency_code": "MMK",
+        "language_code": "my",
         "flag": "🇲🇲",
         "continent": "asia",
         "is_active": true
@@ -2053,6 +2199,7 @@
         },
         "phone_code": "976",
         "currency_code": "MNT",
+        "language_code": "mn",
         "flag": "🇲🇳",
         "continent": "asia",
         "is_active": true
@@ -2067,6 +2214,7 @@
         },
         "phone_code": "853",
         "currency_code": "MOP",
+        "language_code": "zh",
         "flag": "🇲🇴",
         "continent": "asia",
         "is_active": true
@@ -2081,6 +2229,7 @@
         },
         "phone_code": "1",
         "currency_code": "USD",
+        "language_code": "en",
         "flag": "🇲🇵",
         "continent": "oceania",
         "is_active": true
@@ -2095,6 +2244,7 @@
         },
         "phone_code": "596",
         "currency_code": "EUR",
+        "language_code": "fr",
         "flag": "🇲🇶",
         "continent": "north_america",
         "is_active": true
@@ -2109,6 +2259,7 @@
         },
         "phone_code": "222",
         "currency_code": "MRU",
+        "language_code": "ar",
         "flag": "🇲🇷",
         "continent": "africa",
         "is_active": true
@@ -2123,6 +2274,7 @@
         },
         "phone_code": "1",
         "currency_code": "XCD",
+        "language_code": "en",
         "flag": "🇲🇸",
         "continent": "north_america",
         "is_active": true
@@ -2137,6 +2289,7 @@
         },
         "phone_code": "356",
         "currency_code": "EUR",
+        "language_code": "en",
         "flag": "🇲🇹",
         "continent": "europe",
         "is_active": true
@@ -2151,6 +2304,7 @@
         },
         "phone_code": "230",
         "currency_code": "MUR",
+        "language_code": "en",
         "flag": "🇲🇺",
         "continent": "africa",
         "is_active": true
@@ -2165,6 +2319,7 @@
         },
         "phone_code": "960",
         "currency_code": "MVR",
+        "language_code": "dv",
         "flag": "🇲🇻",
         "continent": "asia",
         "is_active": true
@@ -2179,6 +2334,7 @@
         },
         "phone_code": "265",
         "currency_code": "MWK",
+        "language_code": "en",
         "flag": "🇲🇼",
         "continent": "africa",
         "is_active": true
@@ -2193,6 +2349,7 @@
         },
         "phone_code": "52",
         "currency_code": "MXN",
+        "language_code": "es",
         "flag": "🇲🇽",
         "continent": "north_america",
         "is_active": true
@@ -2207,6 +2364,7 @@
         },
         "phone_code": "60",
         "currency_code": "MYR",
+        "language_code": "ms",
         "flag": "🇲🇾",
         "continent": "asia",
         "is_active": true
@@ -2221,6 +2379,7 @@
         },
         "phone_code": "258",
         "currency_code": "MZN",
+        "language_code": "pt",
         "flag": "🇲🇿",
         "continent": "africa",
         "is_active": true
@@ -2235,6 +2394,7 @@
         },
         "phone_code": "264",
         "currency_code": "NAD",
+        "language_code": "en",
         "flag": "🇳🇦",
         "continent": "africa",
         "is_active": true
@@ -2249,6 +2409,7 @@
         },
         "phone_code": "687",
         "currency_code": "XPF",
+        "language_code": "fr",
         "flag": "🇳🇨",
         "continent": "oceania",
         "is_active": true
@@ -2263,6 +2424,7 @@
         },
         "phone_code": "227",
         "currency_code": "XOF",
+        "language_code": "fr",
         "flag": "🇳🇪",
         "continent": "africa",
         "is_active": true
@@ -2277,6 +2439,7 @@
         },
         "phone_code": "672",
         "currency_code": "AUD",
+        "language_code": "en",
         "flag": "🇳🇫",
         "continent": "oceania",
         "is_active": true
@@ -2291,6 +2454,7 @@
         },
         "phone_code": "234",
         "currency_code": "NGN",
+        "language_code": "en",
         "flag": "🇳🇬",
         "continent": "africa",
         "is_active": true
@@ -2305,6 +2469,7 @@
         },
         "phone_code": "505",
         "currency_code": "NIO",
+        "language_code": "es",
         "flag": "🇳🇮",
         "continent": "north_america",
         "is_active": true
@@ -2319,6 +2484,7 @@
         },
         "phone_code": "31",
         "currency_code": "EUR",
+        "language_code": "nl",
         "flag": "🇳🇱",
         "continent": "europe",
         "is_active": true
@@ -2333,6 +2499,7 @@
         },
         "phone_code": "47",
         "currency_code": "NOK",
+        "language_code": "nb",
         "flag": "🇳🇴",
         "continent": "europe",
         "is_active": true
@@ -2347,6 +2514,7 @@
         },
         "phone_code": "977",
         "currency_code": "NPR",
+        "language_code": "ne",
         "flag": "🇳🇵",
         "continent": "asia",
         "is_active": true
@@ -2361,6 +2529,7 @@
         },
         "phone_code": "674",
         "currency_code": "AUD",
+        "language_code": "en",
         "flag": "🇳🇷",
         "continent": "oceania",
         "is_active": true
@@ -2375,6 +2544,7 @@
         },
         "phone_code": "683",
         "currency_code": "NZD",
+        "language_code": "en",
         "flag": "🇳🇺",
         "continent": "oceania",
         "is_active": true
@@ -2389,6 +2559,7 @@
         },
         "phone_code": "64",
         "currency_code": "NZD",
+        "language_code": "en",
         "flag": "🇳🇿",
         "continent": "oceania",
         "is_active": true
@@ -2403,6 +2574,7 @@
         },
         "phone_code": "968",
         "currency_code": "OMR",
+        "language_code": "ar",
         "flag": "🇴🇲",
         "continent": "asia",
         "is_active": true
@@ -2417,6 +2589,7 @@
         },
         "phone_code": "507",
         "currency_code": "PAB",
+        "language_code": "es",
         "flag": "🇵🇦",
         "continent": "north_america",
         "is_active": true
@@ -2431,6 +2604,7 @@
         },
         "phone_code": "51",
         "currency_code": "PEN",
+        "language_code": "es",
         "flag": "🇵🇪",
         "continent": "south_america",
         "is_active": true
@@ -2445,6 +2619,7 @@
         },
         "phone_code": "689",
         "currency_code": "XPF",
+        "language_code": "fr",
         "flag": "🇵🇫",
         "continent": "oceania",
         "is_active": true
@@ -2459,6 +2634,7 @@
         },
         "phone_code": "675",
         "currency_code": "PGK",
+        "language_code": "en",
         "flag": "🇵🇬",
         "continent": "oceania",
         "is_active": true
@@ -2473,6 +2649,7 @@
         },
         "phone_code": "63",
         "currency_code": "PHP",
+        "language_code": "en",
         "flag": "🇵🇭",
         "continent": "asia",
         "is_active": true
@@ -2487,6 +2664,7 @@
         },
         "phone_code": "92",
         "currency_code": "PKR",
+        "language_code": "en",
         "flag": "🇵🇰",
         "continent": "asia",
         "is_active": true
@@ -2501,6 +2679,7 @@
         },
         "phone_code": "48",
         "currency_code": "PLN",
+        "language_code": "pl",
         "flag": "🇵🇱",
         "continent": "europe",
         "is_active": true
@@ -2515,6 +2694,7 @@
         },
         "phone_code": "508",
         "currency_code": "EUR",
+        "language_code": "fr",
         "flag": "🇵🇲",
         "continent": "north_america",
         "is_active": true
@@ -2529,6 +2709,7 @@
         },
         "phone_code": "64",
         "currency_code": "NZD",
+        "language_code": "en",
         "flag": "🇵🇳",
         "continent": "oceania",
         "is_active": true
@@ -2543,6 +2724,7 @@
         },
         "phone_code": "1",
         "currency_code": "USD",
+        "language_code": "en",
         "flag": "🇵🇷",
         "continent": "north_america",
         "is_active": true
@@ -2557,6 +2739,7 @@
         },
         "phone_code": "970",
         "currency_code": "ILS",
+        "language_code": "ar",
         "flag": "🇵🇸",
         "continent": "asia",
         "is_active": true
@@ -2571,6 +2754,7 @@
         },
         "phone_code": "351",
         "currency_code": "EUR",
+        "language_code": "pt",
         "flag": "🇵🇹",
         "continent": "europe",
         "is_active": true
@@ -2585,6 +2769,7 @@
         },
         "phone_code": "680",
         "currency_code": "USD",
+        "language_code": "en",
         "flag": "🇵🇼",
         "continent": "oceania",
         "is_active": true
@@ -2599,6 +2784,7 @@
         },
         "phone_code": "595",
         "currency_code": "PYG",
+        "language_code": "es",
         "flag": "🇵🇾",
         "continent": "south_america",
         "is_active": true
@@ -2613,6 +2799,7 @@
         },
         "phone_code": "974",
         "currency_code": "QAR",
+        "language_code": "ar",
         "flag": "🇶🇦",
         "continent": "asia",
         "is_active": true
@@ -2627,6 +2814,7 @@
         },
         "phone_code": "262",
         "currency_code": "EUR",
+        "language_code": "fr",
         "flag": "🇷🇪",
         "continent": "africa",
         "is_active": true
@@ -2641,6 +2829,7 @@
         },
         "phone_code": "40",
         "currency_code": "RON",
+        "language_code": "ro",
         "flag": "🇷🇴",
         "continent": "europe",
         "is_active": true
@@ -2655,6 +2844,7 @@
         },
         "phone_code": "381",
         "currency_code": "RSD",
+        "language_code": "sr",
         "flag": "🇷🇸",
         "continent": "europe",
         "is_active": true
@@ -2669,6 +2859,7 @@
         },
         "phone_code": "7",
         "currency_code": "RUB",
+        "language_code": "ru",
         "flag": "🇷🇺",
         "continent": "europe",
         "is_active": true
@@ -2683,6 +2874,7 @@
         },
         "phone_code": "250",
         "currency_code": "RWF",
+        "language_code": "en",
         "flag": "🇷🇼",
         "continent": "africa",
         "is_active": true
@@ -2697,6 +2889,7 @@
         },
         "phone_code": "966",
         "currency_code": "SAR",
+        "language_code": "ar",
         "flag": "🇸🇦",
         "continent": "asia",
         "is_active": true
@@ -2711,6 +2904,7 @@
         },
         "phone_code": "677",
         "currency_code": "SBD",
+        "language_code": "en",
         "flag": "🇸🇧",
         "continent": "oceania",
         "is_active": true
@@ -2725,6 +2919,7 @@
         },
         "phone_code": "248",
         "currency_code": "SCR",
+        "language_code": "en",
         "flag": "🇸🇨",
         "continent": "africa",
         "is_active": true
@@ -2739,6 +2934,7 @@
         },
         "phone_code": "249",
         "currency_code": "SDG",
+        "language_code": "ar",
         "flag": "🇸🇩",
         "continent": "africa",
         "is_active": true
@@ -2753,6 +2949,7 @@
         },
         "phone_code": "46",
         "currency_code": "SEK",
+        "language_code": "sv",
         "flag": "🇸🇪",
         "continent": "europe",
         "is_active": true
@@ -2767,6 +2964,7 @@
         },
         "phone_code": "65",
         "currency_code": "SGD",
+        "language_code": "en",
         "flag": "🇸🇬",
         "continent": "asia",
         "is_active": true
@@ -2781,6 +2979,7 @@
         },
         "phone_code": "290",
         "currency_code": "SHP",
+        "language_code": "en",
         "flag": "🇸🇭",
         "continent": "africa",
         "is_active": true
@@ -2795,6 +2994,7 @@
         },
         "phone_code": "386",
         "currency_code": "EUR",
+        "language_code": "sl",
         "flag": "🇸🇮",
         "continent": "europe",
         "is_active": true
@@ -2809,6 +3009,7 @@
         },
         "phone_code": "47",
         "currency_code": "NOK",
+        "language_code": "nb",
         "flag": "🇸🇯",
         "continent": "europe",
         "is_active": true
@@ -2823,6 +3024,7 @@
         },
         "phone_code": "421",
         "currency_code": "EUR",
+        "language_code": "sk",
         "flag": "🇸🇰",
         "continent": "europe",
         "is_active": true
@@ -2837,6 +3039,7 @@
         },
         "phone_code": "232",
         "currency_code": "SLE",
+        "language_code": "en",
         "flag": "🇸🇱",
         "continent": "africa",
         "is_active": true
@@ -2851,6 +3054,7 @@
         },
         "phone_code": "378",
         "currency_code": "EUR",
+        "language_code": "it",
         "flag": "🇸🇲",
         "continent": "europe",
         "is_active": true
@@ -2865,6 +3069,7 @@
         },
         "phone_code": "221",
         "currency_code": "XOF",
+        "language_code": "fr",
         "flag": "🇸🇳",
         "continent": "africa",
         "is_active": true
@@ -2879,6 +3084,7 @@
         },
         "phone_code": "252",
         "currency_code": "SOS",
+        "language_code": "ar",
         "flag": "🇸🇴",
         "continent": "africa",
         "is_active": true
@@ -2893,6 +3099,7 @@
         },
         "phone_code": "597",
         "currency_code": "SRD",
+        "language_code": "nl",
         "flag": "🇸🇷",
         "continent": "south_america",
         "is_active": true
@@ -2907,6 +3114,7 @@
         },
         "phone_code": "211",
         "currency_code": "SSP",
+        "language_code": "en",
         "flag": "🇸🇸",
         "continent": "africa",
         "is_active": true
@@ -2921,6 +3129,7 @@
         },
         "phone_code": "239",
         "currency_code": "STN",
+        "language_code": "pt",
         "flag": "🇸🇹",
         "continent": "africa",
         "is_active": true
@@ -2935,6 +3144,7 @@
         },
         "phone_code": "503",
         "currency_code": "USD",
+        "language_code": "es",
         "flag": "🇸🇻",
         "continent": "north_america",
         "is_active": true
@@ -2949,6 +3159,7 @@
         },
         "phone_code": "1",
         "currency_code": "ANG",
+        "language_code": "en",
         "flag": "🇸🇽",
         "continent": "north_america",
         "is_active": true
@@ -2963,6 +3174,7 @@
         },
         "phone_code": "963",
         "currency_code": "SYP",
+        "language_code": "ar",
         "flag": "🇸🇾",
         "continent": "asia",
         "is_active": true
@@ -2977,6 +3189,7 @@
         },
         "phone_code": "268",
         "currency_code": "SZL",
+        "language_code": "en",
         "flag": "🇸🇿",
         "continent": "africa",
         "is_active": true
@@ -2991,6 +3204,7 @@
         },
         "phone_code": "1",
         "currency_code": "USD",
+        "language_code": "en",
         "flag": "🇹🇨",
         "continent": "north_america",
         "is_active": true
@@ -3005,6 +3219,7 @@
         },
         "phone_code": "235",
         "currency_code": "XAF",
+        "language_code": "ar",
         "flag": "🇹🇩",
         "continent": "africa",
         "is_active": true
@@ -3019,6 +3234,7 @@
         },
         "phone_code": null,
         "currency_code": "EUR",
+        "language_code": "fr",
         "flag": "🇹🇫",
         "continent": "antarctica",
         "is_active": false
@@ -3033,6 +3249,7 @@
         },
         "phone_code": "228",
         "currency_code": "XOF",
+        "language_code": "fr",
         "flag": "🇹🇬",
         "continent": "africa",
         "is_active": true
@@ -3047,6 +3264,7 @@
         },
         "phone_code": "66",
         "currency_code": "THB",
+        "language_code": "th",
         "flag": "🇹🇭",
         "continent": "asia",
         "is_active": true
@@ -3061,6 +3279,7 @@
         },
         "phone_code": "992",
         "currency_code": "TJS",
+        "language_code": "tg",
         "flag": "🇹🇯",
         "continent": "asia",
         "is_active": true
@@ -3075,6 +3294,7 @@
         },
         "phone_code": "690",
         "currency_code": "NZD",
+        "language_code": "en",
         "flag": "🇹🇰",
         "continent": "oceania",
         "is_active": true
@@ -3089,6 +3309,7 @@
         },
         "phone_code": "670",
         "currency_code": "USD",
+        "language_code": "pt",
         "flag": "🇹🇱",
         "continent": "asia",
         "is_active": true
@@ -3103,6 +3324,7 @@
         },
         "phone_code": "993",
         "currency_code": "TMT",
+        "language_code": "tk",
         "flag": "🇹🇲",
         "continent": "asia",
         "is_active": true
@@ -3117,6 +3339,7 @@
         },
         "phone_code": "216",
         "currency_code": "TND",
+        "language_code": "ar",
         "flag": "🇹🇳",
         "continent": "africa",
         "is_active": true
@@ -3131,6 +3354,7 @@
         },
         "phone_code": "676",
         "currency_code": "TOP",
+        "language_code": "en",
         "flag": "🇹🇴",
         "continent": "oceania",
         "is_active": true
@@ -3145,6 +3369,7 @@
         },
         "phone_code": "90",
         "currency_code": "TRY",
+        "language_code": "tr",
         "flag": "🇹🇷",
         "continent": "asia",
         "is_active": true
@@ -3159,6 +3384,7 @@
         },
         "phone_code": "1",
         "currency_code": "TTD",
+        "language_code": "en",
         "flag": "🇹🇹",
         "continent": "north_america",
         "is_active": true
@@ -3173,6 +3399,7 @@
         },
         "phone_code": "688",
         "currency_code": "AUD",
+        "language_code": "en",
         "flag": "🇹🇻",
         "continent": "oceania",
         "is_active": true
@@ -3187,6 +3414,7 @@
         },
         "phone_code": "886",
         "currency_code": "TWD",
+        "language_code": "zh",
         "flag": "🇹🇼",
         "continent": "asia",
         "is_active": true
@@ -3201,6 +3429,7 @@
         },
         "phone_code": "255",
         "currency_code": "TZS",
+        "language_code": "en",
         "flag": "🇹🇿",
         "continent": "africa",
         "is_active": true
@@ -3215,6 +3444,7 @@
         },
         "phone_code": "380",
         "currency_code": "UAH",
+        "language_code": "uk",
         "flag": "🇺🇦",
         "continent": "europe",
         "is_active": true
@@ -3229,6 +3459,7 @@
         },
         "phone_code": "256",
         "currency_code": "UGX",
+        "language_code": "en",
         "flag": "🇺🇬",
         "continent": "africa",
         "is_active": true
@@ -3243,6 +3474,7 @@
         },
         "phone_code": null,
         "currency_code": "USD",
+        "language_code": "en",
         "flag": "🇺🇲",
         "continent": "oceania",
         "is_active": false
@@ -3257,6 +3489,7 @@
         },
         "phone_code": "1",
         "currency_code": "USD",
+        "language_code": "en",
         "flag": "🇺🇸",
         "continent": "north_america",
         "is_active": true
@@ -3271,6 +3504,7 @@
         },
         "phone_code": "598",
         "currency_code": "UYU",
+        "language_code": "es",
         "flag": "🇺🇾",
         "continent": "south_america",
         "is_active": true
@@ -3285,6 +3519,7 @@
         },
         "phone_code": "998",
         "currency_code": "UZS",
+        "language_code": "uz",
         "flag": "🇺🇿",
         "continent": "asia",
         "is_active": true
@@ -3299,6 +3534,7 @@
         },
         "phone_code": "39",
         "currency_code": "EUR",
+        "language_code": "it",
         "flag": "🇻🇦",
         "continent": "europe",
         "is_active": true
@@ -3313,6 +3549,7 @@
         },
         "phone_code": "1",
         "currency_code": "XCD",
+        "language_code": "en",
         "flag": "🇻🇨",
         "continent": "north_america",
         "is_active": true
@@ -3327,6 +3564,7 @@
         },
         "phone_code": "58",
         "currency_code": "VES",
+        "language_code": "es",
         "flag": "🇻🇪",
         "continent": "south_america",
         "is_active": true
@@ -3341,6 +3579,7 @@
         },
         "phone_code": "1",
         "currency_code": "USD",
+        "language_code": "en",
         "flag": "🇻🇬",
         "continent": "north_america",
         "is_active": true
@@ -3355,6 +3594,7 @@
         },
         "phone_code": "1",
         "currency_code": "USD",
+        "language_code": "en",
         "flag": "🇻🇮",
         "continent": "north_america",
         "is_active": true
@@ -3369,6 +3609,7 @@
         },
         "phone_code": "84",
         "currency_code": "VND",
+        "language_code": "vi",
         "flag": "🇻🇳",
         "continent": "asia",
         "is_active": true
@@ -3383,6 +3624,7 @@
         },
         "phone_code": "678",
         "currency_code": "VUV",
+        "language_code": "en",
         "flag": "🇻🇺",
         "continent": "oceania",
         "is_active": true
@@ -3397,6 +3639,7 @@
         },
         "phone_code": "681",
         "currency_code": "XPF",
+        "language_code": "fr",
         "flag": "🇼🇫",
         "continent": "oceania",
         "is_active": true
@@ -3411,6 +3654,7 @@
         },
         "phone_code": "685",
         "currency_code": "WST",
+        "language_code": "en",
         "flag": "🇼🇸",
         "continent": "oceania",
         "is_active": true
@@ -3425,6 +3669,7 @@
         },
         "phone_code": "967",
         "currency_code": "YER",
+        "language_code": "ar",
         "flag": "🇾🇪",
         "continent": "asia",
         "is_active": true
@@ -3439,6 +3684,7 @@
         },
         "phone_code": "262",
         "currency_code": "EUR",
+        "language_code": "fr",
         "flag": "🇾🇹",
         "continent": "africa",
         "is_active": true
@@ -3453,6 +3699,7 @@
         },
         "phone_code": "27",
         "currency_code": "ZAR",
+        "language_code": "en",
         "flag": "🇿🇦",
         "continent": "africa",
         "is_active": true
@@ -3467,6 +3714,7 @@
         },
         "phone_code": "260",
         "currency_code": "ZMW",
+        "language_code": "en",
         "flag": "🇿🇲",
         "continent": "africa",
         "is_active": true
@@ -3481,6 +3729,7 @@
         },
         "phone_code": "263",
         "currency_code": "USD",
+        "language_code": "en",
         "flag": "🇿🇼",
         "continent": "africa",
         "is_active": true

@@ -24,16 +24,26 @@ use Illuminate\Http\Request;
  * currency and resolved theme. Every storefront page / partial reads these from here.
  *
  * Country (drives sellable products and prices, as the old storefront): the switcher
- * choice in the session → the visitor country (CDN header / Accept-Language region) → the
- * store default → the first selling country. A saved address only picks the shipping
- * zone (Commerce CartService). Currency is display-only: the session
- * choice, else the country's currency when active, else the base (USD).
+ * choice in the session → the `?country=XX` test override kept in the session → the visitor
+ * country (CDN header / Accept-Language region) → the store default → the first selling
+ * country. A saved address only picks the shipping zone (Commerce CartService). Currency is
+ * display-only: the session choice, else the country's currency when active, else the base (USD).
+ *
+ * Manual vs automatic (decision #179): only a choice the shopper made is stored (country and
+ * currency in the session, language in the `locale` cookie) and it always wins; without one
+ * the currency and the language are derived from the country on every request, so they follow
+ * it when it changes.
  */
 class StorefrontContext
 {
     public const COUNTRY_SESSION_KEY = 'storefront.country_id';
 
     public const CURRENCY_SESSION_KEY = 'storefront.currency';
+
+    /** ISO2 of the last `?country=XX` (detection override for QA / operators, as the old storefront). */
+    public const COUNTRY_OVERRIDE_SESSION_KEY = 'storefront.country_override';
+
+    public const COUNTRY_OVERRIDE_PARAMETER = 'country';
 
     private ?Country $country = null;
 
@@ -80,7 +90,53 @@ class StorefrontContext
      */
     public function visibilityCountryId(): ?int
     {
-        return $this->countries->findByIso2(Locale::visitorCountry())->id ?? $this->countryId();
+        return $this->countries->findByIso2($this->detectedIso2() ?? Locale::visitorCountry())->id ?? $this->countryId();
+    }
+
+    /**
+     * `?country=XX`: the visitor is treated as coming from that country from now on (kept in
+     * the session). It is a new detection, so an earlier switcher country pick is dropped;
+     * manual language / currency picks stay.
+     */
+    public function applyCountryOverride(Request $request): void
+    {
+        $iso2 = $request->query(self::COUNTRY_OVERRIDE_PARAMETER);
+
+        if (! is_string($iso2) || preg_match('/^[A-Za-z]{2}$/', $iso2) !== 1 || ! $request->hasSession()) {
+            return;
+        }
+
+        $request->session()->put(self::COUNTRY_OVERRIDE_SESSION_KEY, strtoupper($iso2));
+        $request->session()->forget(self::COUNTRY_SESSION_KEY);
+        $this->countryResolved = false;
+        $this->currencyResolved = false;
+    }
+
+    /**
+     * Country the automatic language follows: the shopper's switcher pick, else the detected
+     * country when the store sells there; null (store default language) otherwise.
+     */
+    public function languageCountry(): ?Country
+    {
+        $session = request()->hasSession() ? request()->session()->get(self::COUNTRY_SESSION_KEY) : null;
+
+        if (is_numeric($session) && ($country = $this->countries->find((int) $session)) !== null) {
+            return $country;
+        }
+
+        $iso2 = $this->detectedIso2();
+
+        return $iso2 !== null ? $this->countries->findByIso2($iso2) : null;
+    }
+
+    public function hasManualCurrency(): bool
+    {
+        return request()->hasSession() && request()->session()->has(self::CURRENCY_SESSION_KEY);
+    }
+
+    public function hasManualCountry(): bool
+    {
+        return request()->hasSession() && request()->session()->has(self::COUNTRY_SESSION_KEY);
     }
 
     /**
@@ -256,7 +312,7 @@ class StorefrontContext
             return $country;
         }
 
-        if (($country = $this->countries->findByIso2(Locale::visitorCountry())) !== null) {
+        if (($country = $this->countries->findByIso2($this->detectedIso2() ?? Locale::visitorCountry())) !== null) {
             return $country;
         }
 
@@ -268,5 +324,16 @@ class StorefrontContext
         }
 
         return $this->countries->available()->first();
+    }
+
+    /**
+     * Detected visitor country (ISO2): the `?country=XX` override of this session, else the
+     * request's own signal (geo header, Accept-Language region); null when there is none.
+     */
+    private function detectedIso2(): ?string
+    {
+        $override = request()->hasSession() ? request()->session()->get(self::COUNTRY_OVERRIDE_SESSION_KEY) : null;
+
+        return is_string($override) && preg_match('/^[A-Z]{2}$/', $override) === 1 ? $override : Locale::detectedCountry();
     }
 }

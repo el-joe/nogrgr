@@ -9,6 +9,7 @@ use App\Modules\Identity\Http\Middleware\EnsureVendorSessionTenant;
 use App\Modules\Platform\Http\Middleware\AuditRequests;
 use App\Modules\Platform\Http\Middleware\EnforceMaintenanceWindows;
 use App\Modules\Platform\Http\Middleware\InitializeTenancyByStoreSlug;
+use App\Modules\Storefront\Http\Middleware\ApplyStorefrontLocale;
 use App\Modules\Storefront\Http\Middleware\GuardDemoStore;
 use App\Modules\Storefront\Services\Tracking\TrackingPixelService;
 use App\Shared\Http\GuardRedirector;
@@ -75,6 +76,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'vendor.session' => EnsureVendorSessionTenant::class,
             'customer.session' => EnsureCustomerSessionTenant::class,
             'customer.locale' => ApplyCustomerLocale::class,
+            'storefront.locale' => ApplyStorefrontLocale::class,
             'permission' => PermissionMiddleware::class,
             'role' => RoleMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,
