@@ -79,13 +79,19 @@ Route::middleware('auth:vendor')->prefix('catalog')->name('catalog.')->group(fun
         Route::middleware('permission:catalog.products.manage,vendor')->prefix('products/{product}')->name('products.')->whereNumber('product')->group(function (): void {
             Route::get('ai-price', 'priceShow')->name('ai-price.show');
             Route::post('ai-price', 'priceFetch')->middleware('throttle:10,1')->name('ai-price');
-            Route::post('ai-social', 'socialPost')->middleware('throttle:20,1')->name('ai-social');
+            Route::get('ai-social', 'socialIndex')->name('ai-social.index');
+            Route::post('ai-social', 'socialGenerate')->middleware('throttle:20,1')->name('ai-social');
+            Route::put('ai-social/{post}', 'socialUpdate')->whereNumber('post')->name('ai-social.update');
+            Route::delete('ai-social/{post}', 'socialDestroy')->whereNumber('post')->name('ai-social.destroy');
         });
 
         Route::middleware('permission:catalog.own-products.manage,vendor')->prefix('own-products/{product}')->name('own-products.')->whereNumber('product')->group(function (): void {
             Route::get('ai-price', 'priceShow')->name('ai-price.show');
             Route::post('ai-price', 'priceFetch')->middleware('throttle:10,1')->name('ai-price');
-            Route::post('ai-social', 'socialPost')->middleware('throttle:20,1')->name('ai-social');
+            Route::get('ai-social', 'socialIndex')->name('ai-social.index');
+            Route::post('ai-social', 'socialGenerate')->middleware('throttle:20,1')->name('ai-social');
+            Route::put('ai-social/{post}', 'socialUpdate')->whereNumber('post')->name('ai-social.update');
+            Route::delete('ai-social/{post}', 'socialDestroy')->whereNumber('post')->name('ai-social.destroy');
         });
     });
 });

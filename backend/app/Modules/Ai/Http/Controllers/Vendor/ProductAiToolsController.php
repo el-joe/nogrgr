@@ -3,11 +3,10 @@
 namespace App\Modules\Ai\Http\Controllers\Vendor;
 
 use App\Modules\Ai\Exceptions\AiQuotaExceededException;
-use App\Modules\Ai\Exceptions\AiRequestException;
 use App\Modules\Ai\Http\Requests\Vendor\PriceFinderRequest;
 use App\Modules\Ai\Http\Requests\Vendor\SocialPostRequest;
+use App\Modules\Ai\Http\Requests\Vendor\SocialPostUpdateRequest;
 use App\Modules\Ai\Services\PriceFinder\PriceFinderService;
-use App\Modules\Ai\Services\Product\ProductAiTranslationService;
 use App\Modules\Ai\Services\Quota\AiQuotaService;
 use App\Modules\Ai\Services\SocialPosts\SocialPostService;
 use App\Modules\Billing\Enums\PlanLimit;
@@ -15,7 +14,6 @@ use App\Modules\Catalog\Models\StoreProduct;
 use App\Modules\Catalog\Services\Vendor\OwnProductService;
 use App\Modules\Catalog\Services\Vendor\StoreCatalogService;
 use App\Modules\Localization\Repositories\Contracts\CountryRepositoryContract;
-use App\Modules\Platform\Services\StoreSettingsService;
 use App\Shared\Http\Controller;
 use App\Shared\Http\JsonResponder;
 use DomainException;
@@ -67,37 +65,47 @@ class ProductAiToolsController extends Controller
         return JsonResponder::success((string) __('ai::tools.price_finder.queued'), data: ['price' => $finder->present($storeProduct, $country), 'quota' => $this->quotaPayload()], status: 202);
     }
 
-    public function socialPost(SocialPostRequest $request, SocialPostService $posts, ProductAiTranslationService $languages, int $product): JsonResponse
+    /**
+     * Saved social posts of the product (also polled while a run is active).
+     */
+    public function socialIndex(Request $request, SocialPostService $posts, int $product): JsonResponse
     {
-        $storeProduct = $this->product($request, $product);
-        $locale = (string) $request->validated('locale');
-        $available = $languages->storeLanguages();
-
-        if (! array_key_exists($locale, $available)) {
-            return JsonResponder::error((string) __('ai::tools.errors.language'), 422);
-        }
-
-        $tenant = tenant();
-        $link = StoreSettingsService::storeUrl($tenant).'/products/'.$storeProduct->id;
-
-        return $this->guard(fn (): JsonResponse => JsonResponder::success(data: [
-            'post' => $posts->generate($storeProduct, $request->platform(), $locale, $available[$locale], $link, (string) ($tenant->name ?? ''), null),
-            'quota' => $this->quotaPayload(),
-        ]));
+        return JsonResponder::success(data: ['social' => $posts->present($this->product($request, $product)), 'quota' => $this->quotaPayload()]);
     }
 
     /**
-     * @param  callable(): JsonResponse  $call
+     * Queue the posts of the chosen platforms × languages: 202; 429 = monthly quota
+     * reached, 503 = the captions / image provider is unavailable, 422 = no store language.
      */
-    private function guard(callable $call): JsonResponse
+    public function socialGenerate(SocialPostRequest $request, SocialPostService $posts, int $product): JsonResponse
     {
+        $storeProduct = $this->product($request, $product);
+
         try {
-            return $call();
+            $posts->request($storeProduct, $request->payload(), $request->user('vendor')?->id, $this->tenantId());
         } catch (AiQuotaExceededException $exception) {
             return JsonResponder::error($exception->getMessage(), 429, ['quota' => $exception->status->toClient()]);
-        } catch (AiRequestException $exception) {
-            return JsonResponder::error($exception->getMessage(), 503);
+        } catch (DomainException $exception) {
+            return JsonResponder::error($exception->getMessage(), $exception->getMessage() === (string) __('ai::tools.errors.language') ? 422 : 503);
         }
+
+        return JsonResponder::success((string) __('ai::tools.social.queued'), data: ['social' => $posts->present($storeProduct), 'quota' => $this->quotaPayload()], status: 202);
+    }
+
+    public function socialUpdate(SocialPostUpdateRequest $request, SocialPostService $posts, int $product, int $post): JsonResponse
+    {
+        $storeProduct = $this->product($request, $product);
+        $posts->updateText($posts->find($storeProduct, $post), (string) $request->validated('text'));
+
+        return JsonResponder::success((string) __('ai::tools.social.saved'));
+    }
+
+    public function socialDestroy(Request $request, SocialPostService $posts, int $product, int $post): JsonResponse
+    {
+        $storeProduct = $this->product($request, $product);
+        $posts->delete($posts->find($storeProduct, $post));
+
+        return JsonResponder::success((string) __('ai::tools.social.deleted'), data: ['social' => $posts->present($storeProduct)]);
     }
 
     /**

@@ -87,10 +87,12 @@ return [
         'branches' => 'الفروع',
     ],
     'social_platform' => [
+        'facebook' => 'فيسبوك',
         'instagram' => 'إنستغرام',
-        'tiktok' => 'تيك توك',
         'x' => 'إكس',
+        'tiktok' => 'تيك توك',
         'snapchat' => 'سناب شات',
+        'linkedin' => 'لينكدإن',
     ],
     'logo_style' => [
         'modern_minimal' => 'عصري بسيط',

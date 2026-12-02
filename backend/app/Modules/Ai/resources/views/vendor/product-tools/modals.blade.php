@@ -119,44 +119,108 @@
         </x-slot:footer>
     </x-ui::modal>
 
-    {{-- VEN-010c AI social posts --}}
-    <x-ui::modal id="product-ai-social-modal" :title="__('ai::tools.social.title')" :subtitle="__('ai::tools.social.subtitle')" size="md">
-        <div class="grid gap-5" data-ai-social data-url="{{ $aiTools['social']['url'] }}"
+    {{--
+        VEN-010c Generate social media posts: pick platforms + store languages (+ optional AI
+        image) → Generate queues a job; the posts are SAVED for the product and listed below
+        — each one editable (Save), copyable, regenerable and deletable, with the image to
+        download. States: none yet, queued / running, ready, failed, provider unavailable
+        (Generate disabled with the reason), monthly limit reached.
+    --}}
+    <x-ui::modal id="product-ai-social-modal" :title="__('ai::tools.social.title')" :subtitle="__('ai::tools.social.subtitle')" size="lg">
+        <div class="grid gap-5" data-ai-social data-url="{{ $aiTools['social']['url'] }}" data-poll-ms="3000" @if ($aiTools['open'] === 'social') data-ai-autoload @endif
             data-text-copied="{{ __('ai::tools.social.copied') }}"
+            data-text-pick="{{ __('ai::tools.social.pick') }}"
+            data-text-working="{{ __('ai::tools.social.generating') }}"
+            data-text-age="{{ __('ai::tools.social.generated', ['age' => '__AGE__']) }}"
+            data-text-ai-image="{{ __('ai::tools.social.ai_image') }}"
+            data-text-product-image="{{ __('ai::tools.social.image') }}"
+            data-text-delete="{{ __('ai::tools.social.delete_confirm') }}"
             data-text-generic="{{ __('ai::tools.errors.generic') }}">
-            <div role="radiogroup" aria-label="{{ __('ai::tools.social.platform') }}" class="flex flex-wrap gap-2">
-                @foreach ($aiTools['platforms'] as $value => $label)
-                    <label class="inline-flex h-9 cursor-pointer items-center rounded-full bg-subtle px-4 text-sm font-medium text-ink transition-colors focus-within:ring-2 focus-within:ring-focus has-checked:bg-inverse has-checked:text-on-inverse">
-                        <input type="radio" name="ai_social_platform" value="{{ $value }}" class="sr-only" @checked($loop->first) data-ai-social-platform>
-                        {{ $label }}
-                    </label>
-                @endforeach
-            </div>
-            <x-ui::select name="ai_social_locale" :label="__('ai::tools.social.language')" :options="$aiTools['languages']" :selected="app()->getLocale()" data-ai-social-locale />
-
-            <p class="text-sm text-ink-muted" data-ai-empty>{{ __('ai::tools.social.empty') }}</p>
-            <div class="grid gap-2" hidden data-ai-loading aria-live="polite">
-                <p class="text-sm text-ink-muted">{{ __('ai::tools.social.generating') }}</p>
-                <x-ui::skeleton class="h-28" />
-            </div>
-            <div class="grid gap-4" hidden data-ai-result>
-                <x-ui::textarea name="ai_social_text" :label="__('ai::tools.social.caption')" :helper="__('ai::tools.social.caption_hint')" :rows="6" maxlength="3000" data-ai-social-text />
-                <div>
-                    <p class="mb-2 text-sm font-medium text-ink">{{ __('ai::tools.social.image') }}</p>
-                    <div class="flex items-center gap-4" data-ai-social-media>
-                        <img alt="" class="size-28 rounded-card bg-subtle object-contain" data-ai-social-image>
-                        <a class="vnd-cta vnd-cta-outline px-4" download data-ai-social-download><x-ui::icon name="download" :size="18" />{{ __('ai::tools.social.download') }}</a>
+            <form class="grid gap-4 rounded-card border border-line p-4" data-ai-social-form novalidate>
+                <fieldset class="grid gap-2">
+                    <legend class="mb-2 text-sm font-medium text-ink">{{ __('ai::tools.social.platform') }}</legend>
+                    <div class="flex flex-wrap gap-2">
+                        @foreach ($aiTools['platforms'] as $value => $label)
+                            <label class="inline-flex h-9 cursor-pointer items-center rounded-full bg-subtle px-4 text-sm font-medium text-ink transition-colors focus-within:ring-2 focus-within:ring-focus has-checked:bg-inverse has-checked:text-on-inverse">
+                                <input type="checkbox" name="platforms[]" value="{{ $value }}" class="sr-only" @checked($loop->index < 2) data-ai-social-platform>
+                                {{ $label }}
+                            </label>
+                        @endforeach
                     </div>
-                    <p class="text-sm text-ink-muted" hidden data-ai-social-no-image>{{ __('ai::tools.social.no_image') }}</p>
+                </fieldset>
+                <fieldset class="grid gap-2">
+                    <legend class="mb-2 text-sm font-medium text-ink">{{ __('ai::tools.social.language') }}</legend>
+                    <div class="flex flex-wrap gap-x-6 gap-y-3">
+                        @foreach ($aiTools['languages'] as $code => $language)
+                            <x-ui::checkbox name="locales[]" :value="$code" :label="$language" :checked="$code === app()->getLocale() || count($aiTools['languages']) === 1" data-ai-social-locale />
+                        @endforeach
+                    </div>
+                </fieldset>
+                <div class="grid gap-1">
+                    <x-ui::switch name="with_image" :label="__('ai::tools.social.with_image')" :description="__('ai::tools.social.with_image_help')" :disabled="$aiTools['social']['image_unavailable'] !== null" data-ai-social-image-switch />
+                    @if ($aiTools['social']['image_unavailable'] !== null && $aiTools['social']['unavailable'] === null)
+                        @include('ai::partials.unavailable', ['reason' => $aiTools['social']['image_unavailable']])
+                    @endif
                 </div>
+            </form>
+
+            <div class="grid gap-2" data-ai-state="loading" aria-live="polite">
+                <x-ui::skeleton class="h-28" /><x-ui::skeleton class="h-28" />
             </div>
+            <div hidden data-ai-state="none">
+                <x-ui::empty-state icon="sparkles" compact :title="__('ai::tools.social.none_title')" :description="__('ai::tools.social.empty')" />
+            </div>
+            <div class="flex items-start gap-3 rounded-card bg-danger-bg p-4" hidden data-ai-state="failed" role="alert">
+                <x-ui::icon name="alert-triangle" :size="18" class="mt-0.5 shrink-0 text-danger" />
+                <p class="text-sm text-ink" data-ai-error></p>
+            </div>
+            <div class="grid gap-4" hidden data-ai-posts aria-live="polite"></div>
+
+            <template data-ai-post>
+                <article class="grid gap-3 rounded-card border border-line p-4" data-post>
+                    <header class="flex flex-wrap items-center justify-between gap-2">
+                        <p class="text-sm font-semibold text-ink"><span data-post-platform></span> <span class="font-normal text-ink-muted">· <span data-post-language></span></span></p>
+                        <p class="text-xs text-ink-muted" data-post-age></p>
+                    </header>
+                    <div class="flex items-center gap-2 rounded-control bg-info-bg px-3 py-2 text-sm text-ink" hidden data-post-working role="status"><x-ui::spinner :size="16" /><span>{{ __('ai::tools.social.generating') }}</span></div>
+                    <p class="rounded-control bg-danger-bg px-3 py-2 text-sm text-ink" hidden data-post-error role="alert"></p>
+                    <div class="grid gap-3 sm:grid-cols-[1fr_auto]" data-post-body>
+                        <div class="grid gap-1">
+                            <label class="sr-only" data-post-label>{{ __('ai::tools.social.caption') }}</label>
+                            <textarea class="ui-control min-h-[140px] w-full resize-y py-2.5 text-sm" rows="6" data-post-text></textarea>
+                            <p class="flex justify-between gap-3 text-xs text-ink-muted"><span>{{ __('ai::tools.social.caption_hint') }}</span><span dir="ltr" data-post-count></span></p>
+                        </div>
+                        <div class="grid content-start justify-items-start gap-2" data-post-media>
+                            <img alt="" class="size-28 rounded-card bg-subtle object-contain" loading="lazy" data-post-image>
+                            <span class="text-xs text-ink-muted" data-post-image-label></span>
+                            <a class="inline-flex items-center gap-1 text-xs font-medium text-ink-brand hover:underline" download data-post-download><x-ui::icon name="download" :size="14" />{{ __('ai::tools.social.download') }}</a>
+                        </div>
+                    </div>
+                    <p class="text-xs text-warning" hidden data-post-image-error></p>
+                    <footer class="flex flex-wrap justify-end gap-2" data-post-actions>
+                        <x-ui::button size="sm" variant="ghost" icon="trash" data-post-delete>{{ __('ui.delete') }}</x-ui::button>
+                        @if ($aiTools['social']['unavailable'] === null)
+                            <x-ui::button size="sm" variant="secondary" icon="refresh" data-post-regenerate>{{ __('ai::tools.social.regenerate') }}</x-ui::button>
+                        @endif
+                        <x-ui::button size="sm" variant="secondary" icon="check" data-post-save>{{ __('ai::tools.social.save') }}</x-ui::button>
+                        <x-ui::button size="sm" icon="copy" data-post-copy>{{ __('ai::tools.social.copy') }}</x-ui::button>
+                    </footer>
+                </article>
+            </template>
+
             @include('ai::vendor.product-tools._limit')
-            <p class="text-sm text-danger" role="alert" hidden data-ai-error></p>
+            @if ($aiTools['social']['unavailable'])
+                @include('ai::partials.unavailable', ['reason' => $aiTools['social']['unavailable']])
+            @endif
             <p class="text-xs text-ink-muted" data-ai-quota>{{ $quotaText }}</p>
         </div>
         <x-slot:footer>
-            <x-ui::button variant="secondary" icon="refresh" hidden data-ai-social-generate data-label-again="{{ __('ai::tools.social.regenerate') }}">{{ __('ai::tools.social.generate') }}</x-ui::button>
-            <x-ui::button icon="copy" hidden data-ai-social-copy>{{ __('ai::tools.social.copy') }}</x-ui::button>
+            <x-ui::button variant="secondary" data-overlay-close>{{ __('ai::tools.price_finder.close') }}</x-ui::button>
+            @if ($aiTools['social']['unavailable'])
+                <x-ui::button icon="sparkles" disabled :title="$aiTools['social']['unavailable']" data-ai-unavailable>{{ __('ai::tools.social.generate') }}</x-ui::button>
+            @else
+                <x-ui::button icon="sparkles" data-ai-social-generate>{{ __('ai::tools.social.generate') }}</x-ui::button>
+            @endif
         </x-slot:footer>
     </x-ui::modal>
 @endif

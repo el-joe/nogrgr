@@ -8,6 +8,7 @@ use App\Modules\Ai\Models\StoreProductPriceData;
 use App\Modules\Ai\Repositories\Contracts\StoreProductPriceDataRepositoryContract;
 use App\Modules\Ai\Services\Product\ProductAiTranslationService;
 use App\Modules\Ai\Services\Quota\AiQuotaService;
+use App\Modules\Ai\Services\SocialPosts\SocialPostService;
 use App\Modules\Billing\Enums\PlanLimit;
 use App\Modules\Catalog\Models\StoreProduct;
 use App\Modules\Localization\Repositories\Contracts\CountryRepositoryContract;
@@ -25,6 +26,7 @@ class ProductAiToolsPresenter
         private readonly ProductAiTranslationService $languages,
         private readonly CountryRepositoryContract $countries,
         private readonly StoreProductPriceDataRepositoryContract $prices,
+        private readonly SocialPostService $social,
     ) {}
 
     /**
@@ -58,7 +60,7 @@ class ProductAiToolsPresenter
             'social' => [
                 'unavailable' => AiActions::reason(AiAction::SocialCaption),
                 'image_unavailable' => AiActions::reason(AiAction::SocialImage),
-                'has_saved' => false,
+                'has_saved' => $this->social->hasSaved($product),
                 'url' => vendor_route($prefix.'ai-social', ['product' => $product->id]),
             ],
             'open' => in_array($open, ['price', 'social'], true) ? $open : null,

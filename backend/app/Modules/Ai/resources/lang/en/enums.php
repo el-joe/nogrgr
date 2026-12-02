@@ -87,10 +87,12 @@ return [
         'branches' => 'Branches',
     ],
     'social_platform' => [
+        'facebook' => 'Facebook',
         'instagram' => 'Instagram',
-        'tiktok' => 'TikTok',
         'x' => 'X',
+        'tiktok' => 'TikTok',
         'snapchat' => 'Snapchat',
+        'linkedin' => 'LinkedIn',
     ],
     'logo_style' => [
         'modern_minimal' => 'Modern minimal',
