@@ -102,3 +102,37 @@ php artisan catalog:import-neozena --resume=42               # queue the unfinis
   daily at that server time (`onOneServer`, `withoutOverlapping`). It needs the usual
   `* * * * * php artisan schedule:run` cron and a queue worker; check with
   `php artisan schedule:list`.
+
+## Local QA stores
+
+Development machines only (the command refuses to run on production). One command rebuilds
+the three browser-QA stores through the real provisioning path (store database, migrations,
+permissions, ar + en, static texts, owner, plan) and tops them up with demo data. It is
+additive and idempotent — an existing store is only completed, nothing is dropped:
+
+```bash
+cd backend
+export APP_URL=http://vendor.localhost:8000 CENTRAL_DOMAINS=localhost,127.0.0.1 TENANT_BASE_DOMAIN=localhost
+php artisan storefront:qa-stores                  # vendor (Ecommet), elora (elora-1), souqify (souqify-1)
+php artisan storefront:qa-stores --store=vendor   # only one of them
+
+# serve (same env), from backend/public, plus a worker
+PHP_CLI_SERVER_WORKERS=6 php -S 127.0.0.1:8000 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php
+php artisan queue:work redis --queue=critical,notifications,default,provisioning
+```
+
+| What | Where |
+|---|---|
+| Stores | http://vendor.localhost:8000 · http://elora.localhost:8000 · http://souqify.localhost:8000 (shopping countries SA default, EG, AE; ar + en) |
+| Vendor panel | `/login` on each store — `qa-be-order@example.test` (owner role) |
+| Shopper | `/account/login` on each store — `qa-be-shopper@example.test` (one saved address in SA) |
+| Admin | http://localhost:8000/admin/login — `qa-be-admin@example.test` (super-admin) |
+| Password | the model factories' default password (`Identity\Database\Factories`) |
+
+Data per store: the 16 central `demo-*` products as selection rows (DemoStoreSeeder), three
+own products (`qa-own-*`), central + store banners, the platform's test-mode Stripe gateway
+(cash on delivery is never a storefront option, decision #33). Central shipping test data,
+added only where missing: fixed shipping SA 0.002 and EG 0.0035 USD per gram, the existing
+"QA Gulf" rule (SA + EG: 0–12 kg 5 USD, heavier free) and "QA AE up to 5 kg" (one band, so a
+heavier cart from AE is the "no band covers the weight" case of decision #139).
+Code: `Storefront\Console\QaStoresCommand`, `Storefront\Database\Seeders\QaStoreSeeder`.
