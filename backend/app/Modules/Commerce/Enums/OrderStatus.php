@@ -71,6 +71,15 @@ enum OrderStatus: string
     }
 
     /**
+     * The order's units count as sold (store_products.sold_count, best-seller rails): every status
+     * except awaiting payment and the reversed ones (decision #188).
+     */
+    public function countsAsSale(): bool
+    {
+        return ! in_array($this, [self::PendingPayment, self::Cancelled, self::Refunded, self::Returned], true);
+    }
+
+    /**
      * The customer may still cancel the order themselves (before shipping).
      */
     public function isCancellableByCustomer(): bool

@@ -336,4 +336,19 @@ class ProductRepository extends BaseRepository implements ProductRepositoryContr
 
         return $options;
     }
+
+    public function adjustSoldCounts(array $units, int $sign): void
+    {
+        foreach ($units as $id => $quantity) {
+            $delta = (int) $quantity;
+
+            if ($delta <= 0) {
+                continue;
+            }
+
+            $this->query()->whereKey((int) $id)->update(['sold_count' => $sign >= 0
+                ? DB::raw('sold_count + '.$delta)
+                : DB::raw('GREATEST(CAST(sold_count AS SIGNED) - '.$delta.', 0)')]);
+        }
+    }
 }

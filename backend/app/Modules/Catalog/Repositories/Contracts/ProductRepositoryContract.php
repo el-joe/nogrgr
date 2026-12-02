@@ -196,4 +196,12 @@ interface ProductRepositoryContract extends RepositoryContract
      * @return array<int, string>
      */
     public function tenantOptions(array $ids): array;
+
+    /**
+     * Adds (or with a negative sign removes) sold units of central products across stores:
+     * central product id => units; never below 0.
+     *
+     * @param  array<int, int>  $units
+     */
+    public function adjustSoldCounts(array $units, int $sign): void;
 }

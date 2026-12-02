@@ -2,9 +2,12 @@
 
 namespace App\Modules\Commerce;
 
+use App\Modules\Commerce\Console\BackfillSoldCountsCommand;
+use App\Modules\Commerce\Events\OrderStatusChanged;
 use App\Modules\Commerce\Jobs\ExpireUnpaidOrders;
 use App\Modules\Commerce\Listeners\RecordSettlementPayment;
 use App\Modules\Commerce\Listeners\SendOrderNotifications;
+use App\Modules\Commerce\Listeners\SyncSoldCounts;
 use App\Modules\Commerce\Repositories\Contracts\CartRepositoryContract;
 use App\Modules\Commerce\Repositories\Contracts\CheckoutAttemptRepositoryContract;
 use App\Modules\Commerce\Repositories\Contracts\CouponRepositoryContract;
@@ -77,6 +80,12 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
 
         Event::subscribe(SendOrderNotifications::class);
         Event::subscribe(RecordSettlementPayment::class);
+        // Sold counts follow the order status (decision #188).
+        Event::listen(OrderStatusChanged::class, SyncSoldCounts::class);
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([BackfillSoldCountsCommand::class]);
+        }
 
         // Payment timeout: unpaid orders past their reservation are cancelled, stock released.
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {

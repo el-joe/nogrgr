@@ -202,4 +202,11 @@ interface StoreProductRepositoryContract extends RepositoryContract
      * @return array{total: int, active: int, featured: int, low_stock: int, out_of_stock: int}
      */
     public function stockCounts(int $threshold, StoreProductSource $source): array;
+
+    /**
+     * Adds (or with a negative sign removes) sold units: store product id => units; never below 0.
+     *
+     * @param  array<int, int>  $units
+     */
+    public function adjustSoldCounts(array $units, int $sign): void;
 }

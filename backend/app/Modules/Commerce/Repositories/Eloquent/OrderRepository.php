@@ -239,4 +239,41 @@ class OrderRepository extends BaseRepository implements OrderRepositoryContract
     {
         return $this->query()->whereNotNull('paid_at')->orderBy('paid_at')->orderBy('id')->lazyById(200);
     }
+
+    public function claimSalesCount(int $orderId, bool $counted): bool
+    {
+        return $this->query()->whereKey($orderId)
+            ->when($counted, static fn (Builder $query) => $query->whereNull('sales_counted_at'), static fn (Builder $query) => $query->whereNotNull('sales_counted_at'))
+            ->toBase()
+            ->update(['sales_counted_at' => $counted ? now() : null]) === 1;
+    }
+
+    public function salesUnits(int $orderId): array
+    {
+        $units = ['store' => [], 'central' => []];
+
+        foreach (OrderItem::query()->where('order_id', $orderId)->toBase()->get(['store_product_id', 'product_source', 'product_id', 'quantity']) as $item) {
+            $quantity = (int) $item->quantity;
+            $units['store'][(int) $item->store_product_id] = ($units['store'][(int) $item->store_product_id] ?? 0) + $quantity;
+
+            if ($item->product_source === StoreProductSource::Central->value && $item->product_id !== null) {
+                $units['central'][(int) $item->product_id] = ($units['central'][(int) $item->product_id] ?? 0) + $quantity;
+            }
+        }
+
+        return $units;
+    }
+
+    public function salesCountDrift(): LazyCollection
+    {
+        $sold = array_values(array_map(static fn (OrderStatus $status): string => $status->value, array_filter(OrderStatus::cases(), static fn (OrderStatus $status): bool => $status->countsAsSale())));
+
+        return $this->query()
+            ->where(static fn (Builder $query) => $query
+                ->where(static fn (Builder $query) => $query->whereIn('status', $sold)->whereNull('sales_counted_at'))
+                ->orWhere(static fn (Builder $query) => $query->whereNotIn('status', $sold)->whereNotNull('sales_counted_at')))
+            ->orderBy('id')
+            ->select(['id', 'status', 'totals', 'sales_counted_at'])
+            ->lazyById(200);
+    }
 }

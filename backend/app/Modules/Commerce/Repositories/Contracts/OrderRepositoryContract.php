@@ -106,4 +106,25 @@ interface OrderRepositoryContract extends RepositoryContract
      * @return LazyCollection<int, Order>
      */
     public function paidCursor(): LazyCollection;
+
+    /**
+     * Atomically marks the order's units as counted (true) or no longer counted (false) in the
+     * sold counts; false when it already was (decision #188, idempotent sold_count).
+     */
+    public function claimSalesCount(int $orderId, bool $counted): bool;
+
+    /**
+     * Units of an order per product: store product id => units, and central product id => units
+     * of its central lines.
+     *
+     * @return array{store: array<int, int>, central: array<int, int>}
+     */
+    public function salesUnits(int $orderId): array;
+
+    /**
+     * Ids of the orders whose sold-count state differs from their status (backfill), with their status.
+     *
+     * @return LazyCollection<int, Order>
+     */
+    public function salesCountDrift(): LazyCollection;
 }

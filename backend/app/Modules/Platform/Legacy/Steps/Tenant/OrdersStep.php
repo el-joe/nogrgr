@@ -12,6 +12,7 @@ use App\Modules\Commerce\Enums\PaymentSource;
 use App\Modules\Commerce\Enums\PaymentStatus;
 use App\Modules\Commerce\Events\OrderStatusChanged;
 use App\Modules\Commerce\Models\Order;
+use App\Modules\Commerce\Services\Orders\SoldCountService;
 use App\Modules\Platform\Legacy\Enums\LegacyIssueLevel;
 use App\Modules\Platform\Legacy\Enums\LegacyStep;
 use App\Modules\Platform\Legacy\Steps\LegacyStepHandler;
@@ -365,6 +366,11 @@ class OrdersStep implements LegacyStepHandler
 
         foreach (Order::query()->whereIn('id', $orderIds)->get() as $order) {
             $this->facts->handle(new OrderStatusChanged($order, (int) $context->tenant->id, null, $order->status));
+
+            // The imported sold counts already hold these units (decision #188): mark, never add.
+            if ($order->status->countsAsSale()) {
+                app(SoldCountService::class)->markCounted((int) $order->id);
+            }
         }
     }
 }
