@@ -95,6 +95,47 @@ class AdminTranslationRunService extends BaseService
     }
 
     /**
+     * "Generate with AI" of a language (decision #184): the two existing admin runs for
+     * the locale — the central catalogue and every static key (storefront texts, panel and
+     * module files). Active runs are reused; static keys are skipped when none is missing.
+     *
+     * @return array<string, AdminTranslationRun> kind value => run
+     */
+    public function queueLanguage(string $locale, ?int $adminId = null): array
+    {
+        $runs = [AdminTranslationKind::Catalog->value => $this->queueCatalog($locale, $adminId)];
+
+        if ($locale !== 'en' && $this->registry->staticKeys(null)->keys($locale) !== []) {
+            $runs[AdminTranslationKind::StaticKeys->value] = $this->queueStaticKeys($locale, null, $adminId);
+        }
+
+        return $runs;
+    }
+
+    /**
+     * Latest run of each kind per language, for the status column of Admin › Languages.
+     *
+     * @return array<string, array<string, array{id: int, kind: string, status: AdminTranslationRunStatus, active: bool, progress: int, failed: int}>> locale => kind => summary
+     */
+    public function latestByLocale(): array
+    {
+        $summary = [];
+
+        foreach ($this->runs->latestPerLocale() as $run) {
+            $summary[$run->locale][$run->kind->value] = [
+                'id' => $run->id,
+                'kind' => $run->kind->value,
+                'status' => $run->status,
+                'active' => $run->status->isActive(),
+                'progress' => $run->status === AdminTranslationRunStatus::Completed ? 100 : $run->progress,
+                'failed' => $run->failed_items,
+            ];
+        }
+
+        return $summary;
+    }
+
+    /**
      * Figures of the ADM-092a modal: missing keys, their English words and locked keys
      * (skipped) of one file or of every file.
      *

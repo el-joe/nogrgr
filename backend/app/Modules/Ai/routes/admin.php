@@ -6,7 +6,8 @@ use Illuminate\Support\Facades\Route;
 /*
 | Surface: admin — {central}/admin/localization/ai-translation, names
 | "admin.localization.ai-translation.*" (P10, custom provider, decision #44 a):
-| catalogue run (ADM-091b, localization.languages.manage), static keys modal / run /
+| catalogue run (ADM-091b) and whole-language generation (catalogue + static texts,
+| decision #184) under localization.languages.manage, static keys modal / run /
 | one-key suggestion (ADM-092a, localization.translations.manage) and the progress of a
 | run (policy: view = the kind's .view permission, retry / stop = its .manage).
 */
@@ -14,6 +15,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('auth:admin')->prefix('localization/ai-translation')->name('localization.ai-translation.')
     ->controller(AdminTranslationController::class)->group(function (): void {
         Route::post('catalog', 'catalog')->middleware(['permission:localization.languages.manage,admin', 'throttle:10,1'])->name('catalog');
+        Route::post('generate', 'generate')->middleware(['permission:localization.languages.manage,admin', 'throttle:10,1'])->name('generate');
 
         Route::middleware('permission:localization.translations.manage,admin')->prefix('static-keys')->name('static-keys.')->group(function (): void {
             Route::get('create', 'staticKeysModal')->name('create');

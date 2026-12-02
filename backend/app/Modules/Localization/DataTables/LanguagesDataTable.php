@@ -2,6 +2,7 @@
 
 namespace App\Modules\Localization\DataTables;
 
+use App\Modules\Ai\Services\AdminTranslation\AdminTranslationRunService;
 use App\Modules\Localization\DataTables\Concerns\SearchesTranslations;
 use App\Modules\Localization\Enums\ActiveState;
 use App\Modules\Localization\Enums\TextDirection;
@@ -23,7 +24,10 @@ final class LanguagesDataTable extends BaseDataTable
 
     public const FILTERS = ['search', 'status', 'direction'];
 
-    public function __construct(private readonly LanguageRepositoryContract $languages) {}
+    public function __construct(
+        private readonly LanguageRepositoryContract $languages,
+        private readonly AdminTranslationRunService $runs,
+    ) {}
 
     protected function query(): Builder
     {
@@ -51,6 +55,8 @@ final class LanguagesDataTable extends BaseDataTable
     protected function configure(EloquentDataTable $table): EloquentDataTable
     {
         $locale = app()->getLocale() === 'ar' ? 'ar' : 'en';
+        // One query for the whole page: latest catalogue / static texts run per language.
+        $runs = $this->runs->latestByLocale();
 
         return $table
             ->filter(static fn (): null => null)
@@ -63,8 +69,9 @@ final class LanguagesDataTable extends BaseDataTable
             ->addColumn('countries', fn (Language $language): string => e($language->country_ids === null || $language->country_ids === []
                 ? __('localization::admin.languages.all_countries')
                 : trans_choice('localization::admin.languages.countries_count', count($language->country_ids), ['count' => count($language->country_ids)])))
+            ->addColumn('ai', fn (Language $language): string => view('localization::admin.languages._ai-cell', ['language' => $language, 'runs' => array_values($runs[$language->code] ?? [])])->render())
             ->editColumn('is_active', fn (Language $language): string => view('localization::admin.languages._status-cell', ['language' => $language])->render())
             ->addColumn('actions', fn (Language $language): string => view('localization::admin.languages._actions-cell', ['language' => $language])->render())
-            ->rawColumns(['name', 'direction', 'price', 'countries', 'is_active', 'actions']);
+            ->rawColumns(['name', 'direction', 'price', 'countries', 'ai', 'is_active', 'actions']);
     }
 }

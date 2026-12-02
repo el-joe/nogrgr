@@ -4,6 +4,9 @@ return [
     'started' => 'AI translation started. You can follow its progress here or keep working.',
     'retried' => 'AI translation resumed: only texts that are still missing are sent again.',
     'stopped' => 'AI translation stopped. Texts translated so far are kept.',
+    'generate' => [
+        'started' => 'AI is generating :language: catalogue and static texts. Follow each part in the AI translation column.',
+    ],
     'kinds' => [
         'catalog' => 'Catalogue',
         'static_keys' => 'Static keys',

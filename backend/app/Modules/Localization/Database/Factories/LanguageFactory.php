@@ -56,4 +56,12 @@ class LanguageFactory extends Factory
     {
         return $this->state(fn (): array => ['is_active' => false]);
     }
+
+    /**
+     * Free for stores (decision #184): switched on without a purchase.
+     */
+    public function free(): static
+    {
+        return $this->state(fn (): array => ['is_free' => true, 'price_minor' => 0]);
+    }
 }

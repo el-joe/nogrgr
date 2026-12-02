@@ -5,6 +5,7 @@ namespace App\Modules\Ai\Repositories\Contracts;
 use App\Modules\Ai\Enums\AdminTranslationKind;
 use App\Modules\Ai\Models\AdminTranslationRun;
 use App\Shared\Repositories\Contracts\RepositoryContract;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Central DB.
@@ -22,6 +23,13 @@ interface AdminTranslationRunRepositoryContract extends RepositoryContract
      * The newest run of a kind (any locale) to show on its page.
      */
     public function latest(AdminTranslationKind $kind, ?string $locale = null): ?AdminTranslationRun;
+
+    /**
+     * The newest run of every kind + locale pair (two per language at most).
+     *
+     * @return Collection<int, AdminTranslationRun>
+     */
+    public function latestPerLocale(): Collection;
 
     /**
      * Add finished / failed items to the run and to one of its sections (row lock).

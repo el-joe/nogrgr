@@ -2,7 +2,7 @@
 
 return [
     'title' => 'Languages',
-    'subtitle' => 'Arabic and English are free and always on. Buy more languages and your whole store is translated with AI.',
+    'subtitle' => 'Arabic and English are free and always on. Switch on the free languages the platform offers, or buy more and your whole store is translated with AI.',
     'tabs' => [
         'languages' => 'Languages',
         'history' => 'Purchases history',
@@ -18,8 +18,12 @@ return [
     'enabled_label' => 'Show :language in the storefront',
     'save' => 'Save',
     'saved' => 'Languages saved.',
-    'available' => 'Available to buy',
-    'none_title' => 'Nothing more to buy',
+    'available' => 'Available languages',
+    'enable' => 'Enable',
+    'enable_title' => 'Enable :language?',
+    'enable_message' => 'It is free and appears in your storefront language switcher at once. Products and storefront texts use the platform\'s translation; your own pages, banners and products stay in your default language until you translate them.',
+    'enabled' => ':language is now on in your storefront.',
+    'none_title' => 'Nothing more to add',
     'none' => 'Every language offered for your countries is already in your store.',
     'columns' => [
         'language' => 'Language',
@@ -34,7 +38,7 @@ return [
         'total' => 'Total',
         'includes' => 'Includes the AI translation of your whole store (products, categories, pages, menus, emails and storefront texts). Charged in USD.',
         'pay' => 'Pay :price',
-        'none' => 'Pick a language from "Available to buy" to check out.',
+        'none' => 'Pick a paid language from "Available languages" to check out.',
         'no_permission' => 'You do not have permission to buy languages.',
         'no_gateways' => 'No payment method is available right now. Please try again later.',
     ],
@@ -73,6 +77,7 @@ return [
     'errors' => [
         'already_purchased' => 'You have already bought this language. Its AI translation is running and it switches on when it finishes.',
         'not_purchasable' => 'This language cannot be bought for your store.',
+        'not_free' => 'This language is not free for your store.',
         'default_disabled' => 'The default language must be switched on.',
         'not_retryable' => 'Only a failed translation can be retried.',
         'not_repeatable' => 'Only the latest completed translation of a language can run again.',

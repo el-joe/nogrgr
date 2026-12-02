@@ -21,6 +21,7 @@ use App\Modules\Localization\Services\StoreLanguageService;
 use App\Modules\Platform\Models\Tenant;
 use App\Shared\Http\Controller;
 use App\Shared\Http\JsonResponder;
+use DomainException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -28,7 +29,8 @@ use Illuminate\Http\Request;
 
 /**
  * Vendor › Settings › Languages (VEN-073 / 073a / 073b, Figma Vendor Panel (new screens)
- * 90:113194): "Languages" tab (the store's languages with default / on / order and the
+ * 90:113194): "Languages" tab (the store's languages with default / on / order, free
+ * languages switched on at once (decision #184), and the
  * paid translation status of each bought one, languages available to buy and the
  * checkout card) and "Purchases history" tab (server-side table).
  * Permissions: settings.languages.view (pages) / settings.languages.manage (save, buy, retry).
@@ -50,6 +52,7 @@ class StoreLanguageController extends Controller
             'tab' => $tab,
             'store' => $this->languages->storeLanguages($tenant),
             'purchasable' => $purchasable,
+            'free' => $this->languages->freeToEnable($tenant),
             'buying' => $purchasable->first(static fn (array $row): bool => $row['language']->id === $buyId) ?? ($buyId === 0 ? $purchasable->first() : null),
             'gateways' => $checkout->gateways(),
             'purpose' => GatewayPurpose::VendorPayments,
@@ -122,6 +125,20 @@ class StoreLanguageController extends Controller
         }
 
         return $inline ? PaymentStartResponse::json($started) : redirect()->away($started['redirect']);
+    }
+
+    /**
+     * Switch a free language on (decision #184): instant, nothing to pay or translate.
+     */
+    public function enable(int $language): JsonResponse
+    {
+        try {
+            $enabled = $this->languages->enableFree($this->tenant(), $language);
+        } catch (DomainException $exception) {
+            return JsonResponder::error($exception->getMessage(), 422);
+        }
+
+        return JsonResponder::success(__('localization::vendor_languages.enabled', ['language' => $enabled->name]), redirect: vendor_route('settings.languages.index'));
     }
 
     public function paymentResult(int $payment): RedirectResponse

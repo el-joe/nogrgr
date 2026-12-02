@@ -17,7 +17,8 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 
 /**
- * Admin AI translation (P10): ADM-091b catalogue run from Admin › Languages, ADM-092a
+ * Admin AI translation (P10): ADM-091b catalogue run and "Generate with AI" (catalogue +
+ * static texts of a language, decision #184) from Admin › Languages, ADM-092a
  * static keys modal / run / one-key suggestion from the translations editor, and the
  * live progress modal (status, retry, stop) of both.
  */
@@ -28,6 +29,23 @@ class AdminTranslationController extends Controller
     public function catalog(CatalogTranslationRequest $request): JsonResponse
     {
         return $this->started(fn (): AdminTranslationRun => $this->service->queueCatalog($request->targetLocale(), $this->adminId()));
+    }
+
+    /**
+     * "Generate with AI" of a language: catalogue + static texts runs (decision #184).
+     * The languages list shows both statuses; each opens its progress modal.
+     */
+    public function generate(CatalogTranslationRequest $request): JsonResponse
+    {
+        try {
+            $runs = $this->service->queueLanguage($request->targetLocale(), $this->adminId());
+        } catch (DomainException $exception) {
+            return JsonResponder::error($exception->getMessage(), 422);
+        }
+
+        return JsonResponder::success((string) __('ai::admin_translation.generate.started', ['language' => $this->service->languageName($request->targetLocale())]), [
+            'runs' => array_map(static fn (AdminTranslationRun $run): int => $run->id, $runs),
+        ]);
     }
 
     public function staticKeysModal(StaticKeyTranslationRequest $request, TranslationEditorService $editor): View

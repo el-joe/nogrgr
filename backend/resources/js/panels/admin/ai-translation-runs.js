@@ -1,6 +1,9 @@
 /**
  * Admin AI translation runs (P10, ADM-091b catalogue / ADM-092a static keys):
  *  - [data-ai-catalog-start] (Admin › Languages row action): confirm → POST → progress modal;
+ *  - [data-ai-generate-start] (same menu, decision #184): confirm → POST (catalogue + static
+ *    texts runs) → the table's "AI translation" column shows both and re-reads itself
+ *    while one is active ([data-ai-run-cell-active]);
  *  - #ai-keys-form (translations editor "Translate with AI" modal): the scope radios swap
  *    the estimate and the submit label; a successful submit opens the progress modal;
  *  - [data-ai-run-open] (page banner) opens the progress modal of a run;
@@ -187,8 +190,26 @@ async function suggest(button) {
     }
 }
 
+function reloadTables() {
+    document.querySelectorAll('[data-datatable-card]').forEach((card) => card.dispatchEvent(new CustomEvent('datatable:reload', { detail: { keepPage: true, quiet: true } })));
+}
+
+// Admin › Languages "AI translation" column: while a listed run is queued / translating
+// the table re-reads itself (the modal has its own refresh), so progress and failures show.
+function watchRunCells(pollMs) {
+    window.setInterval(() => {
+        if (document.querySelector('[data-ai-run-cell-active="1"]') && !modal()?.getClientRects().length && !document.querySelector('[data-dropdown-menu][data-open]')) {
+            reloadTables();
+        }
+    }, pollMs);
+}
+
 export default function initAiTranslationRuns() {
     const live = readLive();
+
+    if (document.querySelector('[data-page="admin-languages"]')) {
+        watchRunCells(Math.max(4000, live?.pollMs || 5000));
+    }
 
     if (live?.realtime) {
         subscribePrivate(live.realtime, (event) => {
@@ -211,6 +232,24 @@ export default function initAiTranslationRuns() {
                 try {
                     const { data } = await http.post(start.dataset.url, { locale: start.dataset.locale });
                     show(data, live);
+                } catch {
+                    // http shows the error toast.
+                }
+            }
+
+            return;
+        }
+
+        const generate = event.target.closest('[data-ai-generate-start]');
+
+        if (generate) {
+            event.preventDefault();
+            const ok = await confirmDialog({ title: generate.dataset.aiTitle, message: generate.dataset.aiMessage, confirmLabel: generate.dataset.aiConfirm, tone: 'brand' });
+
+            if (ok) {
+                try {
+                    await http.post(generate.dataset.url, { locale: generate.dataset.locale });
+                    reloadTables();
                 } catch {
                     // http shows the error toast.
                 }

@@ -39,9 +39,14 @@ class LanguageRequest extends FormRequest
             'direction' => ['required', Rule::enum(TextDirection::class)],
             'flag' => ['nullable', 'string', 'size:2', 'alpha'],
             'is_active' => ['required', 'boolean'],
-            'price' => $core
-                ? ['prohibited']
-                : ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:99999'],
+            'is_free' => $core ? ['prohibited'] : ['sometimes', 'boolean'],
+            // A free language has no price; a paid one needs one (decision #184).
+            'price' => match (true) {
+                $core => ['prohibited'],
+                $this->boolean('is_free') => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:99999'],
+                default => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:99999'],
+            },
+            'generate' => ['sometimes', 'boolean'],
             'country_ids' => ['nullable', 'array'],
             'country_ids.*' => ['integer', Rule::exists(Country::class, 'id')],
             'sort_order' => ['required', 'integer', 'min:0', 'max:65535'],
@@ -78,7 +83,16 @@ class LanguageRequest extends FormRequest
             'code' => $language instanceof Language ? $language->code : (string) $this->validated('code'),
             'is_active' => $this->boolean('is_active'),
             'sort_order' => (int) $this->validated('sort_order'),
-            'price' => $this->filled('price') ? (string) $this->validated('price') : null,
+            'price' => $this->filled('price') && ! $this->boolean('is_free') ? (string) $this->validated('price') : null,
+            'is_free' => $this->boolean('is_free'),
         ];
+    }
+
+    /**
+     * "Save and generate with AI": queue the catalogue + static texts runs after saving.
+     */
+    public function wantsGeneration(): bool
+    {
+        return $this->boolean('generate') && $this->boolean('is_active');
     }
 }

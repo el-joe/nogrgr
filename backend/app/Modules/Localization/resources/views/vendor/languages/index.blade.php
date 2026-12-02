@@ -3,7 +3,8 @@
     90:113194). Tabs: Languages | Purchases history.
     Languages: "Your languages" (drag to sort, default, on / off — ar + en free and always
     on) with the paid AI translation status of each bought language (queued, translating %,
-    done, failed + retry); "Available to buy" (one USD price per language, awaiting payment);
+    done, failed + retry); "Available languages": free ones with "Enable" (on at once, no
+    payment, decision #184) and paid ones (one USD price per language, awaiting payment);
     the checkout card (shared invoice checkout: hosted page or the inline Stripe card).
 --}}
 @use('App\Modules\Localization\Enums\TranslationRunStatus')
@@ -66,7 +67,7 @@
                                             <span class="grid min-w-32 flex-1">
                                                 <span class="truncate text-sm font-medium text-ink">{{ $nameOf($row) }}@if ($row['language']?->native_name && $row['language']->native_name !== $nameOf($row)) <span class="text-ink-secondary">· {{ $row['language']->native_name }}</span>@endif</span>
                                                 <span class="text-xs text-ink-secondary">
-                                                    {{ $row['core'] ? __('localization::vendor_languages.free') : __('localization::vendor_languages.paid') }}
+                                                    {{ $row['core'] || $tenantRow?->source === \App\Modules\Localization\Enums\TenantLanguageSource::Free ? __('localization::vendor_languages.free') : __('localization::vendor_languages.paid') }}
                                                     @if ($tenantRow?->is_default) · {{ __('localization::vendor_languages.default') }} @endif
                                                 </span>
                                             </span>
@@ -102,7 +103,7 @@
                     </x-ui::card>
 
                     <x-ui::card :title="__('localization::vendor_languages.available')" :padding="false">
-                        @if ($purchasable->isEmpty())
+                        @if ($purchasable->isEmpty() && $free->isEmpty())
                             <div class="px-5 pb-5">
                                 <x-ui::empty-state compact icon="languages" :title="__('localization::vendor_languages.none_title')" :description="__('localization::vendor_languages.none')" />
                             </div>
@@ -117,6 +118,33 @@
                                         </tr>
                                     </thead>
                                     <tbody>
+                                        @foreach ($free as $language)
+                                            <tr class="border-b border-line last:border-b-0" data-free-language="{{ $language->code }}">
+                                                <td class="px-5 py-3">
+                                                    <span class="grid">
+                                                        <span class="font-medium text-ink">{{ $language->native_name ?: $language->name }}</span>
+                                                        <span class="text-xs text-ink-secondary"><bdi dir="ltr">{{ $language->code }}</bdi>@if ($language->direction->value === 'rtl') · RTL @endif · {{ $language->name }}</span>
+                                                    </span>
+                                                </td>
+                                                <td class="px-5 py-3 text-end">
+                                                    <x-ui::badge tone="success" dot>{{ __('localization::vendor_languages.free') }}</x-ui::badge>
+                                                </td>
+                                                <td class="px-5 py-3 text-end">
+                                                    @if ($canManage)
+                                                        <x-ui::button
+                                                            size="sm"
+                                                            icon="check"
+                                                            :data-confirm="__('localization::vendor_languages.enable_message', ['language' => $language->name])"
+                                                            :data-confirm-title="__('localization::vendor_languages.enable_title', ['language' => $language->name])"
+                                                            :data-confirm-label="__('localization::vendor_languages.enable')"
+                                                            data-confirm-tone="brand"
+                                                            data-confirm-method="POST"
+                                                            :data-confirm-url="vendor_route('settings.languages.enable', ['language' => $language->id])"
+                                                        >{{ __('localization::vendor_languages.enable') }}</x-ui::button>
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                        @endforeach
                                         @foreach ($purchasable as $item)
                                             @php $language = $item['language']; @endphp
                                             <tr @class(['border-b border-line last:border-b-0', 'bg-primary-subtle/40' => $buying && $buying['language']->id === $language->id]) data-purchasable="{{ $language->code }}">

@@ -5,6 +5,7 @@ namespace App\Modules\Localization\Http\Controllers\Admin;
 use App\Modules\Localization\DataTables\LanguagesDataTable;
 use App\Modules\Localization\DTOs\LanguageData;
 use App\Modules\Localization\Enums\ActiveState;
+use App\Modules\Localization\Events\LanguageGenerationRequested;
 use App\Modules\Localization\Http\Concerns\AnswersDomainErrors;
 use App\Modules\Localization\Http\Requests\Admin\LanguageRequest;
 use App\Modules\Localization\Http\Requests\Admin\ToggleActiveRequest;
@@ -54,8 +55,9 @@ class LanguageController extends Controller
     public function store(LanguageRequest $request): JsonResponse
     {
         $language = $this->languages->create(LanguageData::fromArray($request->payload()));
+        $generating = $this->generate($request, $language);
 
-        return JsonResponder::created(__('localization::admin.languages.created', ['name' => $language->name]), redirect: route('admin.localization.languages.index', ['tab' => 'all']));
+        return JsonResponder::created(__($generating ? 'localization::admin.languages.created_generating' : 'localization::admin.languages.created', ['name' => $language->name]), redirect: route('admin.localization.languages.index', $language->is_active ? [] : ['tab' => 'all']));
     }
 
     public function edit(Language $language): View
@@ -69,10 +71,27 @@ class LanguageController extends Controller
     public function update(LanguageRequest $request, Language $language): JsonResponse
     {
         return $this->attempt(
-            fn () => $this->languages->update($language, LanguageData::fromArray($request->payload())),
-            __('localization::admin.languages.updated', ['name' => $language->name]),
+            function () use ($request, $language): void {
+                $this->generate($request, $this->languages->update($language, LanguageData::fromArray($request->payload())));
+            },
+            __($request->wantsGeneration() ? 'localization::admin.languages.updated_generating' : 'localization::admin.languages.updated', ['name' => $language->name]),
             route('admin.localization.languages.index'),
         );
+    }
+
+    /**
+     * "Save and generate with AI": hand the language to the Ai module's admin runs.
+     */
+    private function generate(LanguageRequest $request, Language $language): bool
+    {
+        if (! $request->wantsGeneration() || $language->code === Language::FALLBACK) {
+            return false;
+        }
+
+        $adminId = $request->user('admin')?->getAuthIdentifier();
+        LanguageGenerationRequested::dispatch($language->code, is_numeric($adminId) ? (int) $adminId : null);
+
+        return true;
     }
 
     public function toggle(ToggleActiveRequest $request, Language $language): JsonResponse

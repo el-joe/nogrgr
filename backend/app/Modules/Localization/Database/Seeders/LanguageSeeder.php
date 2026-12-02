@@ -47,6 +47,7 @@ class LanguageSeeder extends Seeder
                 'is_active' => $core,
                 'is_default' => $language['code'] === Language::FALLBACK,
                 'price_minor' => 0,
+                'is_free' => $core,
                 'country_ids' => null,
                 'sort_order' => $core ? array_search($language['code'], Language::CORE, true) + 1 : 100,
                 'created_at' => $now,
@@ -59,6 +60,6 @@ class LanguageSeeder extends Seeder
         }
 
         /* ar + en are always free and active, whatever was edited. */
-        $languages->query()->whereIn('code', Language::CORE)->update(['is_active' => true, 'price_minor' => 0]);
+        $languages->query()->whereIn('code', Language::CORE)->update(['is_active' => true, 'price_minor' => 0, 'is_free' => true]);
     }
 }

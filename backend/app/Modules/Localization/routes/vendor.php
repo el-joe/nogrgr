@@ -29,6 +29,7 @@ Route::middleware('auth:vendor')->prefix('settings/languages')->name('settings.l
     Route::middleware('permission:settings.languages.manage,vendor')->group(function (): void {
         Route::put('/', 'update')->middleware('throttle:30,1')->name('update');
         Route::post('{language}/purchase', 'purchase')->whereNumber('language')->middleware('throttle:20,1')->name('purchase');
+        Route::post('{language}/enable', 'enable')->whereNumber('language')->middleware('throttle:20,1')->name('enable');
         Route::get('payments/{payment}/result', 'paymentResult')->whereNumber('payment')->name('payment.result');
         Route::get('payments/{payment}/cancel', 'paymentCancel')->whereNumber('payment')->name('payment.cancel');
         Route::post('{code}/retry', 'retry')->where('code', '[a-z]{2,3}(-[a-z0-9]{2,8})?')->middleware('throttle:10,1')->name('retry');

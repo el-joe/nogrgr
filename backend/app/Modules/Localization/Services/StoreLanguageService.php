@@ -26,8 +26,8 @@ use Illuminate\Support\Collection;
 
 /**
  * Vendor › Settings › Languages (VEN-073 / 073a, decision #45): the store's languages
- * (ar + en free and always on; bought ones switch on when their paid AI translation run
- * completes), default + switcher order, buying a language through the shared invoice
+ * (ar + en free and always on; languages the admin made free are switched on at once,
+ * decision #184; bought ones switch on when their paid AI translation run completes), default + switcher order, buying a language through the shared invoice
  * checkout (hosted page or the inline Stripe card) and the per-language run status:
  * pending payment → queued → translating % → done | failed (+ retry).
  */
@@ -92,6 +92,32 @@ class StoreLanguageService extends BaseService
                 'purchase' => $this->purchases->openLanguagePurchase((int) $tenant->id, $language->code),
             ])
             ->values();
+    }
+
+    /**
+     * Free languages the store can switch on right away (decision #184).
+     *
+     * @return Collection<int, Language>
+     */
+    public function freeToEnable(Tenant $tenant): Collection
+    {
+        return $this->languageService->availableFree($tenant)->values();
+    }
+
+    /**
+     * Switch a free language on: instant, no payment, no translation run, no copied data.
+     */
+    public function enableFree(Tenant $tenant, int $languageId): Language
+    {
+        $language = $this->freeToEnable($tenant)->first(static fn (Language $language): bool => $language->id === $languageId);
+
+        if (! $language instanceof Language) {
+            throw TranslationRuleException::languageNotFree();
+        }
+
+        $this->languageService->enableFreeForTenant($tenant, $language);
+
+        return $language;
     }
 
     public function findPurchasable(Tenant $tenant, int $languageId): Language

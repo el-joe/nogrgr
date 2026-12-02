@@ -4,6 +4,7 @@ namespace App\Modules\Localization\Services\StaticTexts;
 
 use App\Modules\Localization\DTOs\StaticTextSyncResult;
 use App\Modules\Localization\Enums\StaticTextSource;
+use App\Modules\Localization\Enums\TenantLanguageSource;
 use App\Modules\Localization\Events\StaticTextsNeedTranslation;
 use App\Modules\Localization\Models\TenantStaticText;
 use App\Modules\Localization\Repositories\Contracts\TenantLanguageRepositoryContract;
@@ -107,14 +108,16 @@ class StaticTextSyncService
     }
 
     /**
-     * Enabled store languages beyond the free ar / en.
+     * Enabled store languages that own translated rows: bought ones. ar / en are the base
+     * and a free language (decision #184) reads the platform's translation, so neither
+     * is translated per store.
      *
      * @return list<string>
      */
     private function translationLocales(): array
     {
         return array_values(array_diff(
-            $this->languages->query()->where('is_enabled', true)->orderBy('sort_order')->pluck('language_code')->map(fn (mixed $code): string => (string) $code)->all(),
+            $this->languages->query()->where('is_enabled', true)->where('source', '!=', TenantLanguageSource::Free->value)->orderBy('sort_order')->pluck('language_code')->map(fn (mixed $code): string => (string) $code)->all(),
             StaticTextCatalog::BASE_LOCALES,
         ));
     }

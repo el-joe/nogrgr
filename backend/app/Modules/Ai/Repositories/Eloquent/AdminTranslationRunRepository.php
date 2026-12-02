@@ -7,6 +7,7 @@ use App\Modules\Ai\Enums\AdminTranslationRunStatus;
 use App\Modules\Ai\Models\AdminTranslationRun;
 use App\Modules\Ai\Repositories\Contracts\AdminTranslationRunRepositoryContract;
 use App\Shared\Repositories\BaseRepository;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -36,6 +37,13 @@ class AdminTranslationRunRepository extends BaseRepository implements AdminTrans
             ->when($locale !== null, fn ($query) => $query->where('locale', $locale))
             ->latest('id')
             ->first();
+    }
+
+    public function latestPerLocale(): Collection
+    {
+        $ids = $this->query()->selectRaw('MAX(id) as id')->groupBy('kind', 'locale')->pluck('id');
+
+        return $this->query()->whereKey($ids)->get();
     }
 
     public function advance(int $runId, string $section, int $done, int $failed): ?AdminTranslationRun

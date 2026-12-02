@@ -5,6 +5,9 @@
     ADM-091b: row action "Translate catalogue with AI" (active languages) starts an admin
     AI run; its progress modal (live, retry / stop) and the latest-run banner come from
     the Ai module (resources/js/panels/admin/ai-translation-runs.js).
+    Decision #184: "Generate with AI" (catalogue + static texts) per language and the
+    "AI translation" column with the latest run of each kind (click = progress modal with
+    Retry); the table re-reads itself while a run is active.
 --}}
 @php
     $canManage = (bool) auth('admin')->user()?->can('localization.languages.manage');
@@ -42,6 +45,7 @@
             ['data' => 'price', 'title' => __('localization::admin.languages.columns.price'), 'align' => 'end'],
             ['data' => 'countries', 'title' => __('localization::admin.languages.columns.countries')],
             ['data' => 'sort_order', 'title' => __('localization::admin.columns.sort'), 'align' => 'end'],
+            ['data' => 'ai', 'title' => __('localization::admin.languages.columns.ai'), 'orderable' => false, 'searchable' => false],
             ['data' => 'is_active', 'title' => __('localization::admin.columns.status')],
             ['data' => 'actions', 'title' => '', 'orderable' => false, 'searchable' => false],
         ]"

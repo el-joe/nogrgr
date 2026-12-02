@@ -11,6 +11,7 @@ use App\Modules\Ai\Enums\LogoStyle;
 use App\Modules\Ai\Enums\TranslationPurpose;
 use App\Modules\Ai\Events\AdminTranslationRunUpdated;
 use App\Modules\Ai\Http\Controllers\Vendor\AiLogoController;
+use App\Modules\Ai\Listeners\GenerateLanguage;
 use App\Modules\Ai\Listeners\IndexChangedProductImages;
 use App\Modules\Ai\Listeners\StartStoreTranslation;
 use App\Modules\Ai\Models\AdminTranslationRun;
@@ -38,6 +39,7 @@ use App\Modules\Catalog\Events\Store\OwnProductSaved;
 use App\Modules\Catalog\Models\StoreProduct;
 use App\Modules\Identity\Models\Admin;
 use App\Modules\Identity\Models\VendorStaff;
+use App\Modules\Localization\Events\LanguageGenerationRequested;
 use App\Modules\Localization\Events\StoreTranslationRunQueued;
 use App\Shared\Modules\ModuleServiceProvider as BaseModuleServiceProvider;
 use Illuminate\Console\Scheduling\Schedule;
@@ -76,6 +78,7 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
 
         // Paid full-store translation (decision #44): queued run → batch of chunk jobs.
         Event::listen(StoreTranslationRunQueued::class, StartStoreTranslation::class);
+        Event::listen(LanguageGenerationRequested::class, GenerateLanguage::class);
 
         // Image search index (P10): on-save embedding of central + store-own product images.
         Event::listen([ProductCreated::class, ProductUpdated::class, OwnProductSaved::class], IndexChangedProductImages::class);

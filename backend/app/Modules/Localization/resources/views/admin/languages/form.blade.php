@@ -1,7 +1,9 @@
 {{--
     Admin › Localization › Language create / edit (ADM-091a, Figma 79:90884 — modal
     fields laid out as a page). The code is fixed after creation; Arabic and English
-    stay active and free (the switch and price are locked).
+    stay active and free (the switch and price are locked). Decision #184: "Free for
+    stores" replaces the price, and "Save and generate with AI" queues the catalogue +
+    static texts runs of the language.
 --}}
 @php
     /** @var \App\Modules\Localization\Models\Language|null $language */
@@ -18,7 +20,7 @@
         :breadcrumbs="[__('navigation.sections.system') => null, __('navigation.admin.localization') => null, __('localization::admin.languages.title') => route('admin.localization.languages.index'), $title => null]"
     />
 
-    <form method="POST" action="{{ $editing ? route('admin.localization.languages.update', $language) : route('admin.localization.languages.store') }}" data-ajax novalidate class="grid gap-6">
+    <form method="POST" action="{{ $editing ? route('admin.localization.languages.update', $language) : route('admin.localization.languages.store') }}" data-ajax novalidate class="grid gap-6" x-data="{ free: {{ ($language?->is_free ?? false) ? 'true' : 'false' }} }">
         @csrf
         @if ($editing)
             @method('PUT')
@@ -45,7 +47,12 @@
                 @if ($core)
                     <x-ui::input name="price_display" :label="__('localization::admin.languages.fields.price')" :value="__('localization::admin.languages.free')" disabled :helper="__('localization::admin.languages.locked_hint')" />
                 @else
-                    <x-ui::input name="price" type="number" step="0.01" min="0.01" :label="__('localization::admin.languages.fields.price')" :value="$editing && $language->price_minor > 0 ? \App\Shared\Money\Money::ofMinor($language->price_minor)->toDecimal() : null" :helper="__('localization::admin.languages.price_helper')" required dir="ltr" />
+                    <div class="md:col-span-2">
+                        <x-ui::switch name="is_free" :label="__('localization::admin.languages.fields.is_free')" :description="__('localization::admin.languages.free_helper')" :checked="$language?->is_free ?? false" x-model="free" data-language-free-switch />
+                    </div>
+                    <div x-show="! free" data-language-price>
+                        <x-ui::input name="price" type="number" step="0.01" min="0.01" :label="__('localization::admin.languages.fields.price')" :value="$editing && $language->price_minor > 0 ? \App\Shared\Money\Money::ofMinor($language->price_minor)->toDecimal() : null" :helper="__('localization::admin.languages.price_helper')" required dir="ltr" x-bind:disabled="free" />
+                    </div>
                 @endif
                 <x-ui::select name="country_ids" :label="__('localization::admin.languages.fields.countries')" :options="$countries" :selected="$language?->country_ids ?? []" multiple :placeholder="__('localization::admin.languages.all_countries')" :helper="__('localization::admin.languages.countries_helper')" :class="$core ? 'md:col-span-2' : ''" />
             </div>
@@ -58,6 +65,15 @@
                 @endif
             </div>
         </x-ui::card>
+
+        @unless ($editing && $language->code === \App\Modules\Localization\Models\Language::FALLBACK)
+            <x-ui::card :title="__('localization::admin.languages.ai.section')">
+                <div class="grid gap-4 md:flex md:items-center md:justify-between">
+                    <p class="min-w-0 text-sm text-ink-secondary md:flex-1">{{ __('localization::admin.languages.ai.section_hint') }}</p>
+                    <x-ui::button type="submit" variant="secondary" icon="sparkles" name="generate" value="1" data-language-generate>{{ __('localization::admin.languages.ai.save_generate') }}</x-ui::button>
+                </div>
+            </x-ui::card>
+        @endunless
 
         <div class="flex flex-wrap justify-end gap-3">
             <x-ui::button variant="secondary" :href="route('admin.localization.languages.index')">{{ __('ui.cancel') }}</x-ui::button>
