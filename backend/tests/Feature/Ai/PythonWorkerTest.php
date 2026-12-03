@@ -1,6 +1,5 @@
 <?php
 
-use App\Modules\Ai\DTOs\AiUsageContext;
 use App\Modules\Ai\Enums\AiAction;
 use App\Modules\Ai\Enums\AiCapability;
 use App\Modules\Ai\Enums\AiErrorType;
@@ -15,7 +14,6 @@ use App\Modules\Ai\Models\TrustedRetailer;
 use App\Modules\Ai\Repositories\Contracts\ImageEmbeddingRepositoryContract;
 use App\Modules\Ai\Services\ImageSearch\ImageEmbedder;
 use App\Modules\Ai\Services\PriceFinder\PriceFinderService;
-use App\Modules\Ai\Services\Providers\AiActionRunner;
 use App\Modules\Ai\Services\Providers\AiCapabilityMap;
 use App\Modules\Ai\Services\Providers\AiClientFactory;
 use App\Modules\Ai\Services\Providers\AiSession;
@@ -23,11 +21,13 @@ use App\Modules\Ai\Services\Worker\PythonWorkerClient;
 use App\Modules\Ai\Support\AiActions;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Integrations\Enums\IntegrationSection;
+use App\Modules\Integrations\Services\IntegrationSettingsService;
 use App\Modules\Localization\Models\Currency;
 use App\Modules\Localization\Services\TenantLanguageService;
 use App\Shared\Money\Money;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Sleep;
@@ -41,8 +41,8 @@ require_once __DIR__.'/../Integrations/IntegrationsHelpers.php';
 | (secret header, typed DTOs, errors), capability map with the "Local" provider and its
 | per-action labels, availability from the worker's health report, the scraper price path
 | with a text-only matcher (FreeLLMAPI) where prices always come from the scraped page,
-| Piper / ComfyUI / CLIP routing through AiSession, the CLIP index key, and the admin
-| "Check connection".
+| the CLIP index key, the admin "Check connection" (secret mismatch) and the secret
+| rotation. Images, voice-over and video are OpenAI only (client, 2026-12-03).
 */
 
 const PYTHON_WORKER_URL = 'http://127.0.0.1:8017';
@@ -51,9 +51,7 @@ function pythonWorkerHealth(array $overrides = []): array
 {
     return ['ok' => true, 'version' => '1.0.0', 'capabilities' => array_replace_recursive([
         'scraper' => ['available' => true, 'engine' => 'ddgs'],
-        'tts' => ['available' => true, 'engine' => 'piper', 'voices' => ['ar' => 'ar_JO-kareem-medium', 'en' => 'en_US-lessac-medium'], 'mp3' => true],
         'image_embeddings' => ['available' => true, 'loaded' => true, 'model' => 'clip:ViT-B-32/laion2b_s34b_b79k', 'dims' => 512, 'error' => null],
-        'image_generation' => ['available' => true, 'reachable' => true, 'model' => 'z_image_turbo_nvfp4.safetensors', 'url' => 'http://127.0.0.1:8188', 'error' => null],
     ], $overrides)];
 }
 
@@ -70,10 +68,13 @@ beforeEach(function (): void {
 });
 
 it('offers the worker only for the actions it can run, named after its engine', function (): void {
-    expect(AiCapabilityMap::options(AiAction::AdVoiceOver))->toHaveKey('local')
-        ->and(AiCapabilityMap::options(AiAction::AdVoiceOver)['local'])->toBe(__('ai::providers.local_labels.ad_voice_over'))
-        ->and(AiCapabilityMap::options(AiAction::AiLogo)['local'])->toBe(__('ai::providers.local_labels.ai_logo'))
-        ->and(AiCapabilityMap::options(AiAction::PriceSearch))->toHaveKeys(['openai', 'local'])
+    // Images, voice-over (and video ads) are OpenAI only.
+    foreach ([AiAction::SocialImage, AiAction::AdImages, AiAction::AiLogo, AiAction::AdVoiceOver] as $action) {
+        expect(AiCapabilityMap::options($action))->toBe(['openai' => AiProvider::OpenAi->label()]);
+    }
+
+    expect(AiCapabilityMap::options(AiAction::PriceSearch))->toHaveKeys(['openai', 'local'])
+        ->and(AiCapabilityMap::options(AiAction::PriceSearch)['local'])->toBe(__('ai::providers.local_labels.price_search'))
         ->and(AiCapabilityMap::options(AiAction::PriceSearch))->not->toHaveKey('freellmapi')
         ->and(AiCapabilityMap::options(AiAction::PriceFinder))->toHaveKeys(['openai', 'freellmapi'])
         ->and(AiCapabilityMap::options(AiAction::ImageSearch))->toHaveKeys(['openai', 'local'])
@@ -82,7 +83,7 @@ it('offers the worker only for the actions it can run, named after its engine', 
 });
 
 it('sends the shared secret and reads the health report, cached for a minute', function (): void {
-    Http::fake([PYTHON_WORKER_URL.'/health' => Http::response(pythonWorkerHealth(['tts' => ['available' => false, 'voices' => []]]))]);
+    Http::fake([PYTHON_WORKER_URL.'/health' => Http::response(pythonWorkerHealth(['image_embeddings' => ['available' => false, 'loaded' => false]]))]);
     $client = app(PythonWorkerClient::class);
 
     $health = $client->health();
@@ -91,16 +92,17 @@ it('sends the shared secret and reads the health report, cached for a minute', f
     Http::assertSentCount(1);
     Http::assertSent(fn (HttpRequest $request): bool => $request->hasHeader('X-Worker-Secret', config('ai.providers.local.api_key')));
     expect($health->reachable)->toBeTrue()
-        ->and($health->can(AiCapability::ImageGeneration))->toBeTrue()
+        ->and($health->can(AiCapability::Scraping))->toBeTrue()
+        ->and($health->can(AiCapability::ImageEmbeddings))->toBeFalse()
         ->and($health->can(AiCapability::Speech))->toBeFalse();
 });
 
 it('makes a worker action available only while the worker reports its capability', function (): void {
-    config([AiAction::AdVoiceOver->configPath() => 'local', AiAction::AiLogo->configPath() => 'local']);
-    Http::fake([PYTHON_WORKER_URL.'/health' => Http::response(pythonWorkerHealth(['tts' => ['available' => false]]))]);
+    config([AiAction::ImageSearch->configPath() => 'local', AiAction::PriceSearch->configPath() => 'local']);
+    Http::fake([PYTHON_WORKER_URL.'/health' => Http::response(pythonWorkerHealth(['image_embeddings' => ['available' => false]]))]);
 
-    expect(AiActions::reason(AiAction::AdVoiceOver))->toBe(__('ai::providers.worker.missing.speech'))
-        ->and(AiActions::available(AiAction::AiLogo))->toBeTrue();
+    expect(AiActions::reason(AiAction::ImageSearch))->toBe(__('ai::providers.worker.missing.image_embeddings'))
+        ->and(AiActions::available(AiAction::PriceSearch))->toBeTrue();
 });
 
 it('shows a worker action as paused when the worker does not answer', function (): void {
@@ -111,10 +113,10 @@ it('shows a worker action as paused when the worker does not answer', function (
 });
 
 it('treats a worker without a shared secret as not connected', function (): void {
-    config(['ai.providers.local.api_key' => null, AiAction::AdImages->configPath() => 'local']);
+    config(['ai.providers.local.api_key' => null, AiAction::ImageSearch->configPath() => 'local']);
     Http::fake();
 
-    expect(AiActions::reason(AiAction::AdImages))->toBe(__('ai::providers.unavailable.not_configured'));
+    expect(AiActions::reason(AiAction::ImageSearch))->toBe(__('ai::providers.unavailable.not_configured'));
     Http::assertNothingSent();
 });
 
@@ -125,23 +127,20 @@ it('maps worker failures to typed AI errors', function (): void {
         ->toThrow(fn (AiRequestException $exception) => expect($exception->type)->toBe(AiErrorType::Unavailable)->and($exception->detail)->toContain('Web search is unavailable'));
 });
 
-it('routes images and speech of worker actions through the worker', function (): void {
+it('never routes images or voice-over to the worker, even from a stale saved setting', function (): void {
     config([AiAction::SocialImage->configPath() => 'local', AiAction::AdVoiceOver->configPath() => 'local']);
-    Http::fake([
-        PYTHON_WORKER_URL.'/v1/images/generate' => Http::response(['model' => 'z', 'seed' => 7, 'images' => [base64_encode('PNG-1')]]),
-        PYTHON_WORKER_URL.'/v1/tts' => Http::response('RIFF-wav', 200, ['X-Audio-Format' => 'wav', 'X-Voice' => 'ar_JO-kareem-medium']),
-    ]);
-    $session = new AiSession(app(AiClientFactory::class), AiAction::SocialImage);
+    $factory = app(AiClientFactory::class);
 
-    $images = $session->images(AiAction::SocialImage, 'A mug', '1024x1536', 1, ['binary' => 'REF', 'mime' => 'image/png']);
-    $speech = $session->speech(AiAction::AdVoiceOver, 'مرحبا', 'ar', 'nova');
+    expect($factory->providerFor(AiAction::SocialImage))->toBe(AiProvider::OpenAi)
+        ->and($factory->providerFor(AiAction::AdVoiceOver))->toBe(AiProvider::OpenAi);
+});
 
-    expect($images)->toBe(['PNG-1'])
-        ->and($speech->binary)->toBe('RIFF-wav')
-        ->and($speech->extension())->toBe('wav')
-        ->and($speech->voice)->toBe('ar_JO-kareem-medium');
-    Http::assertSent(fn (HttpRequest $request): bool => str_ends_with($request->url(), '/v1/images/generate') && $request['width'] === 1024 && $request['height'] === 1536 && $request['reference_b64'] === base64_encode('REF'));
-    Http::assertSent(fn (HttpRequest $request): bool => str_ends_with($request->url(), '/v1/tts') && $request['language'] === 'ar');
+it('sends provider credentials only per request, never as worker settings', function (): void {
+    config(['ai.providers.openai.api_key' => 'sk-test-only', 'ai.providers.openai.base_url' => 'https://api.openai.test/v1']);
+
+    expect(PythonWorkerClient::providerCredentials(app(AiClientFactory::class)->config(AiAction::PriceFinder)))
+        ->toMatchArray(['provider' => 'openai', 'base_url' => 'https://api.openai.test/v1', 'api_key' => 'sk-test-only'])
+        ->and(file_get_contents(base_path('../python/worker.env.example')))->not->toMatch('/OPENAI|FREELLM|API_KEY|TOKEN/i');
 });
 
 it('indexes images with CLIP under their own key and never compares vectors of another model', function (): void {
@@ -229,21 +228,11 @@ describe('price data through the Python scraper', function (): void {
     });
 });
 
-it('records one usage row for a worker run with the worker engine as the model', function (): void {
-    config([AiAction::AiLogo->configPath() => 'local']);
-    Http::fake([PYTHON_WORKER_URL.'/v1/images/generate' => Http::response(['model' => 'z', 'images' => [base64_encode('A'), base64_encode('B')]])]);
-
-    $images = app(AiActionRunner::class)->run(AiAction::AiLogo, new AiUsageContext(AiFeature::LogoGeneration, null, 'logo'), fn (AiSession $session): array => $session->images(AiAction::AiLogo, 'logo', '1024x1024', 2));
-
-    expect($images)->toBe(['A', 'B'])
-        ->and(AiUsageLog::query()->withoutGlobalScopes()->latest('id')->first())->provider->toBe('local')->model->toBe('comfyui-z-image-turbo');
-});
-
 it('checks the worker connection from the admin and lists its capabilities', function (): void {
     $admin = integrationsAdmin('integrations.manage');
     $this->useSettings(IntegrationSection::Ai, ['local_base_url' => PYTHON_WORKER_URL, 'local_api_key' => 'right-secret']);
     Http::fake([PYTHON_WORKER_URL.'/health' => fn (HttpRequest $request) => $request->header('X-Worker-Secret')[0] === 'right-secret'
-        ? Http::response(pythonWorkerHealth(['image_generation' => ['available' => false, 'reachable' => false, 'error' => 'ConnectError']]))
+        ? Http::response(pythonWorkerHealth(['image_embeddings' => ['available' => false, 'loaded' => false, 'error' => 'OSError']]))
         : Http::response(['detail' => 'Invalid worker secret'], 401)]);
 
     $this->actingAs($admin, 'admin')->get($this->centralUrl('/admin/integrations/ai'))
@@ -254,10 +243,35 @@ it('checks the worker connection from the admin and lists its capabilities', fun
     $this->actingAs($admin, 'admin')->postJson($this->centralUrl('/admin/integrations/ai/test'), ['target' => 'local'])
         ->assertOk()
         ->assertJsonPath('data.status', 'connected')
-        ->assertJsonPath('data.detail', fn (string $detail): bool => str_contains($detail, 'ar_JO-kareem-medium') && str_contains($detail, '✗ '.__('ai::providers.worker.capabilities.image_generation')));
+        ->assertJsonPath('data.detail', fn (string $detail): bool => str_contains($detail, '✓ '.__('ai::providers.worker.capabilities.scraper')) && str_contains($detail, '✗ '.__('ai::providers.worker.capabilities.image_embeddings')));
 
     $this->useSettings(IntegrationSection::Ai, ['local_base_url' => PYTHON_WORKER_URL, 'local_api_key' => 'wrong-secret']);
     $this->actingAs($admin, 'admin')->postJson($this->centralUrl('/admin/integrations/ai/test'), ['target' => 'local'])
         ->assertUnprocessable()
-        ->assertJsonPath('data.error', 'auth_failed');
+        ->assertJsonPath('data.error', 'auth_failed')
+        ->assertJsonPath('data.detail', __('ai::providers.worker.secret_mismatch'));
+});
+
+it('rotates the worker secret, stores it encrypted and shows it once to copy into worker.env', function (): void {
+    $admin = integrationsAdmin('integrations.manage');
+    $this->useSettings(IntegrationSection::Ai, ['local_base_url' => PYTHON_WORKER_URL, 'local_api_key' => 'old-secret']);
+    Http::fake([PYTHON_WORKER_URL.'/health' => Http::response(pythonWorkerHealth())]);
+
+    $response = $this->actingAs($admin, 'admin')->post($this->centralUrl('/admin/integrations/ai/worker-secret'));
+
+    $secret = session('worker_secret');
+    $response->assertRedirect();
+    expect($secret)->toBeString()->toHaveLength(48)
+        ->and(app(IntegrationSettingsService::class)->values(IntegrationSection::Ai)['local_api_key'] ?? null)->toBe($secret)
+        ->and(DB::table('integration_settings')->where('value', 'like', '%'.$secret.'%')->exists())->toBeFalse();
+
+    $this->actingAs($admin, 'admin')->withSession(['worker_secret' => $secret])->get($this->centralUrl('/admin/integrations/ai'))
+        ->assertOk()
+        ->assertSee('NOGRGR_WORKER_SECRET='.$secret, false);
+});
+
+it('lets only integration managers rotate the worker secret', function (): void {
+    $viewer = integrationsAdmin('integrations.view');
+
+    $this->actingAs($viewer, 'admin')->post($this->centralUrl('/admin/integrations/ai/worker-secret'))->assertForbidden();
 });

@@ -137,30 +137,34 @@ above its supervisor's timeout.
 
 ## Python AI worker (decision #215)
 
-Optional service on the same server: price-page scraper, Piper voice-over (ar + en), CLIP
-search by image, image generation through a local ComfyUI. Laravel reaches it only on
-localhost; LLM calls never go through it.
+Optional service on the same server. It does exactly two things: **price data web search**
+(search + fetch + parse the trusted retailers' pages → candidate offers for the price finder)
+and **CLIP image embeddings** (storefront / panel search by photo). No LLM, no image, voice
+or video generation (those run on OpenAI from Laravel). Laravel reaches it only on localhost.
 
 ```bash
-sudo apt install python3-venv ffmpeg          # ffmpeg = MP3 voice-over (+ the video ad renderer)
+sudo apt install python3-venv                   # (ffmpeg stays a Laravel requirement for the Ad Studio)
 cd /var/www/nogrgr/python
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt      # torch / torchvision from the CPU wheel index
 cp worker.env.example worker.env && chmod 600 worker.env
-# set NOGRGR_WORKER_SECRET to a long random value (python3 -c "import secrets;print(secrets.token_urlsafe(40))")
-./scripts/download_models.sh                    # Piper en_US-lessac-medium + ar_JO-kareem-medium, CLIP ViT-B-32
+./scripts/download_models.sh                    # CLIP ViT-B-32 (laion2b_s34b_b79k)
+# Admin › Integrations › AI › Python AI worker › "Generate new secret" → paste the shown
+# NOGRGR_WORKER_SECRET=… line into worker.env
 sudo cp deploy/nogrgr-ai-worker.service /etc/systemd/system/
 sudo chown -R www-data:www-data models && sudo systemctl daemon-reload && sudo systemctl enable --now nogrgr-ai-worker
 curl -s http://127.0.0.1:8017/livez             # {"ok":true}
 ```
 
-- **Disk:** venv ≈ 1.3 GB, models ≈ 0.7 GB (CLIP 0.58 GB, each Piper voice 63 MB). RAM ≈ 1 GB with CLIP loaded; the unit caps it at 3 GB.
-- **Admin:** Integrations › AI › Python AI worker: URL `http://127.0.0.1:8017`, the same shared secret, then "Check connection" (lists scraper / voices / CLIP / ComfyUI). Then choose "Python scraper", "Local TTS (Piper)", "Local embeddings (CLIP)" or "Local (ComfyUI)" in the actions' selects.
-- **Image generation** needs ComfyUI with Z-Image Turbo on `NOGRGR_WORKER_COMFYUI_URL` (default `http://127.0.0.1:8188`, GPU). Without it the image actions show "ComfyUI not reachable" and stay on OpenAI.
-- **Security:** bind to 127.0.0.1 only (never 0.0.0.0, no Nginx location); every endpoint except `/livez` needs `X-Worker-Secret`; the systemd unit runs as `www-data` with `ProtectSystem=strict`. The scraper sends `NogrgrPriceBot/1.0`, honours robots.txt and fetches at most 12 pages per run.
-- **Supervisor is not needed** (systemd restarts it). Slow calls come from the `redis-long` Horizon supervisor; nothing else to schedule.
+- **Endpoints:** `GET /livez` (no auth), `GET /health`, `POST /v1/price-search`, `POST /v1/embeddings/image` — all but `/livez` need `X-Worker-Secret`.
+- **Disk:** venv ≈ 1.2 GB (torch CPU), CLIP weights ≈ 0.58 GB. RAM ≈ 1 GB with CLIP loaded; the unit caps it at 2 GB.
+- **Keys:** `worker.env` holds infrastructure only (host / port, model folder, CLIP / scraper tunables) and the worker secret. **Never put an AI provider key (OpenAI, FreeLLMAPI, any other) in `worker.env`, the systemd unit or any file** — keys live only in Admin › Integrations › AI (#69); if a worker step ever needs one, Laravel sends it per request and the worker keeps it in memory only and masks it in logs.
+- **Secret rotation:** "Generate new secret" in the admin card saves a new secret (encrypted) and shows it once; copy it to `worker.env` and `sudo systemctl restart nogrgr-ai-worker`. Until then "Check connection" reports the mismatch and the worker actions show as paused.
+- **Admin:** then "Check connection" (lists scraper / CLIP) and choose "Python scraper" (Price data — search source) and / or "Local embeddings (CLIP)" (Search by image).
+- **Security:** bind to 127.0.0.1 only (never 0.0.0.0, no Nginx location); the systemd unit runs as `www-data` with `ProtectSystem=strict`. The scraper sends `NogrgrPriceBot/1.0`, honours robots.txt and fetches at most 12 pages per run, 4 at a time, one per host.
+- **Supervisor is not needed** (systemd restarts it). The price search is called from the `redis-long` Horizon supervisor; nothing else to schedule.
 - **Update:** `git pull`, `.venv/bin/pip install -r requirements.txt`, `sudo systemctl restart nogrgr-ai-worker`. Changing the CLIP model re-indexes product images (new index key).
-- **Local dev:** `python/scripts/run.sh` in a terminal (or `setsid nohup python/scripts/run.sh > python/run/worker.log 2>&1 &`).
+- **Local dev:** `setsid nohup python/scripts/run.sh > python/run/worker.log 2>&1 &`.
 
 ## Why each sync step exists
 

@@ -159,7 +159,7 @@ it('generates the script, scenes, voice-over and MP4 in one metered OpenAI run',
     Http::assertSentCount(6);
     Http::assertSent(fn (HttpRequest $request): bool => str_ends_with($request->url(), '/chat/completions') && str_contains(json_encode($request->data()), 'Sports Smartwatch') && str_contains(json_encode($request->data()), 'Exactly 4 scenes'));
     Http::assertSent(fn (HttpRequest $request): bool => str_ends_with($request->url(), '/images/generations') && $request['size'] === '1024x1536');
-    Http::assertSent(fn (HttpRequest $request): bool => str_ends_with($request->url(), '/audio/speech') && $request['voice'] === 'nova');
+    Http::assertSent(fn (HttpRequest $request): bool => str_ends_with($request->url(), '/audio/speech') && $request['voice'] === 'marin');
     Process::assertRan(fn (PendingProcess $process): bool => in_array('libx264', (array) $process->command, true));
 
     $log = AiUsageLog::query()->withoutGlobalScopes()->where('tenant_id', $this->tenant->id)->sole();

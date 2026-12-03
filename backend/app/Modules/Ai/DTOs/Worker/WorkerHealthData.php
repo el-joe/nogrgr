@@ -7,8 +7,7 @@ use App\Shared\DTOs\BaseDTO;
 
 /**
  * The Python AI worker's /health report (decision #215): reachable or not, and per
- * capability whether it can run now (Piper voices present, CLIP loaded, ComfyUI reachable
- * with the Z-Image Turbo model, scraper installed) with its engine details.
+ * capability whether it can run now (scraper installed, CLIP loaded) with its engine details.
  */
 final class WorkerHealthData extends BaseDTO
 {
@@ -60,13 +59,11 @@ final class WorkerHealthData extends BaseDTO
     {
         $lines = [];
 
-        foreach (['scraper', 'tts', 'image_embeddings', 'image_generation'] as $key) {
+        foreach (['scraper', 'image_embeddings'] as $key) {
             $report = $this->capabilities[$key] ?? [];
             $detail = match ($key) {
                 'scraper' => (string) ($report['engine'] ?? ''),
-                'tts' => implode(', ', array_map(static fn (string $language, string $voice): string => $language.': '.$voice, array_keys((array) ($report['voices'] ?? [])), array_values((array) ($report['voices'] ?? [])))),
                 'image_embeddings' => trim((string) ($report['model'] ?? '').(isset($report['dims']) ? ' · '.$report['dims'].' dims' : '').(! empty($report['error']) ? ' · '.$report['error'] : '')),
-                'image_generation' => trim((string) ($report['url'] ?? '').' · '.(string) ($report['model'] ?? '').(! empty($report['error']) ? ' · '.$report['error'] : ''), ' ·'),
             };
             $lines[] = ['key' => $key, 'available' => $this->reachable && (bool) ($report['available'] ?? false), 'detail' => $detail];
         }

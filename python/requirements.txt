@@ -13,8 +13,6 @@ lxml==6.2.1
 ddgs==9.16.1
 pillow==13.0.0
 numpy==2.5.5
-piper-tts==1.8.0
-onnxruntime==1.32.0
 torch==2.15.0+cpu
 torchvision==0.29.2+cpu
 open_clip_torch==4.2.2

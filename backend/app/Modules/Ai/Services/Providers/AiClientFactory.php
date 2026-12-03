@@ -143,7 +143,7 @@ class AiClientFactory
 
     /**
      * The worker serves the action only while its health report lists the capability
-     * (Piper voices installed, CLIP loaded, ComfyUI reachable, scraper installed).
+     * (scraper installed, CLIP loaded).
      */
     private function workerReason(AiAction $action, AiProvider $provider): ?string
     {

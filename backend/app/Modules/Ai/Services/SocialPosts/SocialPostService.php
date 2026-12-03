@@ -350,7 +350,7 @@ class SocialPostService extends BaseService
         $reference = ProductImageReader::main($product);
         $prompt = 'A scroll-stopping square social media photo for the product "'.$view->name.'": the product as the clear hero in a clean, bright lifestyle setting, natural light, soft shadows, premium e-commerce look. No text, no logos, no watermarks, no people\'s faces.'
             .($reference !== null ? ' Keep the product exactly as in the reference photo: same shape, colours and details.' : '');
-        // OpenAI images or the local ComfyUI through the worker (AiSession::images, decision #215).
+        // OpenAI images (edits from the real photo when there is one) through AiSession::images.
         $binary = $session->images(AiAction::SocialImage, $prompt, '1024x1024', 1, $reference)[0];
 
         $path = StoreProductSocialPost::DIRECTORY.'/'.$product->id.'/'.Str::lower(Str::random(20)).'.png';

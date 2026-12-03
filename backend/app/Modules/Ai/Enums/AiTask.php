@@ -39,8 +39,6 @@ enum AiTask: string
         // The worker's engines (decision #215): recorded on usage rows and embedding indexes.
         if ($provider === AiProvider::Local) {
             return match ($this) {
-                self::Image => 'comfyui-z-image-turbo',
-                self::Tts => 'piper',
                 self::Vision, self::Embedding => 'clip-vit-b-32',
                 self::Search => 'scraper',
                 default => 'local',

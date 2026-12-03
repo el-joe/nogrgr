@@ -27,27 +27,20 @@ return [
         'image_embeddings' => ':provider cannot embed images.',
     ],
     'local_labels' => [
-        'social_image' => 'Local (ComfyUI)',
-        'ad_images' => 'Local (ComfyUI)',
-        'ai_logo' => 'Local (ComfyUI)',
-        'ad_voice_over' => 'Local TTS (Piper)',
         'image_search' => 'Local embeddings (CLIP)',
         'price_search' => 'Python scraper',
     ],
     'worker' => [
+        'secret_mismatch' => 'The worker refused the shared secret: copy the secret from Integrations › AI › Python AI worker into NOGRGR_WORKER_SECRET in python/worker.env and restart the worker.',
         'not_configured' => 'The Python AI worker is not connected yet: add its URL and shared secret in Integrations › AI.',
         'unreachable' => 'This AI tool is paused: the platform\'s Python AI worker is not answering.',
         'missing' => [
             'scraping' => 'This AI tool is paused: the Python AI worker\'s price scraper is not installed.',
-            'speech' => 'This AI tool is paused: the Python AI worker has no Piper voice installed.',
             'image_embeddings' => 'This AI tool is paused: the Python AI worker has not loaded its CLIP model.',
-            'image_generation' => 'This AI tool is paused: the local ComfyUI image generator is not reachable.',
         ],
         'capabilities' => [
             'scraper' => 'Price data scraper',
-            'tts' => 'Voice-over (Piper)',
             'image_embeddings' => 'Image search (CLIP)',
-            'image_generation' => 'Image generation (ComfyUI)',
         ],
     ],
     'unavailable' => [

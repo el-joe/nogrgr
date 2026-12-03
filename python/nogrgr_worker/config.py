@@ -1,10 +1,14 @@
 """Worker settings (decision #215).
 
-The worker's own infrastructure settings come from its environment file
-(`python/worker.env`, loaded by systemd `EnvironmentFile=` or the start script). Business
-settings stay in the Laravel database (decision #69): Laravel sends what a request needs
-(country, trusted retailers, language, sizes) with each call. The shared secret is set in
-both places: here and in Admin > Integrations > AI > Python AI worker.
+INFRASTRUCTURE ONLY, from `python/worker.env` (systemd `EnvironmentFile=` or the start
+script): bind host / port, model folder, CLIP model, scraper limits and the shared worker
+secret (generated in Admin > Integrations > AI > Python AI worker and copied here).
+
+No AI provider key (OpenAI, FreeLLMAPI or any other) is ever configured here or read
+from the environment: provider keys live only in the Laravel database (decision #69).
+If an endpoint ever needs a provider, Laravel's PythonWorkerClient sends the credentials
+with that request; the worker keeps them in memory for the request only and never logs
+them (see main.MaskSecrets).
 """
 
 from __future__ import annotations
@@ -26,24 +30,11 @@ class Settings(BaseSettings):
 
     models_dir: Path = ROOT / "models"
 
-    # Piper voices: <models_dir>/piper/<voice>.onnx (+ .onnx.json). One per language.
-    voice_en: str = "en_US-lessac-medium"
-    voice_ar: str = "ar_JO-kareem-medium"
-
     # CLIP image embeddings (open_clip, CPU). Weights cached under <models_dir>/hf.
     clip_model: str = "ViT-B-32"
     clip_pretrained: str = "laion2b_s34b_b79k"
     clip_threads: int = 4
     clip_preload: bool = True
-
-    # Local ComfyUI (Z-Image Turbo).
-    comfyui_url: str = "http://127.0.0.1:8188"
-    comfyui_unet: str = "z_image_turbo_nvfp4.safetensors"
-    comfyui_clip: str = "qwen_3_4b_fp8_mixed.safetensors"
-    comfyui_clip_type: str = "lumina2"
-    comfyui_vae: str = "ae.safetensors"
-    comfyui_steps: int = 8
-    comfyui_timeout: int = 240
 
     # Price scraper.
     scraper_user_agent: str = "NogrgrPriceBot/1.0 (+product price comparison; respects robots.txt)"
@@ -51,10 +42,6 @@ class Settings(BaseSettings):
     scraper_max_pages: int = 12
     scraper_concurrency: int = 4
     scraper_max_bytes: int = 2_500_000
-
-    @property
-    def piper_dir(self) -> Path:
-        return self.models_dir / "piper"
 
     @property
     def hf_dir(self) -> Path:

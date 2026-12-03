@@ -37,6 +37,8 @@ Route::middleware('auth:admin')->group(function (): void {
             Route::put('gateways/{gateway}', [PaymentGatewayController::class, 'update'])->name('gateways.update');
             Route::patch('gateways/{gateway}/active', [PaymentGatewayController::class, 'toggle'])->name('gateways.toggle');
             Route::post('gateways/{gateway}/test/{purpose}', [PaymentGatewayController::class, 'test'])->middleware('throttle:12,1')->name('gateways.test');
+            // Python AI worker (decision #215): rotate the shared secret, shown once to copy into worker.env.
+            Route::post('ai/worker-secret', [IntegrationController::class, 'workerSecret'])->middleware('throttle:12,1')->name('ai.worker-secret');
             Route::put('{section}', [IntegrationController::class, 'update'])->whereIn('section', $sections)->name('update');
             Route::post('{section}/test', [IntegrationController::class, 'test'])->whereIn('section', $sections)->middleware('throttle:12,1')->name('test');
         });

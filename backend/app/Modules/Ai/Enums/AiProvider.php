@@ -7,9 +7,8 @@ use App\Shared\Enums\Concerns\HasEnumHelpers;
 /**
  * AI providers of the platform (decision #187): OpenAI or a self-hosted
  * OpenAI-compatible FreeLLMAPI gateway for LLM calls, plus (decision #215) the platform's
- * own Python AI worker ("Local") for what runs without an LLM: price-page scraping,
- * Piper text to speech, CLIP image embeddings and image generation through the local
- * ComfyUI. What each one can do is the single capability list below; AiCapabilityMap
+ * own Python AI worker ("Local") for what runs without an LLM: price-page scraping and
+ * CLIP image embeddings (images, voice-over and video stay on OpenAI — client, 2026-12-03). What each one can do is the single capability list below; AiCapabilityMap
  * derives "which provider may serve which action" from it.
  */
 enum AiProvider: string
@@ -69,8 +68,8 @@ enum AiProvider: string
     /**
      * What the provider's API can do. FreeLLMAPI is a chat-completions router (model
      * `auto`, text in / text out): no image generation, speech, web search tool, image
-     * input or embeddings. The worker has no chat: it scrapes, speaks, embeds images and
-     * generates images (whether each one is installed right now is its health report).
+     * input or embeddings. The worker has no chat: it scrapes retailer pages and embeds
+     * images (whether each one can run right now is its health report).
      *
      * @return list<AiCapability>
      */
@@ -79,7 +78,7 @@ enum AiProvider: string
         return match ($this) {
             self::OpenAi => [AiCapability::Chat, AiCapability::Vision, AiCapability::WebSearch, AiCapability::ImageGeneration, AiCapability::Speech, AiCapability::Embeddings],
             self::FreeLlmApi => [AiCapability::Chat],
-            self::Local => [AiCapability::Scraping, AiCapability::Speech, AiCapability::ImageEmbeddings, AiCapability::ImageGeneration],
+            self::Local => [AiCapability::Scraping, AiCapability::ImageEmbeddings],
         };
     }
 
@@ -104,7 +103,7 @@ enum AiProvider: string
 
     /**
      * Option label of the provider in one action's select: the worker names the engine
-     * that serves that action ("Local (ComfyUI)", "Python scraper", …).
+     * that serves that action ("Python scraper", "Local embeddings (CLIP)").
      */
     public function labelFor(AiAction $action): string
     {

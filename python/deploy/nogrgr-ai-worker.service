@@ -1,7 +1,7 @@
 # /etc/systemd/system/nogrgr-ai-worker.service — Nogrgr Python AI worker (decision #215).
 # sudo systemctl daemon-reload && sudo systemctl enable --now nogrgr-ai-worker
 [Unit]
-Description=Nogrgr Python AI worker (scraper, Piper TTS, CLIP, ComfyUI bridge)
+Description=Nogrgr Python AI worker (price scraper, CLIP image embeddings)
 After=network-online.target
 
 [Service]
@@ -19,7 +19,7 @@ PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
 ReadWritePaths=/var/www/nogrgr/python/models
-MemoryMax=3G
+MemoryMax=2G
 
 [Install]
 WantedBy=multi-user.target

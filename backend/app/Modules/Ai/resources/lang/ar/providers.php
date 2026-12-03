@@ -27,27 +27,20 @@ return [
         'image_embeddings' => ':provider لا يستطيع تضمين الصور.',
     ],
     'local_labels' => [
-        'social_image' => 'محلي (ComfyUI)',
-        'ad_images' => 'محلي (ComfyUI)',
-        'ai_logo' => 'محلي (ComfyUI)',
-        'ad_voice_over' => 'صوت محلي (Piper)',
         'image_search' => 'تضمين محلي (CLIP)',
         'price_search' => 'جامع الأسعار Python',
     ],
     'worker' => [
+        'secret_mismatch' => 'رفض العامل السر المشترك: انسخ السر من التكاملات › الذكاء الاصطناعي › عامل Python إلى NOGRGR_WORKER_SECRET في python/worker.env ثم أعد تشغيل العامل.',
         'not_configured' => 'عامل الذكاء الاصطناعي (Python) غير متصل بعد: أضف رابطه والسر المشترك في التكاملات › الذكاء الاصطناعي.',
         'unreachable' => 'هذه الأداة متوقفة مؤقتًا: عامل الذكاء الاصطناعي (Python) لا يستجيب.',
         'missing' => [
             'scraping' => 'هذه الأداة متوقفة مؤقتًا: جامع الأسعار غير مثبّت على العامل.',
-            'speech' => 'هذه الأداة متوقفة مؤقتًا: لا يوجد صوت Piper مثبّت على العامل.',
             'image_embeddings' => 'هذه الأداة متوقفة مؤقتًا: لم يحمّل العامل نموذج CLIP.',
-            'image_generation' => 'هذه الأداة متوقفة مؤقتًا: مولّد الصور ComfyUI المحلي غير متاح.',
         ],
         'capabilities' => [
             'scraper' => 'جامع بيانات الأسعار',
-            'tts' => 'التعليق الصوتي (Piper)',
             'image_embeddings' => 'البحث بالصورة (CLIP)',
-            'image_generation' => 'توليد الصور (ComfyUI)',
         ],
     ],
     'unavailable' => [

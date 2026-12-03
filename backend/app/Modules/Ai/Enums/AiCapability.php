@@ -32,9 +32,7 @@ enum AiCapability: string
     {
         return match ($this) {
             self::Scraping => 'scraper',
-            self::Speech => 'tts',
             self::ImageEmbeddings => 'image_embeddings',
-            self::ImageGeneration => 'image_generation',
             default => null,
         };
     }

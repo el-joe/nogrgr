@@ -270,7 +270,8 @@ class IntegrationConnectionTester
 
     /**
      * Python AI worker "Check connection" (decision #215): GET /health with the shared
-     * secret; the detail lists what it can run now (scraper, Piper voices, CLIP, ComfyUI).
+     * secret; the detail lists what it can run now (price scraper, CLIP); a refused secret
+     * is reported as a mismatch with the copy-to-worker.env instruction.
      * The fresh report also refreshes the cached one used for action availability.
      *
      * @param  array<string, mixed>  $settings
@@ -294,7 +295,8 @@ class IntegrationConnectionTester
         if (! $health->reachable) {
             $error = (string) $health->error;
 
-            throw new ConnectionTestFailed(str_contains($error, 'secret') || str_contains($error, '401') ? ConnectionErrorType::AuthFailed : ConnectionErrorType::Unreachable, $error);
+            // 401 = the secret saved here differs from NOGRGR_WORKER_SECRET in worker.env.
+            throw new ConnectionTestFailed(str_contains($error, (string) __('ai::providers.worker.secret_mismatch')) ? ConnectionErrorType::AuthFailed : ConnectionErrorType::Unreachable, $error);
         }
 
         $lines = array_map(

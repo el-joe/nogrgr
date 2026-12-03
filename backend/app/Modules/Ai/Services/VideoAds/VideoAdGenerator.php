@@ -6,7 +6,6 @@ use App\Modules\Ai\DTOs\AiUsageContext;
 use App\Modules\Ai\Enums\AiAction;
 use App\Modules\Ai\Enums\AiErrorType;
 use App\Modules\Ai\Enums\AiFeature;
-use App\Modules\Ai\Enums\AiTask;
 use App\Modules\Ai\Enums\VideoAdOutput;
 use App\Modules\Ai\Enums\VideoAdStatus;
 use App\Modules\Ai\Events\VideoAdUpdated;
@@ -143,16 +142,14 @@ class VideoAdGenerator extends BaseService
         }
 
         $audio = null;
-        $voice = $ad->voice->openAiVoice();
 
-        if ($voice !== null && trim((string) $script['voiceover']) !== '' && AiActions::available(AiAction::AdVoiceOver)) {
+        if ($ad->voice->openAiVoice() !== null && trim((string) $script['voiceover']) !== '' && AiActions::available(AiAction::AdVoiceOver)) {
             $this->advance($ad, VideoAdStatus::Voice, 75);
-            $model = $session->model(AiTask::Tts, AiAction::AdVoiceOver);
+            $speaker = $session->client(AiAction::AdVoiceOver);
+            $model = $speaker->config()->model;
             $instructions = ! str_starts_with($model, 'tts-1') ? 'Speak naturally in '.$this->languageName($ad->locale).', '.$ad->tone->prompt().', like a social media ad voice-over.' : null;
-            // OpenAI TTS or Piper on the Python worker (ar / en voice, decision #215).
-            $speech = $session->speech(AiAction::AdVoiceOver, (string) $script['voiceover'], (string) $ad->locale, $voice, $instructions);
-            $audio = $ad->directory().'/voice.'.$speech->extension();
-            $disk->put($audio, $speech->binary);
+            $audio = $ad->directory().'/voice.mp3';
+            $disk->put($audio, $speaker->speech((string) $script['voiceover'], (string) $ad->voice->openAiVoice($model), $model, $instructions));
         }
 
         return ['images' => $images, 'captions' => $captions, 'audio' => $audio];

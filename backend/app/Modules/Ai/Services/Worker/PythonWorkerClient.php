@@ -2,10 +2,9 @@
 
 namespace App\Modules\Ai\Services\Worker;
 
-use App\Modules\Ai\DTOs\Worker\GeneratedImagesData;
+use App\Modules\Ai\DTOs\AiProviderConfig;
 use App\Modules\Ai\DTOs\Worker\ImageEmbeddingData;
 use App\Modules\Ai\DTOs\Worker\PriceSearchResultData;
-use App\Modules\Ai\DTOs\Worker\SpeechAudioData;
 use App\Modules\Ai\DTOs\Worker\WorkerHealthData;
 use App\Modules\Ai\Enums\AiErrorType;
 use App\Modules\Ai\Exceptions\AiRequestException;
@@ -15,6 +14,7 @@ use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Throwable;
 
 /**
@@ -22,8 +22,8 @@ use Throwable;
  * 127.0.0.1, shared secret in `X-Worker-Secret`, typed DTOs back, failures as
  * AiRequestException like every AI provider. Connection from Admin › Integrations › AI ›
  * Python AI worker (config('ai.providers.local.*'), decision #69). Short calls (health,
- * one image embedding) use `timeout`; slow work (scraping, speech, image generation) uses
- * `long_timeout` and is only called from queued jobs on `redis-long`.
+ * one image embedding) use `timeout`; the price search uses `long_timeout` and is only
+ * called from the queued job on `redis-long`. The worker holds no AI provider key.
  */
 class PythonWorkerClient
 {
@@ -96,25 +96,6 @@ class PythonWorkerClient
     }
 
     /**
-     * Voice-over with Piper (ar / en voice). Slow: queued jobs only.
-     */
-    public function speech(string $text, string $language, float $speed = 1.0): SpeechAudioData
-    {
-        $response = $this->send(fn (): Response => $this->request($this->longTimeout())->asJson()->post('/v1/tts', [
-            'text' => mb_substr($text, 0, 4000),
-            'language' => str_starts_with(strtolower($language), 'ar') ? 'ar' : 'en',
-            'speed' => max(0.5, min(2.0, $speed)),
-            'format' => 'mp3',
-        ]));
-
-        if ($response->body() === '') {
-            throw new AiRequestException(AiErrorType::InvalidResponse, 'No audio returned.');
-        }
-
-        return new SpeechAudioData($response->body(), (string) ($response->header('X-Audio-Format') ?: 'mp3'), $response->header('X-Voice') ?: null);
-    }
-
-    /**
      * CLIP vector of one image — short enough to run inside a request (storefront search
      * by photo), bounded by `timeout`.
      */
@@ -136,45 +117,25 @@ class PythonWorkerClient
     }
 
     /**
-     * Images from the local ComfyUI (Z-Image Turbo): text to image, or image to image when
-     * a reference photo is given. Slow: queued jobs only.
+     * Credentials of an action's AI provider for a worker endpoint that needs one
+     * (decision #215 / #69: the worker never stores provider keys). Read from the
+     * Admin › Integrations › AI settings (decrypted here), sent in the request body over
+     * localhost + X-Worker-Secret, used in memory by the worker and masked in its logs.
+     * No endpoint needs one today (scraper and CLIP run locally).
+     *
+     * @return array{provider: string, base_url: string, api_key: string|null, model: string}
      */
-    public function generateImages(string $prompt, int $width, int $height, int $count = 1, ?string $reference = null, string $negative = ''): GeneratedImagesData
+    public static function providerCredentials(AiProviderConfig $config): array
     {
-        $json = $this->json(fn (): Response => $this->request($this->longTimeout(), retry: false)->asJson()->post('/v1/images/generate', array_filter([
-            'prompt' => mb_substr($prompt, 0, 4000),
-            'negative' => $negative,
-            'width' => max(256, min(2048, $width)),
-            'height' => max(256, min(2048, $height)),
-            'count' => max(1, min(4, $count)),
-            'reference_b64' => $reference !== null ? base64_encode($reference) : null,
-        ], static fn (mixed $value): bool => $value !== null)));
-
-        $images = [];
-
-        foreach ((array) ($json['images'] ?? []) as $encoded) {
-            $binary = is_string($encoded) ? base64_decode($encoded, true) : false;
-
-            if (is_string($binary) && $binary !== '') {
-                $images[] = $binary;
-            }
-        }
-
-        if ($images === []) {
-            throw new AiRequestException(AiErrorType::InvalidResponse, 'No image returned.');
-        }
-
-        return new GeneratedImagesData($images, (string) ($json['model'] ?? 'comfyui'), isset($json['seed']) ? (int) $json['seed'] : null);
+        return ['provider' => $config->provider->value, 'base_url' => $config->baseUrl, 'api_key' => $config->apiKey, 'model' => $config->model];
     }
 
     /**
-     * "1024x1536" → [1024, 1536] (OpenAI size strings reused by the callers).
-     *
-     * @return array{0: int, 1: int}
+     * A new random shared secret (Admin › "Generate new secret"; copied to worker.env).
      */
-    public static function dimensions(string $size): array
+    public static function newSecret(): string
     {
-        return preg_match('/^(\d{3,4})x(\d{3,4})$/', $size, $match) === 1 ? [(int) $match[1], (int) $match[2]] : [1024, 1024];
+        return Str::random(48);
     }
 
     private function timeout(): int
@@ -235,7 +196,7 @@ class PythonWorkerClient
         }
 
         if ($response->failed()) {
-            $detail = $response->json('detail');
+            $detail = $response->status() === 401 ? (string) __('ai::providers.worker.secret_mismatch') : $response->json('detail');
 
             throw new AiRequestException(
                 AiErrorType::fromResponse($response->status()),

@@ -2,7 +2,10 @@
 
 namespace App\Modules\Integrations\Http\Controllers\Admin;
 
+use App\Modules\Ai\Services\Worker\PythonWorkerClient;
+use App\Modules\Integrations\DTOs\IntegrationSettingsData;
 use App\Modules\Integrations\Enums\IntegrationSection;
+use App\Modules\Integrations\Http\Requests\Admin\GenerateWorkerSecretRequest;
 use App\Modules\Integrations\Http\Requests\Admin\TestIntegrationRequest;
 use App\Modules\Integrations\Http\Requests\Admin\UpdateIntegrationSectionRequest;
 use App\Modules\Integrations\Services\IntegrationSettingsService;
@@ -68,5 +71,18 @@ class IntegrationController extends Controller
             : $result->message();
 
         return JsonResponder::success($message, $data);
+    }
+
+    /**
+     * Rotates the Python AI worker's shared secret (stored encrypted like every secret)
+     * and shows it once so the admin can copy it into python/worker.env (decision #215).
+     */
+    public function workerSecret(GenerateWorkerSecretRequest $request): RedirectResponse
+    {
+        $secret = PythonWorkerClient::newSecret();
+        $this->settings->save(new IntegrationSettingsData(IntegrationSection::Ai, ['local_api_key' => $secret]));
+
+        return redirect()->to(route('admin.integrations.show', IntegrationSection::Ai).'#ai-worker')
+            ->with('worker_secret', $secret);
     }
 }

@@ -97,12 +97,12 @@
                 @endforeach
             </div>
 
-            {{-- Python AI worker (decision #215): scraper, Piper voices, CLIP, local ComfyUI. --}}
+            {{-- Python AI worker (decision #215): price scraper + CLIP image embeddings; no provider keys. --}}
             @php
                 $workerClient = app(\App\Modules\Ai\Services\Worker\PythonWorkerClient::class);
                 $workerHealth = $workerClient->isConfigured() ? $workerClient->health() : null;
             @endphp
-            <x-ui::card data-ai-worker>
+            <x-ui::card id="ai-worker" data-ai-worker>
                 <div class="mb-5 flex items-start justify-between gap-3">
                     <div class="flex min-w-0 items-start gap-3">
                         <span class="grid size-10 shrink-0 place-items-center rounded-control bg-subtle text-ink"><x-ui::icon name="layers" :size="20" /></span>
@@ -118,13 +118,24 @@
                         @include('integrations::admin.integrations._field', ['field' => $fields[$key], 'state' => $form[$key], 'editable' => $canManage])
                     @endforeach
                 </div>
+                @if (session('worker_secret'))
+                    <div class="mt-5 grid gap-2 rounded-control border border-success/40 bg-success/5 p-4" data-ai-worker-secret>
+                        <p class="text-sm font-medium text-ink">{{ __($base.'.worker_secret_generated') }}</p>
+                        <div class="flex items-center gap-2">
+                            <code class="ui-control min-w-0 flex-1 truncate text-[13px]" dir="ltr">NOGRGR_WORKER_SECRET={{ session('worker_secret') }}</code>
+                            <x-ui::icon-button icon="copy" :label="__($base.'.worker_secret_copy')" data-copy-text="NOGRGR_WORKER_SECRET={{ session('worker_secret') }}" />
+                        </div>
+                        <p class="text-xs text-ink-secondary">{{ __($base.'.worker_secret_steps') }}</p>
+                    </div>
+                @endif
+                <p class="mt-3 text-xs text-ink-secondary">{{ __($base.'.worker_no_keys') }}</p>
                 <h4 class="mb-3 mt-6 text-sm font-semibold text-ink">{{ __($base.'.worker_capabilities') }}</h4>
                 @if ($workerHealth === null)
                     <p class="text-xs text-ink-secondary" data-ai-worker-state>{{ __('ai::providers.worker.not_configured') }}</p>
                 @elseif (! $workerHealth->reachable)
                     <p class="flex items-start gap-1.5 text-xs text-warning" data-ai-worker-state>
                         <x-ui::icon name="alert-triangle" :size="14" class="mt-0.5 shrink-0" />
-                        <span>{{ __('ai::providers.worker.unreachable') }}</span>
+                        <span>{{ $workerHealth->error === __('ai::providers.worker.secret_mismatch') ? $workerHealth->error : __('ai::providers.worker.unreachable') }}</span>
                     </p>
                 @else
                     <ul class="grid gap-2 sm:grid-cols-2" data-ai-worker-capabilities>
@@ -143,7 +154,10 @@
                 <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
                     @include('integrations::admin.integrations._last-test', ['key' => AiProvider::Local->value, 'last' => $statuses[AiProvider::Local->value]['last']])
                     @if ($canManage)
-                        <x-ui::button variant="secondary" size="sm" icon="zap" data-integration-test="{{ $testUrl }}" data-test-target="{{ AiProvider::Local->value }}">{{ __($base.'.worker_check') }}</x-ui::button>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <x-ui::button variant="ghost" size="sm" icon="key" type="submit" form="ai-worker-secret-form">{{ __($base.'.worker_secret_generate') }}</x-ui::button>
+                            <x-ui::button variant="secondary" size="sm" icon="zap" data-integration-test="{{ $testUrl }}" data-test-target="{{ AiProvider::Local->value }}">{{ __($base.'.worker_check') }}</x-ui::button>
+                        </div>
                     @endif
                 </div>
             </x-ui::card>
@@ -259,6 +273,13 @@
             </div>
         @endif
     </form>
+
+    @if ($section === IntegrationSection::Ai && $canManage)
+        {{-- Outside the settings form: rotating the secret never saves unsaved edits. --}}
+        <form id="ai-worker-secret-form" method="POST" action="{{ route('admin.integrations.ai.worker-secret') }}" class="hidden">
+            @csrf
+        </form>
+    @endif
 
     @if ($section === IntegrationSection::Mail && $canManage)
         <x-ui::modal id="mail-test-modal" :title="__('integrations::admin.mail.send_test')" :subtitle="__('integrations::admin.mail.test_modal_help')" close-on-success>
