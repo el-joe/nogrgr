@@ -76,7 +76,7 @@
                 @if ($favoriteUrl)
                     <button type="button" class="sqp-round sqd-heart mo-press" data-favorite data-favorite-url="{{ $favoriteUrl }}" data-product-id="{{ $page->view->id() }}" aria-pressed="{{ $page->favorited ? 'true' : 'false' }}" aria-label="{{ __st('product.favorite') }}"><span class="sqp-ico sqp-ico-heart" aria-hidden="true"></span></button>
                 @endif
-                <button type="button" class="sqp-round mo-press" data-sq-share data-share-title="{{ $page->name }}" data-share-url="{{ $page->url }}" data-share-done="{{ __st('souqify_pages.product.link_copied') }}" aria-label="{{ __st('souqify_pages.product.share') }}"><span class="sqp-ico sqp-ico-share" aria-hidden="true"></span></button>
+                <button type="button" class="sqp-round mo-press" data-share-open aria-haspopup="dialog" aria-controls="sf-share" aria-label="{{ __st('souqify_pages.product.share') }}"><span class="sqp-ico sqp-ico-share" aria-hidden="true"></span></button>
             </div>
         </div>
 
@@ -288,7 +288,7 @@
                         @if ($favoriteUrl)
                             <button type="button" class="sqd-heart" data-favorite data-favorite-url="{{ $favoriteUrl }}" data-product-id="{{ $page->view->id() }}" aria-pressed="{{ $page->favorited ? 'true' : 'false' }}"><span class="sqp-ico sqp-ico-heart" aria-hidden="true"></span>{{ __st('product.favorite') }}</button>
                         @endif
-                        <button type="button" data-sq-share data-share-title="{{ $page->name }}" data-share-url="{{ $page->url }}" data-share-done="{{ __st('souqify_pages.product.link_copied') }}"><span class="sqp-ico sqp-ico-share" aria-hidden="true"></span>{{ __st('souqify_pages.product.share') }}</button>
+                        <button type="button" data-share-open aria-haspopup="dialog" aria-controls="sf-share"><span class="sqp-ico sqp-ico-share" aria-hidden="true"></span>{{ __st('souqify_pages.product.share') }}</button>
                     </div>
                 </div>
             </div>
@@ -463,4 +463,5 @@
     @if ($reviewsUrl)
         @include('storefront::themes.souqify.partials.reviews-modal', ['page' => $page])
     @endif
+    <x-sf::share-modal :page="$page" family="souqify" />
 </x-sf::layout>

@@ -514,6 +514,7 @@
 | SF-ECO-018 | Category listing | `store.category` | sort, load more, empty | tenant.storefront.category, tenant.storefront.category.products.json, tenant.storefront.products.json, preview.category.products.json, preview.products.json | 1:1693, m 1:2979 | P7 | done — coverage audit 2026-11-27: `storefront.category` (sort, load more JSON, empty); CatalogPagesTest |
 | SF-ECO-018a | ↳ Filter panel (price, variations, rating, availability) | panel | apply / clear | CategoryPage | 1:1796 | P7 | done — coverage audit 2026-11-27: ecommet `partials/filters`; CatalogPagesTest "filters listings by price, stock and category" |
 | SF-ECO-019 | Product details | `store.product` | variant select, qty, add to cart, flash countdown, delivery estimate, 404 by country | tenant.storefront.product | 1:3380, m 1:3073 | P7 | done — coverage audit 2026-11-27: `storefront.product` (ecommet `pages/product`); CatalogPagesTest product page, JSON-LD, canonical redirect, 404 by country |
+| SF-ECO-019s | ↳ Product share modal / bottom sheet | modal | share links (WhatsApp, Facebook, X, Telegram, Messenger on touch, Pinterest, LinkedIn, Snapchat, Email, SMS, More… = navigator.share), copy link + toast | — (new, client-approved) | Share modal — storefront 325:10160 / 325:10283, m 325:10406 / 325:10542, states 325:10682, trigger 325:10776 | P7 | done — decision #211: `x-sf::share-modal` + core/share.js + sf-share.css; trigger beside the heart (desktop) and on the gallery corner (phone / tablet) |
 | SF-ECO-019a | ↳ Reviews modal | modal | load more | ProductPage openReviewsModal | designed: Storefront additions 135:111287 · write 135:111423 · m 135:111460 | P7 | done — coverage audit 2026-11-27: ecommet `partials/reviews-modal`; product page |
 | SF-ECO-019b | ↳ Delivery estimate popup | modal | | — (A3 popup days) | designed: Storefront additions 137:111644 · m 137:111815 | P7 | done — coverage audit 2026-11-27: ecommet `partials/delivery-estimate` popover / sheet on the product page |
 | SF-ECO-019c | ↳ Free-shipping popup | modal | | — (Figma) | 1:2646 | P7 | done — coverage audit 2026-11-27: free-shipping sheet `sf-free-shipping` (1:2646) on ecommet `pages/product` |
@@ -572,6 +573,7 @@
 | SF-ELO-019b | ↳ Sort-by popup (mobile) | modal | | CategoryPage | m 1:23024 | P7 | done |
 | SF-ELO-020 | Product details | `store.product` | | tenant.storefront.product | 1:16245, m 1:21580 | P7 | done |
 | SF-ELO-020a | ↳ Product details (no recommendations variant) | state | | ProductPage | 1:16088 | P7 | done |
+| SF-ELO-020s | ↳ Product share modal / bottom sheet | modal | as SF-ECO-019s | — (new, client-approved) | Share modal — storefront 326:10486 / 326:10609, m 326:10732 / 326:10868, states 326:11008, trigger 326:11102 | P7 | done — decision #211: existing share circles (desktop beside the heart, phone action row) open the modal; v1–v6 palettes |
 | SF-ELO-020b | ↳ Delivery popup | modal | | — (A3 popup days) | m 1:23053 | P7 | done |
 | SF-ELO-020c | ↳ Privacy & secure payment popup | modal | | — (Figma) | m 1:23152 | P7 | done |
 | SF-ELO-020d | ↳ Reviews modal | modal | | ProductPage | designed: Storefront additions 135:111928 · write 135:112064 · m 135:112101 | P7 | done |
@@ -621,6 +623,7 @@
 | SF-SQF-018 | Offers | `store.offers` | | tenant.storefront.offers | m 1:77354 | P7 | done |
 | SF-SQF-019 | Category listing (filters) | `store.category` | | tenant.storefront.category | 1:75532, m 1:76311 | P7 | done |
 | SF-SQF-020 | Product details | `store.product` | | tenant.storefront.product | 1:74583, m 1:77427 | P7 | done |
+| SF-SQF-020s | ↳ Product share modal / bottom sheet | modal | as SF-ECO-019s | — (new, client-approved) | Share modal — storefront 326:12532 / 326:12655, m 326:12778 / 326:12914, states 326:13054, trigger 326:13148 | P7 | done — decision #211: existing share (desktop action row under "Add to cart", phone action row) opens the modal; v1–v6 palettes |
 | SF-SQF-020a | ↳ Reviews modal | modal | | ProductPage | designed: Storefront additions 135:112511 · write 135:112647 · m(ar) 135:112684 | P7 | done |
 | SF-SQF-020b | ↳ Delivery estimate popup | modal | | — (A3) | designed: Storefront additions 137:111894 · m(ar) 137:112053 (based on Elora 1:23053) | P7 | done |
 | SF-SQF-021 | Mini cart / item added | dropdown | | CartDropdown | designed: Storefront additions 137:112371 · m(ar) 137:112504 | P7 | done |

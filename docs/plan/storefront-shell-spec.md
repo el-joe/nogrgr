@@ -178,3 +178,18 @@ Fill `--sf-accent-subtle`, text and icon `--sf-accent`, radius `--sf-radius-inpu
 | Elora PDP bar `1:22018` | stepper and "Add to cart" only | unchanged: favourite lives in the action row only (#210, one action once per view) |
 | Elora home `1:21411`, Souqify homes `1:78958`, `1:79267` | "Hi, Abdullah" with a customer photo | default avatar + "Login / Register" or the customer name |
 | Elora and Souqify title bars (`1:22137`, `1:76517`) | title only, or back + title | language, bell and search added at the end |
+
+## 9. Product share modal (decision #211)
+
+Figma page "Share modal — storefront" `322:10147` (spec note `327:11131`). Markup `x-sf::share-modal` (rendered once per product page, moved to `<body>`), behaviour `resources/js/storefront/core/share.js` on `motion/sheet.js`, styles `resources/css/storefront/sf-share.css` (imported by every variant bundle).
+
+| | Ecommet | Elora v1–v6 | Souqify v1–v6 |
+|---|---|---|---|
+| Trigger, desktop | 40 circle beside the heart in the buy row (new) | existing 48 circle beside the heart | existing "Share" in the action row under "Add to cart" |
+| Trigger, < 1024 | 40 circle on the gallery's top-end corner (new) | existing share circle in the PDP action row | existing share circle in the PDP action row |
+| Dialog radius / sheet top radius | 16 / 24 | 24 / 24 | 14 / 20 |
+
+- ≥ 640 px centred dialog 600 wide; < 640 px bottom sheet with a 20 px drag strip (touch + mouse drag, closes past 30 % or on a flick). One trigger per view (#210).
+- Targets: 5 per row on desktop (96 cells), 4 per row on the phone (80 cells). Messenger shows only on touch devices (app link; the web send dialog needs a Facebook app id the platform does not have); "More…" only on the sheet when `navigator.share` exists.
+- Links: store canonical product URL (#191 / #192) + `lang` + `utm_source=<network>&utm_medium=share&utm_campaign=product_share`; copy uses `utm_source=copy_link`.
+

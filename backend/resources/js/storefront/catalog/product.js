@@ -5,6 +5,7 @@
  * reviews preview + modal (sf-data Store API) with filters, sort, load more and the
  * write-a-review form. Gallery videos + the floating video popup: core/video-pip.js.
  */
+import { initShare } from '../core/share';
 import { http, HttpError } from '../../core/http';
 import { notify } from '../../core/notify';
 import { openSheet, closeSheet, initMotion } from '../core/motion/index.js';
@@ -368,4 +369,6 @@ export function initProduct(root = document) {
     initVideoPip(page);
     bindReviews(page, data);
     initStockAlert(page);
+    /* Product share modal (decision #211): rendered once per product page. */
+    initShare(document);
 }

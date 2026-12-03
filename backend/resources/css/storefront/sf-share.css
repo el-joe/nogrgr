@@ -1,0 +1,596 @@
+/*
+ * Product share modal, all 13 themes (Figma "Share modal — storefront" 322:10147, spec 327:11131,
+ * decision #211). Markup: x-sf::share-modal; behaviour: js/storefront/core/share.js + motion/sheet.js.
+ * Colours come from the family / variant tokens (--sf-*, Storefront collection 97:10148), so Elora
+ * and Souqify v1–v6 follow their variant palette; only the brand tiles are fixed.
+ * >= 640 px: centred 600 px dialog. < 640 px: bottom sheet with a drag handle.
+ * Unlayered on purpose: it overrides the generic .mo-sheet (motion.css, @layer components).
+ */
+.sf-share {
+    --sh-subtle: #f5f5f5;
+    --sh-radius: 16px;
+    --sh-sheet-radius: 24px;
+    --sh-radius-btn: 999px;
+    --sh-ease: cubic-bezier(0.25, 1, 0.5, 1);
+    --sh-toast-bottom: 24px;
+}
+
+.sf-share[data-family='elora'] {
+    --sh-subtle: #f7f7f7;
+    --sh-radius: 24px;
+}
+
+.sf-share[data-family='souqify'] {
+    --sh-subtle: #f6f8fc;
+    --sh-radius: 14px;
+    --sh-sheet-radius: 20px;
+}
+
+.sf-share .sf-share-scrim {
+    background-color: rgb(13 13 18 / 0.48);
+    transition: opacity 160ms linear;
+}
+
+.sf-share .sf-share-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 8px 20px calc(34px + env(safe-area-inset-bottom, 0px));
+    border-radius: var(--sh-sheet-radius) var(--sh-sheet-radius) 0 0;
+    background-color: var(--sf-surface, #fff);
+    box-shadow: 0 -8px 32px rgb(0 0 0 / 0.16);
+    color: var(--sf-ink);
+    transform: translateY(100%);
+    transition: transform 280ms var(--sh-ease);
+    overscroll-behavior: contain;
+}
+
+.sf-share[data-open] .sf-share-panel {
+    transform: translateY(var(--sheet-drag, 0px));
+}
+
+.sf-share-handle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    height: 20px;
+    margin-block-end: -4px;
+    cursor: grab;
+    touch-action: none;
+}
+
+.sf-share-handle span {
+    width: 40px;
+    height: 4px;
+    border-radius: 2px;
+    background-color: var(--sf-border);
+}
+
+.sf-share-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.sf-share-title {
+    flex: 1 1 0;
+    min-width: 0;
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: normal;
+    color: var(--sf-ink);
+}
+
+.sf-share-close {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 22px;
+    background-color: var(--sh-subtle);
+    color: var(--sf-ink);
+    transition: background-color 140ms ease-out;
+}
+
+.sf-share-close:hover {
+    background-color: color-mix(in srgb, var(--sf-ink) 8%, var(--sh-subtle));
+}
+
+.sf-share-product {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+    border-radius: var(--sf-radius-card);
+    background-color: var(--sh-subtle);
+}
+
+.sf-share-thumb {
+    display: block;
+    flex: none;
+    width: 64px;
+    height: 64px;
+    overflow: hidden;
+    border: 1px solid var(--sf-border);
+    border-radius: 8px;
+    background-color: #fff;
+}
+
+.sf-share-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.sf-share-info {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.sf-share-name {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 14px;
+    line-height: 1.35;
+    color: var(--sf-ink);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+}
+
+.sf-share-price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    line-height: normal;
+}
+
+.sf-share-now {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--sf-ink);
+}
+
+.sf-share-was {
+    font-size: 13px;
+    color: var(--sf-muted);
+}
+
+.sf-share-via {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: normal;
+    color: var(--sf-muted);
+}
+
+.sf-share-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 80px);
+    justify-content: space-between;
+    gap: 6px 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sf-share-grid > li[hidden] {
+    display: none;
+}
+
+.sf-share-target {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 10px 4px;
+    border-radius: var(--sf-radius-card);
+    color: var(--sf-ink);
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 140ms ease-out, box-shadow 140ms ease-out;
+}
+
+.sf-share-icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 26px;
+    color: #fff;
+    transition: box-shadow 140ms ease-out, transform 140ms ease-out;
+}
+
+.sf-share-icon-whatsapp {
+    background-color: #25d366;
+}
+
+.sf-share-icon-facebook {
+    background-color: #1877f2;
+}
+
+.sf-share-icon-x {
+    background-color: #000;
+}
+
+.sf-share-icon-telegram {
+    background-color: #229ed9;
+}
+
+.sf-share-icon-messenger {
+    background-color: #0a7cff;
+}
+
+.sf-share-icon-pinterest {
+    background-color: #e60023;
+}
+
+.sf-share-icon-linkedin {
+    background-color: #0a66c2;
+}
+
+.sf-share-icon-snapchat {
+    background-color: #fffc00;
+}
+
+.sf-share-icon-email {
+    background-color: var(--sf-ink);
+}
+
+.sf-share-icon-sms {
+    background-color: var(--sf-accent);
+}
+
+.sf-share-icon-more {
+    border: 1px solid var(--sf-border);
+    background-color: var(--sh-subtle);
+    color: var(--sf-ink);
+}
+
+.sf-share-label {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 13px;
+    line-height: normal;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media (hover: hover) {
+    .sf-share-target:hover {
+        background-color: var(--sh-subtle);
+    }
+
+    .sf-share-target:hover .sf-share-icon {
+        box-shadow: 0 4px 10px rgb(0 0 0 / 0.16);
+    }
+
+    .sf-share-target:hover .sf-share-label {
+        font-weight: 500;
+    }
+}
+
+.sf-share-target:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--sf-accent);
+}
+
+.sf-share-target:focus-visible .sf-share-label,
+.sf-share-target:active .sf-share-label {
+    font-weight: 500;
+}
+
+.sf-share-target:active {
+    background-color: var(--sf-accent-subtle);
+}
+
+.sf-share-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    line-height: normal;
+    color: var(--sf-muted);
+    white-space: nowrap;
+}
+
+.sf-share-divider::before,
+.sf-share-divider::after {
+    content: '';
+    flex: 1 1 0;
+    height: 1px;
+    background-color: var(--sf-border);
+}
+
+.sf-share-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-block: 6px;
+    padding-inline: 14px 6px;
+    border: 1px solid var(--sf-border);
+    border-radius: var(--sf-radius-input);
+    background-color: var(--sh-subtle);
+    transition: border-color 140ms ease-out;
+}
+
+.sf-share-field-icon {
+    flex: none;
+    color: var(--sf-muted);
+}
+
+.sf-share-url {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 14px;
+    line-height: normal;
+    color: var(--sf-ink);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    outline: none;
+}
+
+.sf-share-copy {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 44px;
+    padding-inline: 16px;
+    border-radius: var(--sh-radius-btn);
+    background-color: var(--sf-cta);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: normal;
+    color: var(--sf-on-cta, #fff);
+    white-space: nowrap;
+    transition: background-color 140ms ease-out;
+}
+
+.sf-share-copy:hover {
+    background-color: var(--sf-cta-hover, var(--sf-cta));
+}
+
+.sf-share-copy:focus-visible {
+    outline: 2px solid var(--sf-accent);
+    outline-offset: 2px;
+}
+
+.sf-share-check-icon {
+    display: none;
+}
+
+.sf-share-field[data-copied] {
+    border-color: var(--sf-success);
+}
+
+.sf-share-field[data-copied] .sf-share-copy {
+    background-color: var(--sf-success);
+}
+
+.sf-share-field[data-copied] .sf-share-copy-icon {
+    display: none;
+}
+
+.sf-share-field[data-copied] .sf-share-check-icon {
+    display: block;
+    stroke-dasharray: 16;
+    animation: sf-share-draw 240ms var(--sh-ease) both;
+}
+
+@keyframes sf-share-draw {
+    from {
+        stroke-dashoffset: 16;
+    }
+
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+.sf-share-toast {
+    position: absolute;
+    inset-inline: 0;
+    bottom: var(--sh-toast-bottom);
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: max-content;
+    max-width: calc(100% - 32px);
+    margin-inline: auto;
+    padding-block: 12px;
+    padding-inline: 16px 20px;
+    border-radius: 12px;
+    background-color: var(--sf-ink);
+    filter: drop-shadow(0 8px 12px rgb(0 0 0 / 0.2));
+    font-size: 14px;
+    font-weight: 500;
+    line-height: normal;
+    color: var(--sf-on-cta, #fff);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(8px);
+    transition: opacity 160ms ease-out, transform 220ms var(--sh-ease), visibility 0s linear 220ms;
+}
+
+.sf-share-toast[data-show] {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 160ms ease-out, transform 220ms var(--sh-ease), visibility 0s;
+}
+
+.sf-share-toast-badge {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 12px;
+    background-color: var(--sf-success);
+    color: #fff;
+}
+
+/* Share targets stagger in when the panel opens (20 ms each, max 200 ms). */
+.sf-share[data-open] .sf-share-grid > li {
+    animation: sf-share-in 220ms var(--sh-ease) both;
+    animation-delay: min(calc(var(--i, 0) * 20ms), 200ms);
+}
+
+.sf-share-grid > li:nth-child(2) {
+    --i: 1;
+}
+
+.sf-share-grid > li:nth-child(3) {
+    --i: 2;
+}
+
+.sf-share-grid > li:nth-child(4) {
+    --i: 3;
+}
+
+.sf-share-grid > li:nth-child(5) {
+    --i: 4;
+}
+
+.sf-share-grid > li:nth-child(6) {
+    --i: 5;
+}
+
+.sf-share-grid > li:nth-child(7) {
+    --i: 6;
+}
+
+.sf-share-grid > li:nth-child(8) {
+    --i: 7;
+}
+
+.sf-share-grid > li:nth-child(9) {
+    --i: 8;
+}
+
+.sf-share-grid > li:nth-child(10) {
+    --i: 9;
+}
+
+.sf-share-grid > li:nth-child(11) {
+    --i: 10;
+}
+
+@keyframes sf-share-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+}
+
+@media (min-width: 640px) {
+    .sf-share .sf-share-panel {
+        gap: 20px;
+        max-width: 600px;
+        max-height: calc(100vh - 48px);
+        padding: 20px 24px 24px;
+        border-radius: var(--sh-radius);
+        box-shadow: 0 24px 48px rgb(0 0 0 / 0.18);
+        opacity: 0;
+        transform: scale(0.96);
+        transition: transform 220ms var(--sh-ease), opacity 220ms var(--sh-ease);
+    }
+
+    .sf-share[data-open] .sf-share-panel {
+        opacity: 1;
+        transform: none;
+    }
+
+    .sf-share-handle {
+        display: none;
+    }
+
+    .sf-share-title {
+        font-size: 20px;
+    }
+
+    .sf-share-thumb {
+        width: 72px;
+        height: 72px;
+    }
+
+    .sf-share-grid {
+        grid-template-columns: repeat(5, 96px);
+        gap: 8px 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sf-share .sf-share-scrim,
+    .sf-share .sf-share-panel,
+    .sf-share-toast,
+    .sf-share-toast[data-show] {
+        transition: opacity 120ms linear, visibility 0s;
+    }
+
+    .sf-share .sf-share-panel,
+    .sf-share[data-open] .sf-share-panel {
+        transform: none;
+    }
+
+    .sf-share .sf-share-panel {
+        opacity: 0;
+    }
+
+    .sf-share[data-open] .sf-share-panel {
+        opacity: 1;
+    }
+
+    .sf-share-toast {
+        transform: none;
+    }
+
+    .sf-share[data-open] .sf-share-grid > li,
+    .sf-share-field[data-copied] .sf-share-check-icon {
+        animation: none;
+    }
+}
+
+/* ---------- Triggers ---------- */
+/* Ecommet: 40 px circle beside the favourite heart (desktop, 325:10776) and on the gallery's
+   top-end corner (phone); the other families reuse their existing share circles. */
+/* In the components layer so Tailwind's lg:hidden / max-lg:hidden win (decision #210). */
+@layer components {
+    .sf-share-trigger-eco {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border: 1px solid var(--eco-semi-gray, #e8e8e8);
+        border-radius: 999px;
+        background-color: #fff;
+        color: var(--eco-black, #242424);
+        transition: border-color var(--motion-fast, 140ms) ease-out;
+    }
+
+    .sf-share-trigger-eco:hover {
+        border-color: var(--eco-black, #242424);
+    }
+}

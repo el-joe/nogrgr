@@ -22,11 +22,11 @@ final class Icon
     /**
      * Name prefixes of one-screen art (ad-* Ad Studio) and panel chrome (tp-* tenant panel
      * navigation, elo-* Elora Figma icons,
-     * sq-co-* Souqify checkout): not offered in icon pickers (<x-ui::icon-picker>).
+     * sq-co-* Souqify checkout, sh-* storefront share modal): not offered in icon pickers (<x-ui::icon-picker>).
      *
      * @var list<string>
      */
-    public const INTERNAL_PREFIXES = ['ad-', 'tp-', 'elo-', 'sq-co-'];
+    public const INTERNAL_PREFIXES = ['ad-', 'tp-', 'elo-', 'sq-co-', 'sh-'];
 
     /**
      * @var array<string, string>

@@ -6,8 +6,9 @@
  *    of the listing behaviour is in souqify/pages/listing.js;
  *  - cart lines: − / + steppers ([data-sq-step]) drive the shared quantity input;
  *  - product: the − n + stepper drives the [data-qty] input read by the cart script; the
- *    "Add to cart – price" label follows the live variant price; share button (Web Share
- *    API, clipboard fallback); delivery chart columns get their height ([data-height]);
+ *    "Add to cart – price" label follows the live variant price; product share opens the
+ *    share modal (core/share.js, #211); listing / checkout bar share (Web Share API,
+ *    clipboard fallback); delivery chart columns get their height ([data-height]);
  *  - server fragments: data-* → CSS vars again after every swap (meters, bars);
  *  - order details: the "Tracking" tab opens the Souqify tracking page;
  *  - listing: filter changes / pagination mark the grid busy (skeleton fade);

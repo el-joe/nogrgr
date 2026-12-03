@@ -57,7 +57,7 @@
                     @if ($favoriteUrl)
                         <button type="button" class="epd-circle" data-favorite data-favorite-url="{{ $favoriteUrl }}" data-product-id="{{ $page->view->id() }}" aria-pressed="{{ $page->favorited ? 'true' : 'false' }}" aria-label="{{ __st('product.favorite') }}"><x-ui::icon name="elo-heart" :size="20" /></button>
                     @endif
-                    <button type="button" class="epd-circle" data-elo-share data-share-title="{{ $page->name }}" data-share-url="{{ $page->url }}" data-share-done="{{ __st('elora_pages.product.link_copied') }}" aria-label="{{ __st('elora_pages.product.share') }}"><x-ui::icon name="elo-share" :size="24" /></button>
+                    <button type="button" class="epd-circle" data-share-open aria-haspopup="dialog" aria-controls="sf-share" aria-label="{{ __st('elora_pages.product.share') }}"><x-ui::icon name="elo-share" :size="24" /></button>
                 </div>
             </div>
 
@@ -253,7 +253,7 @@
                         @if ($favoriteUrl)
                             <button type="button" class="epd-circle epd-circle-shadow max-lg:hidden" data-favorite data-favorite-url="{{ $favoriteUrl }}" data-product-id="{{ $page->view->id() }}" aria-pressed="{{ $page->favorited ? 'true' : 'false' }}" aria-label="{{ __st('product.favorite') }}"><x-ui::icon name="elo-heart" :size="20" /></button>
                         @endif
-                        <button type="button" class="epd-circle epd-circle-shadow max-lg:hidden" data-elo-share data-share-title="{{ $page->name }}" data-share-url="{{ $page->url }}" data-share-done="{{ __st('elora_pages.product.link_copied') }}" aria-label="{{ __st('elora_pages.product.share') }}"><x-ui::icon name="elo-share" :size="24" /></button>
+                        <button type="button" class="epd-circle epd-circle-shadow max-lg:hidden" data-share-open aria-haspopup="dialog" aria-controls="sf-share" aria-label="{{ __st('elora_pages.product.share') }}"><x-ui::icon name="elo-share" :size="24" /></button>
                     </div>
                     @unless ($page->inStock)
                         <p class="rounded-lg bg-sf-danger-bg px-3 py-2 text-sm text-sf-danger" role="status">{{ __st('product.out_of_stock_note') }}</p>
@@ -294,4 +294,5 @@
     @if ($reviewsUrl)
         @include('storefront::themes.elora.partials.reviews-modal', ['page' => $page])
     @endif
+    <x-sf::share-modal :page="$page" family="elora" />
 </x-sf::layout>

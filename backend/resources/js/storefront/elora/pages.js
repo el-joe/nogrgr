@@ -7,13 +7,12 @@
  *    (.elp-*) has its own module, elora/pages/listing.js;
  *  - cart lines: − / + steppers ([data-elo-step]) drive the shared quantity input;
  *  - product: the phone quantity stepper mirrors the desktop select ([data-qty]);
- *    share button (Web Share API, clipboard fallback);
+ *    share opens the shared share modal (core/share.js, decision #211);
  *  - server fragments: data-* → CSS vars again after every swap (meters, bars);
  *  - account pages: drag-scroll tab strips (elora/pages/account.js);
  *  - mini cart drawer (elora/pages/mini-cart.js).
  */
 import { applyDataVars } from '../catalog/ui';
-import { notify } from '../../core/notify';
 import { bindFoldingAddresses } from '../core/account/fold-addresses';
 import { initEloraAccount } from './pages/account';
 import { initEloraListing } from './pages/listing';
@@ -115,40 +114,6 @@ function bindSteppers() {
     });
 }
 
-function bindShare() {
-    if (document.__eloShare) {
-        return;
-    }
-
-    document.__eloShare = true;
-    document.addEventListener('click', async (event) => {
-        const button = event.target.closest('[data-elo-share]');
-
-        if (!button) {
-            return;
-        }
-
-        const url = button.dataset.shareUrl || window.location.href;
-
-        if (navigator.share) {
-            try {
-                await navigator.share({ title: button.dataset.shareTitle, url });
-            } catch {
-                /* dismissed */
-            }
-
-            return;
-        }
-
-        try {
-            await navigator.clipboard.writeText(url);
-            notify.success(button.dataset.shareDone);
-        } catch {
-            window.prompt(button.getAttribute('aria-label') ?? '', url);
-        }
-    });
-}
-
 /** Fragments swapped in by the cart / checkout scripts → re-apply data-* CSS variables. */
 function watchFragments(root) {
     root.querySelectorAll('[data-cart-region], [data-cart-summary-region], [data-checkout-summary-region], [data-cart-rails]').forEach((region) => {
@@ -167,7 +132,6 @@ export function initEloraPages(root = document) {
     initEloraListing(root);
     bindSteppers();
     bindFoldingAddresses(root);
-    bindShare();
     watchFragments(root);
     initEloraAccount(root);
     initEloraMiniCart();
