@@ -2,6 +2,8 @@
 
 namespace App\Modules\Platform\Services;
 
+use App\Modules\Ai\Enums\AiAction;
+use App\Modules\Ai\Support\AiActions;
 use App\Modules\Billing\Models\AddonPurchase;
 use App\Modules\Billing\Models\PaymentLog;
 use App\Modules\Billing\Services\AddonPurchaseService;
@@ -199,6 +201,13 @@ class SetupWizardService extends BaseService
      */
     public function purchaseLanguage(Tenant $tenant, Language $language, PaymentGatewayCode $gateway, ?string $email): array
     {
+        // The bought language is translated by the store-translation action: no payment when it cannot run (decision #187).
+        $unavailable = AiActions::reason(AiAction::StoreTranslation);
+
+        if ($unavailable !== null) {
+            throw PlatformRuleException::aiUnavailable($unavailable);
+        }
+
         $purchase = $this->purchases->purchaseLanguage($tenant->id, $language->id, $language->code, (string) $language->name, $language->price(), $tenant->name);
         $invoice = $this->purchases->invoiceFor($purchase) ?? throw PlatformRuleException::languageNotPurchasable();
 

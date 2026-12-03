@@ -5,6 +5,7 @@ namespace App\Modules\Ai\Services\Logo;
 use App\Modules\Ai\DTOs\AiQuotaStatus;
 use App\Modules\Ai\DTOs\AiUsageContext;
 use App\Modules\Ai\Enums\AiAction;
+use App\Modules\Ai\Enums\AiErrorType;
 use App\Modules\Ai\Enums\AiFeature;
 use App\Modules\Ai\Enums\LogoColor;
 use App\Modules\Ai\Enums\LogoStyle;
@@ -13,6 +14,7 @@ use App\Modules\Ai\Exceptions\AiRequestException;
 use App\Modules\Ai\Services\Providers\AiActionRunner;
 use App\Modules\Ai\Services\Providers\AiSession;
 use App\Modules\Ai\Services\Quota\AiQuotaService;
+use App\Modules\Ai\Support\AiActions;
 use App\Modules\Billing\Enums\PlanLimit;
 use App\Modules\Storefront\Services\Appearance\StoreAppearanceService;
 use DomainException;
@@ -50,6 +52,13 @@ class LogoGeneratorService
      */
     public function generate(string $storeName, ?string $tagline, LogoStyle $style, LogoColor $color, int $tenantId): array
     {
+        // The Generate button is disabled with this reason; a forced request gets it too (decision #187).
+        $unavailable = AiActions::reason(AiAction::AiLogo);
+
+        if ($unavailable !== null) {
+            throw new AiRequestException(AiErrorType::NotConfigured, $unavailable);
+        }
+
         $prompt = 'A professional logo for an online store named "'.$storeName.'"'.($tagline ? ' (tagline: "'.$tagline.'")' : '').'. '
             .$style->prompt().', '.$color->prompt().'. Centered icon with the store name in clear readable lettering, '
             .'on a plain white background, vector style, no mockup, no photo, no extra text.';

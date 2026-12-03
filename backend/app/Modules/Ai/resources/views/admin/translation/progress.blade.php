@@ -11,6 +11,8 @@
     $format = fn (int $value): string => \Illuminate\Support\Number::format($value, locale: $numberLocale);
     $title = __('ai::admin_translation.progress.title_'.$run['kind'], ['language' => $run['language']]);
     $status = $run['status'];
+    // Retry / resume start the provider again: disabled with the reason when it cannot run (decision #187).
+    $aiUnavailable = $canManage ? \App\Modules\Ai\Support\AiActions::reason(\App\Modules\Ai\Enums\AiAction::AdminTranslation) : null;
 @endphp
 <div class="grid gap-5" data-ai-run-state data-run="{{ $run['id'] }}" data-run-active="{{ $run['active'] ? '1' : '0' }}" data-run-status="{{ $status->value }}" data-modal-title="{{ $title }}">
     <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
@@ -49,7 +51,12 @@
                 @endif
             </p>
             @if ($canManage && $status->canRetry())
-                <x-ui::button size="sm" variant="secondary" icon="refresh" data-ai-run-retry :data-url="route('admin.localization.ai-translation.runs.retry', $run['id'])">{{ __('ai::admin_translation.progress.retry') }}</x-ui::button>
+                @if ($aiUnavailable !== null)
+                    <x-ui::button size="sm" variant="secondary" icon="refresh" disabled :title="$aiUnavailable" data-ai-unavailable>{{ __('ai::admin_translation.progress.retry') }}</x-ui::button>
+                    @include('ai::partials.unavailable', ['reason' => $aiUnavailable, 'class' => 'basis-full'])
+                @else
+                    <x-ui::button size="sm" variant="secondary" icon="refresh" data-ai-run-retry :data-url="route('admin.localization.ai-translation.runs.retry', $run['id'])">{{ __('ai::admin_translation.progress.retry') }}</x-ui::button>
+                @endif
             @endif
         </div>
     @elseif ($status === AdminTranslationRunStatus::Completed)
@@ -62,7 +69,12 @@
             <x-ui::icon name="info" :size="18" class="shrink-0 text-ink-secondary" />
             <p class="min-w-0 flex-1">{{ __('ai::admin_translation.progress.cancelled') }}</p>
             @if ($canManage)
-                <x-ui::button size="sm" variant="secondary" icon="refresh" data-ai-run-retry :data-url="route('admin.localization.ai-translation.runs.retry', $run['id'])">{{ __('ai::admin_translation.progress.resume') }}</x-ui::button>
+                @if ($aiUnavailable !== null)
+                    <x-ui::button size="sm" variant="secondary" icon="refresh" disabled :title="$aiUnavailable" data-ai-unavailable>{{ __('ai::admin_translation.progress.resume') }}</x-ui::button>
+                    @include('ai::partials.unavailable', ['reason' => $aiUnavailable, 'class' => 'basis-full'])
+                @else
+                    <x-ui::button size="sm" variant="secondary" icon="refresh" data-ai-run-retry :data-url="route('admin.localization.ai-translation.runs.retry', $run['id'])">{{ __('ai::admin_translation.progress.resume') }}</x-ui::button>
+                @endif
             @endif
         </div>
     @endif

@@ -579,6 +579,31 @@
         color: var(--color-danger);
     }
 
+    /* Disabled item (native disabled, skipped by the keyboard): muted, no hover; the optional
+       reason line says why (theme tokens, so light and dark follow the panel). */
+    .ui-menu-item:disabled,
+    .ui-menu-item[aria-disabled='true'] {
+        color: var(--color-ink-muted);
+        cursor: not-allowed;
+    }
+
+    .ui-menu-item:disabled:hover,
+    .ui-menu-item[aria-disabled='true']:hover {
+        background-color: transparent;
+    }
+
+    .ui-menu-item:has(.ui-menu-item-reason) {
+        align-items: flex-start;
+        padding-block: 8px;
+    }
+
+    .ui-menu-item-reason {
+        color: var(--color-warning);
+        font-size: 12px;
+        line-height: 16px;
+        white-space: normal;
+    }
+
     /* ---------- Overlays: modal / bottom sheet / drawer / confirm ---------- */
     .ui-overlay {
         position: fixed;

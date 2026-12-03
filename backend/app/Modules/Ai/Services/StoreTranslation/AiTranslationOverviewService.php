@@ -212,6 +212,12 @@ class AiTranslationOverviewService extends BaseService
             throw TranslationRuleException::runNotRepeatable();
         }
 
+        $availability = $this->clients->availability(AiAction::StoreTranslation);
+
+        if (! $availability->available) {
+            throw TranslationRuleException::aiUnavailable($availability->reason);
+        }
+
         return $this->storeLanguages->queueRun((int) $tenant->id, $run->language_id, $run->language_code, null, TranslationRunTrigger::Delta);
     }
 

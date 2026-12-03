@@ -2,11 +2,14 @@
 
 namespace App\Modules\Localization\Http\Requests\Admin;
 
+use App\Modules\Ai\Enums\AiAction;
+use App\Modules\Ai\Support\AiActions;
 use App\Modules\Localization\Enums\TextDirection;
 use App\Modules\Localization\Models\Country;
 use App\Modules\Localization\Models\Language;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 /**
  * Create (code required, unique) and edit (code fixed) of a central language.
@@ -50,6 +53,29 @@ class LanguageRequest extends FormRequest
             'country_ids' => ['nullable', 'array'],
             'country_ids.*' => ['integer', Rule::exists(Country::class, 'id')],
             'sort_order' => ['required', 'integer', 'min:0', 'max:65535'],
+        ];
+    }
+
+    /**
+     * "Save and generate with AI" is refused with the provider's reason when the
+     * admin-translation action cannot run (decision #187) — the button is disabled too.
+     *
+     * @return list<callable(Validator): void>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                if (! $this->boolean('generate')) {
+                    return;
+                }
+
+                $reason = AiActions::reason(AiAction::AdminTranslation);
+
+                if ($reason !== null) {
+                    $validator->errors()->add('generate', $reason);
+                }
+            },
         ];
     }
 

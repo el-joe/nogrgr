@@ -111,6 +111,11 @@ class VideoAdStudioService extends BaseService
             throw new DomainException((string) __('ai::ad_studio.errors.product_missing'));
         }
 
+        // Same providers as a new ad: refuse with the reason the disabled "Try again" shows (decision #187).
+        if (! AiActions::available(...AiActions::videoAd())) {
+            throw new DomainException((string) AiActions::reason(...AiActions::videoAd()));
+        }
+
         $this->ensureQuota($tenantId);
         $this->ads->update($ad, ['status' => VideoAdStatus::Queued, 'progress' => 0, 'error' => null, 'started_at' => null, 'finished_at' => null]);
         $this->queue($ad, $tenantId);

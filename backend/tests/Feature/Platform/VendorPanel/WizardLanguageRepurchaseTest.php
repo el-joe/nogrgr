@@ -28,6 +28,8 @@ use Illuminate\Support\Str;
 */
 
 beforeEach(function (): void {
+    // A bought language is translated by the store-translation action (OpenAI by default): it must be able to run (decision #187).
+    config(['ai.providers.openai.api_key' => 'sk-test-key']);
     Notification::fake();
     $this->tenant = $this->createTenant('rqa-'.Str::lower(Str::random(6)), ['selling_country_ids' => null]);
     $this->tenant->run(fn () => app(TenantLanguageService::class)->enableCoreLanguages());

@@ -2,6 +2,8 @@
 
 namespace App\Modules\Localization\Http\Controllers\Vendor;
 
+use App\Modules\Ai\Enums\AiAction;
+use App\Modules\Ai\Support\AiActions;
 use App\Modules\Identity\Models\VendorStaff;
 use App\Modules\Localization\DataTables\StoreContentTranslationsDataTable;
 use App\Modules\Localization\DataTables\StoreStaticTextsDataTable;
@@ -44,6 +46,7 @@ class StoreTranslationController extends Controller
             'tab' => $tab,
             'counts' => $this->translations->staticCounts($locale),
             'canManage' => $this->canManage($request),
+            'aiUnavailable' => AiActions::reason(AiAction::CustomTranslation),
         ]);
     }
 
@@ -68,6 +71,7 @@ class StoreTranslationController extends Controller
             'field' => $field,
             'fields' => collect($type->fields())->mapWithKeys(fn (string $name): array => [$name => __('localization::vendor_translations.fields_names.'.$name)])->all(),
             'canManage' => $this->canManage($request),
+            'aiUnavailable' => AiActions::reason(AiAction::CustomTranslation),
         ]);
     }
 
@@ -98,7 +102,12 @@ class StoreTranslationController extends Controller
     {
         $tenant = tenant();
         abort_unless($tenant instanceof Tenant, 404);
-        $this->translations->queueMissing($tenant, $request->locale());
+
+        try {
+            $this->translations->queueMissing($tenant, $request->locale());
+        } catch (DomainException $exception) {
+            return JsonResponder::error($exception->getMessage(), 422);
+        }
 
         return JsonResponder::success(__('localization::vendor_translations.missing_queued', ['language' => $this->translations->locales()[$request->locale()] ?? $request->locale()]));
     }

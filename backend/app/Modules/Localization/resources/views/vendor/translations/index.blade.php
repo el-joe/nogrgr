@@ -18,7 +18,14 @@
         <x-ui::page-header :title="__('localization::vendor_translations.title')" :subtitle="__('localization::vendor_translations.subtitle')" :breadcrumbs="[__('navigation.admin.settings') => null, __('localization::vendor_translations.title') => null]">
             @if ($canManage && $locale !== 'en' && $counts['missing'] > 0)
                 <x-slot:actions>
-                    <x-ui::button icon="sparkles" :href="vendor_route('settings.translations.static.translate-missing', ['locale' => $locale])" data-confirm-method="POST" data-confirm-tone="brand" :data-confirm-title="__('localization::vendor_translations.translate_missing')" :data-confirm="__('localization::vendor_translations.translate_missing_confirm', ['count' => $counts['missing'], 'language' => $language])">{{ __('localization::vendor_translations.translate_missing') }}</x-ui::button>
+                    @if ($aiUnavailable !== null)
+                        <div class="grid justify-items-end gap-1">
+                            <x-ui::button icon="sparkles" disabled :title="$aiUnavailable" data-ai-unavailable>{{ __('localization::vendor_translations.translate_missing') }}</x-ui::button>
+                            @include('ai::partials.unavailable', ['reason' => $aiUnavailable])
+                        </div>
+                    @else
+                        <x-ui::button icon="sparkles" :href="vendor_route('settings.translations.static.translate-missing', ['locale' => $locale])" data-confirm-method="POST" data-confirm-tone="brand" :data-confirm-title="__('localization::vendor_translations.translate_missing')" :data-confirm="__('localization::vendor_translations.translate_missing_confirm', ['count' => $counts['missing'], 'language' => $language])">{{ __('localization::vendor_translations.translate_missing') }}</x-ui::button>
+                    @endif
                 </x-slot:actions>
             @endif
             <x-slot:tabs>

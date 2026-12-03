@@ -26,12 +26,18 @@
         <p class="text-xs text-ink-secondary">{{ __('localization::translations.hints.storefront') }}</p>
     @endif
     @php($canSuggest = $editing && ! ($entry['locked'] ?? false) && filled($entry['values']['en'] ?? null))
+    @php($aiUnavailable = $canSuggest ? \App\Modules\Ai\Support\AiActions::reason(\App\Modules\Ai\Enums\AiAction::AdminTranslation) : null)
     @foreach ($locales as $code => $name)
         @php($disk = $entry['disk'][$code] ?? null)
         @if ($canSuggest && $code !== 'en')
             {{-- ADM-092a one-key AI suggestion (custom provider): fills the textarea below, nothing is saved. --}}
-            <div class="-mb-3 flex justify-end">
-                <x-ui::button size="sm" variant="ghost" icon="sparkles" data-ai-suggest :data-url="route('admin.localization.ai-translation.static-keys.suggest')" :data-file="$file->id" :data-key="$entry['key']" :data-locale="$code" :data-suggested="__('ai::admin_translation.actions.suggested')" :aria-label="__('ai::admin_translation.actions.suggest_label', ['language' => $name])">{{ __('ai::admin_translation.actions.suggest') }}</x-ui::button>
+            <div class="-mb-3 flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
+                @if ($aiUnavailable !== null)
+                    @include('ai::partials.unavailable', ['reason' => $aiUnavailable])
+                    <x-ui::button size="sm" variant="ghost" icon="sparkles" disabled :title="$aiUnavailable" data-ai-unavailable :aria-label="__('ai::admin_translation.actions.suggest_label', ['language' => $name])">{{ __('ai::admin_translation.actions.suggest') }}</x-ui::button>
+                @else
+                    <x-ui::button size="sm" variant="ghost" icon="sparkles" data-ai-suggest :data-url="route('admin.localization.ai-translation.static-keys.suggest')" :data-file="$file->id" :data-key="$entry['key']" :data-locale="$code" :data-suggested="__('ai::admin_translation.actions.suggested')" :aria-label="__('ai::admin_translation.actions.suggest_label', ['language' => $name])">{{ __('ai::admin_translation.actions.suggest') }}</x-ui::button>
+                @endif
             </div>
         @endif
         <x-ui::textarea

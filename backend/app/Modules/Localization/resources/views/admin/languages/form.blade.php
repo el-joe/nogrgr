@@ -68,9 +68,18 @@
 
         @unless ($editing && $language->code === \App\Modules\Localization\Models\Language::FALLBACK)
             <x-ui::card :title="__('localization::admin.languages.ai.section')">
+                {{-- Disabled with the reason when the admin-translation provider cannot run (decision #187). --}}
+                @php($aiUnavailable = \App\Modules\Ai\Support\AiActions::reason(\App\Modules\Ai\Enums\AiAction::AdminTranslation))
                 <div class="grid gap-4 md:flex md:items-center md:justify-between">
                     <p class="min-w-0 text-sm text-ink-secondary md:flex-1">{{ __('localization::admin.languages.ai.section_hint') }}</p>
-                    <x-ui::button type="submit" variant="secondary" icon="sparkles" name="generate" value="1" data-language-generate>{{ __('localization::admin.languages.ai.save_generate') }}</x-ui::button>
+                    @if ($aiUnavailable !== null)
+                        <div class="grid justify-items-end gap-1">
+                            <x-ui::button variant="secondary" icon="sparkles" disabled :title="$aiUnavailable" data-ai-unavailable>{{ __('localization::admin.languages.ai.save_generate') }}</x-ui::button>
+                            @include('ai::partials.unavailable', ['reason' => $aiUnavailable])
+                        </div>
+                    @else
+                        <x-ui::button type="submit" variant="secondary" icon="sparkles" name="generate" value="1" data-language-generate>{{ __('localization::admin.languages.ai.save_generate') }}</x-ui::button>
+                    @endif
                 </div>
             </x-ui::card>
         @endunless

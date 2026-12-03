@@ -113,6 +113,14 @@ class PlatformRuleException extends DomainException
         return new self(__('platform::setup.errors.language_not_purchasable'));
     }
 
+    /**
+     * The AI action a purchase depends on cannot run now: the reason its disabled button shows (decision #187).
+     */
+    public static function aiUnavailable(string $reason): self
+    {
+        return new self($reason);
+    }
+
     public static function languageAlreadyPurchased(): self
     {
         return new self(__('localization::vendor_languages.errors.already_purchased'));

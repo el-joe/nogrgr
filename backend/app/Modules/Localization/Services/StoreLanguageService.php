@@ -2,6 +2,8 @@
 
 namespace App\Modules\Localization\Services;
 
+use App\Modules\Ai\Enums\AiAction;
+use App\Modules\Ai\Support\AiActions;
 use App\Modules\Billing\Models\AddonPurchase;
 use App\Modules\Billing\Models\PaymentLog;
 use App\Modules\Billing\Services\AddonPurchaseService;
@@ -176,6 +178,9 @@ class StoreLanguageService extends BaseService
      */
     public function startPurchase(Tenant $tenant, Language $language, PaymentGatewayCode $gateway, ?string $email, ?Closure $returnUrls = null): array
     {
+        // A bought language is translated by the store-translation action: no payment when it cannot run (decision #187).
+        $this->ensureTranslationAvailable();
+
         $purchase = $this->purchases->purchaseLanguage((int) $tenant->id, $language->id, $language->code, (string) $language->name, $language->price(), $tenant->name);
         $invoice = $this->purchases->invoiceFor($purchase) ?? throw TranslationRuleException::languageNotPurchasable();
 
@@ -259,6 +264,8 @@ class StoreLanguageService extends BaseService
             throw TranslationRuleException::runNotRetryable();
         }
 
+        $this->ensureTranslationAvailable();
+
         /** @var StoreTranslationRun $run */
         $run = $this->runs->update($run, [
             'status' => TranslationRunStatus::Queued,
@@ -271,5 +278,17 @@ class StoreLanguageService extends BaseService
         $this->dispatchAfterCommit(new StoreTranslationRunQueued($run->id, (int) $tenant->id, $run->language_code));
 
         return $run;
+    }
+
+    /**
+     * @throws TranslationRuleException when the store-translation provider cannot run now
+     */
+    private function ensureTranslationAvailable(): void
+    {
+        $reason = AiActions::reason(AiAction::StoreTranslation);
+
+        if ($reason !== null) {
+            throw TranslationRuleException::aiUnavailable($reason);
+        }
     }
 }

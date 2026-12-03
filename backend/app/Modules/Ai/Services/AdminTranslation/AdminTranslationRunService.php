@@ -162,6 +162,8 @@ class AdminTranslationRunService extends BaseService
      */
     public function suggestKey(string $fileId, string $key, string $locale): string
     {
+        $this->ensureAiAvailable();
+
         $file = $this->editor->findFile($fileId);
 
         if ($this->locks->isLocked($file->id, $key)) {
@@ -185,6 +187,8 @@ class AdminTranslationRunService extends BaseService
         if (! $run->status->canRetry()) {
             throw AdminTranslationException::cannotRetry();
         }
+
+        $this->ensureAiAvailable();
 
         $run = $this->update($run, [
             'status' => AdminTranslationRunStatus::Queued,
@@ -362,6 +366,8 @@ class AdminTranslationRunService extends BaseService
 
     private function queue(AdminTranslationKind $kind, string $locale, ?string $file, ?int $adminId): AdminTranslationRun
     {
+        $this->ensureAiAvailable();
+
         $active = $this->runs->active($kind, $locale);
 
         if ($active !== null && $active->scopeFile() === $file) {
@@ -469,6 +475,21 @@ class AdminTranslationRunService extends BaseService
             event(new AdminTranslationRunUpdated($run));
         } catch (Throwable $exception) {
             report($exception);
+        }
+    }
+
+    /**
+     * Refuse to start / retry / suggest when the admin-translation provider cannot run
+     * (decision #187); the buttons are disabled with the same reason.
+     *
+     * @throws AdminTranslationException
+     */
+    private function ensureAiAvailable(): void
+    {
+        $availability = $this->clients->availability(AiAction::AdminTranslation);
+
+        if (! $availability->available) {
+            throw AdminTranslationException::aiUnavailable($availability->reason);
         }
     }
 

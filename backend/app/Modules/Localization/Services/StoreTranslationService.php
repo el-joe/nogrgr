@@ -5,8 +5,10 @@ namespace App\Modules\Localization\Services;
 use App\Modules\Ai\Contracts\AiTranslatable;
 use App\Modules\Ai\Contracts\TranslationClient;
 use App\Modules\Ai\DTOs\AiUsageContext;
+use App\Modules\Ai\Enums\AiAction;
 use App\Modules\Ai\Enums\AiFeature;
 use App\Modules\Ai\Exceptions\AiRequestException;
+use App\Modules\Ai\Services\Providers\AiClientFactory;
 use App\Modules\Ai\Services\Usage\AiUsageRecorder;
 use App\Modules\Localization\Enums\StaticTextSource;
 use App\Modules\Localization\Enums\StoreContentType;
@@ -147,8 +149,12 @@ class StoreTranslationService
         return $this->translateOne($source, StaticTextCatalog::FALLBACK, $locale);
     }
 
+    /**
+     * @throws TranslationRuleException when the custom-translation provider cannot run now
+     */
     public function queueMissing(Tenant $tenant, string $locale): void
     {
+        $this->ensureAiAvailable();
         TranslateMissingStaticTexts::dispatch((int) $tenant->id, $locale);
     }
 
@@ -286,6 +292,8 @@ class StoreTranslationService
 
     private function translateOne(string $source, string $from, string $to): string
     {
+        $this->ensureAiAvailable();
+
         if (trim($source) === '' || $from === $to) {
             return $source;
         }
@@ -298,6 +306,19 @@ class StoreTranslationService
         }
 
         return (string) ($result['text'] ?? '');
+    }
+
+    /**
+     * Refuse before any AI call when the custom-translation action cannot run (decision #187):
+     * the buttons are disabled with the same reason, so only a forced request gets here.
+     */
+    private function ensureAiAvailable(): void
+    {
+        $availability = app(AiClientFactory::class)->availability(AiAction::CustomTranslation);
+
+        if (! $availability->available) {
+            throw TranslationRuleException::aiUnavailable($availability->reason);
+        }
     }
 
     private function client(): TranslationClient

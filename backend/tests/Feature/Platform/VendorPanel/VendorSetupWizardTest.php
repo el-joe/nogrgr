@@ -36,6 +36,8 @@ use Illuminate\Support\Facades\Notification;
 */
 
 beforeEach(function (): void {
+    // A bought language is translated by the store-translation action (OpenAI by default): it must be able to run (decision #187).
+    config(['ai.providers.openai.api_key' => 'sk-test-key']);
     Notification::fake();
     $this->sa = Country::query()->where('iso2', 'SA')->first() ?? Country::factory()->iso('SA')->create();
     $this->ae = Country::query()->where('iso2', 'AE')->first() ?? Country::factory()->iso('AE')->create();

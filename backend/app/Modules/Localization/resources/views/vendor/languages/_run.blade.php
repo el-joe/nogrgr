@@ -17,9 +17,18 @@
         @case(TranslationRunStatus::Failed)
             <p class="text-danger">{{ __('localization::vendor_languages.run.failed', ['language' => $name]) }}@if ($run->last_error) — {{ $run->last_error }}@endif</p>
             @if ($canManage)
-                <span>
-                    <x-ui::button size="sm" variant="secondary" icon="refresh" :href="vendor_route('settings.languages.retry', ['code' => $run->language_code])" data-confirm-method="POST" data-confirm-tone="brand" :data-confirm-title="__('localization::vendor_languages.run.retry')" :data-confirm="__('localization::vendor_languages.run.retry_confirm', ['language' => $name])">{{ __('localization::vendor_languages.run.retry') }}</x-ui::button>
-                </span>
+                {{-- Retry starts the store-translation provider again: disabled with the reason when it cannot run (decision #187). --}}
+                @php($aiUnavailable = \App\Modules\Ai\Support\AiActions::reason(\App\Modules\Ai\Enums\AiAction::StoreTranslation))
+                @if ($aiUnavailable !== null)
+                    <span>
+                        <x-ui::button size="sm" variant="secondary" icon="refresh" disabled :title="$aiUnavailable" data-ai-unavailable>{{ __('localization::vendor_languages.run.retry') }}</x-ui::button>
+                    </span>
+                    @include('ai::partials.unavailable', ['reason' => $aiUnavailable])
+                @else
+                    <span>
+                        <x-ui::button size="sm" variant="secondary" icon="refresh" :href="vendor_route('settings.languages.retry', ['code' => $run->language_code])" data-confirm-method="POST" data-confirm-tone="brand" :data-confirm-title="__('localization::vendor_languages.run.retry')" :data-confirm="__('localization::vendor_languages.run.retry_confirm', ['language' => $name])">{{ __('localization::vendor_languages.run.retry') }}</x-ui::button>
+                    </span>
+                @endif
             @endif
             @break
     @endswitch

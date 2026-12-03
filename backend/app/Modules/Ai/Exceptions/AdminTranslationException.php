@@ -19,6 +19,15 @@ final class AdminTranslationException extends DomainException
         return new self((string) __('ai::admin_translation.errors.nothing_missing'));
     }
 
+    /**
+     * The admin-translation provider cannot run now (decision #187): the reason the
+     * disabled button shows (AiAvailability::reason).
+     */
+    public static function aiUnavailable(?string $reason): self
+    {
+        return new self($reason !== null && $reason !== '' ? $reason : (string) __('ai::admin_translation.errors.ai_unavailable'));
+    }
+
     public static function cannotRetry(): self
     {
         return new self((string) __('ai::admin_translation.errors.cannot_retry'));

@@ -131,6 +131,14 @@ class ProductAiTranslationService extends BaseService
     public function preview(StoreProduct $product, array $locales, bool $regenerate = false): array
     {
         $this->guardLocales($locales);
+
+        // The button is disabled with this reason too; a forced request gets it as a 422 (decision #187).
+        $availability = $this->clients->availability(AiAction::ProductTranslation);
+
+        if (! $availability->available) {
+            throw new DomainException((string) $availability->reason);
+        }
+
         $client = $this->clients->translation(AiAction::ProductTranslation);
 
         // "Regenerate" (as the old project): a fresh variation of wording, never the same text again.

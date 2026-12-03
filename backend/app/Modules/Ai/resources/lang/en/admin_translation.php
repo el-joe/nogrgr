@@ -68,6 +68,7 @@ return [
         'hint' => 'Only empty keys are translated; existing values and locked keys are never changed. Placeholders such as :name or {{ var }} are kept.',
     ],
     'errors' => [
+        'ai_unavailable' => 'The AI translation service is not available right now.',
         'unknown_language' => 'Choose an active language other than English.',
         'unknown_file' => 'This translation file does not exist.',
         'nothing_missing' => 'Nothing to translate: every key in this scope already has a value.',

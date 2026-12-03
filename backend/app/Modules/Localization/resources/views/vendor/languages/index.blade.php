@@ -200,6 +200,12 @@
                             <p class="mt-4 text-xs text-ink-secondary">{{ __('localization::vendor_languages.checkout.no_permission') }}</p>
                         @elseif ($gateways->isEmpty())
                             <p class="mt-4 text-xs text-ink-secondary">{{ __('localization::vendor_languages.checkout.no_gateways') }}</p>
+                        @elseif (($aiUnavailable = \App\Modules\Ai\Support\AiActions::reason(\App\Modules\Ai\Enums\AiAction::StoreTranslation)) !== null)
+                            {{-- The bought language is translated by AI: no payment while that provider cannot run (decision #187). --}}
+                            <div class="mt-4 grid gap-2">
+                                <x-ui::button size="lg" block icon="credit-card" disabled :title="$aiUnavailable" data-ai-unavailable>{{ __('localization::vendor_languages.checkout.pay', ['price' => $language->price()->format()]) }}</x-ui::button>
+                                @include('ai::partials.unavailable', ['reason' => $aiUnavailable])
+                            </div>
                         @else
                             <form method="POST" action="{{ vendor_route('settings.languages.purchase', ['language' => $language->id]) }}" class="mt-4 grid gap-3" data-language-purchase>
                                 @csrf

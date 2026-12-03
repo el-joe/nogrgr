@@ -116,6 +116,7 @@
                                     </span>
                                 </li>
                             @endforeach
+                            @php($languageAiUnavailable = $purchasable->isNotEmpty() ? \App\Modules\Ai\Support\AiActions::reason(\App\Modules\Ai\Enums\AiAction::StoreTranslation) : null)
                             @foreach ($purchasable as $row)
                                 @php($language = $row['language'])
                                 <li class="grid gap-2 rounded-control border border-line px-3 py-2.5" data-language="{{ $language->code }}">
@@ -127,7 +128,13 @@
                                             <span class="text-sm font-semibold text-ink" dir="ltr">{{ $language->price()->format() }}</span>
                                         @endif
                                     </div>
-                                    @if ($canBuyLanguages && $gateways->isNotEmpty())
+                                    @if ($canBuyLanguages && $gateways->isNotEmpty() && $languageAiUnavailable !== null)
+                                        {{-- A bought language is translated by AI: no payment while that provider cannot run (decision #187). --}}
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <x-ui::button size="sm" icon="credit-card" disabled :title="$languageAiUnavailable" data-ai-unavailable>{{ __($row['purchase'] ? 'platform::setup.languages.pay' : 'platform::setup.languages.buy', ['price' => $language->price()->format()]) }}</x-ui::button>
+                                            @include('ai::partials.unavailable', ['reason' => $languageAiUnavailable])
+                                        </div>
+                                    @elseif ($canBuyLanguages && $gateways->isNotEmpty())
                                         <form method="POST" action="{{ vendor_route('onboarding.setup.languages.purchase', ['language' => $language->id]) }}" class="flex flex-wrap items-center gap-2">
                                             @csrf
                                             @if ($gateways->count() === 1)

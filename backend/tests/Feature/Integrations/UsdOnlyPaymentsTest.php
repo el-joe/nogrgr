@@ -37,6 +37,8 @@ it('accepts USD amounts', function (): void {
 
 it('buys a language with the inline Stripe card, charged in USD', function (): void {
     Notification::fake();
+    // The bought language is translated by the store-translation action (OpenAI by default): it must be able to run (decision #187).
+    config(['ai.providers.openai.api_key' => 'sk-test-key']);
     $sa = Country::query()->where('iso2', 'SA')->first() ?? Country::factory()->iso('SA')->create();
     $tenant = $this->createTenant('usd-lang', ['selling_country_ids' => [$sa->id]]);
     $owner = $this->createVendorOwner($tenant);

@@ -75,6 +75,15 @@ final class TranslationRuleException extends DomainException
         return new self(__('localization::vendor_translations.errors.ai_unavailable'));
     }
 
+    /**
+     * The AI action's provider cannot run now (decision #187): the same sentence the
+     * disabled button shows (AiAvailability::reason).
+     */
+    public static function aiUnavailable(?string $reason): self
+    {
+        return new self($reason !== null && $reason !== '' ? $reason : __('localization::vendor_translations.errors.ai_unavailable'));
+    }
+
     public static function unknownContent(): self
     {
         return new self(__('localization::vendor_translations.errors.unknown_content'));

@@ -95,6 +95,12 @@
                         <p class="text-sm text-ink-secondary">{{ __('ai::ai_translation.purchase.no_permission') }}</p>
                     @elseif ($gateways->isEmpty())
                         <p class="text-sm text-ink-secondary">{{ __('ai::ai_translation.purchase.no_gateways') }}</p>
+                    @elseif ($unavailable !== null)
+                        {{-- A bought language is translated by AI: no payment while that provider cannot run (decision #187). --}}
+                        <div class="grid gap-2">
+                            <x-ui::button block disabled :title="$unavailable" data-ai-unavailable>{{ __('ai::ai_translation.purchase.pay', ['price' => $selectedPrice]) }}</x-ui::button>
+                            @include('ai::partials.unavailable', ['reason' => $unavailable])
+                        </div>
                     @else
                         <form method="POST" action="{{ vendor_route('settings.ai-translation.purchase') }}" class="grid gap-3" data-ai-translation-purchase>
                             @csrf

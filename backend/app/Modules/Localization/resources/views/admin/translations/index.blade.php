@@ -34,7 +34,15 @@
             <x-slot:actions>
                 <x-ui::button variant="secondary" icon="download" :href="route('admin.localization.translations.export', $query())">{{ __('localization::translations.export') }}</x-ui::button>
                 @if ($canManage && $locale !== 'en')
-                    <x-ui::button variant="secondary" icon="sparkles" data-remote-modal="ai-keys-modal" :data-url="route('admin.localization.ai-translation.static-keys.create', ['file' => $file->id, 'locale' => $locale])">{{ __('ai::admin_translation.actions.translate_keys') }}</x-ui::button>
+                    @php($aiUnavailable = \App\Modules\Ai\Support\AiActions::reason(\App\Modules\Ai\Enums\AiAction::AdminTranslation))
+                    @if ($aiUnavailable !== null)
+                        <div class="grid justify-items-end gap-1">
+                            <x-ui::button variant="secondary" icon="sparkles" disabled :title="$aiUnavailable" data-ai-unavailable>{{ __('ai::admin_translation.actions.translate_keys') }}</x-ui::button>
+                            @include('ai::partials.unavailable', ['reason' => $aiUnavailable])
+                        </div>
+                    @else
+                        <x-ui::button variant="secondary" icon="sparkles" data-remote-modal="ai-keys-modal" :data-url="route('admin.localization.ai-translation.static-keys.create', ['file' => $file->id, 'locale' => $locale])">{{ __('ai::admin_translation.actions.translate_keys') }}</x-ui::button>
+                    @endif
                 @endif
                 @if ($canManage)
                     <x-ui::button variant="secondary" icon="file" data-remote-modal="translation-modal" :data-url="route('admin.localization.translations.files.create')">{{ __('localization::translations.new_file') }}</x-ui::button>
