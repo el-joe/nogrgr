@@ -3,9 +3,11 @@
 namespace App\Modules\Ai\Services\VideoAds;
 
 use App\Modules\Ai\DTOs\AiQuotaStatus;
-use App\Modules\Ai\DTOs\VideoAdRequestData;
+use App\Modules\Ai\DTOs\StudioAdData;
 use App\Modules\Ai\Enums\VideoAdAspect;
+use App\Modules\Ai\Enums\VideoAdFormat;
 use App\Modules\Ai\Enums\VideoAdOutput;
+use App\Modules\Ai\Enums\VideoAdPlacement;
 use App\Modules\Ai\Enums\VideoAdPlatform;
 use App\Modules\Ai\Enums\VideoAdPresenter;
 use App\Modules\Ai\Enums\VideoAdStatus;
@@ -19,6 +21,9 @@ use App\Modules\Ai\Models\VideoAd;
 use App\Modules\Ai\Repositories\Contracts\VideoAdRepositoryContract;
 use App\Modules\Ai\Services\Product\ProductAiTranslationService;
 use App\Modules\Ai\Services\Quota\AiQuotaService;
+use App\Modules\Ai\Services\VideoAds\Music\AdMusicLibrary;
+use App\Modules\Ai\Services\VideoAds\Voice\VoiceOption;
+use App\Modules\Ai\Services\VideoAds\Voice\VoiceOverEngine;
 use App\Modules\Ai\Support\AiActions;
 use App\Modules\Ai\Support\VideoAdLive;
 use App\Modules\Billing\Enums\PlanLimit;
@@ -32,6 +37,7 @@ use App\Modules\Platform\Services\StoreSettingsService;
 use App\Shared\Services\BaseService;
 use DomainException;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Number;
 use Throwable;
 use ZipArchive;
 
@@ -43,7 +49,8 @@ use ZipArchive;
  */
 class VideoAdStudioService extends BaseService
 {
-    public const DURATIONS = [15, 30];
+    /** Lengths of the legacy wizard options (library filters); the studio offers StudioAdRequest::DURATIONS. */
+    public const DURATIONS = [15, 30, 60];
 
     public function __construct(
         private readonly VideoAdRepositoryContract $ads,
@@ -53,6 +60,8 @@ class VideoAdStudioService extends BaseService
         private readonly ProductAiTranslationService $languages,
         private readonly StoreCountries $countries,
         private readonly VideoAdRenderer $renderer,
+        private readonly VoiceOverEngine $voices,
+        private readonly AdMusicLibrary $music,
     ) {}
 
     public function quota(int $tenantId): AiQuotaStatus
@@ -61,32 +70,53 @@ class VideoAdStudioService extends BaseService
     }
 
     /**
+     * Ad Studio "Generate ad": stores the six steps on a new ad (a new version when it
+     * re-renders an ad) and queues it. Quota first: this month's `ai_ads` usage + ads
+     * still being generated.
+     *
      * @throws AiQuotaExceededException|DomainException
      */
-    public function create(VideoAdRequestData $data, ?int $staffId, int $tenantId): VideoAd
+    public function createFromStudio(StudioAdData $data, ?int $staffId, int $tenantId): VideoAd
     {
-        if (! AiActions::available(...AiActions::videoAd())) {
-            throw new DomainException((string) AiActions::reason(...AiActions::videoAd()));
-        }
-
         $this->ensureQuota($tenantId);
         $product = $this->product($data->productId);
+        $parent = $data->parentId !== null ? $this->ads->find($data->parentId) : null;
+        $root = $parent instanceof VideoAd ? $parent->rootId() : null;
+        $placement = VideoAdPlacement::tryFrom($data->placements[0] ?? '') ?? VideoAdPlacement::Instagram;
+        $voice = $data->voiceId !== null ? collect($this->voices->voices())->first(static fn (VoiceOption $option): bool => $option->id === $data->voiceId) : null;
+        $scenes = $data->scenes;
 
         /** @var VideoAd $ad */
         $ad = $this->ads->create([
+            'parent_id' => $root,
+            'version' => $root !== null ? $this->ads->nextVersion($root) : 1,
             'store_product_id' => $product->id,
             'product_name' => mb_substr($this->reader->view($product)->name, 0, 255),
             'created_by' => $staffId,
-            'video_type' => $data->type,
-            'presenter' => $data->presenter,
-            'voice' => $data->voice,
-            'tone' => $data->tone,
+            'format' => $data->format,
+            'goal' => $data->goal,
+            'placements' => $data->placements,
+            'video_type' => VideoAdType::AdStyle,
+            'presenter' => VideoAdPresenter::None,
+            'voice' => $voice?->gender ?? VideoAdVoice::None,
+            'voice_id' => $voice?->id,
+            'voice_locale' => $data->voiceLocale,
+            'voice_speed' => $data->voiceSpeed,
+            'tone' => VideoAdTone::Friendly,
             'locale' => $data->locale,
-            'platform' => $data->platform,
+            'platform' => $placement->platform($data->aspect),
             'aspect' => $data->aspect,
             'duration' => $data->duration,
-            'country_id' => $data->countryId,
-            'notes' => $data->notes,
+            'scenes' => $scenes,
+            'script_edited' => $data->scriptEdited,
+            'headline' => $data->headline ?? mb_substr((string) ($scenes[0]['text'] ?: $scenes[0]['voice']), 0, 255),
+            'hook' => mb_substr((string) ($scenes[0]['text'] ?? ''), 0, 500),
+            'voiceover' => VideoAdGenerator::voiceText($scenes),
+            'caption' => $data->caption,
+            'hashtags' => $data->hashtags,
+            'images' => $data->images,
+            'music_track' => $data->musicTrack,
+            'music_volume' => $data->musicVolume,
             'status' => VideoAdStatus::Queued,
             'progress' => 0,
         ]);
@@ -94,6 +124,114 @@ class VideoAdStudioService extends BaseService
         $this->queue($ad, $tenantId);
 
         return $ad;
+    }
+
+    /**
+     * "Also export" another video size of a ready ad: a free copy rendered from the same
+     * script, images, voice and music (listed in the source's `exports`).
+     *
+     * @throws DomainException
+     */
+    public function exportSize(VideoAd $ad, VideoAdAspect $aspect, int $tenantId): VideoAd
+    {
+        if (! $ad->isReady() || $ad->format !== VideoAdFormat::Video || $ad->images === null) {
+            throw new DomainException((string) __('ai::ad_studio.errors.not_ready'));
+        }
+
+        $existing = isset($ad->exports[$aspect->value]) ? $this->ads->find((int) $ad->exports[$aspect->value]) : null;
+
+        if ($existing instanceof VideoAd && $existing->status !== VideoAdStatus::Failed) {
+            return $existing;
+        }
+
+        $attributes = $ad->only(['store_product_id', 'product_name', 'format', 'goal', 'placements', 'video_type', 'presenter', 'voice', 'voice_id', 'voice_locale', 'voice_speed', 'tone', 'locale', 'platform', 'duration', 'scenes', 'script_edited', 'headline', 'hook', 'voiceover', 'caption', 'hashtags', 'images', 'music_track', 'music_volume']);
+
+        /** @var VideoAd $copy */
+        $copy = $this->ads->create($attributes + [
+            'parent_id' => $ad->id,
+            'version' => $ad->version,
+            'created_by' => $ad->created_by,
+            'aspect' => $aspect,
+            'status' => VideoAdStatus::Queued,
+            'progress' => 0,
+        ]);
+        $this->ads->update($ad, ['exports' => array_merge($ad->exports ?? [], [$aspect->value => $copy->id])]);
+        $this->queue($copy, $tenantId);
+
+        return $copy;
+    }
+
+    /** "Cancel render": the job stops at its next stage; no credit is used. */
+    public function cancel(VideoAd $ad): void
+    {
+        if (! $ad->status->isActive()) {
+            throw new DomainException((string) __('ai::ad_studio.studio.errors.not_running'));
+        }
+
+        $this->ads->update($ad, ['status' => VideoAdStatus::Failed, 'error' => (string) __('ai::ad_studio.studio.progress.cancelled'), 'finished_at' => now()]);
+
+        try {
+            VideoAdUpdated::dispatch((int) tenant()?->getTenantKey(), $ad);
+        } catch (Throwable $exception) {
+            report($exception);
+        }
+    }
+
+    /**
+     * Captions of a ready video as SubRip (.srt), timed per scene.
+     */
+    public function srt(VideoAd $ad): string
+    {
+        $lines = [];
+
+        foreach (VideoAdGenerator::timedCaptions($ad->scenes ?? [], $ad->duration) as $index => $caption) {
+            $text = trim((string) ($ad->scenes[$index]['voice'] ?? '')) ?: $caption['text'];
+
+            if ($text === '') {
+                continue;
+            }
+
+            $lines[] = (count($lines) + 1)."\n".self::srtTime($caption['start']).' --> '.self::srtTime($caption['end'])."\n".$text."\n";
+        }
+
+        return implode("\n", $lines);
+    }
+
+    /**
+     * "My ads" grid (newest first): the product's ads, or the store's without a product.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function history(?int $productId, bool $canManage, int $limit = 24): array
+    {
+        return $this->ads->history($productId, $limit)->map(fn (VideoAd $ad): array => $this->present($ad, $canManage))->values()->all();
+    }
+
+    public function historyCount(?int $productId): int
+    {
+        return $this->ads->historyCount($productId);
+    }
+
+    public function activeFor(int $productId): ?VideoAd
+    {
+        return $this->ads->activeFor($productId);
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function presentById(int $id, bool $canManage): ?array
+    {
+        $ad = $this->ads->find($id);
+
+        return $ad instanceof VideoAd ? $this->present($ad, $canManage) : null;
+    }
+
+    private static function srtTime(float $seconds): string
+    {
+        $millis = (int) round($seconds * 1000);
+
+        return sprintf('%02d:%02d:%02d,%03d', intdiv($millis, 3600000), intdiv($millis, 60000) % 60, intdiv($millis, 1000) % 60, $millis % 1000);
     }
 
     /**
@@ -111,8 +249,8 @@ class VideoAdStudioService extends BaseService
             throw new DomainException((string) __('ai::ad_studio.errors.product_missing'));
         }
 
-        // Same providers as a new ad: refuse with the reason the disabled "Try again" shows (decision #187).
-        if (! AiActions::available(...AiActions::videoAd())) {
+        // An ad without its own script / images needs the providers that write them (decision #187).
+        if ((($ad->scenes ?? []) === [] || ! isset($ad->scenes[0]['text'])) && ! AiActions::available(...AiActions::videoAd())) {
             throw new DomainException((string) AiActions::reason(...AiActions::videoAd()));
         }
 
@@ -225,7 +363,7 @@ class VideoAdStudioService extends BaseService
     public function present(VideoAd $ad, bool $canManage): array
     {
         $disk = Storage::disk('public');
-        $url = static fn (?string $path): ?string => $path !== null && $path !== '' ? $disk->url($path) : null;
+        $url = static fn (?string $path): ?string => $path !== null && $path !== '' ? AdStudioAssets::publicUrl($path) : null;
         $country = $ad->country_id !== null ? $this->countries->find($ad->country_id) : null;
         $hashtags = $ad->hashtags ?? [];
         $text = trim((string) $ad->caption.($hashtags !== [] ? "\n\n".implode(' ', $hashtags) : ''));
@@ -266,14 +404,97 @@ class VideoAdStudioService extends BaseService
             'error' => $ad->error,
             'created_at' => $ad->created_at->translatedFormat('j M Y, H:i'),
             'share_text' => trim((string) $ad->headline.' '.($videoUrl ?? '')),
+            'share_url' => $videoUrl ?? $url($ad->poster_path),
+            'version' => $ad->version,
+            'parent_id' => $ad->parent_id,
+            'root_id' => $ad->rootId(),
+            'is_export' => $ad->parent_id !== null && $this->isExport($ad),
+            'format' => $ad->format->value,
+            'format_label' => $this->formatLabel($ad),
+            'dimensions' => implode('×', $ad->aspect->dimensions()),
+            'size' => $this->fileSize($ad),
+            'finished_ago' => $ad->finished_at?->diffForHumans(),
+            'goal' => $ad->goal?->value,
+            'placements' => $ad->placements ?? [],
+            'scenes' => array_values(array_map(static fn (array $scene): array => ['role' => (string) ($scene['role'] ?? ''), 'voice' => (string) ($scene['voice'] ?? ''), 'text' => (string) ($scene['text'] ?? $scene['caption'] ?? '')], $ad->scenes ?? [])),
+            'script_edited' => $ad->script_edited,
+            'locale' => $ad->locale,
+            'voice_id' => $ad->voice_id,
+            'voice_name' => $ad->voice_id !== null ? ucfirst($ad->voice_id) : null,
+            'voice_locale' => $ad->voice_locale,
+            'voice_speed' => number_format((float) $ad->voice_speed, 1, '.', ''),
+            'images' => array_values(array_map(static fn (mixed $ref): array => ['ref' => (string) $ref, 'url' => str_starts_with((string) $ref, 'draft:') ? AdStudioAssets::publicUrl(AdStudioAssets::DRAFTS.'/'.substr((string) $ref, 6)) : null], $ad->images ?? [])),
+            'music_track' => $ad->music_track,
+            'music_title' => $ad->music_track !== null ? $this->music->title($ad->music_track) : null,
+            'music_volume' => $ad->music_volume,
+            'exports' => $ad->exports ?? [],
+            'refunded' => $ad->status === VideoAdStatus::Failed,
+            'stamp' => $ad->created_at->isToday() ? (string) __('ai::ad_studio.studio.history.today', ['time' => $ad->created_at->format('H:i')]) : $ad->created_at->translatedFormat('j M'),
             'urls' => [
                 'show' => vendor_route('marketing.ads.show', ['ad' => $ad->id]),
                 'download' => $ad->isReady() ? vendor_route('marketing.ads.download', ['ad' => $ad->id]) : null,
                 'retry' => $canManage && $ad->status === VideoAdStatus::Failed ? vendor_route('marketing.ads.retry', ['ad' => $ad->id]) : null,
                 'destroy' => $canManage && ! $ad->status->isActive() ? vendor_route('marketing.ads.destroy', ['ad' => $ad->id]) : null,
                 'store' => $ad->store_product_id !== null && tenant() !== null ? StoreSettingsService::storeUrl(tenant()).'/products/'.$ad->store_product_id : null,
+                'cancel' => $canManage && $ad->status->isActive() ? vendor_route('marketing.ads.cancel', ['ad' => $ad->id]) : null,
+                'srt' => $ad->isReady() && $ad->format === VideoAdFormat::Video ? vendor_route('marketing.ads.export', ['ad' => $ad->id, 'kind' => 'srt']) : null,
+                'cover' => $ad->isReady() && $ad->poster_path !== null ? vendor_route('marketing.ads.export', ['ad' => $ad->id, 'kind' => 'cover']) : null,
+                'export' => $canManage && $ad->isReady() && $ad->format === VideoAdFormat::Video ? vendor_route('marketing.ads.export-size', ['ad' => $ad->id]) : null,
+                'versions' => vendor_route('marketing.ads.versions', ['ad' => $ad->id]),
             ],
         ];
+    }
+
+    /**
+     * Version list of an ad's chain ("Versions" on the result, design 345:12658).
+     *
+     * @return list<array{id: int, version: int, label: string, stamp: string, status: string, export: bool}>
+     */
+    public function versions(VideoAd $ad): array
+    {
+        return $this->ads->versions($ad->rootId())
+            ->reject(fn (VideoAd $item): bool => $this->isExport($item))
+            ->map(fn (VideoAd $item): array => [
+                'id' => $item->id,
+                'version' => $item->version,
+                'label' => implode(' · ', array_filter([
+                    $item->created_at->isToday() ? (string) __('ai::ad_studio.studio.history.today', ['time' => $item->created_at->format('H:i')]) : $item->created_at->translatedFormat('j M H:i'),
+                    $item->voice_id !== null ? ucfirst($item->voice_id) : (string) __('ai::ad_studio.studio.voice.none'),
+                    $item->music_track !== null ? $this->music->title($item->music_track) : null,
+                ])),
+                'stamp' => $item->created_at->translatedFormat('j M Y, H:i'),
+                'status' => $item->status->value,
+                'export' => false,
+            ])->values()->all();
+    }
+
+    private function isExport(VideoAd $ad): bool
+    {
+        if ($ad->parent_id === null) {
+            return false;
+        }
+
+        $source = $this->ads->find($ad->parent_id);
+
+        return $source instanceof VideoAd && in_array($ad->id, array_map('intval', $source->exports ?? []), true);
+    }
+
+    private function formatLabel(VideoAd $ad): string
+    {
+        return $ad->format === VideoAdFormat::Image
+            ? (string) __('ai::ad_studio.studio.formats.image_set')
+            : (string) __('ai::ad_studio.studio.formats.video_label', ['aspect' => $ad->aspect->value, 'seconds' => $ad->duration]);
+    }
+
+    private function fileSize(VideoAd $ad): ?string
+    {
+        $disk = Storage::disk('public');
+
+        if ($ad->video_path === null || ! $disk->exists($ad->video_path)) {
+            return null;
+        }
+
+        return Number::fileSize($disk->size($ad->video_path), 1);
     }
 
     /**

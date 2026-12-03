@@ -27,9 +27,10 @@ use Illuminate\Support\Facades\Route;
 | .ai-price.batch; "Apply to price list" .ai-price.plan|apply (imported products).
 | VEN-034a AI logo generator: vendor.store.appearance.ai-logo.generate|apply
 | (store.appearance.manage, plan `ai_logos`).
-| VEN-010c AI Advertising Studio (4-step video ad wizard, plan `ai_ads`):
-| vendor.marketing.ads.index|data|show|download (marketing.ads.view) and
-| vendor.marketing.ads.products|store|retry|destroy (marketing.ads.manage).
+| VEN-010c AI Advertising Studio + "Create your Ad" modal (decision #219, plan `ai_ads`):
+| vendor.marketing.ads.index|data|show|download|studio|studio.history|music|versions|export
+| (marketing.ads.view) and vendor.marketing.ads.products|studio.script|studio.images|
+| studio.upload|studio.sample|cancel|export-size|store|retry|destroy (marketing.ads.manage).
 */
 
 Route::middleware('auth:vendor')->prefix('marketing/ads')->name('marketing.ads.')->controller(AdStudioController::class)->group(function (): void {
@@ -38,9 +39,20 @@ Route::middleware('auth:vendor')->prefix('marketing/ads')->name('marketing.ads.'
         Route::get('data', 'data')->name('data');
         Route::get('{ad}', 'show')->whereNumber('ad')->name('show');
         Route::get('{ad}/download', 'download')->whereNumber('ad')->name('download');
+        Route::get('studio', 'studio')->name('studio');
+        Route::get('studio/history', 'history')->name('studio.history');
+        Route::get('studio/music/{track}', 'music')->where('track', '[a-z0-9\-]+')->name('music');
+        Route::get('{ad}/versions', 'versions')->whereNumber('ad')->name('versions');
+        Route::get('{ad}/export/{kind}', 'export')->whereNumber('ad')->whereIn('kind', ['srt', 'cover'])->name('export');
     });
     Route::middleware('permission:marketing.ads.manage,vendor')->group(function (): void {
         Route::get('products', 'products')->name('products');
+        Route::post('studio/script', 'script')->middleware('throttle:10,1')->name('studio.script');
+        Route::post('studio/images', 'images')->middleware('throttle:6,1')->name('studio.images');
+        Route::post('studio/upload', 'upload')->middleware('throttle:30,1')->name('studio.upload');
+        Route::get('studio/sample', 'sample')->middleware('throttle:30,1')->name('studio.sample');
+        Route::post('{ad}/cancel', 'cancel')->whereNumber('ad')->name('cancel');
+        Route::post('{ad}/export-size', 'exportSize')->whereNumber('ad')->middleware('throttle:6,1')->name('export-size');
         Route::post('/', 'store')->middleware('throttle:6,1')->name('store');
         Route::post('{ad}/retry', 'retry')->whereNumber('ad')->middleware('throttle:6,1')->name('retry');
         Route::delete('{ad}', 'destroy')->whereNumber('ad')->name('destroy');

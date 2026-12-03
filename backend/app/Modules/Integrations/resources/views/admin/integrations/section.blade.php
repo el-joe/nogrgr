@@ -28,6 +28,18 @@
         @method('PUT')
 
         @if ($section === IntegrationSection::Ai)
+            {{-- OpenAI speech endpoint shutdown (decision #215 j / #219): ad voice-over runs behind VoiceOverEngine; a Realtime-API engine replaces it before the date. --}}
+            @php
+                $speechShutdown = \Illuminate\Support\Carbon::create(2027, 1, 6)->startOfDay();
+            @endphp
+            <div class="flex items-start gap-3 rounded-card border border-warning/40 bg-warning-bg px-4 py-3" role="note" data-ai-speech-warning>
+                <x-ui::icon name="alert-triangle" :size="20" class="mt-0.5 shrink-0 text-warning" />
+                <div class="grid min-w-0 gap-0.5">
+                    <p class="text-sm font-medium text-ink">{{ now()->lt($speechShutdown) ? __($base.'.speech_warning_title', ['days' => (int) now()->startOfDay()->diffInDays($speechShutdown)]) : __($base.'.speech_shutdown_title') }}</p>
+                    <p class="text-[13px] text-ink-secondary">{{ now()->lt($speechShutdown) ? __($base.'.speech_warning_body') : __($base.'.speech_shutdown_body') }}</p>
+                </div>
+            </div>
+
             {{-- Provider per AI action (decision #187): only providers able to do the action are offered. --}}
             <x-ui::card>
                 <div class="mb-5 flex items-start gap-3">

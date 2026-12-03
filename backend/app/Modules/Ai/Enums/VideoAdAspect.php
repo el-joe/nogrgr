@@ -23,10 +23,10 @@ enum VideoAdAspect: string
     public function dimensions(): array
     {
         return match ($this) {
-            self::Vertical => [720, 1280],
+            self::Vertical => [1080, 1920],
             self::Square => [1080, 1080],
             self::Portrait => [864, 1080],
-            self::Landscape => [1280, 720],
+            self::Landscape => [1920, 1080],
         };
     }
 

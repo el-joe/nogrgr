@@ -3,6 +3,8 @@
 namespace App\Modules\Ai\Models;
 
 use App\Modules\Ai\Enums\VideoAdAspect;
+use App\Modules\Ai\Enums\VideoAdFormat;
+use App\Modules\Ai\Enums\VideoAdGoal;
 use App\Modules\Ai\Enums\VideoAdOutput;
 use App\Modules\Ai\Enums\VideoAdPlatform;
 use App\Modules\Ai\Enums\VideoAdPresenter;
@@ -47,6 +49,19 @@ use Illuminate\Support\Carbon;
  * @property string|null $audio_path
  * @property list<string>|null $frames
  * @property string|null $error
+ * @property int|null $parent_id
+ * @property int $version
+ * @property VideoAdFormat $format
+ * @property VideoAdGoal|null $goal
+ * @property list<string>|null $placements
+ * @property bool $script_edited
+ * @property string|null $voice_id
+ * @property string|null $voice_locale
+ * @property float $voice_speed
+ * @property list<string>|null $images
+ * @property string|null $music_track
+ * @property int $music_volume
+ * @property array<string, int>|null $exports
  * @property Carbon|null $started_at
  * @property Carbon|null $finished_at
  * @property Carbon $created_at
@@ -64,7 +79,8 @@ class VideoAd extends Model
         'store_product_id', 'product_name', 'created_by', 'video_type', 'presenter', 'voice', 'tone', 'locale',
         'platform', 'aspect', 'duration', 'country_id', 'notes', 'status', 'progress', 'headline', 'hook', 'scenes',
         'voiceover', 'caption', 'hashtags', 'output', 'video_path', 'poster_path', 'audio_path', 'frames', 'error',
-        'started_at', 'finished_at',
+        'started_at', 'finished_at', 'parent_id', 'version', 'format', 'goal', 'placements', 'script_edited', 'voice_id',
+        'voice_locale', 'voice_speed', 'images', 'music_track', 'music_volume', 'exports',
     ];
 
     /**
@@ -91,6 +107,16 @@ class VideoAd extends Model
             'frames' => 'array',
             'started_at' => 'datetime',
             'finished_at' => 'datetime',
+            'parent_id' => 'integer',
+            'version' => 'integer',
+            'format' => VideoAdFormat::class,
+            'goal' => VideoAdGoal::class,
+            'placements' => 'array',
+            'script_edited' => 'boolean',
+            'voice_speed' => 'float',
+            'images' => 'array',
+            'music_volume' => 'integer',
+            'exports' => 'array',
         ];
     }
 
@@ -105,6 +131,12 @@ class VideoAd extends Model
     public function directory(): string
     {
         return self::DIRECTORY.'/'.$this->id;
+    }
+
+    /** Root of the ad's version chain ("Edit & re-render" / exports keep the first ad as parent). */
+    public function rootId(): int
+    {
+        return $this->parent_id ?? $this->id;
     }
 
     public function isReady(): bool

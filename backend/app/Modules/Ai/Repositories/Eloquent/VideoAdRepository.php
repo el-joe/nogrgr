@@ -37,6 +37,45 @@ class VideoAdRepository extends BaseRepository implements VideoAdRepositoryContr
             ->get();
     }
 
+    public function history(?int $productId, int $limit): Collection
+    {
+        return $this->query()
+            ->when($productId !== null, static fn (Builder $query) => $query->where('store_product_id', $productId))
+            ->latest('id')
+            ->limit($limit)
+            ->get();
+    }
+
+    public function historyCount(?int $productId): int
+    {
+        return $this->query()->when($productId !== null, static fn (Builder $query) => $query->where('store_product_id', $productId))->count();
+    }
+
+    public function activeFor(int $productId): ?VideoAd
+    {
+        /** @var VideoAd|null */
+        return $this->query()
+            ->where('store_product_id', $productId)
+            ->whereIn('status', array_map(static fn (VideoAdStatus $status): string => $status->value, VideoAdStatus::active()))
+            ->where('created_at', '>=', now()->subHours(2))
+            ->latest('id')
+            ->first();
+    }
+
+    public function versions(int $rootId): Collection
+    {
+        return $this->query()
+            ->where(static fn (Builder $query) => $query->where('id', $rootId)->orWhere('parent_id', $rootId))
+            ->orderByDesc('version')
+            ->orderByDesc('id')
+            ->get();
+    }
+
+    public function nextVersion(int $rootId): int
+    {
+        return (int) $this->query()->where(static fn (Builder $query) => $query->where('id', $rootId)->orWhere('parent_id', $rootId))->max('version') + 1;
+    }
+
     public function listing(): Builder
     {
         return $this->query()->select('video_ads.*');

@@ -24,6 +24,8 @@ enum AiFeature: string
     case SocialPost = 'social_post';
     case LogoGeneration = 'logo_generation';
     case VideoAd = 'video_ad';
+    case AdScript = 'ad_script';
+    case AdImages = 'ad_images';
 
     /**
      * Monthly plan quota a call of this feature counts against (null = not metered:
@@ -33,7 +35,7 @@ enum AiFeature: string
     {
         return match ($this) {
             self::ImageSearch => PlanLimit::ImageSearches,
-            self::PriceFinder, self::SocialPost => PlanLimit::AiCalls,
+            self::PriceFinder, self::SocialPost, self::AdImages => PlanLimit::AiCalls,
             self::LogoGeneration => PlanLimit::AiLogos,
             self::VideoAd => PlanLimit::AiAds,
             default => null,

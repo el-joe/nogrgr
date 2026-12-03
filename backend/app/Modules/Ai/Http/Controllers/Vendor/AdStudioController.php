@@ -3,10 +3,19 @@
 namespace App\Modules\Ai\Http\Controllers\Vendor;
 
 use App\Modules\Ai\DataTables\VideoAdDataTable;
+use App\Modules\Ai\Enums\VideoAdAspect;
+use App\Modules\Ai\Enums\VideoAdFormat;
+use App\Modules\Ai\Enums\VideoAdGoal;
 use App\Modules\Ai\Enums\VideoAdPlatform;
 use App\Modules\Ai\Enums\VideoAdStatus;
 use App\Modules\Ai\Exceptions\AiQuotaExceededException;
-use App\Modules\Ai\Http\Requests\Vendor\VideoAdRequest;
+use App\Modules\Ai\Exceptions\AiRequestException;
+use App\Modules\Ai\Http\Requests\Vendor\StudioAdRequest;
+use App\Modules\Ai\Http\Requests\Vendor\StudioImagesRequest;
+use App\Modules\Ai\Http\Requests\Vendor\StudioSampleRequest;
+use App\Modules\Ai\Http\Requests\Vendor\StudioScriptRequest;
+use App\Modules\Ai\Services\VideoAds\AdStudioService;
+use App\Modules\Ai\Services\VideoAds\Music\AdMusicLibrary;
 use App\Modules\Ai\Services\VideoAds\VideoAdStudioService;
 use App\Modules\Ai\Support\AiActions;
 use App\Shared\Http\Controller;
@@ -15,19 +24,26 @@ use DomainException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
- * VEN-010c AI Advertising Studio (Figma 12:15119, 4-step video ad wizard) — Ads &
- * Marketing › AI Advertising Studio: the Advertising Library page + table, the product
- * picker, Generate (429 = monthly `ai_ads` quota reached, 503 = OpenAI not configured),
- * live status of one ad, Try again, Delete and Download.
- * Permissions: marketing.ads.view (page, table, status, download) /
- * marketing.ads.manage (products, generate, retry, delete). Tenant DB only.
+ * "Create your Ad" Ad Studio (approved design 345:11453, decision #219) + Ads & Marketing ›
+ * AI Advertising Studio: the Advertising Library page + table, the modal fragment (remote
+ * modal), the product picker, script draft, "Generate 2 more" scenes, uploads, voice
+ * samples, music previews, Generate (429 = monthly `ai_ads` quota reached), live status,
+ * Cancel render, Try again, versions, exports (.srt, cover, other sizes), Delete, Download.
+ * Permissions: marketing.ads.view (page, table, modal, history, status, versions, music,
+ * download, exports) / marketing.ads.manage (products, script, images, upload, sample,
+ * generate, cancel, export size, retry, delete). Tenant DB only.
  */
 class AdStudioController extends Controller
 {
-    public function __construct(private readonly VideoAdStudioService $studio) {}
+    public function __construct(
+        private readonly VideoAdStudioService $studio,
+        private readonly AdStudioService $adStudio,
+    ) {}
 
     public function index(Request $request): View
     {
@@ -64,14 +80,185 @@ class AdStudioController extends Controller
         return response()->json($this->studio->searchProducts(is_string($term) ? mb_substr($term, 0, 100) : null, (int) $request->query('page', '1')));
     }
 
-    public function store(VideoAdRequest $request): JsonResponse
+    /**
+     * "Create your Ad" modal body (remote-modal fragment, design 345:11453): ?product=<id>
+     * opens it for that product (product picker without), ?ad=<id> on that ad's result.
+     */
+    public function studio(Request $request): View|JsonResponse
+    {
+        $productId = filter_var($request->query('product'), FILTER_VALIDATE_INT) ?: null;
+        $adId = filter_var($request->query('ad'), FILTER_VALIDATE_INT) ?: null;
+
+        try {
+            $product = $productId !== null ? $this->adStudio->product($productId) : null;
+        } catch (DomainException $exception) {
+            return JsonResponder::error($exception->getMessage(), 404);
+        }
+
+        return view('ai::vendor.ad-studio.studio', [
+            'studio' => $this->adStudio->modal($product, $this->tenantId(), $this->canManage($request), $adId),
+        ]);
+    }
+
+    public function script(StudioScriptRequest $request): JsonResponse
     {
         try {
-            $ad = $this->studio->create($request->toData(), $request->user('vendor')?->getKey(), $this->tenantId());
+            $script = $this->adStudio->script(
+                (int) $request->validated('product_id'),
+                VideoAdFormat::from((string) $request->validated('format')),
+                (int) $request->validated('duration'),
+                (string) $request->validated('locale'),
+                VideoAdGoal::from((string) $request->validated('goal')),
+                array_values(array_map('strval', (array) $request->validated('placements', []))),
+                $this->tenantId(),
+            );
+        } catch (AiQuotaExceededException $exception) {
+            return JsonResponder::error($exception->getMessage(), 429);
+        } catch (AiRequestException $exception) {
+            report($exception);
+
+            return JsonResponder::error((string) __('ai::ad_studio.errors.provider'), 502);
+        } catch (DomainException $exception) {
+            return JsonResponder::error($exception->getMessage(), 503);
+        }
+
+        return JsonResponder::success(data: ['script' => $script]);
+    }
+
+    public function images(StudioImagesRequest $request): JsonResponse
+    {
+        $aspect = $request->validated('aspect');
+
+        try {
+            $images = $this->adStudio->generateImages(
+                (int) $request->validated('product_id'),
+                VideoAdFormat::from((string) $request->validated('format')),
+                is_string($aspect) ? VideoAdAspect::from($aspect) : null,
+                (int) ($request->validated('count') ?? 2),
+                (int) ($request->validated('offset') ?? 0),
+                $this->tenantId(),
+            );
+        } catch (AiQuotaExceededException $exception) {
+            return JsonResponder::error($exception->getMessage(), 429);
+        } catch (AiRequestException $exception) {
+            report($exception);
+
+            return JsonResponder::error((string) __('ai::ad_studio.errors.provider'), 502);
+        } catch (DomainException $exception) {
+            return JsonResponder::error($exception->getMessage(), 503);
+        }
+
+        return JsonResponder::success(data: ['images' => $images]);
+    }
+
+    public function upload(StudioImagesRequest $request): JsonResponse
+    {
+        try {
+            $image = $this->adStudio->upload((int) $request->validated('product_id'), $request->file('image'));
+        } catch (DomainException $exception) {
+            return JsonResponder::error($exception->getMessage(), 422);
+        }
+
+        return JsonResponder::success(data: ['image' => $image]);
+    }
+
+    public function sample(StudioSampleRequest $request): JsonResponse
+    {
+        try {
+            $url = $this->adStudio->sample((string) $request->validated('voice'), (string) $request->validated('locale'));
+        } catch (AiRequestException $exception) {
+            report($exception);
+
+            return JsonResponder::error((string) __('ai::ad_studio.errors.provider'), 502);
+        } catch (DomainException $exception) {
+            return JsonResponder::error($exception->getMessage(), 503);
+        }
+
+        return JsonResponder::success(data: ['url' => $url]);
+    }
+
+    public function music(string $track, AdMusicLibrary $library): BinaryFileResponse
+    {
+        abort_unless($library->exists($track), 404);
+
+        return response()->file($library->path($track), ['Content-Type' => 'audio/mpeg', 'Cache-Control' => 'public, max-age=604800']);
+    }
+
+    /** "My ads" tab (newest first), refreshed while one of them renders. */
+    public function history(Request $request): JsonResponse
+    {
+        $productId = filter_var($request->query('product'), FILTER_VALIDATE_INT) ?: null;
+
+        return JsonResponder::success(data: [
+            'ads' => $this->studio->history($productId, $this->canManage($request)),
+            'total' => $this->studio->historyCount($productId),
+        ]);
+    }
+
+    public function versions(Request $request, int $ad): JsonResponse
+    {
+        return JsonResponder::success(data: ['versions' => $this->studio->versions($this->studio->find($ad))]);
+    }
+
+    public function cancel(int $ad): JsonResponse
+    {
+        try {
+            $this->studio->cancel($this->studio->find($ad));
+        } catch (DomainException $exception) {
+            return JsonResponder::error($exception->getMessage(), 422);
+        }
+
+        return JsonResponder::success((string) __('ai::ad_studio.studio.progress.cancelled'));
+    }
+
+    /** Captions (.srt) or the cover image of a ready ad. */
+    public function export(int $ad, string $kind): Response|BinaryFileResponse|JsonResponse
+    {
+        $current = $this->studio->find($ad);
+
+        if (! $current->isReady()) {
+            return JsonResponder::error((string) __('ai::ad_studio.errors.not_ready'), 422);
+        }
+
+        if ($kind === 'srt') {
+            return response($this->studio->srt($current), 200, [
+                'Content-Type' => 'application/x-subrip; charset=UTF-8',
+                'Content-Disposition' => 'attachment; filename="ad-'.$current->id.'.srt"',
+            ]);
+        }
+
+        $disk = Storage::disk('public');
+        abort_unless($current->poster_path !== null && $disk->exists($current->poster_path), 404);
+
+        return response()->download($disk->path($current->poster_path), 'ad-'.$current->id.'-cover.'.pathinfo($current->poster_path, PATHINFO_EXTENSION));
+    }
+
+    /** "Also export" 1:1 / 16:9 (free re-render of a ready video). */
+    public function exportSize(Request $request, int $ad): JsonResponse
+    {
+        $aspect = VideoAdAspect::tryFrom((string) $request->input('aspect'));
+
+        if (! in_array($aspect, [VideoAdAspect::Vertical, VideoAdAspect::Square, VideoAdAspect::Landscape], true)) {
+            return JsonResponder::error((string) __('ai::ad_studio.studio.errors.export'), 422);
+        }
+
+        try {
+            $copy = $this->studio->exportSize($this->studio->find($ad), $aspect, $this->tenantId());
+        } catch (DomainException $exception) {
+            return JsonResponder::error($exception->getMessage(), 422);
+        }
+
+        return JsonResponder::success((string) __('ai::ad_studio.studio.result.export_queued'), ['ad' => $this->studio->present($copy->refresh(), true)]);
+    }
+
+    public function store(StudioAdRequest $request): JsonResponse
+    {
+        try {
+            $ad = $this->studio->createFromStudio($request->toData(), $request->user('vendor')?->getKey(), $this->tenantId());
         } catch (AiQuotaExceededException $exception) {
             return JsonResponder::error($exception->getMessage(), 429, ['quota' => $exception->status->toClient()]);
         } catch (DomainException $exception) {
-            return JsonResponder::error($exception->getMessage(), AiActions::available(...AiActions::videoAd()) ? 422 : 503);
+            return JsonResponder::error($exception->getMessage(), 422);
         }
 
         return JsonResponder::success((string) __('ai::ad_studio.queued'), [

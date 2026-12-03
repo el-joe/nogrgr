@@ -80,6 +80,8 @@ return [
         'social_post' => 'Social posts',
         'logo_generation' => 'AI logo generator',
         'video_ad' => 'AI video ad',
+        'ad_script' => 'Ad Studio script draft',
+        'ad_images' => 'Ad Studio extra scene images',
     ],
     'admin_translation_kind' => [
         'catalog' => 'Catalogue',
@@ -189,5 +191,6 @@ return [
     'video_ad_output' => [
         'video' => 'Video (MP4)',
         'slideshow' => 'Slideshow',
+        'images' => 'Image ad set',
     ],
 ];
