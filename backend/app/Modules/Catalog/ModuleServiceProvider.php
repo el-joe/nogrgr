@@ -4,6 +4,7 @@ namespace App\Modules\Catalog;
 
 use App\Modules\Billing\Events\InvoicePaid;
 use App\Modules\Billing\Events\SubscriptionPlanChanging;
+use App\Modules\Catalog\Console\GenerateDemoImagesCommand;
 use App\Modules\Catalog\Console\ImportNeozenaCommand;
 use App\Modules\Catalog\Console\InitialCatalogSyncCommand;
 use App\Modules\Catalog\Enums\ImportDriver;
@@ -143,7 +144,7 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
         Gate::policy(StoreProduct::class, StoreProductPolicy::class);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([ImportNeozenaCommand::class, InitialCatalogSyncCommand::class]);
+            $this->commands([ImportNeozenaCommand::class, InitialCatalogSyncCommand::class, GenerateDemoImagesCommand::class]);
         }
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {

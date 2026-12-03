@@ -1,0 +1,557 @@
+# Source DSL for demo-catalog.json (built by build-demo-catalog.php). Fields separated by |
+# G group|style suffix
+# B group|slug|en|ar          (brands, 5 per group, in tier order cheap to premium)
+# M set|key|en|ar|priceMultiplier
+# L set|key|en|ar|prompt phrase
+# P slug|en|ar|brandGroup|style
+# S slug|en|ar
+# A key|en|ar|subject|min-max USD|modelSet|lookSet
+G|tech|clean modern consumer electronics, plain unbranded surfaces with no logo or emblem
+G|gaming|modern gaming hardware, plain unbranded surfaces with no logo or emblem
+G|appliance|modern home appliance, plain unbranded surfaces with no logo or emblem
+G|fashion|fashion apparel photographed as a neatly styled flat lay or on an invisible mannequin, no logo, no label text
+G|family|friendly family product, soft cheerful look, no logo, no printed words
+G|beauty|elegant beauty product, plain packaging with no printed words and no logo
+G|furniture|stylish home furniture and decor, plain surfaces, no logo
+G|kitchen|kitchen and garden product, plain surfaces, no logo
+G|sport|sports gear, plain surfaces with no logo or emblem
+G|food|food and grocery product, plain package design with no printed words, no logo
+G|stationery|stationery and hobby product, plain surfaces, no printed words, no logo
+G|luxury|premium luxury item, plain surfaces, no logo, no engraved text
+
+B|tech|nexora|Nexora|نيكسورا
+B|tech|voltia|Voltia|فولتيا
+B|tech|quantra|Quantra|كوانترا
+B|tech|zenvio|Zenvio|زينفيو
+B|tech|lumatek|Lumatek|لوماتك
+B|gaming|hexaplay|Hexaplay|هيكسابلاي
+B|gaming|gamyra|Gamyra|غاميرا
+B|gaming|rageon|Rageon|ريجون
+B|gaming|vortexa|Vortexa|فورتكسا
+B|gaming|pixelforge|Pixelforge|بيكسل فورج
+B|appliance|tuffora|Tuffora|توفورا
+B|appliance|brevia|Brevia|بريفيا
+B|appliance|homara|Homara|هومارا
+B|appliance|kitchora|Kitchora|كيتشورا
+B|appliance|aerolux|Aerolux|إيروليكس
+B|fashion|noorain|Noorain|نورين
+B|fashion|modara|Modara|مودارا
+B|fashion|tessera|Tessera|تيسيرا
+B|fashion|velluto|Velluto|فيلوتو
+B|fashion|aurelo|Aurelo|أوريلو
+B|family|wagora|Wagora|واغورا
+B|family|pipsy|Pipsy|بيبسي كيدز
+B|family|cuddlo|Cuddlo|كادلو
+B|family|kiddora|Kiddora|كيدورا
+B|family|little-orbit|Little Orbit|ليتل أوربت
+B|beauty|serene-bloom|Serene Bloom|سيرين بلوم
+B|beauty|glowra|Glowra|غلورا
+B|beauty|petalia|Petalia|بيتاليا
+B|beauty|veloura|Veloura|فيلورا
+B|beauty|amberine|Amberine|أمبرين
+B|furniture|loomia|Loomia|لوميا
+B|furniture|oasis-living|Oasis Living|واحة ليفينغ
+B|furniture|woodmere|Woodmere|وودمير
+B|furniture|casalo|Casalo|كازالو
+B|furniture|nordhaus|Nordhaus|نوردهاوس
+B|kitchen|fernova|Fernova|فيرنوفا
+B|kitchen|greenleaf-co|Greenleaf Co|غرينليف
+B|kitchen|panora|Panora|بانورا
+B|kitchen|terrafield|Terrafield|تيرافيلد
+B|kitchen|gastra|Gastra|غاسترا
+B|sport|stridex|Stridex|ستريديكس
+B|sport|aeroflex|Aeroflex|إيروفلكس
+B|sport|kinetra|Kinetra|كينيترا
+B|sport|peakline|Peakline|بيكلاين
+B|sport|velocita|Velocita|فيلوسيتا
+B|food|nibbly|Nibbly|نيبلي
+B|food|oasis-pantry|Oasis Pantry|واحة بانتري
+B|food|goldenfield|Goldenfield|غولدنفيلد
+B|food|sahara-harvest|Sahara Harvest|حصاد الصحراء
+B|food|zaytoun-grove|Zaytoun Grove|بستان زيتون
+B|stationery|scribbo|Scribbo|سكريبو
+B|stationery|paperly|Paperly|بيبرلي
+B|stationery|inkwell|Inkwell|إنكويل
+B|stationery|folio-house|Folio House|فوليو هاوس
+B|stationery|tunelio|Tunelio|تيونيليو
+B|luxury|zahir|Zahir|زاهر
+B|luxury|saphira|Saphira|سفيرة
+B|luxury|orvane|Orvane|أورفان
+B|luxury|kronos-atelier|Kronos Atelier|كرونوس أتيليه
+B|luxury|maison-aurum|Maison Aurum|ميزون أوروم
+
+M|std|standard|Standard|عادي|1
+M|std|plus|Plus|بلس|1.25
+M|size3|s|S|S|1
+M|size3|m|M|M|1
+M|size3|l|L|L|1.05
+M|shoe|40|Size 40|مقاس 40|1
+M|shoe|42|Size 42|مقاس 42|1
+M|shoe|44|Size 44|مقاس 44|1.03
+M|storage|128|128 GB|128 جيجا|1
+M|storage|256|256 GB|256 جيجا|1.15
+M|storage|512|512 GB|512 جيجا|1.38
+M|laptop|8-256|8 GB / 256 GB|8 جيجا / 256 جيجا|1
+M|laptop|16-512|16 GB / 512 GB|16 جيجا / 512 جيجا|1.3
+M|laptop|32-1tb|32 GB / 1 TB|32 جيجا / 1 تيرا|1.7
+M|vol|small|Small size|حجم صغير|1
+M|vol|large|Large size|حجم كبير|1.6
+M|pack|single|Single|قطعة واحدة|1
+M|pack|pack3|Pack of 3|عبوة من 3|2.6
+M|screen|43|43 inch|43 بوصة|1
+M|screen|55|55 inch|55 بوصة|1.5
+M|screen|65|65 inch|65 بوصة|2.1
+M|bed|single|Single|فردي|1
+M|bed|double|Double|مزدوج|1.4
+M|bed|king|King|كينغ|1.8
+M|age|2-4|Age 2-4|عمر 2-4 سنوات|1
+M|age|5-7|Age 5-7|عمر 5-7 سنوات|1.1
+M|weight|500g|500 g|500 غرام|1
+M|weight|1kg|1 kg|1 كيلو|1.8
+M|dim|small|Small|صغير|1
+M|dim|medium|Medium|وسط|1.25
+M|dim|large|Large|كبير|1.55
+
+L|fashion|black|Black|أسود|black colour
+L|fashion|white|White|أبيض|white colour
+L|fashion|navy|Navy|كحلي|navy blue colour
+L|fashion|olive|Olive|زيتي|olive green colour
+L|fashion|beige|Beige|بيج|beige sand colour
+L|fashion|burgundy|Burgundy|عنابي|burgundy wine red colour
+L|fashion|sky|Sky blue|أزرق سماوي|light sky blue colour
+L|bright|red|Red|أحمر|bright red colour
+L|bright|blue|Blue|أزرق|vivid blue colour
+L|bright|green|Green|أخضر|fresh green colour
+L|bright|yellow|Yellow|أصفر|sunny yellow colour
+L|bright|pink|Pink|وردي|pink colour
+L|bright|black|Black|أسود|black colour
+L|bright|white|White|أبيض|white colour
+L|tech|black|Black|أسود|matte black colour
+L|tech|silver|Silver|فضي|brushed silver colour
+L|tech|white|White|أبيض|pearl white colour
+L|tech|midnight|Midnight blue|أزرق ليلي|midnight blue colour
+L|tech|graphite|Graphite|رمادي غرافيت|graphite grey colour
+L|tech|gold|Gold|ذهبي|champagne gold colour
+L|tech|green|Green|أخضر|deep green colour
+L|wood|oak|Natural oak|بلوط طبيعي|natural light oak wood finish
+L|wood|walnut|Walnut|جوز|dark walnut wood finish
+L|wood|white|White|أبيض|white finish
+L|wood|grey|Grey|رمادي|soft grey finish
+L|wood|black|Black|أسود|black finish
+L|wood|beige|Beige|بيج|warm beige finish
+L|wood|sage|Sage green|أخضر مريمي|sage green finish
+L|metal|gold|Gold|ذهبي|polished yellow gold
+L|metal|silver|Silver|فضي|polished silver
+L|metal|rose|Rose gold|ذهبي وردي|rose gold
+L|metal|black|Black|أسود|black metal
+L|metal|bronze|Bronze|برونزي|antique bronze
+L|metal|steel|Steel|ستانلس|brushed stainless steel
+L|metal|pearl|Pearl white|أبيض لؤلؤي|pearl white
+L|shade|rose|Rose|وردي|soft rose pink shade
+L|shade|coral|Coral|مرجاني|coral orange shade
+L|shade|nude|Nude|نيود|warm nude beige shade
+L|shade|berry|Berry|توتي|deep berry shade
+L|shade|plum|Plum|برقوقي|dark plum shade
+L|shade|peach|Peach|خوخي|peach shade
+L|shade|mauve|Mauve|موف|dusty mauve shade
+L|scent|rose|Rose|ورد|rose pink packaging
+L|scent|lavender|Lavender|لافندر|lavender purple packaging
+L|scent|citrus|Citrus|حمضيات|bright orange packaging
+L|scent|vanilla|Vanilla|فانيليا|cream white packaging
+L|scent|mint|Mint|نعناع|fresh mint green packaging
+L|scent|sandalwood|Sandalwood|صندل|warm brown packaging
+L|scent|aloe|Aloe|ألوفيرا|soft aloe green packaging
+L|sweet|chocolate|Chocolate|شوكولاتة|dark brown chocolate themed packaging
+L|sweet|strawberry|Strawberry|فراولة|strawberry red packaging
+L|sweet|vanilla|Vanilla|فانيليا|cream vanilla packaging
+L|sweet|caramel|Caramel|كراميل|golden caramel packaging
+L|sweet|hazelnut|Hazelnut|بندق|hazelnut tan packaging
+L|sweet|mint|Mint|نعناع|mint green packaging
+L|sweet|coconut|Coconut|جوز الهند|white coconut packaging
+L|snack|salted|Salted|مملح|plain yellow packaging
+L|snack|cheese|Cheese|جبنة|orange cheese themed packaging
+L|snack|bbq|BBQ|شواء|dark red packaging
+L|snack|sour-cream|Sour cream|كريمة حامضة|green packaging
+L|snack|chili|Chili|حار|fiery red packaging
+L|snack|original|Original|أصلي|blue packaging
+L|snack|sweet-corn|Sweet corn|ذرة حلوة|golden yellow packaging
+L|fruit|orange|Orange|برتقال|orange coloured liquid and packaging
+L|fruit|apple|Apple|تفاح|green apple coloured liquid and packaging
+L|fruit|mango|Mango|مانجو|golden mango coloured liquid and packaging
+L|fruit|berry|Mixed berry|توت مشكل|deep purple berry coloured liquid and packaging
+L|fruit|pineapple|Pineapple|أناناس|pale yellow pineapple coloured liquid and packaging
+L|fruit|grape|Grape|عنب|dark grape coloured liquid and packaging
+L|fruit|peach|Peach|خوخ|peach coloured liquid and packaging
+L|coffee|classic|Classic|كلاسيك|classic brown packaging
+L|coffee|dark|Dark roast|تحميص غامق|very dark roast almost black packaging
+L|coffee|hazelnut|Hazelnut|بندق|hazelnut tan packaging
+L|coffee|vanilla|Vanilla|فانيليا|cream vanilla packaging
+L|coffee|cardamom|Cardamom|هيل|green cardamom themed packaging
+L|coffee|decaf|Decaf|منزوع الكافيين|light blue packaging
+L|coffee|espresso|Espresso|إسبريسو|deep burgundy packaging
+L|pastel|pink|Pink|وردي|pastel pink colour
+L|pastel|mint|Mint|نعناعي|pastel mint colour
+L|pastel|lavender|Lavender|لافندر|pastel lavender colour
+L|pastel|sky|Sky blue|أزرق سماوي|pastel sky blue colour
+L|pastel|yellow|Yellow|أصفر|pastel yellow colour
+L|pastel|peach|Peach|خوخي|pastel peach colour
+L|pastel|white|White|أبيض|soft white colour
+L|pattern|stripes|Stripes|مخطط|classic stripes pattern
+L|pattern|dots|Dots|منقط|polka dots pattern
+L|pattern|floral|Floral|زهور|delicate floral pattern
+L|pattern|checks|Checks|كاروهات|checked plaid pattern
+L|pattern|plain-grey|Plain grey|رمادي سادة|plain solid grey
+L|pattern|geometric|Geometric|هندسي|modern geometric pattern
+L|pattern|leaf|Leaf|أوراق|botanical leaf pattern
+
+P|electronics|Electronics|إلكترونيات|tech|bright clean tech photography
+S|smartphones-tablets|Smartphones & Tablets|الهواتف والأجهزة اللوحية
+A|smartphone-slim|Slim Smartphone|هاتف ذكي نحيف|a generic modern smartphone seen from the front, edge to edge screen showing an abstract colourful wallpaper|180-520|storage|tech
+A|smartphone-rugged|Rugged Smartphone|هاتف ذكي مقاوم للصدمات|a generic rugged shockproof smartphone with thick rubber bumper seen from the front, screen showing an abstract colourful wallpaper|220-480|storage|tech
+A|tablet-10|10-inch Tablet|جهاز لوحي 10 بوصة|a generic modern tablet computer with thin bezels, screen showing an abstract colourful wallpaper|150-600|storage|tech
+S|laptops-computers|Laptops & Computers|اللابتوبات والكمبيوترات
+A|laptop-everyday|Everyday Laptop|لابتوب للاستخدام اليومي|a generic thin laptop computer, open at an angle, screen showing an abstract gradient wallpaper|420-900|laptop|tech
+A|laptop-creator|Creator Laptop|لابتوب للمبدعين|a generic premium slim laptop computer, open, screen showing an abstract colourful wallpaper|900-1900|laptop|tech
+A|desktop-mini|Mini Desktop PC|كمبيوتر مكتبي مصغر|a small compact mini desktop PC box with ventilation grille|250-800|laptop|tech
+S|audio-headphones|Audio & Headphones|الصوتيات وسماعات الرأس
+A|headphones-wireless|Wireless Headphones|سماعات رأس لاسلكية|a pair of generic over-ear wireless headphones with padded ear cups|40-280|std|tech
+A|earbuds-true|True Wireless Earbuds|سماعات أذن لاسلكية|a pair of generic true wireless earbuds next to their small charging case|25-180|std|tech
+A|speaker-portable|Portable Bluetooth Speaker|مكبر صوت بلوتوث محمول|a generic cylindrical portable bluetooth speaker with fabric mesh grille|30-220|std|tech
+S|tv-cameras|TV & Cameras|التلفزيونات والكاميرات
+A|tv-smart|Smart TV|تلفزيون ذكي|a generic flat-screen smart television on a stand, screen showing an abstract colourful landscape|280-1400|screen|tech
+A|camera-mirrorless|Mirrorless Camera|كاميرا ميرور ليس|a generic mirrorless digital camera with a zoom lens, plain body without any logo|450-1600|std|tech
+A|camera-action|Action Camera|كاميرا حركة|a small generic rugged action camera with a lens and small display|80-420|std|tech
+
+P|home-appliances|Home Appliances|الأجهزة المنزلية|appliance|bright clean appliance photography
+S|kitchen-appliances|Kitchen Appliances|أجهزة المطبخ
+A|blender-power|Power Blender|خلاط كهربائي قوي|a generic countertop power blender with a glass jar and a base|35-210|std|bright
+A|airfryer-digital|Digital Air Fryer|قلاية هوائية رقمية|a generic digital air fryer with a basket, front view|60-220|vol|bright
+A|coffee-machine|Espresso Machine|ماكينة إسبريسو|a generic semi-automatic espresso machine with a portafilter and a cup|90-650|std|metal
+S|cleaning-appliances|Cleaning Appliances|أجهزة التنظيف
+A|vacuum-cordless|Cordless Vacuum Cleaner|مكنسة كهربائية لاسلكية|a generic cordless stick vacuum cleaner standing upright|90-480|std|tech
+A|vacuum-robot|Robot Vacuum|مكنسة روبوت|a generic round robot vacuum cleaner seen from a three quarter angle|110-520|std|tech
+A|steam-iron|Steam Iron|مكواة بخار|a generic steam iron with a water tank, side view|20-120|std|bright
+S|heating-cooling|Heating & Cooling|التدفئة والتبريد
+A|fan-tower|Tower Fan|مروحة برجية|a generic slim tower fan standing on the floor|45-190|std|tech
+A|heater-oil|Oil Radiator Heater|دفاية زيتية|a generic oil filled radiator heater on small wheels|50-170|std|tech
+A|air-purifier|Air Purifier|جهاز تنقية الهواء|a generic cylindrical air purifier with a perforated top|70-350|std|tech
+
+P|mens-fashion|Men's Fashion|أزياء رجالية|fashion|fashion catalogue photography
+S|mens-shirts-tees|Shirts & T-Shirts|قمصان وتيشيرتات
+A|mens-tshirt|Cotton T-Shirt|تيشيرت قطني|a plain crew neck men's cotton t-shirt, folded neatly flat lay|9-35|size3|fashion
+A|mens-polo|Polo Shirt|قميص بولو|a men's pique polo shirt with collar and two buttons, flat lay|15-60|size3|fashion
+A|mens-shirt-formal|Formal Shirt|قميص رسمي|a men's long sleeve formal dress shirt with collar, flat lay|20-85|size3|fashion
+S|mens-trousers-jeans|Trousers & Jeans|بناطيل وجينز
+A|mens-jeans|Slim Fit Jeans|جينز ضيق|a pair of men's slim fit denim jeans, flat lay|25-95|size3|fashion
+A|mens-chinos|Chino Trousers|بنطال شينو|a pair of men's cotton chino trousers, flat lay|22-80|size3|fashion
+A|mens-shorts|Cargo Shorts|شورت كارغو|a pair of men's cargo shorts with side pockets, flat lay|15-55|size3|fashion
+S|mens-footwear|Men's Footwear|أحذية رجالية
+A|mens-sneakers|Casual Sneakers|حذاء رياضي كاجوال|a pair of unbranded casual men's sneakers, side view|30-140|shoe|fashion
+A|mens-loafers|Leather Loafers|حذاء لوفر جلد|a pair of men's leather loafers, side view|45-180|shoe|fashion
+A|mens-sandals|Comfort Sandals|صندل مريح|a pair of men's comfort sandals with straps, side view|18-70|shoe|fashion
+S|mens-outerwear|Outerwear|ملابس خارجية
+A|mens-jacket-bomber|Bomber Jacket|جاكيت بومبر|a men's zip bomber jacket with ribbed cuffs, on an invisible mannequin|40-160|size3|fashion
+A|mens-hoodie|Pullover Hoodie|هودي|a men's pullover hoodie with a drawstring hood and front pocket, plain, flat lay|20-85|size3|fashion
+A|mens-coat|Wool Coat|معطف صوف|a men's long wool coat with buttons, on an invisible mannequin|70-260|size3|fashion
+
+P|womens-fashion|Women's Fashion|أزياء نسائية|fashion|fashion catalogue photography
+S|dresses-abayas|Dresses & Abayas|فساتين وعبايات
+A|womens-abaya|Modern Abaya|عباية عصرية|an elegant modern black abaya with wide sleeves, on an invisible mannequin|40-210|size3|fashion
+A|womens-maxi-dress|Maxi Dress|فستان ماكسي|a flowing long maxi dress with long sleeves, on an invisible mannequin|30-130|size3|fashion
+A|womens-evening-dress|Evening Dress|فستان سهرة|an elegant long evening gown with a fitted waist, on an invisible mannequin|70-320|size3|fashion
+S|womens-tops-knitwear|Tops & Knitwear|بلوزات وتريكو
+A|womens-blouse|Satin Blouse|بلوزة ساتان|a women's satin blouse with long sleeves and buttons, flat lay|18-75|size3|fashion
+A|womens-cardigan|Knit Cardigan|كارديجان تريكو|a women's open front knit cardigan, flat lay|22-90|size3|fashion
+A|womens-hijab|Chiffon Hijab|حجاب شيفون|a folded soft chiffon hijab scarf, flat lay|6-28|std|fashion
+S|womens-shoes|Women's Shoes|أحذية نسائية
+A|womens-heels|Block Heel Pumps|حذاء بكعب عريض|a pair of unbranded women's block heel pumps, side view|35-150|shoe|fashion
+A|womens-flats|Ballet Flats|حذاء باليه|a pair of women's ballet flat shoes, three quarter view|22-90|shoe|fashion
+A|womens-sneakers|Platform Sneakers|حذاء رياضي بنعل عالٍ|a pair of unbranded women's platform sneakers, side view|30-120|shoe|fashion
+S|womens-handbags|Handbags|حقائب يد
+A|handbag-tote|Leather Tote Bag|حقيبة توت جلد|a structured leather tote handbag with two handles, plain no logo|45-260|std|fashion
+A|handbag-crossbody|Crossbody Bag|حقيبة كروس|a small crossbody handbag with a chain strap, plain no logo|30-170|std|fashion
+A|handbag-clutch|Evening Clutch|حقيبة سهرة|an elegant evening clutch purse, plain no logo|25-140|std|metal
+
+P|kids-baby|Kids & Baby|الأطفال والرضع|family|soft bright children product photography
+S|kids-clothing|Kids Clothing|ملابس أطفال
+A|kids-tshirt|Kids T-Shirt|تيشيرت أطفال|a plain children's cotton t-shirt, flat lay|6-22|age|pastel
+A|kids-dress|Girls Dress|فستان بنات|a pretty little girl's party dress, on an invisible mannequin|14-55|age|pastel
+A|kids-pyjama|Kids Pyjama Set|بيجامة أطفال|a children's two piece pyjama set, flat lay|10-35|age|pattern
+S|baby-gear|Baby Gear|مستلزمات الرضع
+A|baby-stroller|Baby Stroller|عربة أطفال|a generic modern baby stroller with a canopy, three quarter view|90-420|std|fashion
+A|baby-bottle|Baby Feeding Bottle|رضاعة أطفال|a baby feeding bottle with a soft silicone nipple and cap|5-24|pack|pastel
+A|baby-carrier|Baby Carrier|حاملة أطفال|a soft ergonomic baby carrier with shoulder straps, laid out|30-120|std|fashion
+S|toys-games|Toys & Games|ألعاب وألغاز
+A|toy-blocks|Building Blocks Set|مجموعة مكعبات بناء|a set of colourful interlocking building blocks forming a small house|12-70|std|bright
+A|toy-plush|Plush Teddy Bear|دبدوب قطني|a soft plush teddy bear sitting, no printed words|9-48|dim|pastel
+A|toy-rc-car|Remote Control Car|سيارة تحكم عن بعد|a toy remote control off-road car with big wheels and a small controller|18-90|std|bright
+
+P|beauty|Beauty & Makeup|الجمال والمكياج|beauty|elegant cosmetics photography
+S|makeup|Makeup|مكياج
+A|lipstick-matte|Matte Lipstick|أحمر شفاه مات|an open tube lipstick with a bullet of colour, plain case no text|6-38|std|shade
+A|foundation-liquid|Liquid Foundation|كريم أساس سائل|a glass bottle of liquid foundation with a pump, plain, no text|9-55|std|shade
+A|eyeshadow-palette|Eyeshadow Palette|باليت ظلال عيون|an open compact eyeshadow palette with twelve pans, plain, no text|10-60|std|shade
+S|skincare|Skincare|العناية بالبشرة
+A|face-serum|Face Serum|سيروم الوجه|a small glass dropper bottle of face serum, plain label|10-70|vol|scent
+A|moisturizer-cream|Moisturizing Cream|كريم مرطب|a round jar of moisturizing cream with a lid beside it, plain no text|8-55|vol|scent
+A|sunscreen-lotion|Sunscreen Lotion|واقي شمس|a squeeze tube of sunscreen lotion, plain no text|7-35|vol|scent
+S|fragrance|Fragrance|العطور
+A|perfume-eau|Eau de Parfum|عطر أو دو بارفان|an elegant glass perfume bottle with a spray cap and a box beside it, no text|25-180|vol|metal
+A|oud-attar|Oud Attar Oil|عطر عود زيتي|an ornate small glass attar oil bottle with a decorative stopper, no text|30-220|vol|metal
+A|body-mist|Body Mist|بخاخ جسم|a slim spray bottle of body mist, plain no text|8-34|vol|scent
+
+P|health-personal-care|Health & Personal Care|الصحة والعناية الشخصية|beauty|clean clinical product photography
+S|personal-care|Personal Care|العناية الشخصية
+A|shampoo-bottle|Nourishing Shampoo|شامبو مغذي|a plastic shampoo bottle with a pump, plain label no text|4-28|vol|scent
+A|electric-shaver|Electric Shaver|ماكينة حلاقة كهربائية|a generic electric shaver for men with a foil head|18-130|std|tech
+A|hair-dryer|Hair Dryer|مجفف شعر|a generic hair dryer with a nozzle, side view|15-110|std|bright
+S|vitamins-supplements|Vitamins & Supplements|الفيتامينات والمكملات
+A|vitamin-c|Vitamin C Tablets|أقراص فيتامين سي|a plain plastic supplement bottle with a white cap, with a few tablets beside it, no text|6-32|pack|bright
+A|omega-3|Omega-3 Capsules|كبسولات أوميغا 3|a plain amber glass bottle with a cap and golden capsules next to it, no text|9-40|pack|bright
+A|protein-powder|Protein Powder|مسحوق بروتين|a plain large tub of protein powder with a scoop, no text|20-75|weight|sweet
+S|medical-devices|Medical Devices|الأجهزة الطبية
+A|bp-monitor|Blood Pressure Monitor|جهاز قياس الضغط|a generic digital upper arm blood pressure monitor with a cuff|18-85|std|tech
+A|thermometer-digital|Digital Thermometer|ميزان حرارة رقمي|a generic digital infrared forehead thermometer|10-45|std|bright
+A|massage-gun|Massage Gun|مسدس تدليك|a generic handheld percussion massage gun with a round head|35-190|std|tech
+
+P|home-furniture|Home & Furniture|المنزل والأثاث|furniture|bright interior product photography
+S|living-room|Living Room|غرفة المعيشة
+A|sofa-3seat|Three Seater Sofa|كنبة ثلاثية|a modern three seater fabric sofa with cushions, front three quarter view|280-1100|std|pastel
+A|coffee-table|Coffee Table|طاولة قهوة|a modern low wooden coffee table with slim legs|60-380|dim|wood
+A|tv-unit|TV Unit|وحدة تلفزيون|a modern wooden TV stand cabinet with drawers and open shelves|90-520|dim|wood
+S|bedroom|Bedroom|غرفة النوم
+A|bed-frame|Upholstered Bed Frame|سرير منجد|a modern upholstered bed frame with a tall headboard, without mattress bedding|180-900|bed|pastel
+A|wardrobe|Wardrobe|دولاب ملابس|a modern two door wardrobe with handles|150-780|dim|wood
+A|nightstand|Bedside Table|كومودينو|a small bedside table with one drawer|35-190|std|wood
+S|home-decor|Home Decor|ديكور المنزل
+A|wall-mirror|Round Wall Mirror|مرآة جدارية دائرية|a round wall mirror with a thin frame|25-170|dim|metal
+A|table-lamp|Table Lamp|مصباح طاولة|a modern table lamp with a fabric shade, switched on softly|18-120|std|metal
+A|vase-ceramic|Ceramic Vase|مزهرية سيراميك|a modern ceramic vase with a smooth glaze, empty|12-80|dim|pastel
+
+P|kitchen-dining|Kitchen & Dining|المطبخ وأدوات المائدة|kitchen|bright kitchenware photography
+S|cookware|Cookware|أواني الطهي
+A|frying-pan|Non-stick Frying Pan|مقلاة غير لاصقة|a non-stick frying pan with a handle, three quarter top view|12-70|dim|metal
+A|pot-set|Cooking Pot Set|طقم قدور|a stack of three stainless cooking pots with glass lids|40-210|std|metal
+A|pressure-cooker|Pressure Cooker|قدر ضغط|a stainless steel pressure cooker with a locking lid|30-120|dim|metal
+S|tableware|Tableware|أدوات المائدة
+A|dinner-set|Dinner Plate Set|طقم أطباق|a stack of ceramic dinner plates and bowls, plain|35-190|std|pastel
+A|cutlery-set|Cutlery Set|طقم أدوات مائدة|an arranged set of stainless steel knives forks and spoons|20-110|std|metal
+A|glass-set|Drinking Glass Set|طقم أكواب زجاج|a set of six clear drinking glasses|10-55|std|pastel
+S|storage-organisation|Storage & Organisation|التخزين والتنظيم
+A|food-container|Food Storage Containers|علب حفظ الطعام|a set of stacked transparent food storage containers with lids|9-48|pack|pastel
+A|spice-rack|Spice Rack|رف توابل|a small spice rack with glass jars filled with colourful spices, no labels|12-60|std|wood
+A|lunch-box|Insulated Lunch Box|علبة غداء معزولة|a stainless insulated lunch box with a latch|10-45|dim|bright
+
+P|garden-outdoor|Garden & Outdoor|الحديقة والخارج|kitchen|bright outdoor product photography
+S|garden-tools|Garden Tools|أدوات الحديقة
+A|garden-hose|Garden Hose with Reel|خرطوم حديقة|a coiled green garden hose on a reel with a spray nozzle|20-90|std|bright
+A|lawn-mower|Electric Lawn Mower|جزازة عشب كهربائية|a generic electric push lawn mower|90-380|std|bright
+A|pruning-shears|Pruning Shears|مقص تقليم|a pair of garden pruning shears with ergonomic handles|8-35|std|bright
+S|outdoor-furniture|Outdoor Furniture|أثاث خارجي
+A|patio-set|Patio Dining Set|طقم جلسة خارجية|a rattan patio table with two chairs|180-720|std|wood
+A|hammock|Garden Hammock|أرجوحة شبكية|a fabric hammock on a wooden stand|35-170|std|pattern
+A|parasol|Garden Parasol|مظلة حديقة|an open large garden parasol on a base|40-210|dim|fashion
+S|camping|Camping|التخييم
+A|tent-4person|Family Camping Tent|خيمة عائلية|a four person dome camping tent, pitched|60-290|std|bright
+A|sleeping-bag|Sleeping Bag|كيس نوم|a rolled and a partly open sleeping bag|25-120|std|bright
+A|camping-stove|Portable Camping Stove|موقد تخييم محمول|a compact portable gas camping stove with a small pot|15-75|std|metal
+
+P|sports-fitness|Sports & Fitness|الرياضة واللياقة|sport|dynamic clean sports product photography
+S|gym-equipment|Gym Equipment|معدات الجيم
+A|dumbbell-set|Adjustable Dumbbell|دمبل قابل للتعديل|a pair of chrome and black hex dumbbells|25-180|weight|bright
+A|yoga-mat|Yoga Mat|سجادة يوغا|a rolled and partly unrolled non-slip yoga mat|10-55|std|bright
+A|treadmill-folding|Folding Treadmill|جهاز مشي قابل للطي|a generic folding home treadmill|220-780|std|tech
+S|sportswear|Sportswear|ملابس رياضية
+A|sports-leggings|Training Leggings|ليقنز رياضي|a pair of women's training leggings, flat lay|14-60|size3|fashion
+A|sports-tshirt|Performance T-Shirt|تيشيرت رياضي|a men's moisture wicking sports t-shirt, flat lay|10-40|size3|bright
+A|running-shoes|Running Shoes|حذاء جري|a pair of unbranded running shoes with thick soles, side view|40-170|shoe|bright
+S|cycling-outdoor-sports|Cycling & Outdoor Sports|الدراجات والرياضات الخارجية
+A|bicycle-city|City Bicycle|دراجة هوائية للمدينة|a generic city bicycle with a basket, side view|120-520|std|bright
+A|bike-helmet|Cycling Helmet|خوذة دراجة|a cycling helmet with vents and a strap|18-90|size3|bright
+A|water-bottle-sport|Sports Water Bottle|زجاجة مياه رياضية|a stainless sports water bottle with a flip cap|8-32|dim|bright
+
+P|automotive|Automotive|السيارات|sport|clean automotive accessory photography
+S|car-accessories|Car Accessories|إكسسوارات السيارة
+A|car-seat-cover|Car Seat Covers|أغطية مقاعد السيارة|a set of leather look car seat covers, front seat cover shown|35-160|std|fashion
+A|phone-holder-car|Car Phone Holder|حامل هاتف للسيارة|a generic car dashboard phone holder with a clamp|6-32|std|tech
+A|dash-cam|Dash Camera|كاميرا سيارة|a small generic dashboard camera with a suction mount|25-150|std|tech
+S|car-care|Car Care|العناية بالسيارة
+A|car-vacuum|Car Vacuum Cleaner|مكنسة سيارة|a small handheld car vacuum cleaner with nozzles|15-70|std|tech
+A|tire-inflator|Tire Inflator|منفاخ إطارات|a portable electric tyre inflator with a hose|20-85|std|bright
+A|car-polish-kit|Car Polish Kit|طقم تلميع السيارة|a car wash and polish kit with microfibre cloths and plain bottles|15-65|std|bright
+S|tyres-parts|Tyres & Parts|إطارات وقطع غيار
+A|car-tyre|Car Tyre|إطار سيارة|a single black car tyre with tread, three quarter view|55-220|dim|pattern
+A|car-battery|Car Battery|بطارية سيارة|a generic car battery with two terminals, plain label|60-190|std|tech
+A|wiper-blades|Wiper Blades|مساحات زجاج|a pair of car windscreen wiper blades|8-40|std|tech
+
+P|tools-diy|Tools & DIY|الأدوات والصيانة|appliance|clean workshop tool photography
+S|power-tools|Power Tools|أدوات كهربائية
+A|cordless-drill|Cordless Drill|مثقاب لاسلكي|a generic cordless drill with a battery pack, plain no logo|35-180|std|bright
+A|circular-saw|Circular Saw|منشار دائري|a generic electric circular saw|45-210|std|bright
+A|angle-grinder|Angle Grinder|صاروخ قطع وجلخ|a generic electric angle grinder|25-120|std|bright
+S|hand-tools|Hand Tools|أدوات يدوية
+A|toolkit-set|Tool Kit Set|طقم أدوات|an open blow moulded tool case containing a set of wrenches pliers and screwdrivers|25-130|std|bright
+A|hammer-claw|Claw Hammer|شاكوش|a claw hammer with a wooden handle|6-28|std|bright
+A|tape-measure|Tape Measure|متر قياس|a retractable tape measure with the tape partly extended, no numbers|4-20|std|bright
+S|lighting-electrical|Lighting & Electrical|الإضاءة والكهرباء
+A|led-bulbs|LED Bulb Pack|عبوة لمبات LED|a set of LED light bulbs standing on a surface|6-35|pack|bright
+A|extension-cord|Extension Power Strip|مشترك كهرباء|a power strip with several sockets and a coiled cable|8-40|std|bright
+A|work-light|Rechargeable Work Light|كشاف عمل قابل للشحن|a portable rechargeable LED work light on a stand|12-70|std|bright
+
+P|grocery|Grocery & Food|البقالة والأغذية|food|appetizing food photography
+S|snacks-sweets|Snacks & Sweets|وجبات خفيفة وحلويات
+A|chocolate-bar|Chocolate Bar|لوح شوكولاتة|a plain wrapped chocolate bar partly unwrapped showing squares, no text|1-6|pack|sweet
+A|potato-chips|Potato Chips|رقائق بطاطس|a plain foil bag of potato chips with a few chips beside it, no text|1-5|pack|snack
+A|biscuit-pack|Cookie Biscuits|بسكويت كوكيز|a plain package of round cookies with a few cookies beside it, no text|1-6|pack|sweet
+S|beverages|Beverages|المشروبات
+A|juice-bottle|Fruit Juice|عصير فواكه|a glass bottle of fruit juice with a plain label and a slice of fruit beside it|1-5|vol|fruit
+A|sparkling-water|Sparkling Water|مياه غازية|a plain clear bottle of sparkling water with bubbles and a lime slice|1-4|pack|fruit
+A|energy-drink|Energy Drink Can|مشروب طاقة|a plain slim aluminium drink can with condensation, no text|1-4|pack|bright
+S|coffee-tea|Coffee & Tea|القهوة والشاي
+A|coffee-beans|Roasted Coffee Beans|حبوب قهوة محمصة|a plain kraft bag of roasted coffee beans with beans spilled beside it, no text|6-28|weight|coffee
+A|black-tea|Black Tea Box|علبة شاي أسود|a plain box of black tea with a cup of tea beside it, no text|3-14|pack|coffee
+A|instant-coffee|Instant Coffee Jar|برطمان قهوة سريعة|a plain glass jar of instant coffee with a lid, no text|4-18|vol|coffee
+S|pantry|Pantry Staples|مواد غذائية أساسية
+A|olive-oil|Extra Virgin Olive Oil|زيت زيتون بكر|a dark glass bottle of olive oil with a cork cap and a few olives beside it, plain label|6-30|vol|coffee
+A|basmati-rice|Basmati Rice|أرز بسمتي|a plain cloth sack of long grain basmati rice with grains spilled beside it, no text|5-25|weight|coffee
+A|honey-jar|Natural Honey|عسل طبيعي|a glass jar of golden honey with a wooden dipper, plain label|7-40|weight|coffee
+
+P|books-stationery|Books & Stationery|الكتب والقرطاسية|stationery|clean stationery photography
+S|books|Books|الكتب
+A|book-novel|Hardcover Novel|رواية غلاف مقوى|a hardcover book standing slightly open, with an abstract art cover and no lettering|8-30|std|pastel
+A|book-kids-story|Children's Picture Book|كتاب قصص أطفال|a children's picture book with a colourful illustrated cover and no lettering|5-22|std|bright
+A|book-cookbook|Illustrated Cookbook|كتاب طبخ مصور|a cookbook with a food photo cover and no lettering|10-38|std|bright
+S|office-supplies|Office Supplies|مستلزمات المكتب
+A|notebook-a5|A5 Notebook|دفتر ملاحظات A5|a closed A5 notebook with an elastic band and a pen beside it, no text|3-18|pack|pastel
+A|pen-set|Gel Pen Set|طقم أقلام جل|a set of coloured gel pens fanned out|3-20|pack|bright
+A|desk-organizer|Desk Organizer|منظم مكتب|a desk organizer with compartments holding pens and clips|8-45|std|wood
+S|art-craft|Art & Craft|الفنون والحرف
+A|watercolor-set|Watercolor Paint Set|طقم ألوان مائية|an open watercolor paint tin with a brush, no text|8-40|std|bright
+A|sketch-pad|Sketch Pad & Pencils|دفتر رسم وأقلام|a sketch pad with graphite pencils beside it, no text|5-28|pack|pastel
+A|craft-kit|Creative Craft Kit|طقم أعمال يدوية|a craft kit box with yarn beads and felt shapes laid out|9-42|std|bright
+
+P|pets|Pet Supplies|مستلزمات الحيوانات الأليفة|family|friendly clean pet product photography
+S|dog-supplies|Dog Supplies|مستلزمات الكلاب
+A|dog-bed|Cozy Dog Bed|سرير كلاب مريح|a round plush dog bed with raised edges, empty|18-95|dim|pattern
+A|dog-leash|Dog Leash & Collar|رسن وطوق كلاب|a nylon dog leash coiled with a matching collar|6-35|size3|bright
+A|dog-food|Dry Dog Food|طعام جاف للكلاب|a plain large pet food bag with a bowl of kibble beside it, no text|10-60|weight|snack
+S|cat-supplies|Cat Supplies|مستلزمات القطط
+A|cat-tree|Cat Tree Tower|برج قطط|a carpeted cat tree tower with platforms and a scratching post|45-190|dim|wood
+A|cat-litter|Cat Litter|رمل قطط|a plain bag of cat litter with a scoop beside it, no text|5-25|weight|pastel
+A|cat-toy-set|Cat Toy Set|طقم ألعاب قطط|a set of colourful cat toys with a feather wand and balls|4-22|pack|bright
+S|small-pets-fish|Small Pets & Fish|الحيوانات الصغيرة والأسماك
+A|fish-tank|Glass Fish Tank|حوض أسماك زجاجي|a glass aquarium with water plants and a few small fish, on a stand|40-260|dim|tech
+A|bird-cage|Bird Cage|قفص طيور|a metal bird cage with perches and a swing, empty|25-130|dim|metal
+A|hamster-wheel|Small Pet Habitat|بيت حيوانات صغيرة|a small pet habitat cage with a wheel and tunnels, empty|20-90|dim|bright
+
+P|jewelry-watches|Jewelry & Watches|المجوهرات والساعات|luxury|luxurious jewelry photography on white
+S|watches|Watches|الساعات
+A|watch-classic|Classic Wrist Watch|ساعة يد كلاسيكية|a classic analog wrist watch with a leather strap and a plain dial without numbers or text|45-420|std|metal
+A|watch-smart|Smart Watch|ساعة ذكية|a generic smart watch with a square screen showing abstract shapes and a silicone strap|40-320|std|tech
+A|watch-minimal|Minimal Dial Watch|ساعة بميناء بسيط|a minimalist wrist watch with a mesh strap and a blank dial|35-260|std|metal
+S|jewelry|Jewelry|المجوهرات
+A|necklace-pendant|Pendant Necklace|عقد بقلادة|a delicate chain necklace with a small gemstone pendant laid out|20-380|std|metal
+A|ring-solitaire|Solitaire Ring|خاتم سوليتير|a single band ring with a sparkling clear gemstone|30-520|dim|metal
+A|bracelet-bangle|Bangle Bracelet|سوار|a pair of polished bangle bracelets stacked|18-320|dim|metal
+S|sunglasses-accessories|Sunglasses & Accessories|النظارات والإكسسوارات
+A|sunglasses-aviator|Aviator Sunglasses|نظارة شمسية أفياتور|a pair of unbranded aviator sunglasses with a thin frame|15-130|std|metal
+A|leather-belt|Leather Belt|حزام جلد|a rolled leather belt with a plain buckle|12-70|size3|fashion
+A|leather-wallet|Leather Wallet|محفظة جلد|a bifold leather wallet slightly open, no logo|12-80|std|fashion
+
+P|gaming|Gaming|الألعاب الإلكترونية|gaming|dramatic clean gaming product photography
+S|consoles-controllers|Consoles & Controllers|منصات وأذرع التحكم
+A|game-console|Home Game Console|جهاز ألعاب منزلي|a generic modern home game console standing next to a controller, no logos|180-520|storage|tech
+A|gamepad-wireless|Wireless Gamepad|ذراع تحكم لاسلكي|a generic wireless game controller with two thumbsticks and buttons without symbols|20-110|std|tech
+A|handheld-console|Handheld Game Console|جهاز ألعاب محمول|a generic handheld game console with a screen showing an abstract pattern|90-420|storage|tech
+S|gaming-accessories|Gaming Accessories|إكسسوارات الألعاب
+A|gaming-headset|Gaming Headset|سماعة ألعاب|a generic gaming headset with a boom microphone|25-160|std|tech
+A|gaming-mouse|Gaming Mouse|ماوس ألعاب|a generic gaming mouse with RGB light strip and side buttons|15-100|std|tech
+A|gaming-keyboard|Mechanical Gaming Keyboard|كيبورد ميكانيكي|a generic mechanical gaming keyboard with colourful backlight and blank keycaps|35-190|std|tech
+S|gaming-furniture|Gaming Furniture|أثاث الألعاب
+A|gaming-chair|Gaming Chair|كرسي ألعاب|a generic racing style gaming chair with a headrest pillow and lumbar pillow|110-420|std|bright
+A|gaming-desk|Gaming Desk|مكتب ألعاب|a generic gaming desk with a carbon fibre surface and a cup holder|90-380|dim|tech
+A|monitor-stand|Monitor Stand|حامل شاشة|a wooden monitor riser stand with a small shelf|18-80|std|wood
+
+P|office-tech|Office Technology|تقنيات المكتب|tech|bright clean tech photography
+S|printers-scanners|Printers & Scanners|الطابعات والماسحات
+A|printer-inkjet|Inkjet Printer|طابعة نافثة للحبر|a generic all-in-one inkjet printer with an open paper tray|60-260|std|tech
+A|printer-laser|Laser Printer|طابعة ليزر|a generic compact monochrome laser printer|110-380|std|tech
+A|scanner-portable|Portable Scanner|ماسح ضوئي محمول|a slim portable document scanner|45-190|std|tech
+S|networking|Networking|الشبكات
+A|wifi-router|Wi-Fi Router|راوتر واي فاي|a generic wi-fi router with several antennas|25-210|std|tech
+A|mesh-system|Mesh Wi-Fi System|نظام واي فاي شبكي|a set of two round white mesh wi-fi nodes|80-340|pack|tech
+A|network-switch|Network Switch|سويتش شبكة|a small metal eight port network switch|15-90|std|tech
+S|storage-peripherals|Storage & Peripherals|التخزين والملحقات
+A|ssd-external|External SSD|قرص SSD خارجي|a small portable external SSD drive with a short cable|45-200|storage|tech
+A|usb-flash|USB Flash Drive|فلاشة USB|a slim USB flash drive with a cap|5-35|storage|tech
+A|webcam-hd|HD Webcam|كاميرا ويب|a generic webcam with a clip stand|20-110|std|tech
+
+P|smart-home|Smart Home & Security|المنزل الذكي والأمان|tech|bright clean tech photography
+S|cameras-security|Cameras & Security|الكاميرات والأمان
+A|ip-camera-indoor|Indoor Security Camera|كاميرا مراقبة داخلية|a small generic round indoor security camera on a stand|18-90|std|tech
+A|doorbell-video|Video Doorbell|جرس باب بالفيديو|a generic video doorbell with a camera lens and a round button|40-180|std|tech
+A|smart-lock|Smart Door Lock|قفل باب ذكي|a generic smart door lock with a keypad|60-280|std|tech
+S|smart-lighting|Smart Lighting|الإضاءة الذكية
+A|smart-bulb|Smart Color Bulb|لمبة ذكية ملونة|a smart LED bulb glowing in soft colours|6-32|pack|bright
+A|led-strip|LED Light Strip|شريط إضاءة LED|a coiled LED light strip glowing with colourful light|8-45|dim|bright
+A|smart-lamp|Smart Desk Lamp|مصباح مكتب ذكي|a modern smart desk lamp with an adjustable arm|20-110|std|tech
+S|smart-plugs-sensors|Smart Plugs & Sensors|المقابس والحساسات الذكية
+A|smart-plug|Smart Wi-Fi Plug|مقبس واي فاي ذكي|a small smart plug adaptor|6-28|pack|tech
+A|motion-sensor|Motion Sensor|حساس حركة|a small white motion sensor with a lens|8-40|pack|tech
+A|smart-speaker|Smart Speaker|مكبر صوت ذكي|a generic fabric covered smart speaker with a light ring on top|25-170|std|tech
+
+P|bags-luggage|Bags & Luggage|الحقائب والسفر|fashion|clean travel product photography
+S|backpacks|Backpacks|حقائب الظهر
+A|backpack-laptop|Laptop Backpack|حقيبة ظهر للابتوب|a generic laptop backpack with padded straps and zips, no logo|18-95|std|fashion
+A|backpack-school|School Backpack|حقيبة مدرسية|a colourful children's school backpack, no logo|14-60|std|bright
+A|backpack-hiking|Hiking Backpack|حقيبة ظهر للتسلق|a large hiking backpack with straps and side pockets, no logo|40-170|std|fashion
+S|suitcases|Suitcases|الحقائب الكبيرة
+A|suitcase-cabin|Cabin Suitcase|حقيبة سفر كابينة|a hard shell cabin suitcase with four spinner wheels and a handle|45-210|dim|fashion
+A|suitcase-large|Large Checked Suitcase|حقيبة سفر كبيرة|a large hard shell suitcase with four wheels and a telescopic handle|70-290|dim|fashion
+A|duffel-bag|Travel Duffel Bag|حقيبة سفر قماشية|a soft travel duffel bag with two handles and a shoulder strap|20-110|dim|fashion
+S|travel-accessories|Travel Accessories|إكسسوارات السفر
+A|neck-pillow|Travel Neck Pillow|وسادة رقبة للسفر|a memory foam u shaped travel neck pillow|8-35|std|fashion
+A|packing-cubes|Packing Cubes|منظمات حقائب|a set of zipped packing cubes in different sizes|10-45|pack|fashion
+A|toiletry-bag|Toiletry Bag|حقيبة أدوات نظافة|a hanging toiletry bag with zip compartments|9-40|std|fashion
+
+P|gifts-occasions|Gifts & Occasions|الهدايا والمناسبات|luxury|festive elegant gift photography
+S|gift-sets|Gift Sets|أطقم هدايا
+A|gift-hamper|Luxury Gift Hamper|سلة هدايا فاخرة|a woven gift hamper with ribbon, containing tea, chocolates and jars, no text|30-190|std|pastel
+A|gift-box-perfume|Perfume Gift Box|صندوق هدية عطر|an elegant gift box with a ribbon and a small perfume bottle, no text|28-150|std|metal
+A|gift-flowers|Artificial Flower Bouquet|باقة ورد صناعية|a bouquet of artificial flowers wrapped in paper|10-60|dim|shade
+S|party-supplies|Party Supplies|مستلزمات الحفلات
+A|balloon-set|Balloon Set|طقم بالونات|a bunch of colourful helium balloons with ribbons|4-28|pack|bright
+A|party-lights|Party String Lights|إضاءة حفلات|a string of warm fairy lights coiled|5-30|pack|bright
+A|party-tableware|Party Tableware Kit|طقم حفلات للمائدة|a stack of paper plates cups and napkins in matching colours, no text|6-35|pack|pastel
+S|prayer-islamic-decor|Prayer & Islamic Decor|مستلزمات الصلاة والديكور الإسلامي
+A|prayer-rug|Prayer Rug|سجادة صلاة|a rolled and partly unrolled prayer rug with an arch pattern|8-65|dim|pattern
+A|tasbih-beads|Prayer Beads|مسبحة|a string of polished prayer beads with a tassel|5-60|std|wood
+A|geometric-decor|Geometric Wall Art|لوحة جدارية هندسية|an abstract Islamic geometric pattern wall art panel with a frame and no lettering|18-120|dim|metal
+
+P|bedding-bath|Bedding & Bath|المفروشات والحمام|furniture|soft bright home textile photography
+S|bedding|Bedding|مفارش السرير
+A|duvet-set|Duvet Cover Set|طقم غطاء لحاف|a made bed corner showing a duvet cover and two pillows|25-140|bed|pattern
+A|pillow-memory|Memory Foam Pillow|وسادة ميموري فوم|a contoured memory foam pillow|12-60|std|pastel
+A|mattress-topper|Mattress Topper|فرشة إضافية|a rolled up soft quilted mattress topper|30-150|bed|pastel
+S|towels-bath|Towels & Bath|المناشف والحمام
+A|bath-towel-set|Bath Towel Set|طقم مناشف|a neat stack of folded fluffy cotton towels|15-80|std|pastel
+A|bath-mat|Bath Mat|سجادة حمام|a rectangular soft bath mat|6-35|dim|pastel
+A|shower-curtain|Shower Curtain|ستارة حمام|a shower curtain hanging with rings, abstract pattern|8-40|std|pattern
+S|curtains-rugs|Curtains & Rugs|الستائر والسجاد
+A|curtain-blackout|Blackout Curtains|ستائر معتمة|a pair of floor length blackout curtains hanging, neutral wall|20-110|dim|pastel
+A|rug-area|Area Rug|سجادة منزلية|a rectangular area rug lying flat, top three quarter view|35-320|dim|pattern
+A|cushion-cover|Decorative Cushion Covers|أغطية وسائد زينة|a pair of decorative square cushions|8-40|pack|pattern
+
+P|music-hobbies|Music & Hobbies|الموسيقى والهوايات|stationery|clean hobby product photography
+S|instruments|Instruments|الآلات الموسيقية
+A|guitar-acoustic|Acoustic Guitar|جيتار أكوستيك|a generic acoustic guitar standing, no logo, full instrument visible|80-420|std|wood
+A|keyboard-piano|Digital Piano Keyboard|بيانو رقمي|a generic digital piano keyboard with 61 keys on a stand|90-520|std|tech
+A|ukulele|Ukulele|أوكوليلي|a small ukulele, no logo, full instrument visible|25-120|std|wood
+S|studio-gear|Studio Gear|معدات الاستوديو
+A|mic-condenser|Condenser Microphone|ميكروفون كوندنسر|a generic studio condenser microphone with a shock mount|30-190|std|tech
+A|audio-interface|USB Audio Interface|كرت صوت USB|a generic small audio interface box with two knobs|45-220|std|tech
+A|ring-light|Ring Light with Tripod|إضاءة دائرية مع حامل|a generic LED ring light on a tripod stand|15-80|std|tech
+S|hobby-kits|Hobby Kits|حقائب الهوايات
+A|puzzle-1000|1000 Piece Puzzle|لغز 1000 قطعة|a jigsaw puzzle box next to a partly assembled colourful puzzle, no text|8-30|std|bright
+A|chess-set|Wooden Chess Set|طقم شطرنج خشبي|a wooden chess board with chess pieces set up|15-90|dim|wood
+A|model-kit|Model Building Kit|طقم بناء مجسمات|an unassembled plastic model kit sprues laid out with a small partly built model, no text|10-60|std|bright

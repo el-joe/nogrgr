@@ -27,3 +27,4 @@ Homestead.yaml
 Thumbs.db
 /storage/tenant*
 /storage/framework/cache/phpstan
+/database/seed-assets/demo-images.zip
