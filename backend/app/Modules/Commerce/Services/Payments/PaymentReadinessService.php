@@ -117,6 +117,7 @@ class PaymentReadinessService
                 array_intersect(self::WALLET_METHODS, $methods) !== [] ? __('commerce::readiness.details.wallets_ok') : __('commerce::readiness.details.wallets_missing'),
                 $index,
                 $fix,
+                optional: true,
             ),
         ];
     }

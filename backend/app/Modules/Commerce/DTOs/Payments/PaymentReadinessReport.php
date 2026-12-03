@@ -28,12 +28,12 @@ final readonly class PaymentReadinessReport
 
     public function total(): int
     {
-        return count(array_filter($this->checks(), static fn (ReadinessCheck $check): bool => $check->state !== ReadinessState::Optional));
+        return count(array_filter($this->checks(), static fn (ReadinessCheck $check): bool => $check->isRequired()));
     }
 
     public function passed(): int
     {
-        return count(array_filter($this->checks(), static fn (ReadinessCheck $check): bool => $check->state === ReadinessState::Ok));
+        return count(array_filter($this->checks(), static fn (ReadinessCheck $check): bool => $check->isRequired() && $check->state === ReadinessState::Ok));
     }
 
     public function attention(): int

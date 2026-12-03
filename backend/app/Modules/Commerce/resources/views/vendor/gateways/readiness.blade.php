@@ -53,7 +53,7 @@
                         </div>
                         <ul class="divide-y divide-line">
                             @foreach ($checks as $check)
-                                <li class="flex flex-wrap items-start gap-3 py-3.5" data-readiness-check="{{ $check->key }}" data-state="{{ $check->state->value }}">
+                                <li class="flex flex-wrap items-start gap-3 py-3.5" data-readiness-check="{{ $check->key }}" data-state="{{ $check->state->value }}" @if ($check->optional) data-optional @endif>
                                     <span @class([
                                         'grid size-8 shrink-0 place-items-center rounded-control',
                                         'bg-success-bg text-success' => $check->state === \App\Modules\Commerce\Enums\ReadinessState::Ok,
@@ -65,6 +65,9 @@
                                         <p class="text-xs text-ink-secondary">{{ $check->detail }}</p>
                                     </div>
                                     <div class="flex shrink-0 items-center gap-3">
+                                        @if ($check->optional && $check->state !== \App\Modules\Commerce\Enums\ReadinessState::Optional)
+                                            <x-ui::badge tone="neutral" :dot="false">{{ \App\Modules\Commerce\Enums\ReadinessState::Optional->label() }}</x-ui::badge>
+                                        @endif
                                         <x-ui::badge :tone="$check->state->tone()">{{ $check->state->label() }}</x-ui::badge>
                                         @if ($check->url !== null && $check->state !== \App\Modules\Commerce\Enums\ReadinessState::Ok)
                                             <a href="{{ $check->url }}" class="inline-flex items-center gap-1 text-[13px] font-medium text-ink-brand hover:underline">{{ $check->action }}<x-ui::icon name="chevron-right" :size="14" data-flip /></a>

@@ -1,5 +1,7 @@
 <?php
 
+use App\Modules\Commerce\DTOs\Payments\PaymentReadinessReport;
+use App\Modules\Commerce\DTOs\Payments\ReadinessCheck;
 use App\Modules\Commerce\Enums\ReadinessState;
 use App\Modules\Commerce\Models\StorePaymentGateway;
 use App\Modules\Commerce\Services\Payments\PaymentReadinessService;
@@ -70,4 +72,19 @@ it('reflects the primary gateway and hides compliance links from staff who canno
         ->and($report['after'])->toBe(ReadinessState::Ok)
         ->and($report['bank_url'])->toBeNull()
         ->and($report['total'])->toBeGreaterThanOrEqual(8);
+});
+
+it('never counts the optional wallet check, also once it is done (QA-DEC-008)', function (): void {
+    $check = static fn (string $key, ReadinessState $state, bool $optional = false): ReadinessCheck => new ReadinessCheck($key, $state, '', optional: $optional);
+    $report = new PaymentReadinessReport(['online' => [
+        $check('a', ReadinessState::Ok), $check('b', ReadinessState::Ok), $check('c', ReadinessState::Ok),
+        $check('d', ReadinessState::Attention), $check('wallets', ReadinessState::Ok, true),
+    ], 'payouts' => [
+        $check('e', ReadinessState::Attention), $check('f', ReadinessState::Attention), $check('g', ReadinessState::Attention), $check('h', ReadinessState::Attention),
+    ]], true);
+
+    expect($report->passed())->toBe(3)->and($report->total())->toBe(8)->and($report->attention())->toBe(5);
+
+    $missing = new PaymentReadinessReport(['online' => [$check('a', ReadinessState::Ok), $check('wallets', ReadinessState::Optional, true)]], true);
+    expect($missing->passed())->toBe(1)->and($missing->total())->toBe(1)->and($missing->isReady())->toBeTrue();
 });
