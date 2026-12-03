@@ -1,7 +1,8 @@
 {{--
-    Header buttons of a product page opening the product AI tools (decision #187):
-    "Fetch AI price data" (#product-ai-price-modal), "Generate social media posts"
-    (#product-ai-social-modal) and "Create your ad" (AI Advertising Studio, own permission
+    Header buttons of a product page opening the product AI tools (decision #187): "Fetch AI
+    price data" and "Generate social media posts" open the SAME remote modals as the product
+    card ⋯ menu (#product-price-modal / #product-social-modal, ai::vendor.product-actions.*,
+    decision #218), and "Create your ad" (AI Advertising Studio, own permission
     marketing.ads.manage). A tool whose provider cannot run now stays visible but disabled,
     with the reason as tooltip and as a line under the buttons — a click never fails.
     Saved results can always be reopened, so the price / social buttons stay enabled while
@@ -15,18 +16,21 @@
     $aiReasons = [];
 @endphp
 @if ($aiTools !== null)
-    @foreach (['price' => ['icon' => 'tag', 'label' => __('ai::tools.price_finder.open'), 'modal' => 'product-ai-price-modal'], 'social' => ['icon' => 'sparkles', 'label' => __('ai::tools.social.open'), 'modal' => 'product-ai-social-modal']] as $tool => $button)
+    @php
+        $actionPrefix = $product->isOwn() ? 'catalog.own-products.actions.' : 'catalog.products.actions.';
+    @endphp
+    @foreach (['price' => ['icon' => 'tag', 'label' => __('ai::tools.price_finder.open'), 'modal' => 'product-price-modal'], 'social' => ['icon' => 'sparkles', 'label' => __('ai::tools.social.open'), 'modal' => 'product-social-modal']] as $tool => $button)
         @php
             $reason = $aiTools[$tool]['unavailable'];
             $locked = $reason !== null && ! ($aiTools[$tool]['has_saved'] ?? false);
             if ($reason !== null) { $aiReasons[$reason] = true; }
         @endphp
         @if ($style === 'cta')
-            <button type="button" class="vnd-cta vnd-cta-outline flex-1 sm:flex-none sm:px-5" @if ($locked) disabled aria-disabled="true" title="{{ $reason }}" data-ai-unavailable @else data-overlay-open="{{ $button['modal'] }}" @endif data-ai-tool-open="{{ $tool }}"><x-ui::icon :name="$button['icon']" :size="20" />{{ $button['label'] }}</button>
+            <button type="button" class="vnd-cta vnd-cta-outline flex-1 sm:flex-none sm:px-5" @if ($locked) disabled aria-disabled="true" title="{{ $reason }}" data-ai-unavailable @else data-remote-modal="{{ $button['modal'] }}" data-url="{{ vendor_route($actionPrefix.$tool, ['product' => $product->id]) }}" @endif data-ai-tool-open="{{ $tool }}"><x-ui::icon :name="$button['icon']" :size="20" />{{ $button['label'] }}</button>
         @elseif ($locked)
             <x-ui::button variant="secondary" size="lg" :icon="$button['icon']" class="flex-1 sm:flex-none" disabled :title="$reason" data-ai-unavailable :data-ai-tool-open="$tool">{{ $button['label'] }}</x-ui::button>
         @else
-            <x-ui::button variant="secondary" size="lg" :icon="$button['icon']" class="flex-1 sm:flex-none" :data-overlay-open="$button['modal']" :data-ai-tool-open="$tool">{{ $button['label'] }}</x-ui::button>
+            <x-ui::button variant="secondary" size="lg" :icon="$button['icon']" class="flex-1 sm:flex-none" :data-remote-modal="$button['modal']" :data-url="vendor_route($actionPrefix.$tool, ['product' => $product->id])" :data-ai-tool-open="$tool">{{ $button['label'] }}</x-ui::button>
         @endif
     @endforeach
 @endif

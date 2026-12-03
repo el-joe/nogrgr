@@ -1,7 +1,7 @@
 {{--
     VEN-012b Content & translations tab of the product edit page (Figma 83:101628): the
     product + variant texts per store language (store translation or catalogue text) and
-    "Translate with AI" (modal ai::vendor.product-translation.modal, outside the edit form).
+    "Translate with AI" (the shared remote Translate modal, ai::vendor.product-actions.translate).
     Data (view composer): $product (StoreProduct), $aiLanguages (code => name), $aiContent
     (ProductAiTranslationService::content()), $aiCanManage.
 --}}
@@ -19,16 +19,9 @@
             <h2 class="text-base font-semibold text-ink">{{ __('ai::product_translation.title') }}</h2>
             <p class="text-sm text-ink-secondary">{{ __('ai::product_translation.subtitle') }}</p>
         </div>
-        @php($aiUnavailable = \App\Modules\Ai\Support\AiActions::reason(\App\Modules\Ai\Enums\AiAction::ProductTranslation))
-        @if ($aiCanManage && count($aiLanguages) > 1)
-            @if ($aiUnavailable === null)
-                <x-ui::button type="button" size="sm" icon="sparkles" data-overlay-open="product-ai-translate-modal">{{ __('ai::product_translation.translate') }}</x-ui::button>
-            @else
-                <div class="grid justify-items-end gap-1">
-                    <x-ui::button type="button" size="sm" icon="sparkles" disabled :title="$aiUnavailable" data-ai-unavailable>{{ __('ai::product_translation.translate') }}</x-ui::button>
-                    @include('ai::partials.unavailable', ['reason' => $aiUnavailable])
-                </div>
-            @endif
+        {{-- Opens the shared Translate modal (decision #218); its disabled states explain why it cannot run. --}}
+        @if ($aiCanManage)
+            <x-ui::button type="button" size="sm" icon="aia-translate" data-remote-modal="product-translate-modal" :data-url="vendor_route($product->isOwn() ? 'catalog.own-products.actions.translate' : 'catalog.products.actions.translate', ['product' => $product->id])">{{ __('ai::product_translation.translate') }}</x-ui::button>
         @endif
     </div>
 

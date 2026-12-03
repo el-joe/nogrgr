@@ -86,6 +86,8 @@ function placeMenu(dropdown) {
     const vh = window.innerHeight;
 
     menu.toggleAttribute('data-sheet', sheet);
+    // Keep the width the Blade component set (x-ui::dropdown width) for every reopen.
+    menu.dataset.menuWidth ??= menu.style.width;
     Object.assign(menu.style, { position: 'fixed', top: '0px', left: '0px', right: 'auto', bottom: 'auto', margin: '0', zIndex: '70' });
 
     if (sheet) {
@@ -128,6 +130,11 @@ function placeMenu(dropdown) {
 
 function unplaceMenu(menu) {
     MENU_PROPS.forEach((prop) => menu.style.removeProperty(prop));
+
+    if (menu.dataset.menuWidth) {
+        menu.style.width = menu.dataset.menuWidth;
+    }
+
     menu.removeAttribute('data-sheet');
     delete menu.dataset.side;
 }

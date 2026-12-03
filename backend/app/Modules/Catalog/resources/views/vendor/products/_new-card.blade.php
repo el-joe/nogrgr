@@ -12,7 +12,9 @@
 @php
     $staff = auth('vendor')->user();
     $canManage = (bool) $staff?->can('catalog.products.manage');
-    $withAd = ($adFlow ?? false) && (bool) $staff?->can('marketing.ads.manage') && \App\Modules\Ai\Support\AiActions::available(...\App\Modules\Ai\Support\AiActions::videoAd());
+    // Decision #218: the "Add to store & create your Ad" CTA is always shown in the ad flow, disabled with the reason when ads are unavailable.
+    $withAd = (bool) ($adFlow ?? false);
+    $adReason = $withAd ? ($staff?->can('marketing.ads.manage') ? \App\Modules\Ai\Support\AiActions::reason(...\App\Modules\Ai\Support\AiActions::videoAd()) : __('ai::actions.menu.no_ads_permission')) : null;
     $image = $product->media->first()?->url();
     $tab = $tab ?? null;
     $isRejected = $tab === \App\Modules\Catalog\Enums\NewProductTab::Rejected;
@@ -41,12 +43,17 @@
                 @if ($isPending)
                     <x-ui::button variant="secondary" size="xl" icon="x" class="ui-btn-square w-14 shrink-0" data-review-one :data-url="vendor_route('catalog.products.new.reject')" :data-id="$product->id" :aria-label="__('catalog::vendor.new.reject_named', ['name' => $product->name])" :title="__('catalog::vendor.new.reject')"><span class="sr-only">{{ __('catalog::vendor.new.reject') }}</span></x-ui::button>
                 @endif
-                @if ($withAd)
+                @if ($withAd && $adReason)
+                    <x-ui::button size="xl" icon="ad-magic" class="vnd-card-cta-ad flex-1" disabled :title="$adReason" data-ai-unavailable>{{ __('catalog::opportunity_card.add_and_ad') }}</x-ui::button>
+                @elseif ($withAd)
                     <x-ui::button size="xl" icon="ad-magic" class="vnd-card-cta-ad flex-1" data-import-one data-then-ad :data-url="vendor_route('catalog.products.new.import')" :data-id="$product->id" :data-product-name="$product->name" :data-product-image="$image"><span data-label>{{ __('catalog::opportunity_card.add_and_ad') }}</span></x-ui::button>
                 @else
                     <x-ui::button size="xl" :icon="$isPending ? 'check' : 'plus'" :class="'vnd-card-cta-ad flex-1'.($isPending ? ' min-w-32' : '')" data-import-one :data-url="vendor_route('catalog.products.new.import')" :data-id="$product->id">{{ __('catalog::vendor.new.'.($isPending ? 'approve' : 'add')) }}</x-ui::button>
                 @endif
             @endif
         </div>
+        @if ($withAd && $adReason && $canManage && ! $isRejected)
+            @include('ai::partials.unavailable', ['reason' => $adReason])
+        @endif
     </x-slot:actions>
 </x-ui::product-card>

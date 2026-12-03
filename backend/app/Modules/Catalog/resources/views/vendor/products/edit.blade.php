@@ -244,7 +244,6 @@
     </form>
 
     @include('catalog::vendor.products._modals', ['canManage' => $canManage])
-    @include('ai::vendor.product-translation.modal', ['product' => $product])
     @include('ai::vendor.product-tools.modals', ['product' => $product])
     @include('commerce::vendor.flash-sales._attach-modal')
 </x-vendor::layout>

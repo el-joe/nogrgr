@@ -80,4 +80,6 @@
 
     @include('catalog::vendor.products._modals', ['canManage' => $canManage])
     @include('ai::vendor.ad-studio.modal')
+    {{-- Card ⋯ menu: social posts, AI price data, translate, share (decision #218). --}}
+    @include('ai::vendor.product-actions.modals')
 </x-vendor::layout>

@@ -2,7 +2,8 @@
     Product card (vendor Figma VCard/Product 296:39553 desktop / 296:39579 mobile row).
     Media is a 1:1 square; the image is w-full h-full object-contain on the subtle box,
     never cropped. Corner chips: `badge` (top-start pill, tone purple|brand|neutral|danger)
-    and `chip-label` + `chip-value` (top-end dark glass, value in brand orange).
+    and `chip-label` + `chip-value` (bottom-start dark glass over the image, value in brand
+    orange — client card 12:12986).
     Body: name (Bold 24), summary (14 muted), the dark price box (`price-*`) and the light
     box (`side-*`), the `meta` slot, then the `actions` slot pinned to the bottom. The
     `media` slot adds overlays on the image (e.g. the "Cheaper than market" pill).
@@ -52,7 +53,7 @@
             </div>
         @endif
         @if (! $row && $chipLabel)
-            <span class="ui-product-glass absolute end-4 top-4">
+            <span class="ui-product-glass absolute bottom-4 start-4">
                 <span class="block text-xs font-medium">{{ $chipLabel }}</span>
                 @if ($chipValue !== null)
                     <strong class="block text-base font-semibold text-primary" dir="ltr">{{ $chipValue }}</strong>

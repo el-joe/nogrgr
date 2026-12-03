@@ -3,7 +3,7 @@
     Basics (SKU, slug, weight, category, countries, localized name / label / summary /
     description, flags), Pricing (base, sale, cost USD; stock without variants), Variants
     (title per language, SKU, price, sale price, stock) and the gallery (first image =
-    primary). "Translate with AI" (VEN-012b, edit only) opens ai::vendor.product-translation.modal.
+    primary). "Translate with AI" (VEN-012b, edit only) opens the shared remote Translate modal (decision #218).
     Data: $product (StoreProduct, new or own), $categoryOptions, $storeCategoryOptions, $countries (store selling countries).
 --}}
 @php
@@ -143,7 +143,6 @@
     </form>
     @if ($editing)
         @include('commerce::vendor.flash-sales._attach-modal')
-        @include('ai::vendor.product-translation.modal', ['product' => $product])
         @include('ai::vendor.product-tools.modals', ['product' => $product])
     @endif
 </x-vendor::layout>

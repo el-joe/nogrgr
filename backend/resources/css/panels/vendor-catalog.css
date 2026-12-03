@@ -428,9 +428,9 @@
     inset-inline-start: 56px;
 }
 
-/* Status chips wrap under each other instead of running into the glass "cheaper" chip. */
-.ui-product-card-media:has(.ui-product-glass) .ui-product-card-badges {
-    max-width: calc(100% - 200px);
+/* Status chips wrap under each other (the glass "cheaper" chip sits bottom-start, 12:12986). */
+.ui-product-card-media .ui-product-card-badges {
+    max-width: calc(100% - 32px);
 }
 
 /*

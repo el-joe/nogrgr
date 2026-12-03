@@ -10,6 +10,12 @@
  * form inside closes the modal on success, reloads the page's table and refreshes its
  * [data-live] regions (counts, quota lines; see ui/live.js). Failures
  * show the error state with Retry.
+ *
+ * Slots (decision #218): a fragment may carry <template data-modal-filters|note|footer>;
+ * their content replaces the modal's [data-remote-filters|note|footer] placeholder (header
+ * tabs, footer note, footer buttons), so one fragment drives the whole large modal. Every
+ * load ends with a bubbling `remote-modal:loaded` event ({ detail: { modal, body } }) on
+ * the modal, for page scripts that wire the fragment.
  */
 import { initUi, openOverlay, closeOverlay, notifyChanged } from './ui/index.js';
 import { initSelect2 } from './select2';
@@ -24,6 +30,7 @@ async function load(modal, url) {
     error.hidden = true;
     body.hidden = true;
     body.replaceChildren();
+    clearSlots(modal);
     submit?.setAttribute('disabled', '');
     modal.dataset.remoteUrl = url;
 
@@ -61,6 +68,7 @@ async function load(modal, url) {
         }
     }
 
+    fillSlots(modal, body);
     loading.hidden = true;
     body.hidden = false;
     // data-submit-disabled on the fragment root: nothing to submit (e.g. no missing keys).
@@ -73,6 +81,36 @@ async function load(modal, url) {
     });
 
     (body.querySelector('[data-autofocus]') ?? body.querySelector('input:not([type="hidden"]), select, textarea'))?.focus({ preventScroll: true });
+    modal.dispatchEvent(new CustomEvent('remote-modal:loaded', { bubbles: true, detail: { modal, body } }));
+}
+
+/** Moves the fragment's header / footer templates into the modal's placeholders. */
+function fillSlots(modal, body) {
+    ['filters', 'note', 'footer'].forEach((slot) => {
+        const target = modal.querySelector(`[data-remote-${slot}]`);
+
+        if (!target) {
+            return;
+        }
+
+        const template = body.querySelector(`template[data-modal-${slot}]`);
+        target.replaceChildren(...(template ? [template.content.cloneNode(true)] : []));
+        template?.remove();
+        // The header strip / note wrapper only shows when the fragment filled it.
+        const wrapper = target.closest('.ui-modal-filters') ?? (slot === 'note' ? target : null);
+
+        if (wrapper) {
+            wrapper.hidden = !template;
+        }
+
+        if (template) {
+            initUi(target);
+        }
+    });
+}
+
+function clearSlots(modal) {
+    ['filters', 'note', 'footer'].forEach((slot) => modal.querySelector(`[data-remote-${slot}]`)?.replaceChildren());
 }
 
 export function bindRemoteModals(root = document) {

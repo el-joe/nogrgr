@@ -6,7 +6,8 @@
  *  - price list: product + per-variant sheet (price-sheet.js, decision #206); bulk markup
  *    for selected product cards as a queued apply with progress polling
  *  - product edit pricing tab: live row preview + summary; Content tab "Translate with AI"
- *    (VEN-012b, product-ai-translate.js)
+ *    (VEN-012b) and the product action modals of the card ⋯ menu / header (decision #218,
+ *    product-actions/: social posts, AI price data, translate, share)
  *  - new products: add one / selected / all
  *  - product sort: drag & drop (SortableJS) + keyboard moves, save order
  *  - own product form: variants repeater, countries picker; markets / country search
@@ -21,8 +22,7 @@ import { notify } from '../../core/notify';
 import { loadSortable, closeOverlay, confirmDialog } from '../core.js';
 import { bindRemoteModals } from '../remote-modal.js';
 import { notifyChanged } from '../ui/live.js';
-import initProductAiTranslate from './product-ai-translate.js';
-import initAiTools from './ai-tools.js';
+import initProductActions from './product-actions/index.js';
 import initCatalogLists from './catalog-lists.js';
 import initPriceSheet from './price-sheet.js';
 
@@ -423,10 +423,9 @@ function initOwnForm(form) {
 }
 
 export default function initCatalog(page) {
-    initProductAiTranslate();
+    initProductActions();
     initCatalogLists(page);
     initPriceSheet();
-    initAiTools();
     if (document.querySelector('[data-remote-body]')) {
         bindRemoteModals(page);
     }
