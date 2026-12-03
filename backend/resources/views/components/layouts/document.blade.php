@@ -16,8 +16,9 @@
     dir="{{ \App\Shared\Support\Locale::direction() }}"
     data-surface="{{ $surface }}"
     data-country="{{ \App\Shared\Support\Locale::visitorCountry() }}"
-    {{-- Storefront themes are light-only designs: the panels' dark cookie must not reach them. --}}
-    @class(['dark' => $surface !== 'storefront' && request()->cookie('theme') === 'dark'])
+    {{-- Only the panels have a dark mode. The central website and the storefront themes are
+         light-only designs: the panels' `theme` cookie (same host) must not reach them (decision #200). --}}
+    @class(['dark' => in_array($surface, ['admin', 'vendor', 'affiliate', 'owner'], true) && request()->cookie('theme') === 'dark'])
 >
 <head>
     <meta charset="utf-8">
