@@ -1352,6 +1352,13 @@
         unicode-bidi: plaintext;
     }
 
+    /* The box holding the name link (menu + name groups in the phone / tablet bars) may shrink
+       below the name's one-line width, so the name fits instead of pushing the actions out
+       (Elora Bloom phone bar overflowed by 16px). */
+    :where(:has(> a > .sf-logo-fit)) {
+        min-width: 0;
+    }
+
     .sf-logo-fit[data-logo-lines='2'] {
         display: -webkit-box;
         -webkit-box-orient: vertical;
