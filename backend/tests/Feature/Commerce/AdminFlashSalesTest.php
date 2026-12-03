@@ -89,7 +89,8 @@ it('creates and edits a sale with products, countries, stores and a banner', fun
         'country_ids' => [$sa->id],
         'store_scope' => 'selected',
         'tenant_ids' => [$tenant->id],
-        'banner' => [UploadedFile::fake()->image('wf.png', 1200, 400)],
+        'banner' => [UploadedFile::fake()->image('wf.png', 1440, 160)],
+        'mobile_banner' => [UploadedFile::fake()->image('m-wf.png', 780, 208)],
     ]), ['Accept' => 'application/json'])->assertCreated();
 
     $sale = FlashSale::query()->sole();

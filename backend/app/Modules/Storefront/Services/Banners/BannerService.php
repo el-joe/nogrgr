@@ -9,6 +9,7 @@ use App\Modules\Storefront\Events\BannersChanged;
 use App\Modules\Storefront\Models\Banner;
 use App\Modules\Storefront\Repositories\Contracts\BannerRepositoryContract;
 use App\Shared\Media\ImagePlacement;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -38,6 +39,8 @@ class BannerService
                 'image_width' => $image['width'],
                 'image_height' => $image['height'],
                 'mobile_image_path' => $mobile['path'] ?? null,
+                'mobile_image_width' => $mobile['width'] ?? null,
+                'mobile_image_height' => $mobile['height'] ?? null,
                 'sort_order' => $this->banners->nextSortOrder($data->placement),
             ]);
             $this->banners->syncTargets($banner, $data->countryIds, $data->tenantIds);
@@ -50,7 +53,7 @@ class BannerService
         return $banner;
     }
 
-    public function update(Banner $banner, BannerInputData $data): Banner
+    public function update(Banner $banner, BannerInputData $data, bool $keepOldFiles = false): Banner
     {
         $old = [$banner->image_path, $banner->mobile_image_path];
         $attributes = $this->attributes($data);
@@ -65,9 +68,10 @@ class BannerService
         }
 
         if ($data->mobileImage !== null) {
-            $attributes['mobile_image_path'] = $this->images->store($data->mobileImage, ImagePlacement::BannerMobile)['path'];
+            $mobile = $this->images->store($data->mobileImage, ImagePlacement::BannerMobile);
+            $attributes += ['mobile_image_path' => $mobile['path'], 'mobile_image_width' => $mobile['width'], 'mobile_image_height' => $mobile['height']];
         } elseif ($data->removeMobileImage) {
-            $attributes['mobile_image_path'] = null;
+            $attributes += ['mobile_image_path' => null, 'mobile_image_width' => null, 'mobile_image_height' => null];
         }
 
         DB::connection($banner->getConnectionName())->transaction(function () use ($banner, $attributes, $data): void {
@@ -75,7 +79,41 @@ class BannerService
             $this->banners->syncTargets($banner, $data->countryIds, $data->tenantIds);
         });
 
-        $this->images->delete(...array_diff(array_filter($old), [$banner->image_path, $banner->mobile_image_path]));
+        if (! $keepOldFiles) {
+            $this->images->delete(...array_diff(array_filter($old), [$banner->image_path, $banner->mobile_image_path]));
+        }
+        BannersChanged::dispatch(ContentSource::Central, $banner->id);
+
+        return $banner;
+    }
+
+    /**
+     * Swaps the desktop + phone image (and optionally merges texts such as subtitle /
+     * cta_label per locale) without touching anything else — the demo art refresh of
+     * decision #214. `$keepOldFiles` leaves the replaced files on disk.
+     *
+     * @param  array<string, array<string, string>>  $texts  field => [locale => text]
+     */
+    public function replaceImages(Banner $banner, UploadedFile $desktop, UploadedFile $phone, bool $keepOldFiles = false, array $texts = []): Banner
+    {
+        $old = [$banner->image_path, $banner->mobile_image_path];
+        $image = $this->images->store($desktop);
+        $mobile = $this->images->store($phone, ImagePlacement::BannerMobile);
+        $attributes = [
+            'image_path' => $image['path'], 'image_width' => $image['width'], 'image_height' => $image['height'],
+            'mobile_image_path' => $mobile['path'], 'mobile_image_width' => $mobile['width'], 'mobile_image_height' => $mobile['height'],
+        ];
+
+        foreach ($texts as $field => $values) {
+            $attributes[$field] = array_merge($banner->getTranslations($field), $values);
+        }
+
+        $this->banners->update($banner, $attributes);
+
+        if (! $keepOldFiles) {
+            $this->images->delete(...array_filter($old));
+        }
+
         BannersChanged::dispatch(ContentSource::Central, $banner->id);
 
         return $banner;

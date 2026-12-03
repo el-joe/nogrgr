@@ -10,7 +10,7 @@ namespace App\Shared\Media;
  * Box sizes are the largest CSS size of the slot in the storefront themes / panels × 2
  * (retina): product cards are ≤ 300 CSS px wide (Souqify / Elora / Ecommet rails and
  * grids), the product gallery ≤ 600, hero / slider banners span the 1440 Figma frame
- * (1920 covers wide screens at 1×), header logos ≤ 240 × 80, panel avatars ≤ 96.
+ * (1920 covers wide screens at 1×; banner shapes: BannerSize, decision #214), header logos ≤ 240 × 80, panel avatars ≤ 96.
  *
  * Copies are named `<base>-<size>.<ext>` beside the main file (see ImageVariant), and
  * are always written (a copy of a small image equals the main image), so a view can
@@ -77,9 +77,13 @@ enum ImagePlacement: string
             self::Product => [1200, 1200],
             self::ProductVariant => [1000, 1000],
             self::Category => [800, 800],
-            self::Banner, self::PageBuilder => [1920, 1920],
-            self::BannerMobile => [828, 1600],
-            self::FlashSale => [1600, 1600],
+            /* Standard banner shapes (decision #214): hero 8:3, side 9:5, promo 9:4 — 1920 wide covers 1440 at 1.33×. */
+            self::Banner => [1920, 1080],
+            self::PageBuilder => [1920, 1920],
+            /* Phone art: hero / side 780 × 416, promo 720 × 400, flash sale 780 × 208 (2× the 390 phone). */
+            self::BannerMobile => [828, 828],
+            /* Flash sale desktop strip 1440 × 160 (9:1). */
+            self::FlashSale => [1920, 480],
             self::ThemePreview => [1440, 6000],
             self::BlogCover => [1600, 1600],
             self::Logo => [640, 320],
@@ -103,8 +107,9 @@ enum ImagePlacement: string
             self::Product => ['card' => [600, 600], 'thumb' => [240, 240]],
             self::ProductVariant => ['card' => [600, 600], 'thumb' => [160, 160]],
             self::Category => ['thumb' => [240, 240]],
-            self::Banner, self::PageBuilder => ['md' => [960, 960]],
-            self::FlashSale => ['md' => [800, 800]],
+            self::Banner => ['md' => [960, 540]],
+            self::PageBuilder => ['md' => [960, 960]],
+            self::FlashSale => ['md' => [960, 240]],
             self::ThemePreview => ['card' => [720, 3000]],
             self::BlogCover => ['card' => [720, 720]],
             default => [],

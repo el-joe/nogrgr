@@ -127,6 +127,11 @@ class FlashSaleCatalog
             countryIds: $countryIds,
             products: $sale->products->map(static fn ($product): ProductRef => ProductRef::central((int) $product->id))->values()->all(),
             hidden: $hidden,
+            mobileBannerUrl: $sale->mobileBannerUrl(),
+            bannerWidth: $sale->banner_width,
+            bannerHeight: $sale->banner_height,
+            mobileBannerWidth: $sale->mobile_banner_width,
+            mobileBannerHeight: $sale->mobile_banner_height,
         );
     }
 
@@ -143,6 +148,11 @@ class FlashSaleCatalog
             bannerUrl: $sale->bannerUrl(),
             countryIds: $sale->countryRows->pluck('country_id')->map(static fn ($id): int => (int) $id)->sort()->values()->all(),
             products: $sale->productRows->map(static fn (StoreFlashSaleProduct $row): ProductRef => new ProductRef($row->product_source, $row->product_id))->values()->all(),
+            mobileBannerUrl: $sale->mobileBannerUrl(),
+            bannerWidth: $sale->banner_width,
+            bannerHeight: $sale->banner_height,
+            mobileBannerWidth: $sale->mobile_banner_width,
+            mobileBannerHeight: $sale->mobile_banner_height,
         );
     }
 }

@@ -4,6 +4,7 @@ namespace App\Modules\Commerce\DTOs\Promotions;
 
 use App\Modules\Commerce\Enums\DiscountSource;
 use App\Modules\Commerce\Enums\FlashSaleStatus;
+use App\Shared\Media\BannerSize;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 
@@ -29,7 +30,31 @@ final readonly class PromotionFlashSale
         public array $countryIds = [],
         public array $products = [],
         public bool $hidden = false,
+        public ?string $mobileBannerUrl = null,
+        public ?int $bannerWidth = null,
+        public ?int $bannerHeight = null,
+        public ?int $mobileBannerWidth = null,
+        public ?int $mobileBannerHeight = null,
     ) {}
+
+    /**
+     * Null when the banner has the standard flash sale desktop + phone size (or there is no
+     * banner); else the panel's "Re-upload …" note (decision #214).
+     */
+    public function bannerReuploadNote(): ?string
+    {
+        if ($this->bannerUrl === null) {
+            return null;
+        }
+
+        $size = BannerSize::FlashSale;
+
+        if ($size->matches($this->bannerWidth, $this->bannerHeight, 'desktop') && $this->mobileBannerUrl !== null && $size->matches($this->mobileBannerWidth, $this->mobileBannerHeight, 'phone')) {
+            return null;
+        }
+
+        return __('ui.banner_image.reupload_both', ['desktop' => implode(' × ', $size->desktop()), 'phone' => implode(' × ', $size->phone())]);
+    }
 
     public function key(): string
     {

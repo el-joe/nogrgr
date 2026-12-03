@@ -31,5 +31,8 @@
                 @if ($schedule) · {{ $schedule }}@endif
             @endif
         </p>
+        @if ($reupload = $banner->reuploadNote())
+            <p class="mt-1"><span class="inline-flex items-center gap-1 rounded-chip bg-warning-bg px-2 py-0.5 text-xs font-medium text-warning" title="{{ __('ui.banner_image.legacy_hint') }}" data-banner-reupload><x-ui::icon name="alert-triangle" :size="12" />{{ $reupload }}</span></p>
+        @endif
     </div>
 </div>

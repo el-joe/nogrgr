@@ -8,6 +8,7 @@ use App\Modules\Localization\Models\Country;
 use App\Modules\Platform\Models\Tenant;
 use App\Modules\Storefront\DTOs\BannerInputData;
 use App\Modules\Storefront\Enums\BannerPlacement;
+use App\Shared\Media\Rules\BannerImageSize;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
@@ -44,6 +45,7 @@ class BannerRequest extends FormRequest
     {
         $locales = app(CatalogLocales::class);
         $creating = $this->route('banner') === null;
+        $size = BannerPlacement::tryFrom((string) $this->input('placement'))?->size();
 
         return [
             ...$locales->rules('title', ['string', 'max:120']),
@@ -60,11 +62,12 @@ class BannerRequest extends FormRequest
             'store_scope' => ['required', Rule::enum(PromotionScope::class)],
             'tenant_ids' => ['exclude_unless:store_scope,'.PromotionScope::SelectedStores->value, 'required', 'array', 'min:1'],
             'tenant_ids.*' => ['integer', 'distinct', Rule::exists(Tenant::class, 'id')],
+            /* Desktop AND phone image, each at least the slot's standard size in its exact shape (decision #214). */
             'image' => [$creating ? 'required' : 'nullable', 'array', 'max:1'],
-            'image.*' => ['image', 'mimes:jpg,jpeg,png,webp,avif', 'max:4096'],
+            'image.*' => ['image', 'mimes:jpg,jpeg,png,webp,avif', 'max:8192', new BannerImageSize($size, 'desktop')],
             'image_keep' => ['nullable', 'array'],
-            'mobile_image' => ['nullable', 'array', 'max:1'],
-            'mobile_image.*' => ['image', 'mimes:jpg,jpeg,png,webp,avif', 'max:4096'],
+            'mobile_image' => [$creating || (array) $this->input('mobile_image_keep', []) === [] ? 'required' : 'nullable', 'array', 'max:1'],
+            'mobile_image.*' => ['image', 'mimes:jpg,jpeg,png,webp,avif', 'max:8192', new BannerImageSize($size, 'phone')],
             'mobile_image_keep' => ['nullable', 'array'],
             'is_active' => ['boolean'],
         ];
@@ -104,7 +107,11 @@ class BannerRequest extends FormRequest
      */
     public function messages(): array
     {
-        return ['link_url.regex' => __('engagement::banners.validation.link')];
+        return [
+            'link_url.regex' => __('engagement::banners.validation.link'),
+            'image.required' => __('ui.banner_image.required_desktop'),
+            'mobile_image.required' => __('ui.banner_image.required_phone'),
+        ];
     }
 
     public function toData(): BannerInputData

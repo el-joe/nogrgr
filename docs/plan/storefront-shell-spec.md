@@ -193,3 +193,16 @@ Figma page "Share modal — storefront" `322:10147` (spec note `327:11131`). Mar
 - Targets: 5 per row on desktop (96 cells), 4 per row on the phone (80 cells). Messenger shows only on touch devices (app link; the web send dialog needs a Facebook app id the platform does not have); "More…" only on the sheet when `navigator.share` exists.
 - Links: store canonical product URL (#191 / #192) + `lang` + `utm_source=<network>&utm_medium=share&utm_campaign=product_share`; copy uses `utm_source=copy_link`.
 
+
+## 10. Banner sizes (decision #214)
+
+One desktop and one phone size per banner placement, identical in all 13 themes (`App\Shared\Media\BannerSize`). Panels refuse smaller or differently shaped images (±0.5 %); larger same-shape images are downscaled.
+
+| Placement | Desktop upload | Phone upload | CSS box desktop ≥ 1024 | CSS box tablet 640–1023 | CSS box phone < 640 |
+|---|---|---|---|---|---|
+| home.hero | 1440 × 540 (8:3) | 780 × 416 (15:8) | height 540 | width × 3/8 (desktop image) | 100vw × 8/15 (208 at 390) |
+| home.side | 936 × 520 (9:5) | 780 × 416 (15:8) | 466 × 258 (Market tiles) | width × 5/9 | hero slide 208 / hidden on Market |
+| home.promo | 1350 × 600 (9:4) | 720 × 400 (9:5) | height 300 (670 wide cards) | width × 4/9 | (100vw − 32) × 5/9 (199 at 390) |
+| flash sale | 1440 × 160 (9:1) | 780 × 208 (15:4) | height 160 | width × 1/9 | 100vw × 4/15 (104 at 390) |
+
+Markup: the box element gets `sf-bx sf-bx-<slot>`, the art is `<x-sf::banner-media :banner size="<slot>">` (phone `<source media="(max-width: 639px)">`; `cover` only for art in the box's shape, else contain over a blurred copy; `mirror` when the theme's text sits on the inline-start side). Styles: `resources/css/storefront/sf-banners.css`. Panel field: `<x-ui::banner-image>`.

@@ -1,6 +1,6 @@
 {{--
     Banner create / edit (ADM-085a, Figma Admin Panel 78:82810), loaded into #banner-modal:
-    language tabs (title, subtitle, button text), main + mobile image tiles, link URL,
+    language tabs (title, subtitle, button text), desktop + phone image (standard size per placement, decision #214), link URL,
     date range, countries, placement, stores, active.
 --}}
 @php
@@ -37,9 +37,16 @@
             </x-ui::locale-pane>
         @endforeach
     </x-ui::locale-tabs>
-    <div class="flex flex-wrap gap-5">
-        <x-ui::image-upload name="image[]" :label="__('engagement::banners.fields.image')" :images="$banner->exists ? [['id' => 'image', 'url' => $banner->imageUrl(), 'alt' => (string) $banner->title]] : []" :max="1" accept="image/png,image/jpeg,image/webp,image/avif" :helper="__('engagement::banners.fields.image_help')" :required="! $banner->exists" class="min-w-0 flex-1" />
-        <x-ui::image-upload name="mobile_image[]" :label="__('engagement::banners.fields.mobile_image')" :images="$banner->mobileImageUrl() ? [['id' => 'mobile', 'url' => $banner->mobileImageUrl(), 'alt' => (string) $banner->title]] : []" :max="1" accept="image/png,image/jpeg,image/webp,image/avif" :helper="__('engagement::banners.fields.mobile_image_help')" class="min-w-0 flex-1" />
+    @php
+        /* Standard banner sizes (decision #214): one desktop + one phone image per placement, the same in every theme. */
+        $slotMap = collect(\App\Modules\Storefront\Enums\BannerPlacement::cases())->mapWithKeys(fn ($case) => [$case->value => $case->size()->value])->all();
+        $slot = ($banner->placement ?? \App\Modules\Storefront\Enums\BannerPlacement::HomeHero)->size();
+        $desktopLegacy = $banner->exists && ! $banner->desktopIsStandard() ? __('ui.banner_image.reupload', ['width' => $slot->desktop()[0], 'height' => $slot->desktop()[1]]) : null;
+        $phoneLegacy = $banner->exists && ! $banner->phoneIsStandard() ? __('ui.banner_image.reupload', ['width' => $slot->phone()[0], 'height' => $slot->phone()[1]]) : null;
+    @endphp
+    <div class="grid gap-5 md:grid-cols-2">
+        <x-ui::banner-image name="image" device="desktop" :kind="$slot->value" slot-from="placement" :slot-map="$slotMap" :url="$banner->exists ? $banner->imageUrl() : null" :size="$banner->exists && $banner->image_width ? [$banner->image_width, $banner->image_height] : null" :legacy="$desktopLegacy" required />
+        <x-ui::banner-image name="mobile_image" device="phone" :kind="$slot->value" slot-from="placement" :slot-map="$slotMap" :url="$banner->exists ? $banner->mobileImageUrl() : null" :size="$banner->exists && $banner->mobile_image_width ? [$banner->mobile_image_width, $banner->mobile_image_height] : null" :legacy="$phoneLegacy" required />
     </div>
     <x-ui::input name="link_url" :label="__('engagement::banners.fields.link')" :value="$banner->link_url" maxlength="500" dir="ltr" placeholder="/flash-sales/white-friday" :helper="__('engagement::banners.fields.link_help')" />
     <x-ui::daterange name="dates" :label="__('engagement::banners.fields.dates')" :from="$banner->starts_at?->toDateString()" :to="$banner->ends_at?->toDateString()" :helper="__('engagement::banners.fields.dates_help')" />

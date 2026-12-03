@@ -20,12 +20,10 @@
     @if ($style === 'band')
         <section class="mt-12 max-lg:mt-6" aria-labelledby="elo-flash-title">
             @if ($banner = ($promo[0] ?? null))
-                <a href="{{ $banner->url ?? $more }}" class="block overflow-hidden" data-reveal="fade">
-                    <picture>
-                        @if ($banner->mobileImageUrl)<source media="(max-width: 767px)" srcset="{{ $banner->mobileImageUrl }}">@endif
-                        <img src="{{ $banner->imageUrl }}" alt="{{ $banner->alt ?? $banner->title ?? $title }}" width="1440" height="148" loading="lazy" decoding="async" class="h-[148px] w-full object-fill max-lg:h-[48px]">
-                    </picture>
-                </a>
+                {{-- Standard promo box (decision #214): 670 × 300 centred, phone 358 × 199. --}}
+                <div class="elo-home-wrap"><a href="{{ $banner->url ?? $more }}" class="sf-bx sf-bx-promo mx-auto max-w-[670px] overflow-hidden rounded-2xl" data-reveal="fade">
+                    <x-sf::banner-media :banner="$banner" size="promo" :alt="$banner->alt ?? $banner->title ?? $title" />
+                </a></div>
             @endif
             <div class="elo-flash-band">
                 <div class="elo-home-wrap flex flex-wrap items-center justify-between gap-4 py-5 max-lg:py-2">

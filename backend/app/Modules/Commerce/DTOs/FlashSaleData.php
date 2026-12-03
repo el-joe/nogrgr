@@ -34,6 +34,7 @@ final class FlashSaleData extends BaseDTO
         public readonly array $tenantIds = [],
         public readonly ?UploadedFile $banner = null,
         public readonly bool $removeBanner = false,
+        public readonly ?UploadedFile $mobileBanner = null,
     ) {}
 
     /**

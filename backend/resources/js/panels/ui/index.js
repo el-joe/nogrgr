@@ -10,6 +10,7 @@ import { initTabs } from './tabs';
 import { initSidebar } from './sidebar';
 import { initFields } from './fields';
 import { initUploads } from './upload';
+import { initBannerImages } from './banner-image';
 import { initFilters, refreshFilterChips } from './filters';
 import { initDatePickers } from './date';
 import { initCharts } from './charts';
@@ -36,6 +37,7 @@ export function initUi(root = document) {
     initTabs(root);
     initFields(root);
     initUploads(root);
+    initBannerImages(root);
     initCharts(root);
     initCommand(root);
     initLiveRegions();

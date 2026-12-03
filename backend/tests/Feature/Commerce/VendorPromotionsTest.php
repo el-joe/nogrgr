@@ -208,7 +208,8 @@ it('creates, edits and deletes a store flash sale over imported and own products
 
     $this->postJson(($this->url)('/flash-sales'), vendorSalePayload(['central:'.$this->central->id, 'own:'.$this->own->id], [
         'country_ids' => [$this->sa->id],
-        'banner' => [UploadedFile::fake()->image('tote-week.jpg', 1200, 400)],
+        'banner' => [UploadedFile::fake()->image('tote-week.jpg', 1440, 160)],
+        'mobile_banner' => [UploadedFile::fake()->image('m-tote-week.jpg', 780, 208)],
     ]))->assertCreated();
 
     $sale = $this->tenant->run(fn () => StoreFlashSale::query()->with(['productRows', 'countryRows'])->firstOrFail());

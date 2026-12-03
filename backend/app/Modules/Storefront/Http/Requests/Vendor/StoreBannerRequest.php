@@ -6,6 +6,7 @@ use App\Modules\Catalog\Support\CatalogLocales;
 use App\Modules\Storefront\DTOs\BannerInputData;
 use App\Modules\Storefront\Enums\BannerPlacement;
 use App\Modules\Storefront\Services\Banners\VendorBannerPageService;
+use App\Shared\Media\Rules\BannerImageSize;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
@@ -13,7 +14,7 @@ use Illuminate\Validation\Rule;
 
 /**
  * Store banner create / edit (VEN-035a, Figma Vendor Panel 85:110108): per-language title,
- * subtitle and button text; image (required on create) + optional mobile image; link (a
+ * subtitle and button text; desktop + phone image (both required, standard size: decision #214); link (a
  * path on the store or an http(s) URL); optional date range; countries limited to the
  * store's selling countries; placement; active.
  */
@@ -41,6 +42,7 @@ class StoreBannerRequest extends FormRequest
     public function rules(): array
     {
         $creating = $this->route('banner') === null;
+        $size = BannerPlacement::tryFrom((string) $this->input('placement'))?->size();
         $countries = array_keys(app(VendorBannerPageService::class)->countries());
 
         return [
@@ -55,11 +57,12 @@ class StoreBannerRequest extends FormRequest
             'dates_to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:dates_from'],
             'country_ids' => ['nullable', 'array'],
             'country_ids.*' => ['integer', 'distinct', Rule::in($countries)],
+            /* Desktop AND phone image, each at least the slot's standard size in its exact shape (decision #214). */
             'image' => [$creating ? 'required' : 'nullable', 'array', 'max:1'],
-            'image.*' => ['image', 'mimes:jpg,jpeg,png,webp,avif', 'max:4096'],
+            'image.*' => ['image', 'mimes:jpg,jpeg,png,webp,avif', 'max:8192', new BannerImageSize($size, 'desktop')],
             'image_keep' => ['nullable', 'array'],
-            'mobile_image' => ['nullable', 'array', 'max:1'],
-            'mobile_image.*' => ['image', 'mimes:jpg,jpeg,png,webp,avif', 'max:4096'],
+            'mobile_image' => [$creating || (array) $this->input('mobile_image_keep', []) === [] ? 'required' : 'nullable', 'array', 'max:1'],
+            'mobile_image.*' => ['image', 'mimes:jpg,jpeg,png,webp,avif', 'max:8192', new BannerImageSize($size, 'phone')],
             'mobile_image_keep' => ['nullable', 'array'],
             'is_active' => ['boolean'],
         ];
@@ -98,7 +101,11 @@ class StoreBannerRequest extends FormRequest
      */
     public function messages(): array
     {
-        return ['link_url.regex' => __('engagement::banners.validation.link')];
+        return [
+            'link_url.regex' => __('engagement::banners.validation.link'),
+            'image.required' => __('ui.banner_image.required_desktop'),
+            'mobile_image.required' => __('ui.banner_image.required_phone'),
+        ];
     }
 
     public function toData(): BannerInputData

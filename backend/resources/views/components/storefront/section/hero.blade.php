@@ -1,5 +1,6 @@
 {{--
-    Hero banner slider (Ecommet 1:1004, 1440 × 279; m 375 × 73). Banners come from the
+    Hero banner slider (Ecommet 1:1004; standard hero box since decision #214: 1440 × 540,
+    phone 390 × 208 — x-sf::banner-media). Banners come from the
     merged BannerCatalog ('home.hero'); one banner = static, several = Swiper hero (fade,
     no zoom, autoplay with progress + pause, swipe / drag, RTL). Without banners it shows the
     old Ecommet fallback: a red brand band with the store name (pass `fallback`), else nothing.
@@ -20,11 +21,8 @@
                 @foreach ($banners as $index => $banner)
                     <div class="swiper-slide" role="group" aria-roledescription="slide" aria-label="{{ $index + 1 }} / {{ count($banners) }}">
                         @php($tag = $banner->url ? 'a' : 'div')
-                        <{{ $tag }} @if ($banner->url) href="{{ $banner->url }}" @endif class="block aspect-[375/73] w-full overflow-hidden bg-eco-img lg:aspect-auto lg:h-[279px]">
-                            <picture>
-                                @if ($banner->mobileImageUrl)<source media="(max-width: 767px)" srcset="{{ $banner->mobileImageUrl }}">@endif
-                                <img src="{{ $banner->imageUrl ?: $banner->mobileImageUrl }}" alt="{{ $banner->alt ?? $banner->title ?? '' }}" width="{{ $banner->width ?? 1440 }}" height="{{ $banner->height ?? 279 }}" class="size-full object-fill" @if ($index === 0) fetchpriority="high" loading="eager" @else loading="lazy" @endif decoding="async">
-                            </picture>
+                        <{{ $tag }} @if ($banner->url) href="{{ $banner->url }}" @endif class="sf-bx sf-bx-hero w-full bg-eco-img">
+                            <x-sf::banner-media :banner="$banner" size="hero" :eager="$index === 0" />
                             @if ($banner->title || $banner->ctaLabel)
                                 <span class="sr-only">{{ $banner->title }} {{ $banner->subtitle }} {{ $banner->ctaLabel }}</span>
                             @endif

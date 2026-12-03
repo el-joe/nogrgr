@@ -8,12 +8,20 @@
     @php
         $more = route('storefront.offers', ['flash' => 1]);
         $title = $sale->title !== '' ? $sale->title : __st('elora.flash.title');
-        $banner = $sale->bannerUrl ?: \Illuminate\Support\Facades\Vite::asset('resources/images/elora/flash-sale.avif');
+        /* The sale's own desktop + phone banner (standard 1440 × 160 / 780 × 208, decision #214), else the theme art. */
+        $art = new \App\Modules\Storefront\DTOs\BannerData(
+            id: $sale->id, source: 'flash', placement: 'flash_sale', title: $title, subtitle: null,
+            imageUrl: $sale->bannerUrl ?: \Illuminate\Support\Facades\Vite::asset('resources/images/elora/flash-sale.avif'),
+            mobileImageUrl: $sale->bannerUrl ? $sale->mobileBannerUrl : null, url: $more, ctaLabel: null,
+            alt: __st('elora.flash.title').' — '.$title,
+            width: $sale->bannerUrl ? $sale->bannerWidth : 2880, height: $sale->bannerUrl ? $sale->bannerHeight : 302, sortOrder: 0,
+            mobileWidth: $sale->mobileBannerWidth, mobileHeight: $sale->mobileBannerHeight,
+        );
     @endphp
     <section {{ $attributes->class(['v1-flash']) }} aria-labelledby="v1-flash-title">
         <h2 id="v1-flash-title" class="sr-only">{{ __st('elora.flash.title') }}</h2>
-        <a href="{{ $more }}" class="v1-flash-banner">
-            <img src="{{ $banner }}" alt="{{ __st('elora.flash.title') }} — {{ $title }}" width="2880" height="302" loading="lazy" decoding="async" class="h-full w-full object-fill">
+        <a href="{{ $more }}" class="v1-flash-banner sf-bx sf-bx-flash">
+            <x-sf::banner-media :banner="$art" size="flash_sale" />
         </a>
         <div class="v1-flash-band">
             <div class="v1-flash-top">

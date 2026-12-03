@@ -2,5 +2,7 @@
 @import '../sf-topbar.css';
 @import '../sf-inbox.css';
 @import '../sf-share.css';
+/* Standard banner boxes (decision #214): after every theme layer. */
+@import '../sf-banners.css';
 /* Swiper core layout ships with the page CSS so rails and heroes are laid out (one row, first slide shown) before the lazy Swiper chunk arrives: no layout shift at init. Last, as when the chunk injected it. */
 @import 'swiper/css';

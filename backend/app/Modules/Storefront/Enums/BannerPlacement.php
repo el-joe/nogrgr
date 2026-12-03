@@ -3,6 +3,7 @@
 namespace App\Modules\Storefront\Enums;
 
 use App\Shared\Enums\Concerns\HasEnumHelpers;
+use App\Shared\Media\BannerSize;
 
 /**
  * Where a banner shows on the storefront: the home hero slider, the banners beside it (Souqify,
@@ -16,6 +17,18 @@ enum BannerPlacement: string
     case HomeHero = 'home.hero';
     case HomeSide = 'home.side';
     case HomePromo = 'home.promo';
+
+    /**
+     * The standard desktop / phone size of this slot, the same in every theme (decision #214).
+     */
+    public function size(): BannerSize
+    {
+        return match ($this) {
+            self::HomeHero => BannerSize::Hero,
+            self::HomeSide => BannerSize::Side,
+            self::HomePromo => BannerSize::Promo,
+        };
+    }
 
     public static function translationKey(): string
     {

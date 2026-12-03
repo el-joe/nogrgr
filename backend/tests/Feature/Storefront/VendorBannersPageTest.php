@@ -122,8 +122,8 @@ it('creates a banner with images, edits, switches, sorts and deletes it', functi
 
     $this->post(($this->url)(), vendorBannerPayload([
         'country_ids' => [$this->sa->id],
-        'image' => [UploadedFile::fake()->image('banner.jpg', 1440, 280)],
-        'mobile_image' => [UploadedFile::fake()->image('mobile.jpg', 720, 360)],
+        'image' => [UploadedFile::fake()->image('banner.jpg', 1440, 540)],
+        'mobile_image' => [UploadedFile::fake()->image('mobile.jpg', 780, 416)],
         'dates_from' => now()->toDateString(),
         'dates_to' => now()->addWeek()->toDateString(),
     ]), ['Accept' => 'application/json'])->assertCreated();

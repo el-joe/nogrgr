@@ -1,0 +1,204 @@
+/*
+ * Standard banner boxes, the same in all 13 themes (client decision #214; sizes:
+ * App\Shared\Media\BannerSize, docs/plan/storefront-shell-spec.md "Banner sizes").
+ *
+ *   box         desktop >= 1024      tablet 640-1023            phone < 640 (390 wide)
+ *   hero        540 tall             box width x 3/8 (8:3)      100vw x 8/15  (208)
+ *   side        258 (Market tiles)   box width x 5/9 (9:5)      hidden / hero slide
+ *   promo       300 tall             box width x 4/9 (9:4)      (100vw - 32px) x 5/9 (199)
+ *   flash       160 tall             box width x 1/9 (9:1)      100vw x 4/15  (104)
+ *
+ * Loaded after every theme layer (bundle tails / storefront-ecommet.css) and unlayered, so
+ * it wins over the per-theme Figma heights it replaces; `!important` only on the box height
+ * and the image fit, which several theme layers also set with high specificity.
+ * x-sf::banner-media fills the box: cover for art in the box's shape, else contain over a
+ * blurred copy (older uploads are never cropped).
+ */
+.sf-bx {
+    position: relative;
+    display: block;
+    overflow: hidden;
+}
+
+.sf-bx-hero {
+    height: 540px !important;
+    aspect-ratio: auto !important;
+}
+
+.sf-bx-side {
+    height: 258px !important;
+    aspect-ratio: auto !important;
+}
+
+.sf-bx-promo {
+    min-height: 0 !important;
+    height: 300px !important;
+    aspect-ratio: auto !important;
+}
+
+.sf-bx-flash {
+    height: 160px !important;
+    aspect-ratio: auto !important;
+}
+
+@media (max-width: 1023px) {
+    .sf-bx-hero {
+        height: auto !important;
+        aspect-ratio: 8 / 3 !important;
+    }
+
+    .sf-bx-side {
+        height: auto !important;
+        aspect-ratio: 9 / 5 !important;
+    }
+
+    .sf-bx-promo {
+        height: auto !important;
+        aspect-ratio: 9 / 4 !important;
+    }
+
+    .sf-bx-flash {
+        height: auto !important;
+        aspect-ratio: 9 / 1 !important;
+    }
+}
+
+@media (max-width: 639px) {
+    .sf-bx-hero {
+        height: calc(100vw * 8 / 15) !important;
+        aspect-ratio: auto !important;
+    }
+
+    .sf-bx-promo {
+        height: calc((100vw - 32px) * 5 / 9) !important;
+        aspect-ratio: auto !important;
+    }
+
+    .sf-bx-flash {
+        height: calc(100vw * 4 / 15) !important;
+        aspect-ratio: auto !important;
+    }
+}
+
+/* ---------- The art inside a box ---------- */
+.sf-bm {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: block;
+    overflow: hidden;
+}
+
+.sf-bm-pic {
+    position: absolute !important;
+    inset: 0 !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.sf-bm .sf-bm-img {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none;
+    object-fit: contain !important;
+    object-position: center;
+    background: transparent !important;
+    opacity: 1;
+    transform: none;
+}
+
+/* The blurred copy behind contained art (no flat bars; the whole art stretched, never cropped, #88). */
+.sf-bm-back {
+    position: absolute !important;
+    inset: -24px !important;
+    display: block !important;
+    width: calc(100% + 48px) !important;
+    height: calc(100% + 48px) !important;
+}
+
+.sf-bm .sf-bm-back img {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none;
+    object-fit: fill !important;
+    filter: blur(24px) brightness(0.92);
+}
+
+@media (min-width: 640px) {
+    .sf-bm[data-fit-desktop='cover'] .sf-bm-img {
+        object-fit: cover !important;
+    }
+
+    .sf-bm[data-fit-desktop='cover'] .sf-bm-back {
+        display: none !important;
+    }
+}
+
+@media (max-width: 639px) {
+    .sf-bm[data-fit-phone='cover'] .sf-bm-img {
+        object-fit: cover !important;
+    }
+
+    .sf-bm[data-fit-phone='cover'] .sf-bm-back {
+        display: none !important;
+    }
+}
+
+/* Text over the inline-start side: in RTL the art is flipped so its free side stays under the text. */
+[dir='rtl'] .sf-bm-mirror {
+    transform: scaleX(-1);
+}
+
+/* Theme copy, scrims and controls stay above the art. */
+.sf-bx > :not(.sf-bm) {
+    z-index: 1;
+}
+
+/* ---------- Souqify Market split (deck): 540 tall; two stacked side tiles are 466 x 258 ---------- */
+@media (min-width: 1024px) {
+    .sq-hero-deck .sq-hside {
+        height: 540px !important;
+    }
+
+    .sq-hero-deck .sq-hside .sq-banner-side {
+        height: 100% !important;
+    }
+
+    .sq-hero-deck .sq-hside-1 .sq-banner-side {
+        height: 540px !important;
+    }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+    .sq-hero-deck .sq-hside .sq-banner-side {
+        height: auto !important;
+        aspect-ratio: 9 / 5 !important;
+    }
+}
+
+/* ---------- Velvet (elora-6) split hero: the photo panel keeps its Figma width, the art is contained in it ---------- */
+.velvet-home .elo-hero-full .elo-hero-slide > .sf-bm {
+    inset-inline-start: auto;
+    width: 61.94%;
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+    .velvet-home .elo-hero-full .elo-hero-slide > .sf-bm {
+        width: 54%;
+    }
+}
+
+@media (max-width: 767px) {
+    .velvet-home .elo-hero-full .elo-hero-slide > .sf-bm {
+        width: 37.87%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sf-bm .sf-bm-img {
+        transition: none;
+    }
+}

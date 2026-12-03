@@ -1,7 +1,8 @@
 {{--
     Elora v1 hero (1:15548 desktop 1204 × 387, m 1:21126 329 × 106 with the next slide
     peeking): Swiper slides (autoplay, swipe / drag, keys, RTL) with the two round arrows of
-    the design. Images keep their whole content at the 1204 × 387 ratio (2408 × 774 art).
+    the design. Standard hero box since decision #214: 1204 × 540 (phone 208 tall); 1440 × 540
+    art is centred and cover-fitted (about 8 % trimmed at each side), other art shown whole.
     The pause button (WCAG 2.2.2) shows on keyboard focus / hover only.
 --}}
 @props(['banners' => []])
@@ -17,11 +18,8 @@
                     @foreach ($banners as $index => $banner)
                         @php($tag = $banner->url ? 'a' : 'div')
                         <div class="swiper-slide v1-hero-slide" role="group" aria-roledescription="slide" aria-label="{{ $index + 1 }} / {{ count($banners) }}">
-                            <{{ $tag }} @if ($banner->url) href="{{ $banner->url }}" @endif class="v1-hero-link">
-                                <picture class="block size-full">
-                                    @if ($banner->mobileImageUrl)<source media="(max-width: 767px)" srcset="{{ $banner->mobileImageUrl }}">@endif
-                                    <img src="{{ $banner->imageUrl }}" alt="{{ $banner->title && ($banner->alt === null || $banner->alt === $banner->title) ? '' : ($banner->alt ?? $banner->title ?? '') }}" width="{{ $banner->width ?? 2408 }}" height="{{ $banner->height ?? 774 }}" class="h-full w-full object-fill" @if ($index === 0) fetchpriority="high" loading="eager" @else loading="lazy" @endif decoding="async">
-                                </picture>
+                            <{{ $tag }} @if ($banner->url) href="{{ $banner->url }}" @endif class="v1-hero-link sf-bx sf-bx-hero">
+                                <x-sf::banner-media :banner="$banner" size="hero" :eager="$index === 0" :alt="$banner->title && ($banner->alt === null || $banner->alt === $banner->title) ? '' : ($banner->alt ?? $banner->title ?? '')" />
                                 @if ($banner->title || $banner->ctaLabel)<span class="sr-only">{{ $banner->title }} {{ $banner->subtitle }} {{ $banner->ctaLabel }}</span>@endif
                             </{{ $tag }}>
                         </div>

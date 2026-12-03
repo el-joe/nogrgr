@@ -146,6 +146,8 @@ class BannerCatalog
             height: $banner->image_height,
             sortOrder: $banner->sort_order,
             hidden: $hidden,
+            mobileWidth: $banner->mobile_image_width,
+            mobileHeight: $banner->mobile_image_height,
         );
     }
 

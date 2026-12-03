@@ -9,6 +9,7 @@ use App\Modules\Platform\Models\Tenant;
 use App\Modules\Storefront\Database\Factories\BannerFactory;
 use App\Modules\Storefront\Enums\BannerPlacement;
 use App\Modules\Storefront\Enums\BannerStatus;
+use App\Modules\Storefront\Models\Concerns\HasStandardBannerImages;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -32,6 +33,8 @@ use Stancl\Tenancy\Database\Concerns\CentralConnection;
  * @property int|null $image_width
  * @property int|null $image_height
  * @property string|null $mobile_image_path
+ * @property int|null $mobile_image_width
+ * @property int|null $mobile_image_height
  * @property string|null $link_url
  * @property int $sort_order
  * @property bool $is_active
@@ -50,6 +53,7 @@ class Banner extends Model implements AiTranslatable
     /** @use HasFactory<BannerFactory> */
     use HasFactory;
 
+    use HasStandardBannerImages;
     use HasTranslations;
 
     protected $table = 'banners';
@@ -63,7 +67,7 @@ class Banner extends Model implements AiTranslatable
      * @var list<string>
      */
     protected $fillable = [
-        'placement', 'title', 'subtitle', 'cta_label', 'image_path', 'image_width', 'image_height', 'mobile_image_path',
+        'placement', 'title', 'subtitle', 'cta_label', 'image_path', 'image_width', 'image_height', 'mobile_image_path', 'mobile_image_width', 'mobile_image_height',
         'link_url', 'sort_order', 'is_active', 'starts_at', 'ends_at', 'store_scope',
     ];
 
@@ -76,6 +80,8 @@ class Banner extends Model implements AiTranslatable
             'placement' => BannerPlacement::class,
             'image_width' => 'integer',
             'image_height' => 'integer',
+            'mobile_image_width' => 'integer',
+            'mobile_image_height' => 'integer',
             'sort_order' => 'integer',
             'is_active' => 'boolean',
             'starts_at' => 'datetime',

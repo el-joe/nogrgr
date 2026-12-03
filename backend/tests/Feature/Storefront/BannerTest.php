@@ -86,23 +86,25 @@ it('creates, lists per country tab, edits, switches, sorts and deletes central b
         'country_ids' => [$this->sa->id],
         'dates_from' => now()->toDateString(),
         'dates_to' => now()->addDays(2)->toDateString(),
-        'image' => [UploadedFile::fake()->image('white-friday.jpg', 1440, 280)],
-        'mobile_image' => [UploadedFile::fake()->image('white-friday-m.jpg', 720, 360)],
+        'image' => [UploadedFile::fake()->image('white-friday.jpg', 1440, 540)],
+        'mobile_image' => [UploadedFile::fake()->image('white-friday-m.jpg', 780, 416)],
     ]))->assertCreated();
     $this->postJson($this->centralUrl('/admin/storefront/banners'), bannerPayload([
         'title' => ['en' => 'New in: winter collection', 'ar' => 'وصل حديثًا'],
-        'image' => [UploadedFile::fake()->image('winter.jpg', 1440, 280)],
+        'image' => [UploadedFile::fake()->image('winter.jpg', 1440, 540)],
+        'mobile_image' => [UploadedFile::fake()->image('winter-m.jpg', 780, 416)],
     ]))->assertCreated();
     $this->postJson($this->centralUrl('/admin/storefront/banners'), bannerPayload([
         'title' => ['en' => 'Egypt promo strip', 'ar' => 'شريط مصر'],
         'placement' => 'home.promo',
         'country_ids' => [$this->eg->id],
-        'image' => [UploadedFile::fake()->image('eg.jpg', 600, 300)],
+        'image' => [UploadedFile::fake()->image('eg.jpg', 1350, 600)],
+        'mobile_image' => [UploadedFile::fake()->image('eg-m.jpg', 720, 400)],
     ]))->assertCreated();
 
     $first = Banner::query()->where('title->en', 'White Friday — up to 50% off')->firstOrFail();
     $second = Banner::query()->where('title->en', 'New in: winter collection')->firstOrFail();
-    expect($first->image_width)->toBe(1440)->and($first->image_height)->toBe(280)
+    expect($first->image_width)->toBe(1440)->and($first->image_height)->toBe(540)
         ->and($first->countries->pluck('id')->all())->toBe([$this->sa->id])
         ->and($first->getTranslation('cta_label', 'ar'))->toBe('تسوق الآن')
         ->and($first->ends_at?->toDateString())->toBe(now()->addDays(2)->toDateString())
@@ -132,11 +134,13 @@ it('creates, lists per country tab, edits, switches, sorts and deletes central b
     ]))->assertUnprocessable()->assertJsonValidationErrors('tenant_ids');
     $this->putJson($this->centralUrl("/admin/storefront/banners/{$first->id}"), bannerPayload([
         'title' => ['en' => 'White Friday extended', 'ar' => 'الجمعة البيضاء ممتدة'],
-        'image' => [UploadedFile::fake()->image('new.jpg', 1440, 280)],
+        'image' => [UploadedFile::fake()->image('new.jpg', 1440, 540)],
         'image_keep' => [],
+        'mobile_image' => [UploadedFile::fake()->image('new-m.jpg', 1560, 832)],
     ]))->assertOk();
     $first->refresh();
-    expect($first->title)->toBe('White Friday extended')->and($first->countries)->toHaveCount(0)->and($first->mobile_image_path)->toBeNull();
+    expect($first->title)->toBe('White Friday extended')->and($first->countries)->toHaveCount(0)->and($first->mobile_image_path)->not->toBe($oldMobile)
+        ->and($first->mobile_image_width)->toBe(828)->and($first->mobile_image_height)->toBe(442);
     Storage::disk('public')->assertMissing([$oldImage, $oldMobile]);
     Storage::disk('public')->assertExists($first->image_path);
 
@@ -255,7 +259,7 @@ it('offers the hero side placement in the admin banner pages and accepts it', fu
     $this->actingAs(commerceAdmin(), 'admin');
 
     $this->get($this->centralUrl('/admin/storefront/banners?placement=home.side'))->assertOk()->assertSee(BannerPlacement::HomeSide->label());
-    $this->postJson($this->centralUrl('/admin/storefront/banners'), bannerPayload(['placement' => 'home.side', 'image' => [UploadedFile::fake()->image('side.jpg', 932, 576)]]))->assertSuccessful();
+    $this->postJson($this->centralUrl('/admin/storefront/banners'), bannerPayload(['placement' => 'home.side', 'image' => [UploadedFile::fake()->image('side.jpg', 936, 520)], 'mobile_image' => [UploadedFile::fake()->image('side-m.jpg', 780, 416)]]))->assertSuccessful();
 
     expect(Banner::query()->sole()->placement)->toBe(BannerPlacement::HomeSide);
     $this->getJson($this->centralUrl('/admin/storefront/banners/data?draw=1&start=0&length=100&placement=home.side'))->assertOk()->assertJsonPath('recordsTotal', 1);

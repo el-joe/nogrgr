@@ -50,7 +50,14 @@
                 <p class="ps-6">{{ __('commerce::vendor_promotions.flash_sales.share_warning.hint') }}</p>
             </div>
         @endif
-        <x-ui::image-upload name="banner[]" :label="__('commerce::flash_sales.fields.banner')" :images="$banner ? [['id' => 'banner', 'url' => $banner, 'alt' => (string) $sale->title]] : []" :max="1" accept="image/png,image/jpeg,image/webp,image/avif" :helper="__('commerce::flash_sales.fields.banner_help')" />
+        {{-- Optional banner: desktop + phone image of the standard flash sale size (decision #214). --}}
+        <div class="grid gap-2">
+            <p class="text-sm font-medium text-ink">{{ __('commerce::flash_sales.fields.banner') }}</p>
+            <div class="grid gap-5 md:grid-cols-2">
+                <x-ui::banner-image name="banner" device="desktop" kind="flash_sale" :url="$banner" :size="$sale->banner_width ? [$sale->banner_width, $sale->banner_height] : null" :legacy="$banner ? $sale->bannerReuploadNote() : null" />
+                <x-ui::banner-image name="mobile_banner" device="phone" kind="flash_sale" :url="$sale->mobileBannerUrl()" :size="$sale->mobile_banner_width ? [$sale->mobile_banner_width, $sale->mobile_banner_height] : null" />
+            </div>
+        </div>
         <x-ui::switch name="is_active" :label="__('commerce::flash_sales.fields.active')" :checked="(bool) $sale->is_active" />
     </fieldset>
 </form>

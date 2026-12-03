@@ -10,6 +10,7 @@ use App\Modules\Commerce\Models\FlashSale;
 use App\Modules\Commerce\Repositories\Contracts\FlashSaleRepositoryContract;
 use App\Shared\Media\ImageOptimizer;
 use App\Shared\Media\ImagePlacement;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -32,20 +33,20 @@ class FlashSaleService
             return $sale;
         });
 
-        $this->storeBanner($sale, $data);
+        $this->storeBanner($sale, $data->banner, $data->mobileBanner, $data->removeBanner);
         $this->changed($sale);
 
         return $sale;
     }
 
-    public function update(FlashSale $sale, FlashSaleData $data): FlashSale
+    public function update(FlashSale $sale, FlashSaleData $data, bool $keepOldFiles = false): FlashSale
     {
         DB::connection($sale->getConnectionName())->transaction(function () use ($sale, $data): void {
             $this->sales->update($sale, [...$data->attributes(), 'store_scope' => $data->storeScope]);
             $this->sales->syncTargets($sale, $data->productIds, $data->countryIds, $data->tenantIds);
         });
 
-        $this->storeBanner($sale, $data);
+        $this->storeBanner($sale, $data->banner, $data->mobileBanner, $data->removeBanner, $keepOldFiles);
         $this->changed($sale);
 
         return $sale;
@@ -71,21 +72,52 @@ class FlashSaleService
         return $this->sales->tabCounts();
     }
 
-    private function storeBanner(FlashSale $sale, FlashSaleData $data): void
+    /**
+     * Swaps the sale's desktop + phone banner only (demo art refresh, decision #214);
+     * `$keepOldFiles` leaves the replaced files on disk.
+     */
+    public function replaceBanner(FlashSale $sale, UploadedFile $banner, UploadedFile $mobileBanner, bool $keepOldFiles = false): void
     {
-        $old = $sale->banner_path;
+        $this->storeBanner($sale, $banner, $mobileBanner, false, $keepOldFiles);
+        $this->changed($sale);
+    }
 
-        if ($data->banner !== null) {
-            $path = app(ImageOptimizer::class)->store($data->banner, self::BANNER_DIRECTORY, 'public', ImagePlacement::FlashSale)->path;
-            $this->sales->update($sale, ['banner_path' => $path]);
-        } elseif ($data->removeBanner) {
-            $this->sales->update($sale, ['banner_path' => null]);
-        } else {
+    /**
+     * Desktop (ImagePlacement::FlashSale) and phone (BannerMobile) banner, sizes stored so the
+     * panels can flag art that is not the standard 1440 × 160 / 780 × 208 (decision #214).
+     */
+    private function storeBanner(FlashSale $sale, ?UploadedFile $banner, ?UploadedFile $mobileBanner, bool $remove = false, bool $keepOldFiles = false): void
+    {
+        $old = [$sale->banner_path, $sale->mobile_banner_path];
+        $optimizer = app(ImageOptimizer::class);
+        $attributes = [];
+
+        if ($banner !== null) {
+            $stored = $optimizer->store($banner, self::BANNER_DIRECTORY, 'public', ImagePlacement::FlashSale);
+            $attributes += ['banner_path' => $stored->path, 'banner_width' => $stored->width, 'banner_height' => $stored->height];
+        }
+
+        if ($mobileBanner !== null) {
+            $stored = $optimizer->store($mobileBanner, self::BANNER_DIRECTORY, 'public', ImagePlacement::BannerMobile);
+            $attributes += ['mobile_banner_path' => $stored->path, 'mobile_banner_width' => $stored->width, 'mobile_banner_height' => $stored->height];
+        }
+
+        if ($remove && $banner === null) {
+            $attributes = ['banner_path' => null, 'banner_width' => null, 'banner_height' => null, 'mobile_banner_path' => null, 'mobile_banner_width' => null, 'mobile_banner_height' => null];
+        }
+
+        if ($attributes === []) {
             return;
         }
 
-        if ($old !== null && $old !== $sale->banner_path) {
-            app(ImageOptimizer::class)->delete('public', $old, ImagePlacement::FlashSale);
+        $this->sales->update($sale, $attributes);
+
+        if ($keepOldFiles) {
+            return;
+        }
+
+        foreach (array_diff(array_filter($old), [$sale->banner_path, $sale->mobile_banner_path]) as $path) {
+            $optimizer->delete('public', $path);
         }
     }
 

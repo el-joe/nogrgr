@@ -3,25 +3,14 @@
     gradient scrim, eyebrow · title · subtitle · CTA over it. size: side (v1 hero side cards) |
     promo (v1 "New Technology" pair). tall: the single full-height side slot (285:24066), the only
     side tile with a button.
-    The photo always shows whole (100% x 100%, fill): no zoom, parallax or hover scale on banner
-    art (client, decision #146).
+    Standard boxes (decision #214): side 466 × 258 (the single tall slot 466 × 540 shows its art
+    whole over a blurred copy), promo 670 × 300 / phone 358 × 199 (x-sf::banner-media). No zoom,
+    parallax or hover scale on banner art (#146).
 --}}
 @props(['banner', 'size' => 'promo', 'index' => 0, 'tall' => false, 'backdrop' => false])
 @php($tag = $banner->url ? 'a' : 'div')
-<{{ $tag }} @if ($banner->url) href="{{ $banner->url }}" @endif {{ $attributes->class(['sq-banner', 'sq-banner-'.$size]) }}>
-    @if ($tall || $backdrop)
-        {{-- Fresh (v2) tall slot / every Tech (v3) hero tile: the free space around the contained photo is a soft blur of it. --}}
-        <img src="{{ $banner->imageUrl }}" alt="" width="466" height="600" class="sq-banner-backdrop" loading="lazy" decoding="async" aria-hidden="true">
-    @endif
-    <picture class="absolute inset-0">
-        {{-- Side tiles never show on phones: a blank pixel there saves the download. --}}
-        @if ($size === 'side')
-            <source media="(max-width: 767px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
-        @elseif ($banner->mobileImageUrl)
-            <source media="(max-width: 767px)" srcset="{{ $banner->mobileImageUrl }}">
-        @endif
-        <img src="{{ $banner->imageUrl }}" alt="{{ $banner->alt ?? $banner->title ?? '' }}" width="{{ $size === 'side' ? 466 : 670 }}" height="{{ $size === 'side' ? ($tall ? 600 : 288) : 309 }}" class="sq-fill" loading="lazy" decoding="async">
-    </picture>
+<{{ $tag }} @if ($banner->url) href="{{ $banner->url }}" @endif {{ $attributes->class(['sq-banner', 'sq-banner-'.$size, 'sf-bx', 'sf-bx-'.($size === 'side' ? 'side' : 'promo')]) }}>
+    <x-sf::banner-media :banner="$banner" :size="$size === 'side' ? 'side' : 'promo'" :fit="$tall ? 'contain' : 'auto'" mirror />
     @if ($banner->title || $banner->ctaLabel)
         <span class="sq-banner-copy">
             @if ($size === 'promo' && $banner->subtitle)<span class="text-xl max-lg:text-sm">{{ $banner->subtitle }}</span>@endif

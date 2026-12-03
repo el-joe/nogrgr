@@ -9,6 +9,8 @@ use App\Modules\Commerce\DTOs\Promotions\ProductRef;
 use App\Modules\Commerce\Http\Requests\Vendor\Concerns\ConfirmsNegativeShare;
 use App\Modules\Commerce\Services\Promotions\FlashSaleShareCheck;
 use App\Modules\Commerce\Services\Promotions\VendorPromotionPageService;
+use App\Shared\Media\BannerSize;
+use App\Shared\Media\Rules\BannerImageSize;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
@@ -67,9 +69,13 @@ class StoreFlashSaleRequest extends FormRequest
             'products.*' => ['string', 'distinct', 'max:40'],
             'country_ids' => ['nullable', 'array'],
             'country_ids.*' => ['integer', 'distinct', Rule::in(array_keys(app(VendorPromotionPageService::class)->countries()))],
-            'banner' => ['nullable', 'array', 'max:1'],
-            'banner.*' => ['image', 'mimes:jpg,jpeg,png,webp,avif', 'max:4096'],
+            /* Optional banner; when set, a desktop AND a phone image of the standard flash sale size (decision #214). */
+            'banner' => [$this->hasBanner('mobile_banner') && ! $this->hasBanner('banner') ? 'required' : 'nullable', 'array', 'max:1'],
+            'banner.*' => ['image', 'mimes:jpg,jpeg,png,webp,avif', 'max:8192', new BannerImageSize(BannerSize::FlashSale, 'desktop')],
             'banner_keep' => ['nullable', 'array'],
+            'mobile_banner' => [$this->hasBanner('banner') && ! $this->hasBanner('mobile_banner') ? 'required' : 'nullable', 'array', 'max:1'],
+            'mobile_banner.*' => ['image', 'mimes:jpg,jpeg,png,webp,avif', 'max:8192', new BannerImageSize(BannerSize::FlashSale, 'phone')],
+            'mobile_banner_keep' => ['nullable', 'array'],
             'is_active' => ['boolean'],
             self::CONFIRM_FIELD => ['nullable', 'boolean'],
         ];
@@ -99,6 +105,8 @@ class StoreFlashSaleRequest extends FormRequest
             'country_ids.*' => __('commerce::flash_sales.fields.countries'),
             'banner' => __('commerce::flash_sales.fields.banner'),
             'banner.*' => __('commerce::flash_sales.fields.banner'),
+            'mobile_banner' => __('ui.banner_image.phone'),
+            'mobile_banner.*' => __('ui.banner_image.phone'),
         ];
 
         foreach (app(CatalogLocales::class)->codes() as $code) {
@@ -124,6 +132,22 @@ class StoreFlashSaleRequest extends FormRequest
             products: $this->refs ?? [],
             banner: $upload instanceof UploadedFile ? $upload : null,
             removeBanner: $upload === null && ! $keep && $this->route('flashSale') !== null,
+            mobileBanner: self::firstUpload($this->file('mobile_banner')),
         );
+    }
+
+    /**
+     * A new upload or a kept existing image in the `banner` / `mobile_banner` field.
+     */
+    private function hasBanner(string $field): bool
+    {
+        return self::firstUpload($this->file($field)) !== null || (array) $this->input($field.'_keep', []) !== [];
+    }
+
+    private static function firstUpload(mixed $files): ?UploadedFile
+    {
+        $file = is_array($files) ? ($files[0] ?? null) : $files;
+
+        return $file instanceof UploadedFile ? $file : null;
     }
 }

@@ -24,7 +24,9 @@
       split   page-builder option: full-width banner, copy at the start — the title's first word in
               the variant accent, big pill "Shop Now".
       center  full-width dark banner, centred copy (page-builder option).
-    Photos fill their box (object-fit: fill, whole banner, #146). Swiper hero: autoplay + progress
+    Standard hero box in every variant since decision #214 (overrides the per-frame heights above):
+    540 tall, tablet 8:3, phone 208 (x-sf::banner-media: 8:3 art edge to edge, other art whole over a
+    blurred copy; the Market main slot next to side tiles is 813 wide, so its art is shown whole there). Swiper hero: autoplay + progress
     bar, swipe / drag, keys, pause control, RTL (no Ken Burns / parallax); hidden when the store
     has no hero banners.
 --}}
@@ -66,17 +68,8 @@
                                 $chip = $style === 'deck' && $banner->subtitle && mb_strlen($banner->subtitle) <= 32;
                             @endphp
                             <div class="swiper-slide" @if (! $deck) role="group" aria-roledescription="slide" aria-label="{{ $index + 1 }} / {{ count($banners) }}" @endif>
-                                <{{ $tag }} @if ($banner->url) href="{{ $banner->url }}" @endif class="sq-hero-slide">
-                                    @if ($backdrop)
-                                        <picture aria-hidden="true">
-                                            @if ($banner->mobileImageUrl)<source media="(max-width: 767px)" srcset="{{ $banner->mobileImageUrl }}">@endif
-                                            <img src="{{ $banner->imageUrl }}" alt="" width="1440" height="{{ ['fresh' => 623, 'tech' => 581, 'home' => 629, 'kids' => 627, 'style' => 636][$style] }}" class="sq-banner-backdrop" loading="lazy" decoding="async">
-                                        </picture>
-                                    @endif
-                                    <picture class="block size-full">
-                                        @if ($banner->mobileImageUrl)<source media="(max-width: 767px)" srcset="{{ $banner->mobileImageUrl }}">@endif
-                                        <img src="{{ $banner->imageUrl }}" alt="{{ $banner->alt ?? $banner->title ?? '' }}" width="{{ $banner->width ?? ($style === 'deck' ? 813 : 1440) }}" height="{{ $banner->height ?? (['fresh' => 623, 'tech' => 581, 'home' => 629, 'kids' => 627, 'style' => 636][$style] ?? 600) }}" class="sq-fill" @if ($index === 0) fetchpriority="high" loading="eager" @else loading="lazy" @endif decoding="async">
-                                    </picture>
+                                <{{ $tag }} @if ($banner->url) href="{{ $banner->url }}" @endif class="sq-hero-slide sf-bx sf-bx-hero">
+                                    <x-sf::banner-media :banner="$banner" size="hero" :eager="$index === 0" :fit="$deck && $tiles !== [] ? 'contain-desktop' : 'auto'" :mirror="! in_array($style, ['fresh', 'tech', 'center'], true)" />
                                     @if ($banner->title || $banner->ctaLabel)
                                         <span class="sq-hero-copy">
                                             @if ($chip)<span class="sq-hero-chip">{{ $banner->subtitle }}</span>@endif

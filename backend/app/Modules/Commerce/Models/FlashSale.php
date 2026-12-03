@@ -8,6 +8,7 @@ use App\Modules\Commerce\Database\Factories\FlashSaleFactory;
 use App\Modules\Commerce\Enums\PromotionScope;
 use App\Modules\Localization\Models\Country;
 use App\Modules\Platform\Models\Tenant;
+use App\Shared\Media\BannerSize;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -29,6 +30,11 @@ use Stancl\Tenancy\Database\Concerns\CentralConnection;
  * @property Carbon $ends_at
  * @property bool $is_active
  * @property string|null $banner_path
+ * @property int|null $banner_width
+ * @property int|null $banner_height
+ * @property string|null $mobile_banner_path
+ * @property int|null $mobile_banner_width
+ * @property int|null $mobile_banner_height
  * @property PromotionScope $store_scope
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -57,7 +63,7 @@ class FlashSale extends Model implements AiTranslatable
     /**
      * @var list<string>
      */
-    protected $fillable = ['title', 'discount_percentage', 'starts_at', 'ends_at', 'is_active', 'banner_path', 'store_scope'];
+    protected $fillable = ['title', 'discount_percentage', 'starts_at', 'ends_at', 'is_active', 'banner_path', 'banner_width', 'banner_height', 'mobile_banner_path', 'mobile_banner_width', 'mobile_banner_height', 'store_scope'];
 
     /**
      * @return array<string, string>
@@ -69,6 +75,10 @@ class FlashSale extends Model implements AiTranslatable
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
             'is_active' => 'boolean',
+            'banner_width' => 'integer',
+            'banner_height' => 'integer',
+            'mobile_banner_width' => 'integer',
+            'mobile_banner_height' => 'integer',
             'store_scope' => PromotionScope::class,
         ];
     }
@@ -110,5 +120,33 @@ class FlashSale extends Model implements AiTranslatable
     public function bannerUrl(): ?string
     {
         return $this->banner_path !== null ? Storage::disk('public')->url($this->banner_path) : null;
+    }
+
+    public function mobileBannerUrl(): ?string
+    {
+        return $this->mobile_banner_path !== null ? Storage::disk('public')->url($this->mobile_banner_path) : null;
+    }
+
+    /**
+     * Null when the desktop and phone banner have the standard flash sale shape (or there is
+     * no banner); else the "Re-upload at …" note of the panel lists (decision #214).
+     */
+    public function bannerReuploadNote(): ?string
+    {
+        if ($this->banner_path === null) {
+            return null;
+        }
+
+        $size = BannerSize::FlashSale;
+        $desktop = $size->matches($this->banner_width, $this->banner_height, 'desktop');
+        $phone = $this->mobile_banner_path !== null && $size->matches($this->mobile_banner_width, $this->mobile_banner_height, 'phone');
+
+        if ($desktop && $phone) {
+            return null;
+        }
+
+        $format = static fn (array $box): string => $box[0].' × '.$box[1];
+
+        return __('ui.banner_image.reupload_both', ['desktop' => $format($size->desktop()), 'phone' => $format($size->phone())]);
     }
 }

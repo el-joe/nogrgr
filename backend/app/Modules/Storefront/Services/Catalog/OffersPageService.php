@@ -56,7 +56,7 @@ class OffersPageService
                 cards: $this->cards->make($entries),
                 strip: ['label' => $title, 'endsAt' => $sale->endsAt->toIso8601String(), 'tone' => self::TONES[count($sections) % count(self::TONES)]],
                 banner: $sale->bannerUrl !== null
-                    ? ['image' => $sale->bannerUrl, 'mobile' => null, 'url' => $url, 'alt' => $title, 'width' => null, 'height' => null]
+                    ? ['image' => $sale->bannerUrl, 'mobile' => $sale->mobileBannerUrl, 'url' => $url, 'alt' => $title, 'width' => $sale->bannerWidth, 'height' => $sale->bannerHeight]
                     : $this->banner(array_shift($promos)),
             );
         }

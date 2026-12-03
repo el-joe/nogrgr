@@ -3,7 +3,8 @@
     1200-wide rounded slide, round prev / next buttons outside) or "full" (v2–v6: full-width
     543 tall slide with the banner title / subtitle / CTA over it, pill dots under it). split (Velvet 1:28994 / m 1:25995): every slide is the accent panel (badge,
     title, subtitle, button) beside the photo; fields a banner leaves empty use the store's texts.
-    Swiper hero: autoplay + progress, no zoom or parallax on the photo, swipe / drag, keys, RTL; hidden when empty.
+    Standard hero box in every variant (decision #214): 540 tall, phone 208 (x-sf::banner-media; the
+    Velvet photo panel keeps its width and shows the art whole). Swiper hero: autoplay + progress, no zoom or parallax on the photo, swipe / drag, keys, RTL; hidden when empty.
 --}}
 @props(['banners' => [], 'style' => 'full', 'accent' => false, 'split' => false])
 @if ($banners !== [])
@@ -15,11 +16,8 @@
                     @php($href = $banner->url ?: ($split ? route('storefront.new-in') : null))
                     @php($tag = $href ? 'a' : 'div')
                     <div class="swiper-slide" role="group" aria-roledescription="slide" aria-label="{{ $index + 1 }} / {{ count($banners) }}">
-                        <{{ $tag }} @if ($href) href="{{ $href }}" @endif class="elo-hero-slide">
-                            <picture class="block size-full">
-                                @if ($banner->mobileImageUrl)<source media="(max-width: 767px)" srcset="{{ $banner->mobileImageUrl }}">@endif
-                                <img src="{{ $banner->imageUrl }}" alt="{{ $banner->title && ($banner->alt === null || $banner->alt === $banner->title) ? '' : ($banner->alt ?? $banner->title ?? '') }}" width="{{ $banner->width ?? 1440 }}" height="{{ $banner->height ?? 543 }}" class="size-full object-fill" @if ($index === 0) fetchpriority="high" loading="eager" @else loading="lazy" @endif decoding="async">
-                            </picture>
+                        <{{ $tag }} @if ($href) href="{{ $href }}" @endif class="elo-hero-slide sf-bx sf-bx-hero">
+                            <x-sf::banner-media :banner="$banner" size="hero" :eager="$index === 0" :fit="$split ? 'contain' : 'auto'" :mirror="! $split && $style === 'full'" :alt="$banner->title && ($banner->alt === null || $banner->alt === $banner->title) ? '' : ($banner->alt ?? $banner->title ?? '')" />
                             @if ($split)
                                 <span class="elo-hero-copy">
                                     <span class="elo-hero-badge">{{ __st('elora.home.hero_badge') }}</span>
