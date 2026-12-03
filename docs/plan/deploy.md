@@ -208,6 +208,29 @@ php artisan catalog:import-neozena --resume=42               # queue the unfinis
   `* * * * * php artisan schedule:run` cron and a queue worker; check with
   `php artisan schedule:list`.
 
+## One-time: stores must take payments with their OWN gateway keys (decisions #212 / #213)
+
+Since #213 the storefront checkout (themes and the mobile Store API) offers only gateways
+connected with the store's own merchant keys; the platform's gateway account no longer takes
+new store orders. **Before deploying, every launched store must connect its own gateway**
+(Vendor › Settings › Payment gateways: keys → Save → Check connection), otherwise its checkout
+closes ("This store can't take payments right now"); the store stays browsable. Orders already
+paid with the platform account keep their settlement, refunds and central webhooks.
+
+```bash
+php artisan tenants:migrate --force                 # adds the webhook columns of store_payment_gateways
+php artisan payments:check-store-gateways           # table: store · checkout open / CLOSED · own gateways
+php artisan localization:sync-static-texts          # "This store can't take payments right now" texts
+php artisan queue:restart
+```
+
+`payments:check-store-gateways` also sets the central flag behind **Admin › Vendors › Own gateway**
+(column + filter "No own gateway · checkout closed") and sends each launched store without own
+keys its one-time "Your checkout is closed" alert. A passing connection check creates the
+store's Stripe / PayPal webhook automatically with the store's keys (no webhook secret to
+paste); on a host the gateway cannot reach, orders still complete through the server-side
+confirmation when the shopper returns.
+
 ## Local QA stores
 
 Development machines only (the command refuses to run on production). One command rebuilds
@@ -236,7 +259,8 @@ php artisan queue:work redis-long --queue=provisioning,long --timeout=1800
 | Password | the model factories' default password (`Identity\Database\Factories`) |
 
 Data per store: the 16 central `demo-*` products as selection rows (DemoStoreSeeder), three
-own products (`qa-own-*`), central + store banners, the platform's test-mode Stripe gateway
+own products (`qa-own-*`), central + store banners, Stripe on the store's own keys (the
+platform's TEST keys copied as own keys, test mode only — decision #213)
 (cash on delivery is never a storefront option, decision #33). Central shipping test data,
 added only where missing: fixed shipping SA 0.002 and EG 0.0035 USD per gram, the existing
 "QA Gulf" rule (SA + EG: 0–12 kg 5 USD, heavier free) and "QA AE up to 5 kg" (one band, so a

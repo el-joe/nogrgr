@@ -72,12 +72,18 @@ class TenantRepository extends BaseRepository implements TenantRepositoryContrac
         $planId = filter_var($filters['plan_id'] ?? null, FILTER_VALIDATE_INT);
         $countryId = filter_var($filters['country_id'] ?? null, FILTER_VALIDATE_INT);
         $search = is_string($filters['search'] ?? null) ? trim($filters['search']) : '';
+        $ownGateway = in_array($filters['own_gateway'] ?? null, ['yes', 'no'], true) ? $filters['own_gateway'] : null;
 
         return $query
             ->when($status !== null, fn (Builder $query) => $query->where('tenants.status', $status?->value))
             ->when($subscriptionStatus !== null, fn (Builder $query) => $query->where('current_subscription.status', $subscriptionStatus?->value))
             ->when($planId !== false && $planId !== null, fn (Builder $query) => $query->where('current_subscription.plan_id', $planId))
             ->when($countryId !== false && $countryId !== null, fn (Builder $query) => $query->where('tenants.default_country_id', $countryId))
+            // Decision #213: stores whose checkout is open (own gateway) / closed.
+            ->when($ownGateway === 'yes', fn (Builder $query) => $query->where('tenants.data->'.Tenant::OWN_GATEWAY_READY, true))
+            ->when($ownGateway === 'no', fn (Builder $query) => $query->where(fn (Builder $query) => $query
+                ->whereNull('tenants.data->'.Tenant::OWN_GATEWAY_READY)
+                ->orWhere('tenants.data->'.Tenant::OWN_GATEWAY_READY, false)))
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $term = '%'.addcslashes($search, '%_\\').'%';
                 $query->where(fn (Builder $query) => $query

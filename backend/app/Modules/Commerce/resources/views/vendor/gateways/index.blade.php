@@ -3,8 +3,8 @@
     the selected gateway's editor (mode, use own merchant account, keys masked, check
     connection, save, set primary), the gateways table (mode, status) and the payment
     readiness checklist. Credentials are stored encrypted in the store database.
-    Decision #212: mandatory own-keys requirement banner, way back to the setup, webhook URL
-    to paste, test keys on a launched store warning, gateways not available on store keys.
+    Decision #212 / #213: mandatory own-keys requirement banner, way back to the setup, webhook
+    status (created automatically), test keys on a launched store warning, gateways not available on store keys.
 --}}
 @php
     $staff = auth('vendor')->user();
@@ -61,7 +61,7 @@
                                 <x-ui::badge :tone="$stateTone[$current->state] ?? 'neutral'">{{ __('commerce::gateways.states.'.$current->state) }}</x-ui::badge>
                             </div>
                         </div>
-                        <form id="gateway-form" method="POST" action="{{ vendor_route('settings.payment-gateways.update', ['code' => $current->code->value]) }}" data-ajax novalidate class="grid gap-4" x-data="{ own: {{ $row->use_own ? 'true' : 'false' }} }">
+                        <form id="gateway-form" method="POST" action="{{ vendor_route('settings.payment-gateways.update', ['code' => $current->code->value]) }}" data-ajax novalidate class="grid gap-4" >
                             @csrf
                             @method('PUT')
                             <fieldset class="grid gap-2" @disabled(! $canManage)>
@@ -75,10 +75,11 @@
                             <div class="flex flex-wrap gap-6">
                                 <x-ui::switch name="is_active" :label="__('commerce::gateways.fields.active')" :checked="$row->is_active" :disabled="! $canManage" />
                                 <x-ui::switch name="is_hidden" :label="__('commerce::gateways.fields.hidden')" :checked="$row->is_hidden" :disabled="! $canManage" />
-                                <x-ui::switch name="use_own" :label="__('commerce::gateways.fields.use_own')" :checked="$row->use_own" :disabled="! $canManage" x-on:change="own = $event.target.checked" />
+                                {{-- Decision #213: store orders are paid only through the store's own merchant account. --}}
+                                <input type="hidden" name="use_own" value="1">
                             </div>
-                            <p class="text-xs text-ink-secondary" x-show="! own">{{ __('commerce::gateways.platform_keys') }}</p>
-                            <div class="grid gap-4" x-show="own" @if (! $row->use_own) x-cloak @endif>
+                            <p class="text-xs text-ink-secondary">{{ __('commerce::gateways.own_keys_only') }}</p>
+                            <div class="grid gap-4">
                                 @foreach ($form as $key => $field)
                                     <x-ui::input
                                         :name="'credentials['.$key.']'"
@@ -91,14 +92,21 @@
                                         autocomplete="off" dir="ltr" :disabled="! $canManage"
                                     />
                                 @endforeach
-                                @if ($webhookUrl)
-                                    <div class="grid gap-1.5" data-webhook-url data-wide>
-                                        <span class="text-sm font-medium text-ink">{{ __('commerce::gateways.webhook.label') }}</span>
-                                        <div class="flex items-center gap-2">
-                                            <code class="min-w-0 flex-1 truncate rounded-control border border-line bg-subtle px-3 py-2 text-xs text-ink" dir="ltr" title="{{ $webhookUrl }}">{{ $webhookUrl }}</code>
-                                            <x-ui::icon-button icon="copy" size="sm" :label="__('commerce::gateways.webhook.copy')" :data-copy-text="$webhookUrl" />
-                                        </div>
-                                        <p class="text-xs text-ink-secondary">{{ __('commerce::gateways.webhook.help.'.$current->code->value) }}</p>
+                                @if ($webhookManaged)
+                                    {{-- Decision #213: the webhook is created automatically with the store's keys. --}}
+                                    <div class="grid gap-1" data-webhook-status="{{ $row->webhook_status?->value ?? 'none' }}" data-wide>
+                                        <p class="flex items-center gap-2 text-sm text-ink">
+                                            <span class="font-medium">{{ __('commerce::gateways.webhook.label') }}:</span>
+                                            <x-ui::badge :tone="$row->webhook_status?->value === 'connected' ? 'success' : ($row->webhook_status?->value === 'failed' ? 'danger' : 'neutral')" dot>{{ __('commerce::gateways.webhook.states.'.($row->webhook_status?->value ?? 'none')) }}</x-ui::badge>
+                                        </p>
+                                        @if ($row->webhook_status?->value === 'failed')
+                                            <p class="flex items-start gap-2 rounded-control bg-warning-bg px-3 py-2 text-xs text-ink" role="status" data-webhook-failed>
+                                                <x-ui::icon name="alert-triangle" :size="14" class="mt-0.5 shrink-0 text-warning" />
+                                                <span>{{ __('commerce::gateways.webhook.failed', ['error' => $row->webhook_error]) }}</span>
+                                            </p>
+                                        @else
+                                            <p class="text-xs text-ink-secondary">{{ __('commerce::gateways.webhook.help') }}</p>
+                                        @endif
                                     </div>
                                 @endif
                             </div>

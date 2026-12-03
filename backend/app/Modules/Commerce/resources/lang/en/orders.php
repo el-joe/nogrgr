@@ -23,6 +23,7 @@ return [
         'upload_failed' => 'The file could not be stored. Please try again.',
         'file_not_found' => 'File not found.',
         'gateway_not_offered' => 'This gateway is not offered for storefront payments.',
+        'gateway_own_keys_required' => 'Store orders are paid only through your own merchant account. Enter your own keys to switch this gateway on.',
         'gateway_keys_required' => 'Enter every required key to use your own merchant account.',
         'gateway_not_ready' => 'Only a gateway that is ready for checkout can be the primary one.',
         'gateway_uses_platform' => 'This gateway uses the platform account; there is nothing to check.',

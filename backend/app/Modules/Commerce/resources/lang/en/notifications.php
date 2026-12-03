@@ -3,7 +3,7 @@
 return [
     'store_new_order' => ['title' => 'New order :number', 'body' => ':customer placed order :number (:total).'],
     'store_order_cancelled' => ['title' => 'Order :number cancelled', 'body' => 'Order :number (:total) was cancelled.'],
-    'store_payments_unavailable' => ['title' => 'Your store can\'t take payments with your own account', 'body' => ':store has no payment gateway on its own merchant keys. Set up a payment gateway so shoppers can keep paying.'],
+    'store_payments_unavailable' => ['title' => 'Your checkout is closed', 'body' => ':store has no payment gateway connected with its own merchant keys, so shoppers can\'t pay. Set up a payment gateway to reopen checkout.'],
     'admin_order_paid' => ['title' => 'Order :number paid', 'body' => ':store received a paid order :number (:total).'],
     'admin_shipping_escalation' => ['title' => 'Shipping escalation: order :number', 'body' => 'Delivery of order :number at :store with :company is delayed and needs attention.'],
     'admin_order_cancelled' => ['title' => 'Order :number cancelled', 'body' => 'Order :number (:total) at :store was cancelled.'],

@@ -101,7 +101,7 @@ describe('payment readiness from gateway configuration', function (): void {
     });
 
     it('is not done with the platform account only (decision #212)', function (): void {
-        shopGateway($this->store);
+        shopPlatformGateway($this->store);
 
         expect(freshStepState($this->store, SetupStep::PaymentReadiness))->not->toBe(SetupStepState::Done);
     });
@@ -246,7 +246,7 @@ describe('soft-gate banners', function (): void {
     });
 
     it('links Orders to the gateway step until a gateway on the store own keys is ready', function (): void {
-        shopGateway($this->store); // the platform account alone does not count (decision #212)
+        shopPlatformGateway($this->store); // the platform account alone does not count (decision #212)
 
         ($this->as)()->get(($this->url)('sales/orders'))
             ->assertOk()

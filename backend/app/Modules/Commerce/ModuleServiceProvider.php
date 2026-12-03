@@ -3,6 +3,7 @@
 namespace App\Modules\Commerce;
 
 use App\Modules\Commerce\Console\BackfillSoldCountsCommand;
+use App\Modules\Commerce\Console\CheckStoreGatewaysCommand;
 use App\Modules\Commerce\Events\OrderStatusChanged;
 use App\Modules\Commerce\Jobs\ExpireUnpaidOrders;
 use App\Modules\Commerce\Listeners\RecordSettlementPayment;
@@ -84,7 +85,7 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
         Event::listen(OrderStatusChanged::class, SyncSoldCounts::class);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([BackfillSoldCountsCommand::class]);
+            $this->commands([BackfillSoldCountsCommand::class, CheckStoreGatewaysCommand::class]);
         }
 
         // Payment timeout: unpaid orders past their reservation are cancelled, stock released.

@@ -3,6 +3,7 @@
 use App\Modules\Commerce\Enums\GatewayConnection;
 use App\Modules\Commerce\Enums\OrderStatus;
 use App\Modules\Commerce\Enums\PaymentAttemptStatus;
+use App\Modules\Commerce\Enums\PaymentSource;
 use App\Modules\Commerce\Models\Order;
 use App\Modules\Commerce\Models\OrderPayment;
 use App\Modules\Commerce\Models\StorePaymentGateway;
@@ -15,7 +16,9 @@ require_once __DIR__.'/StoreApiHelpers.php';
 /*
 | Storefront payments taken with the platform's gateway keys are notified to the central
 | webhook endpoint: the event is verified with the central secret, routed to the store
-| through gateway_checkout_routes and settled once (replays are duplicates).
+| through gateway_checkout_routes and settled once (replays are duplicates). Decision #213:
+| no new payment starts on the platform keys; the routing stays for attempts started
+| before (seeded here as such a legacy attempt).
 */
 
 beforeEach(function (): void {
@@ -26,6 +29,22 @@ beforeEach(function (): void {
     Http::fake(['api.stripe.com/v1/payment_intents' => Http::response(['id' => 'pi_central_1', 'object' => 'payment_intent', 'client_secret' => 'pi_central_1_secret', 'status' => 'requires_payment_method', 'amount' => 6380, 'amount_received' => 0, 'currency' => 'usd'])]);
 });
 
+/**
+ * An attempt started on the platform keys before decision #213: source central + its route.
+ */
+function legacyCentralAttempt(object $shop, array $data): void
+{
+    $reference = $shop->tenant->run(function () use ($data): string {
+        $payment = OrderPayment::query()->sole();
+        $payment->forceFill(['source' => PaymentSource::Central])->save();
+        Order::query()->where('uuid', $data['payment_order'])->update(['payment_source' => PaymentSource::Central->value]);
+
+        return $payment->reference;
+    });
+
+    GatewayCheckoutRoute::withoutTenantScope()->create(['gateway' => 'stripe', 'checkout_id' => 'pi_central_1', 'tenant_id' => $shop->tenant->id, 'payment_reference' => $reference]);
+}
+
 function centralStripeEvent(string $eventId, string $secret, int $amount = 6380, string $intent = 'pi_central_1'): array
 {
     $payload = json_encode(['id' => $eventId, 'type' => 'payment_intent.succeeded', 'data' => ['object' => [
@@ -35,22 +54,19 @@ function centralStripeEvent(string $eventId, string $secret, int $amount = 6380,
     return [$payload, ['Stripe-Signature' => shopStripeSignature((string) $payload, $secret), 'Content-Type' => 'application/json']];
 }
 
-it('records a central route when a payment starts on the platform keys', function (): void {
+it('never starts a payment on the platform keys any more (decision #213)', function (): void {
     $data = shopPlaceOrder($this->shop, $this->customer, [$this->shop->catalog->id => 2]);
-    $this->postJson(storeApi('payments/'.$data['payment_order'].'/start'), ['gateway' => 'stripe'], shopHeaders($this->shop->tenant))->assertCreated();
+    $this->postJson(storeApi('payments/'.$data['payment_order'].'/start'), ['gateway' => 'stripe'], shopHeaders($this->shop->tenant))
+        ->assertCreated()
+        ->assertJsonPath('data.payment.source', 'tenant');
 
-    $route = GatewayCheckoutRoute::withoutTenantScope()->sole();
-    $reference = $this->shop->tenant->run(fn () => OrderPayment::query()->sole()->reference);
-
-    expect($route->gateway)->toBe('stripe')
-        ->and($route->checkout_id)->toBe('pi_central_1')
-        ->and($route->tenant_id)->toBe((int) $this->shop->tenant->id)
-        ->and($route->payment_reference)->toBe($reference);
+    expect(GatewayCheckoutRoute::withoutTenantScope()->count())->toBe(0);
 });
 
 it('settles a central-keys storefront payment from the central webhook once', function (): void {
     $data = shopPlaceOrder($this->shop, $this->customer, [$this->shop->catalog->id => 2]);
     $this->postJson(storeApi('payments/'.$data['payment_order'].'/start'), ['gateway' => 'stripe'], shopHeaders($this->shop->tenant))->assertCreated();
+    legacyCentralAttempt($this->shop, $data);
     [$payload, $headers] = centralStripeEvent('evt_central_1', 'whsec_central');
 
     $this->call('POST', $this->centralUrl('/webhooks/payments/stripe'), [], [], [], $this->transformHeadersToServerVars($headers), $payload)
@@ -69,6 +85,7 @@ it('settles a central-keys storefront payment from the central webhook once', fu
 it('rejects central webhooks not signed with the central secret', function (): void {
     $data = shopPlaceOrder($this->shop, $this->customer, [$this->shop->catalog->id => 2]);
     $this->postJson(storeApi('payments/'.$data['payment_order'].'/start'), ['gateway' => 'stripe'], shopHeaders($this->shop->tenant))->assertCreated();
+    legacyCentralAttempt($this->shop, $data);
     [$payload, $headers] = centralStripeEvent('evt_forged', 'whsec_forged');
 
     $this->call('POST', $this->centralUrl('/webhooks/payments/stripe'), [], [], [], $this->transformHeadersToServerVars($headers), $payload)

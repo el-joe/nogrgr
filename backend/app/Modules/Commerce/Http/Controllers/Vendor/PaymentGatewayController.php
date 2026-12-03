@@ -6,10 +6,10 @@ use App\Modules\Commerce\DTOs\Payments\StoreGatewayRow;
 use App\Modules\Commerce\Http\Requests\Vendor\StoreGatewayRequest;
 use App\Modules\Commerce\Services\Payments\StorefrontGatewayService;
 use App\Modules\Commerce\Services\Payments\StoreGatewaySettingsService;
+use App\Modules\Commerce\Services\Payments\StoreWebhookProvisioner;
 use App\Modules\Integrations\Enums\GatewayMode;
 use App\Modules\Integrations\Enums\PaymentGatewayCode;
 use App\Modules\Platform\Models\Tenant;
-use App\Modules\Platform\Services\StoreSettingsService;
 use App\Shared\Http\Controller;
 use App\Shared\Http\JsonResponder;
 use Illuminate\Contracts\View\View;
@@ -23,7 +23,7 @@ use Illuminate\Http\Request;
  * Credentials come only from the database (store_payment_gateways, encrypted).
  *
  * Decision #212 (mandatory "Set up a payment gateway"): the page says whether the store's
- * own keys meet the requirement, shows the webhook URL to paste for own keys, the active
+ * own keys meet the requirement, shows the state of the automatically created webhook (#213), the active
  * mode (warning when a launched store charges with test keys), the platform gateways that
  * cannot run on store keys yet, and — when opened from the setup (?from=onboarding|setup)
  * — the way back once a gateway is connected.
@@ -101,7 +101,7 @@ class PaymentGatewayController extends Controller
             'requirementMet' => $own !== [],
             'launched' => $launched,
             'liveTestKeys' => $launched ? array_values(array_filter($own, static fn ($option): bool => $option->mode === GatewayMode::Test)) : [],
-            'webhookUrl' => $current !== null && $tenant instanceof Tenant ? $this->gateways->webhookUrl($current->code, StoreSettingsService::storeUrl($tenant)) : null,
+            'webhookManaged' => $current !== null && StoreWebhookProvisioner::supports($current->code),
             'unsupported' => $this->storefront->unsupportedOffered(),
             'returnUrl' => match ($from) {
                 'onboarding' => vendor_route('onboarding', ['tab' => 'checklist']),

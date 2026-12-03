@@ -5,6 +5,7 @@ use App\Modules\Billing\Models\Plan;
 use App\Modules\Billing\Models\Subscription;
 use App\Modules\Localization\Models\Country;
 use App\Modules\Platform\Enums\TenantStatus;
+use App\Modules\Platform\Models\Tenant;
 use App\Modules\Platform\Services\VendorService;
 
 require_once __DIR__.'/VendorHelpers.php';
@@ -107,4 +108,17 @@ it('exports the filtered vendors as CSV', function (): void {
         ->and($csv)->toContain('65.00')
         ->and($csv)->toContain('10.00')
         ->and($csv)->not->toContain('Nile Crafts');
+});
+
+it('shows and filters the own-gateway state (checkout open / closed, decision #213)', function (): void {
+    $open = $this->createTenant('own-gw-'.uniqid(), [Tenant::OWN_GATEWAY_READY => true]);
+    $closed = $this->createTenant('no-gw-'.uniqid());
+    $this->actingAs(vendorsAdmin(['vendors.view']), 'admin');
+
+    $this->get($this->centralUrl('/admin/vendors'))->assertOk()->assertSee(__('platform::vendors.columns.own_gateway'));
+
+    $ids = fn (string $value): array => array_column($this->getJson($this->centralUrl('/admin/vendors/data?draw=1&start=0&length=100&own_gateway='.$value))->assertOk()->json('data'), 'id');
+
+    expect($ids('yes'))->toContain($open->id)->not->toContain($closed->id)
+        ->and($ids('no'))->toContain($closed->id)->not->toContain($open->id);
 });

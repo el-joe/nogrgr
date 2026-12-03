@@ -16,13 +16,16 @@ use App\Modules\Integrations\Models\PaymentGateway;
 use App\Modules\Integrations\Repositories\Contracts\PaymentGatewayRepositoryContract;
 use App\Modules\Integrations\Services\Testing\GatewayConnectionTester;
 use App\Modules\Integrations\Support\SecretMask;
+use App\Modules\Platform\Models\Tenant;
+use App\Modules\Platform\Services\StoreSettingsService;
 use App\Shared\Services\BaseService;
 
 /**
  * Store payment gateway settings (VEN-078 / 078a) on the batch-2 store_payment_gateways
  * rows: the gateways the platform offers for storefront orders (central gateway active
  * with its vendor-payments config + a storefront driver), each with active / hidden
- * switches, "use my own merchant account" keys (encrypted cast; shown masked, a blank
+ * switches, the store's own merchant keys (mandatory since decision #213: an active row
+ * must use own keys) (encrypted cast; shown masked, a blank
  * secret keeps the stored one), sandbox / live, a connection check (own keys) and one
  * primary gateway. Whether checkout lists it is StorefrontGatewayService's rule.
  */
@@ -33,6 +36,7 @@ class StoreGatewaySettingsService extends BaseService
         private readonly PaymentGatewayRepositoryContract $central,
         private readonly StorefrontGatewayService $storefront,
         private readonly GatewayConnectionTester $tester,
+        private readonly StoreWebhookProvisioner $webhooks,
     ) {}
 
     /**
@@ -73,6 +77,11 @@ class StoreGatewaySettingsService extends BaseService
         $form = [];
 
         foreach ($row->code->credentialFields() as $field) {
+            // Decision #213: the webhook secret / id is created automatically, never typed.
+            if (StoreWebhookProvisioner::manages($row->code, $field->key)) {
+                continue;
+            }
+
             $value = $row->credentials[$field->key] ?? null;
             $form[$field->key] = [
                 'label' => (string) __('integrations::admin.gateways.credentials.'.$field->key),
@@ -91,9 +100,14 @@ class StoreGatewaySettingsService extends BaseService
     {
         $row = $this->find($code)->row;
         $credentials = $row->credentials ?? [];
+        $previous = ['credentials' => $credentials, 'mode' => $row->mode];
         $changed = $row->mode !== $data->mode;
 
         foreach ($code->credentialFields() as $field) {
+            if (StoreWebhookProvisioner::manages($code, $field->key)) {
+                continue;
+            }
+
             $value = $data->credentials[$field->key] ?? null;
             $value = is_string($value) ? trim($value) : null;
 
@@ -112,8 +126,20 @@ class StoreGatewaySettingsService extends BaseService
             }
         }
 
+        // Decision #213: the platform account no longer takes store orders.
+        if ($data->isActive && ! $data->useOwn) {
+            throw CommerceException::rule('gateway_own_keys_required');
+        }
+
         if ($data->useOwn && ! $this->hasRequiredKeys($code, $credentials)) {
             throw CommerceException::rule('gateway_keys_required');
+        }
+
+        // New keys / mode, own keys dropped or the gateway switched off: the webhook made with
+        // the previous keys goes (a passing connection check creates the new one).
+        if ($row->exists && $row->webhook_endpoint_id !== null && ($changed || ! $data->isActive || ! $data->useOwn)) {
+            $this->webhooks->remove($row, $previous['credentials'], $previous['mode']);
+            unset($credentials[StoreWebhookProvisioner::MANAGED_CREDENTIAL[$code->value] ?? '']);
         }
 
         $row->fill([
@@ -164,6 +190,11 @@ class StoreGatewaySettingsService extends BaseService
             'last_tested_at' => now(),
             'last_error' => $result->ok ? null : mb_substr($result->error?->value.($result->detail !== null ? ': '.$result->detail : ''), 0, 500),
         ])->save();
+
+        // Decision #213: the webhook is created / reused with the keys that just passed.
+        if ($result->ok && $row->is_active && ($tenant = tenant()) instanceof Tenant) {
+            $this->webhooks->sync($row, $this->webhookUrl($code, StoreSettingsService::storeUrl($tenant)));
+        }
         $this->announceRequirement();
 
         return $result;
@@ -179,8 +210,8 @@ class StoreGatewaySettingsService extends BaseService
     }
 
     /**
-     * Webhook endpoint the vendor pastes in the gateway's dashboard for own-key payments
-     * (store-api payments webhook on the store's own host).
+     * Webhook endpoint of own-key payments (store-api payments webhook on the store's own
+     * sub-domain), registered automatically by StoreWebhookProvisioner (decision #213).
      */
     public function webhookUrl(PaymentGatewayCode $code, string $storeUrl): string
     {

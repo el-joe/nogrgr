@@ -1,7 +1,8 @@
 {{--
     Admin › Vendors › All vendors (ADM-040, Figma 72:47934): status tabs with counts,
     Export (keeps the filters) and Create vendor, filters (search, plan, country,
-    status) and the server-side table: store, owner, plan, profit %, status, actions.
+    status, own gateway — decision #213) and the server-side table: store, owner, plan,
+    profit %, status, own gateway (checkout open / closed), actions.
     The KPI-like GMV column needs orders (P9) and is not shown.
 --}}
 @php
@@ -50,6 +51,7 @@
             ['data' => 'plan', 'title' => __('platform::vendors.columns.plan'), 'orderable' => false, 'searchable' => false],
             ['data' => 'profit_percent_bps', 'title' => __('platform::vendors.columns.profit'), 'align' => 'end', 'searchable' => false],
             ['data' => 'status', 'title' => __('platform::vendors.columns.status'), 'searchable' => false],
+            ['data' => 'own_gateway', 'title' => __('platform::vendors.columns.own_gateway'), 'orderable' => false, 'searchable' => false],
             ['data' => 'actions', 'title' => '', 'orderable' => false, 'searchable' => false],
         ]"
         :order="[[0, 'asc']]"
@@ -61,6 +63,7 @@
                 <x-ui::select name="plan_id" :label="__('platform::vendors.filters.plan')" label-hidden :options="$plans" :placeholder="__('platform::vendors.filters.plan')" allow-clear data-filter :data-filter-label="__('platform::vendors.filters.plan')" class="w-40" />
                 <x-ui::select name="country_id" :label="__('platform::vendors.filters.country')" label-hidden :options="$countries" :placeholder="__('platform::vendors.filters.country')" allow-clear data-filter :data-filter-label="__('platform::vendors.filters.country')" class="w-44" />
                 <x-ui::select name="status" :label="__('platform::vendors.filters.status')" label-hidden :options="$statuses" :placeholder="__('platform::vendors.filters.status')" :search="false" allow-clear data-filter :data-filter-label="__('platform::vendors.filters.status')" class="w-40" />
+                <x-ui::select name="own_gateway" :label="__('platform::vendors.filters.own_gateway')" label-hidden :options="['yes' => __('platform::vendors.own_gateway.yes'), 'no' => __('platform::vendors.own_gateway.no')]" :placeholder="__('platform::vendors.filters.own_gateway')" :search="false" allow-clear data-filter :data-filter-label="__('platform::vendors.filters.own_gateway')" class="w-44" />
                 <x-ui::select name="subscription_status" :label="__('platform::vendors.filters.subscription')" label-hidden :options="['trial' => __('platform::vendors.tabs.trial')]" :placeholder="__('platform::vendors.filters.subscription')" :search="false" allow-clear data-filter :data-filter-label="__('platform::vendors.filters.subscription')" class="w-40" />
             </x-ui::filters-bar>
         </x-slot:filters>

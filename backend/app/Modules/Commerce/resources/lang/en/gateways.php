@@ -2,7 +2,7 @@
 
 return [
     'title' => 'Payment gateways',
-    'subtitle' => 'Storefront checkout methods. Use the platform account or your own merchant account — money then goes directly to you.',
+    'subtitle' => 'Storefront checkout methods on your own merchant account — money goes directly to you.',
     'none_title' => 'No gateways offered yet',
     'none_description' => 'The platform has not enabled a storefront payment gateway yet. You will be able to switch one on here.',
     'list' => 'Gateways',
@@ -14,6 +14,7 @@ return [
     'own_account' => 'Own merchant account',
     'platform_account' => 'Platform account',
     'platform_keys' => 'Payments go through the platform\'s account and are settled to you.',
+    'own_keys_only' => 'Store orders are paid only through your own merchant account: enter your keys, save, then check the connection. The platform account no longer takes store orders.',
     'secret_kept' => 'Leave empty to keep the stored key.',
     'key_rejected' => 'Key was rejected — please re-enter it.',
     'last_tested' => 'Checked :date',
@@ -32,7 +33,7 @@ return [
     'requirement' => [
         'title' => 'Set up a payment gateway.',
         'body' => 'Your store can launch only when at least one gateway runs on your own merchant keys and its connection check passes. The platform account and cash on delivery do not count.',
-        'body_launched' => 'No gateway runs on your own merchant keys. Connect one so your store keeps taking payments with your own account.',
+        'body_launched' => 'Your checkout is closed: shoppers see "This store can\'t take payments right now" until a gateway on your own merchant keys passes its connection check.',
         'return_done' => 'A payment gateway is connected with your own keys. You can continue your setup.',
         'back_to_setup' => 'Back to setup',
     ],
@@ -41,12 +42,10 @@ return [
         'body' => ':gateways still uses test keys: shoppers cannot be charged real money. Switch to live mode with your live keys.',
     ],
     'webhook' => [
-        'label' => 'Webhook URL',
-        'copy' => 'Copy webhook URL',
-        'help' => [
-            'stripe' => 'In your Stripe dashboard › Developers › Webhooks, add this URL for payment_intent.succeeded, payment_intent.payment_failed, payment_intent.canceled, charge.refunded and refund.updated, then paste its signing secret (whsec_…) above.',
-            'paypal' => 'In your PayPal developer dashboard › your app › Webhooks, add this URL for CHECKOUT.ORDER.APPROVED, PAYMENT.CAPTURE.COMPLETED, PAYMENT.CAPTURE.DENIED and PAYMENT.CAPTURE.REFUNDED, then paste its webhook ID above.',
-        ],
+        'label' => 'Webhook',
+        'states' => ['connected' => 'Connected', 'failed' => 'Not connected', 'none' => 'Not connected yet'],
+        'help' => 'Created automatically with your keys when the connection check passes. Payment and refund updates reach your store through it.',
+        'failed' => 'The webhook could not be created with these keys (:error). Orders still complete when the shopper returns from payment; give the key webhook permission (or use a standard secret key) and check the connection again.',
     ],
     'unsupported' => [
         'title' => 'Not available for stores yet',

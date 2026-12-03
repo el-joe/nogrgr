@@ -69,7 +69,7 @@ it('starts an inline Stripe PaymentIntent with the central keys and logs the att
         ->assertJsonPath('data.publishable_key', 'pk_central')
         ->assertJsonPath('data.redirect_url', null)
         ->assertJsonPath('data.payment.status', 'pending')
-        ->assertJsonPath('data.payment.source', 'central')
+        ->assertJsonPath('data.payment.source', 'tenant') // decision #213: own keys only
         ->assertJsonPath('data.payment.amount.amount', 6380);
 
     Http::assertSent(fn (HttpRequest $request): bool => $request->url() === 'https://api.stripe.com/v1/payment_intents'

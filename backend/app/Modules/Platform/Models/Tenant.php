@@ -50,6 +50,9 @@ class Tenant extends BaseTenant implements TenantWithDatabase
     /** Attribute (tenants.data): storefront hidden from the public until the vendor launches (decision #160). */
     public const LAUNCH_PENDING = 'launch_pending';
 
+    /** Attribute (tenants.data): a storefront gateway on the store's own keys passed its check — checkout is open (decisions #212 / #213); kept by NotifyOfStorePaymentRequirement, shown on Admin › Vendors. */
+    public const OWN_GATEWAY_READY = 'own_gateway_ready';
+
     public $incrementing = true;
 
     protected $keyType = 'int';

@@ -2,7 +2,6 @@
 
 use App\Modules\Catalog\Enums\StoreProductSource;
 use App\Modules\Commerce\DTOs\Cart\StockRequirement;
-use App\Modules\Commerce\Enums\GatewayConnection;
 use App\Modules\Commerce\Enums\OrderKind;
 use App\Modules\Commerce\Enums\OrderStatus;
 use App\Modules\Commerce\Enums\StockReservationStatus;
@@ -61,7 +60,7 @@ it('returns addresses, the summary and the payment methods with nothing selected
         ->assertJsonPath('data.billing_same_as_shipping', true)
         ->assertJsonPath('data.cart.totals.grand_total.amount', 3000 + 500)
         ->assertJsonPath('data.payment_methods.0.code', 'stripe')
-        ->assertJsonPath('data.payment_methods.0.source', 'central')
+        ->assertJsonPath('data.payment_methods.0.source', 'tenant') // decision #213: own keys only
         ->assertJsonPath('data.payment_methods.0.payment_methods', ['card', 'apple_pay', 'google_pay', 'wallets'])
         // Inline Stripe card (decision #78 b): only the publishable key reaches the app / theme.
         ->assertJsonPath('data.payment_methods.0.inline', true)
@@ -92,7 +91,7 @@ it('blocks paying without an address, shipping or a gateway', function (): void 
     expect($this->shop->tenant->run(fn () => [Order::query()->count(), CheckoutAttempt::query()->count()]))->toBe([0, 0]);
 });
 
-it('filters gateways exactly like the old storefront (spec 08)', function (): void {
+it('filters gateways like the old storefront, own keys only (spec 08, decision #213)', function (): void {
     shopGateway($this->shop->tenant, PaymentGatewayCode::Paypal);
     // Own keys: listed only when connected with every required key.
     PaymentGateway::factory()->create(['code' => PaymentGatewayCode::Tap, 'is_active' => true])
@@ -103,13 +102,13 @@ it('filters gateways exactly like the old storefront (spec 08)', function (): vo
         app(StorefrontGatewayService::class)->options(),
     ));
 
-    expect($options())->toBe(['central:paypal', 'central:stripe']); // alphabetical
+    expect($options())->toBe(['tenant:paypal', 'tenant:stripe']); // alphabetical
 
     $this->shop->tenant->run(fn () => StorePaymentGateway::query()->where('code', 'paypal')->update(['is_hidden' => true]));
-    expect($options())->toBe(['central:stripe']);
+    expect($options())->toBe(['tenant:stripe']);
 
     $this->shop->tenant->run(fn () => StorePaymentGateway::query()->where('code', 'stripe')->firstOrFail()->update([
-        'use_own' => true, 'credentials' => ['publishable_key' => 'pk_own'], 'connection_status' => GatewayConnection::Connected,
+        'credentials' => ['publishable_key' => 'pk_own'],
     ]));
     expect($options())->toBe([]); // own keys missing secret_key
 
@@ -117,6 +116,11 @@ it('filters gateways exactly like the old storefront (spec 08)', function (): vo
         'credentials' => ['publishable_key' => 'pk_own', 'secret_key' => 'sk_own'],
     ]));
     expect($options())->toBe(['tenant:stripe']);
+
+    // Decision #213: a row on the platform account (central config connected) is never offered.
+    $this->shop->tenant->run(fn () => StorePaymentGateway::query()->where('code', 'stripe')->firstOrFail()->update(['use_own' => false]));
+    expect($options())->toBe([]);
+    $this->shop->tenant->run(fn () => StorePaymentGateway::query()->where('code', 'stripe')->firstOrFail()->update(['use_own' => true]));
 
     // Centrally inactive → gone, whatever the store says.
     PaymentGateway::query()->where('code', 'stripe')->update(['is_active' => false]);

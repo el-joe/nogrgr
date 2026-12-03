@@ -8,6 +8,7 @@ use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\StoreProduct;
 use App\Modules\Catalog\Services\Vendor\OwnProductService;
 use App\Modules\Commerce\DTOs\Payments\StoreGatewaySettingsData;
+use App\Modules\Commerce\Services\Payments\StorefrontGatewayService;
 use App\Modules\Commerce\Services\Payments\StoreGatewaySettingsService;
 use App\Modules\Identity\Enums\AccountStatus;
 use App\Modules\Identity\Enums\SystemRole;
@@ -15,6 +16,10 @@ use App\Modules\Identity\Models\Admin;
 use App\Modules\Identity\Models\Customer;
 use App\Modules\Identity\Models\CustomerAddress;
 use App\Modules\Identity\Models\VendorStaff;
+use App\Modules\Integrations\Enums\GatewayMode;
+use App\Modules\Integrations\Enums\PaymentGatewayCode;
+use App\Modules\Integrations\Models\PaymentGatewayConfig;
+use App\Modules\Integrations\Repositories\Contracts\PaymentGatewayRepositoryContract;
 use App\Modules\Inventory\Services\BranchService;
 use App\Modules\Inventory\Services\StockService;
 use App\Modules\Localization\Models\Country;
@@ -41,7 +46,8 @@ use Illuminate\Http\UploadedFile;
  *                        band stops at 5 kg (the "no band covers the weight" case, #139),
  *                        branch stock of demo products that have none
  *   forTenant()->run()   staff with the owner role, shopper + one saved address, own products,
- *                        the platform's storefront gateways switched on
+ *                        the platform's storefront gateways switched on with the platform's
+ *                        TEST keys copied as the store's own keys (decision #213)
  *
  *   php artisan storefront:qa-stores
  */
@@ -265,17 +271,44 @@ class QaStoreSeeder extends Seeder
     }
 
     /**
-     * Every gateway the platform offers for storefront orders, on the platform's own
-     * (test-mode) keys. Cash on delivery is never a storefront option (decision #33).
+     * Every gateway the platform offers for storefront orders, on the store's OWN keys
+     * (decision #213: the platform account no longer takes store orders). Local QA only:
+     * the platform's vendor-payments credentials are copied as the store's own keys when
+     * that config runs in test mode (Stripe keys must also be pk_test_ / sk_test_), then
+     * the connection check runs. Never live keys. Cash on delivery is never a storefront
+     * option (decision #33).
      */
     private function gateways(): void
     {
         $service = app(StoreGatewaySettingsService::class);
+        $central = app(PaymentGatewayRepositoryContract::class);
 
         foreach ($service->list() as $item) {
-            if (! $item->row->exists) {
-                $service->update($item->code, new StoreGatewaySettingsData(isActive: true, isHidden: false, useOwn: false, mode: $item->row->mode));
+            if ($item->row->exists && $item->row->use_own && $item->ready) {
+                continue;
             }
+
+            $gateway = $central->findByCode($item->code);
+            $config = $gateway !== null ? $central->configFor($gateway, StorefrontGatewayService::PURPOSE) : null;
+
+            if ($config === null || $config->mode !== GatewayMode::Test || ! self::isTestCredentials($item->code, $config)) {
+                continue;
+            }
+
+            $credentials = [];
+
+            foreach ($item->code->credentialFields() as $field) {
+                $credentials[$field->key] = (string) $config->credential($field->key);
+            }
+
+            $service->update($item->code, new StoreGatewaySettingsData(isActive: true, isHidden: false, useOwn: true, mode: GatewayMode::Test, credentials: array_filter($credentials)));
+            $service->test($item->code);
         }
+    }
+
+    private static function isTestCredentials(PaymentGatewayCode $code, PaymentGatewayConfig $config): bool
+    {
+        return $code !== PaymentGatewayCode::Stripe
+            || (str_starts_with((string) $config->credential('secret_key'), 'sk_test_') && str_starts_with((string) $config->credential('publishable_key'), 'pk_test_'));
     }
 }

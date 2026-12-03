@@ -16,6 +16,8 @@ use App\Modules\Platform\Models\Tenant;
 use App\Modules\Shipping\Models\ShippingRule;
 use App\Modules\Shipping\Models\ShippingZone;
 use App\Shared\Money\Money;
+use Illuminate\Http\Client\Request as HttpRequest;
+use Illuminate\Support\Facades\Http;
 use Laravel\Sanctum\Sanctum;
 
 /*
@@ -75,7 +77,10 @@ if (! function_exists('shopSetup')) {
 
     /**
      * Central Stripe / PayPal usable for storefront orders (vendor-payments config,
-     * connected) + the store row using the central credentials.
+     * connected) + the store row. Decision #213: store orders are paid only with the
+     * store's OWN keys, so by default the row uses its own keys (the same test values as
+     * the central config, connection check passed); pass ['use_own' => false, …] for a
+     * row left on the platform account (never offered at checkout).
      *
      * @param  array<string, mixed>  $store
      */
@@ -101,12 +106,37 @@ if (! function_exists('shopSetup')) {
         $tenant->run(static fn () => StorePaymentGateway::query()->updateOrCreate(['code' => $code->value], array_merge([
             'is_active' => true,
             'is_hidden' => false,
-            'use_own' => false,
+            'use_own' => true,
             'mode' => GatewayMode::Test,
-            'connection_status' => GatewayConnection::NotConnected,
+            'credentials' => match ($code) {
+                PaymentGatewayCode::Paypal => ['client_id' => 'pp-client', 'client_secret' => 'pp-secret', 'webhook_id' => 'WH-1'],
+                default => ['publishable_key' => 'pk_central', 'secret_key' => 'sk_central', 'webhook_secret' => 'whsec_central'],
+            },
+            'connection_status' => GatewayConnection::Connected,
         ], $store)));
 
         return $gateway->load('configs');
+    }
+
+    /**
+     * Stripe webhook endpoint API of the automatic store webhook (decision #213): list
+     * (empty), create (returns id + signing secret), delete.
+     */
+    function fakeStripeWebhookEndpoints(string $id = 'we_test_1', string $secret = 'whsec_auto_1'): void
+    {
+        Http::fake(['https://api.stripe.com/v1/webhook_endpoints*' => static fn (HttpRequest $request) => match ($request->method()) {
+            'GET' => Http::response(['object' => 'list', 'data' => []]),
+            'POST' => Http::response(['id' => $id, 'object' => 'webhook_endpoint', 'url' => $request['url'], 'secret' => $secret]),
+            default => Http::response(['id' => $id, 'deleted' => true]),
+        }]);
+    }
+
+    /**
+     * A store gateway row left on the platform account (decision #213: never offered).
+     */
+    function shopPlatformGateway(Tenant $tenant, PaymentGatewayCode $code = PaymentGatewayCode::Stripe): PaymentGateway
+    {
+        return shopGateway($tenant, $code, ['use_own' => false, 'credentials' => null, 'connection_status' => GatewayConnection::NotConnected]);
     }
 
     /**

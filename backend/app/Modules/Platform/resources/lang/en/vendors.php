@@ -16,11 +16,16 @@ return [
         'suspended' => 'Suspended',
         'pending' => 'Pending',
     ],
+    'own_gateway' => [
+        'yes' => 'Own gateway · checkout open',
+        'no' => 'No own gateway · checkout closed',
+    ],
     'filters' => [
         'plan' => 'Plan',
         'country' => 'Country',
         'status' => 'Status',
         'subscription' => 'Subscription',
+        'own_gateway' => 'Own gateway',
     ],
     'columns' => [
         'id' => 'ID',
@@ -32,6 +37,7 @@ return [
         'profit' => 'Markup %',
         'status' => 'Status',
         'created' => 'Created',
+        'own_gateway' => 'Own gateway',
     ],
     'no_plan' => 'No plan',
     'trial_left' => 'Trial · :days d left',

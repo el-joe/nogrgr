@@ -16,11 +16,16 @@ return [
         'suspended' => 'موقوف',
         'pending' => 'معلّق',
     ],
+    'own_gateway' => [
+        'yes' => 'بوابة خاصة · الدفع مفتوح',
+        'no' => 'بلا بوابة خاصة · الدفع مغلق',
+    ],
     'filters' => [
         'plan' => 'الباقة',
         'country' => 'الدولة',
         'status' => 'الحالة',
         'subscription' => 'الاشتراك',
+        'own_gateway' => 'بوابة خاصة',
     ],
     'columns' => [
         'id' => 'المعرّف',
@@ -32,6 +37,7 @@ return [
         'profit' => 'نسبة الزيادة %',
         'status' => 'الحالة',
         'created' => 'تاريخ الإنشاء',
+        'own_gateway' => 'بوابة خاصة',
     ],
     'no_plan' => 'بدون باقة',
     'trial_left' => 'تجريبي · متبقٍ :days يوم',

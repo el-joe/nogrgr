@@ -18,7 +18,7 @@ require_once __DIR__.'/FulfilmentHelpers.php';
 
 beforeEach(function (): void {
     $this->shop = shopSetup();
-    shopGateway($this->shop->tenant);
+    shopPlatformGateway($this->shop->tenant); // decision #213: a row still on the platform account
     shopGateway($this->shop->tenant, PaymentGatewayCode::Paypal);
     $this->owner = $this->createVendorOwner($this->shop->tenant);
     $this->url = fn (string $path = '') => $this->tenantUrl($this->shop->tenant, 'admin/settings/payment-gateways'.$path);
@@ -83,6 +83,7 @@ it('checks the connection of own keys and sets the primary gateway', function ()
     $this->postJson(($this->url)('/stripe/test'))->assertUnprocessable();
     $this->putJson(($this->url)('/stripe'), ['is_active' => 1, 'use_own' => 1, 'mode' => 'test', 'credentials' => ['publishable_key' => 'pk_test_own', 'secret_key' => 'sk_test_supersecret7QaZ']])->assertOk();
 
+    fakeStripeWebhookEndpoints();
     Http::fake(['https://api.stripe.com/v1/balance' => Http::sequence()->push(['error' => ['message' => 'Invalid API Key']], 401)->push(['object' => 'balance'])]);
     $this->postJson(($this->url)('/stripe/test'))->assertUnprocessable()->assertJsonPath('data.ok', false);
     expect($this->shop->tenant->run(fn () => StorePaymentGateway::query()->where('code', 'stripe')->sole()->last_error))->not->toBeNull();

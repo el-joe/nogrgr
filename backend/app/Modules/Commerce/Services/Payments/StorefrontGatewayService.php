@@ -8,7 +8,6 @@ use App\Modules\Commerce\Enums\PaymentSource;
 use App\Modules\Commerce\Models\StorePaymentGateway;
 use App\Modules\Commerce\Repositories\Contracts\StorePaymentGatewayRepositoryContract;
 use App\Modules\Integrations\Contracts\PaymentGatewayDriver;
-use App\Modules\Integrations\Enums\ConnectionStatus;
 use App\Modules\Integrations\Enums\GatewayPurpose;
 use App\Modules\Integrations\Enums\PaymentGatewayCode;
 use App\Modules\Integrations\Exceptions\PaymentGatewayException;
@@ -18,7 +17,6 @@ use App\Modules\Integrations\Payments\PaypalCheckoutDriver;
 use App\Modules\Integrations\Payments\StripeCheckoutDriver;
 use App\Modules\Integrations\Payments\StripePaymentIntentDriver;
 use App\Modules\Integrations\Repositories\Contracts\PaymentGatewayRepositoryContract;
-use App\Modules\Integrations\Services\Limits\GatewayLimitService;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Collection;
 
@@ -28,8 +26,8 @@ use Illuminate\Support\Collection;
  *   store rows active and not hidden → whose code is centrally active (central gateway
  *   active with its vendor-payments config enabled) → with a storefront driver → ready:
  *     own keys (use_own): connection "connected" + every required credential present;
- *     central fallback:   the central config connected + every required credential present;
- *   central fallback blocked by the store's monthly gateway limit (ADM-100c) → hidden;
+ *     the platform's central config is NEVER offered for store orders (decision #213,
+ *     client: force own keys) — new orders are always store-collected;
  *   → sorted alphabetically by name, nothing pre-selected. COD is never listed (hidden at
  *   checkout, client 2026-11-25); it stays a server-side method for manual orders.
  * The effective config (own keys + mode, or the central config) is what the drivers get.
@@ -70,7 +68,6 @@ class StorefrontGatewayService
         private readonly StorePaymentGatewayRepositoryContract $storeGateways,
         private readonly PaymentGatewayRepositoryContract $centralGateways,
         private readonly Container $container,
-        private readonly GatewayLimitService $limits,
     ) {}
 
     /**
@@ -102,21 +99,20 @@ class StorefrontGatewayService
 
     public function option(StorePaymentGateway $row, PaymentGateway $central): ?GatewayOption
     {
-        $config = $row->use_own ? $this->ownConfig($row) : $this->centralGateways->configFor($central, self::PURPOSE);
-        $connected = $row->use_own ? $row->connection_status === GatewayConnection::Connected : $config->status() === ConnectionStatus::Connected;
-
-        if (! $connected || ! $this->hasRequiredKeys($row->code, $config)) {
+        // Decision #213 (client: force own keys): a row on the platform account is never offered.
+        if (! $row->use_own) {
             return null;
         }
 
-        // Gateway limits (ADM-100c): a store at 100 % of its monthly platform-account limit loses the gateway.
-        if (! $row->use_own && ($tenant = tenant()) !== null && $this->limits->isBlocked((int) $tenant->getTenantKey(), $row->code)) {
+        $config = $this->ownConfig($row);
+
+        if ($row->connection_status !== GatewayConnection::Connected || ! $this->hasRequiredKeys($row->code, $config)) {
             return null;
         }
 
         return new GatewayOption(
-            source: $row->use_own ? PaymentSource::Tenant : PaymentSource::Central,
-            id: $row->use_own ? $row->id : $central->id,
+            source: PaymentSource::Tenant,
+            id: $row->id,
             code: $row->code,
             name: $row->code->brand(),
             mode: $config->mode,
@@ -129,9 +125,8 @@ class StorefrontGatewayService
 
     /**
      * Listed gateways that charge with the store's OWN merchant keys (connection check
-     * passed). This is the mandatory "Set up a payment gateway" requirement (decision
-     * #212): the platform's central config still lists at checkout (platform-collected
-     * orders, #71 / #178) but never satisfies it.
+     * passed): the mandatory "Set up a payment gateway" requirement (decision #212). Since
+     * decision #213 every listed option is an own-key one, so this equals options().
      *
      * @return list<GatewayOption>
      */
@@ -169,8 +164,9 @@ class StorefrontGatewayService
     }
 
     /**
-     * Config for webhooks and return checks of a started payment, whether or not the
-     * gateway is still listed: the store's own keys when it uses them, else the central config.
+     * Config for webhooks, return checks and refunds of a started payment, whether or not
+     * the gateway is still listed: the store's own keys when it uses them, else the central
+     * config — kept for orders already paid with the platform account (#71 / #178, #213).
      */
     public function configFor(PaymentGatewayCode $code): ?PaymentGatewayConfig
     {

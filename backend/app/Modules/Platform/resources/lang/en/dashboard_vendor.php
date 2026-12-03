@@ -19,8 +19,8 @@ return [
         'logo' => 'Logo',
     ],
     'payments_alert' => [
-        'title' => 'Set up a payment gateway.',
-        'body' => 'Your store has no payment gateway on your own merchant keys. Connect one so your store can keep taking payments.',
+        'title' => 'Your checkout is closed.',
+        'body' => 'Shoppers can browse your store but cannot pay until you connect a payment gateway with your own merchant keys.',
     ],
     'chip_states' => [
         'done' => 'Ready',

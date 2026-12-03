@@ -202,7 +202,7 @@ it('shows the mandatory payments step before launch and links the gateways page 
         ->assertSee($this->tenantUrl($this->tenant, 'admin/settings/payment-gateways?from=setup'), false);
 
     // The platform account (central config) does not satisfy the step.
-    shopGateway($this->tenant);
+    shopPlatformGateway($this->tenant);
     ($this->as)()->get(($this->url)('?step=payments'))->assertOk()->assertDontSee(__('platform::setup.payments.ready'));
 
     shopGateway($this->tenant, PaymentGatewayCode::Stripe, ['use_own' => true, 'credentials' => ['publishable_key' => 'pk_test_own', 'secret_key' => 'sk_test_own'], 'connection_status' => GatewayConnection::Connected]);
