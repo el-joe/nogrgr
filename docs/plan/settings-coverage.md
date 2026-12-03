@@ -29,7 +29,7 @@ Client item 6 / 7 ("search if there are missed configurations that should be tak
 | Translations | Admin › Localization › Translations | carried over |
 | Translation key access | Admin › Localization › Translation key locks | carried over |
 | AI settings · API key, base URL | Admin › Integrations › AI (OpenAI / FreeLLMAPI, per-capability provider) | carried over |
-| AI settings · per-task models (text, vision, search, embedding, translation, image) | Admin › Integrations › AI has model, embedding model and image model per provider | partly: vision / search / translation / TTS models are part of client item 14 (AI provider layer rebuild) |
+| AI settings · per-task models (text, vision, search, embedding, translation, image) | Admin › Integrations › AI · OpenAI: one model per task — text, translation, vision, web search, image, text-to-speech, embedding (`openai_*_model`); FreeLLMAPI: one model; plus one provider select per AI action and a connection test per provider that checks every model slot | carried over and extended (decision #187): TTS model added, provider switch per action, unavailable actions disabled with the reason |
 | AI logo limit | Admin › Plans · plan limit "AI logos" (+ per-store limit overrides) | carried over as a plan limit |
 | Maintenance mode (message, active, start, end) | Admin › System › Maintenance windows (platform and per store) | carried over |
 | Return policy (window, fee, non-returnable, conditions, video-required reasons) | Admin › Returns › Policy (defaults + reasons list) | carried over |
