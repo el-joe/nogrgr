@@ -85,7 +85,7 @@ final class StoreErrorPage
         $route = $request->route();
         $name = $route instanceof Route ? $route->getName() : null;
 
-        return $name === null || str_starts_with($name, 'storefront.');
+        return $name === null || $name === 'storefront-fallback' || str_starts_with($name, 'storefront.');
     }
 
     private static function storeIdentified(Request $request): bool

@@ -50,6 +50,32 @@ class SurfaceRouter
         foreach ($tenantHost as $mount) {
             $this->mount($mount);
         }
+
+        $this->mountStorefrontFallback($tenantHost);
+    }
+
+    /**
+     * Unknown store-host URLs (QA-DEC-012) run through the storefront middleware before
+     * answering 404, so the themed 404 page sees the shopper's session (country, currency,
+     * language, sign-in) like every other store page. Registered after every other mount so
+     * the panel fallbacks keep their prefixes; GET / HEAD only and never the JSON APIs. On a
+     * central host the tenancy middleware answers the central 404 as before.
+     *
+     * @param  list<RouteMount>  $tenantHost
+     */
+    private function mountStorefrontFallback(array $tenantHost): void
+    {
+        foreach ($tenantHost as $mount) {
+            if ($mount->surface !== Surface::Storefront) {
+                continue;
+            }
+
+            Route::middleware($mount->middleware)->group(static function (): void {
+                Route::match(['GET', 'HEAD'], '{fallbackPlaceholder}', PanelFallbackController::class)
+                    ->where('fallbackPlaceholder', '(?!(?:api|store-api|broadcasting|build|storage)(?:/|$)).*')
+                    ->fallback()->name('storefront-fallback');
+            });
+        }
     }
 
     private function mount(RouteMount $mount): void
