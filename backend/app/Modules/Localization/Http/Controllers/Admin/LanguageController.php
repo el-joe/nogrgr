@@ -14,6 +14,7 @@ use App\Modules\Localization\Services\CountryService;
 use App\Modules\Localization\Services\LanguageService;
 use App\Shared\Http\Controller;
 use App\Shared\Http\JsonResponder;
+use DomainException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -54,7 +55,12 @@ class LanguageController extends Controller
 
     public function store(LanguageRequest $request): JsonResponse
     {
-        $language = $this->languages->create(LanguageData::fromArray($request->payload()));
+        try {
+            $language = $this->languages->create(LanguageData::fromArray($request->payload()));
+        } catch (DomainException $exception) {
+            return JsonResponder::error($exception->getMessage(), 422);
+        }
+
         $generating = $this->generate($request, $language);
 
         return JsonResponder::created(__($generating ? 'localization::admin.languages.created_generating' : 'localization::admin.languages.created', ['name' => $language->name]), redirect: route('admin.localization.languages.index', $language->is_active ? [] : ['tab' => 'all']));

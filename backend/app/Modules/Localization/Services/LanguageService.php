@@ -55,6 +55,7 @@ class LanguageService
     {
         $language = $this->findOrFail($code);
 
+
         return $this->languages->update($language, ['is_active' => true]);
     }
 
@@ -110,9 +111,25 @@ class LanguageService
         ];
     }
 
+    /**
+     * Adds a language. Every ISO language is seeded as an inactive row (All ISO tab), so a code
+     * that already exists but is not active is set up in place instead of being refused
+     * (QA-DEC-009); an active code is refused by LanguageRequest.
+     */
     public function create(LanguageData $data): Language
     {
-        return $this->languages->create($this->attributes($data) + ['code' => strtolower($data->code)]);
+        $code = strtolower($data->code);
+        $existing = $this->languages->findByCode($code);
+
+        if ($existing instanceof Language) {
+            if ($existing->is_active) {
+                throw new DomainException(__('localization::admin.languages.code_active', ['name' => $existing->name]));
+            }
+
+            return $this->languages->update($existing, $this->attributes($data));
+        }
+
+        return $this->languages->create($this->attributes($data) + ['code' => $code]);
     }
 
     /**

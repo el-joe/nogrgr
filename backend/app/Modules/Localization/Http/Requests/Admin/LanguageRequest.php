@@ -12,7 +12,8 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 /**
- * Create (code required, unique) and edit (code fixed) of a central language.
+ * Create (code required; unique among active languages — an inactive ISO row with the code is
+ * set up in place, QA-DEC-009) and edit (code fixed) of a central language.
  * One USD price per language (decision #45), required except for ar / en (always free).
  */
 class LanguageRequest extends FormRequest
@@ -33,7 +34,7 @@ class LanguageRequest extends FormRequest
 
         return [
             'code' => $creating
-                ? ['required', 'string', 'max:12', 'regex:/^[a-z]{2,3}(-[a-zA-Z0-9]{2,8})?$/', Rule::unique(Language::class, 'code')]
+                ? ['required', 'string', 'max:12', 'regex:/^[a-z]{2,3}(-[a-zA-Z0-9]{2,8})?$/', Rule::unique(Language::class, 'code')->where('is_active', true)]
                 : ['prohibited'],
             'name' => ['required', 'array'],
             'name.en' => ['required', 'string', 'max:100'],
@@ -77,6 +78,14 @@ class LanguageRequest extends FormRequest
                 }
             },
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return ['code.unique' => __('localization::admin.languages.code_taken')];
     }
 
     /**

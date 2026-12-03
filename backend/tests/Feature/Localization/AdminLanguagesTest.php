@@ -171,6 +171,26 @@ it('updates a language without changing its code', function (): void {
         ->assertJsonValidationErrors(['code']);
 });
 
+it('sets up an inactive ISO row when its code is added, and refuses an active one (QA-DEC-009)', function (): void {
+    $french = Language::factory()->create(['code' => 'fr', 'is_active' => false]);
+    Language::factory()->create(['code' => 'de', 'is_active' => true, 'price_minor' => 4900]);
+    $admin = languagesAdmin();
+
+    $this->actingAs($admin, 'admin')
+        ->postJson($this->centralUrl('/admin/localization/languages'), languagePayload(['code' => 'fr', 'name' => ['en' => 'French', 'ar' => 'الفرنسية']]))
+        ->assertCreated();
+
+    expect(Language::query()->where('code', 'fr')->count())->toBe(1)
+        ->and($french->refresh()->is_active)->toBeTrue()
+        ->and($french->price_minor)->toBe(4900)
+        ->and($french->getTranslation('name', 'en'))->toBe('French');
+
+    $this->actingAs($admin, 'admin')
+        ->postJson($this->centralUrl('/admin/localization/languages'), languagePayload(['code' => 'de']))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['code' => __('localization::admin.languages.code_taken')]);
+});
+
 it('toggles a language and deletes it', function (): void {
     $language = Language::factory()->create(['code' => 'fr', 'is_active' => false]);
     $admin = languagesAdmin();
