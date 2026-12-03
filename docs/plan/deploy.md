@@ -147,7 +147,7 @@ sudo apt install python3-venv                   # (ffmpeg stays a Laravel requir
 cd /var/www/nogrgr/python
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt      # torch / torchvision from the CPU wheel index
-cp worker.env.example worker.env && chmod 600 worker.env
+cp worker.env.example worker.env && chmod 640 worker.env && chown <deploy-user>:www-data worker.env   # the worker runs as www-data and must read it
 ./scripts/download_models.sh                    # CLIP ViT-B-32 (laion2b_s34b_b79k)
 # Admin › Integrations › AI › Python AI worker › "Generate new secret" → paste the shown
 # NOGRGR_WORKER_SECRET=… line into worker.env
