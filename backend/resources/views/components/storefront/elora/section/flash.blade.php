@@ -70,7 +70,7 @@
                             <div class="swiper-slide !h-auto !w-[150px] lg:!w-[190px]" data-reveal="fade-up">
                                 <a href="{{ $card->url }}" class="elo-flash-tile group">
                                     <span class="elo-flash-tile-img">
-                                        @if ($card->image)<img src="{{ $card->image }}" alt="{{ $card->name }}" width="190" height="280" loading="lazy" decoding="async" class="size-full object-contain bg-media transition duration-700 group-hover:scale-105">@endif
+                                        @if ($card->image)<img src="{{ $card->image }}" @if ($cardSrcset = \App\Shared\Media\ImageVariant::cardSrcset($card->image)) srcset="{{ $cardSrcset }}" sizes="auto, (min-width: 1024px) 400px, 100vw" @endif alt="{{ $card->name }}" width="190" height="280" loading="lazy" decoding="async" class="size-full object-contain bg-media transition duration-700 group-hover:scale-105">@endif
                                         @if ($card->discount)<span class="elo-flash-chip">-{{ $card->discount }}%</span>@endif
                                     </span>
                                     <span class="grid gap-1 p-2">

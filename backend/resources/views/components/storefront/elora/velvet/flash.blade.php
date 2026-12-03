@@ -46,7 +46,7 @@
                                     <span class="vlv-ftile-back" aria-hidden="true"></span>
                                     <span class="vlv-ftile-front">
                                         @if ($card->image)
-                                            <img src="{{ $card->image }}" alt="{{ $card->name }}" width="262" height="190" loading="lazy" decoding="async" class="vlv-ftile-img" data-fly-image>
+                                            <img src="{{ $card->image }}" @if ($cardSrcset = \App\Shared\Media\ImageVariant::cardSrcset($card->image)) srcset="{{ $cardSrcset }}" sizes="auto, (min-width: 1024px) 400px, 100vw" @endif alt="{{ $card->name }}" width="262" height="190" loading="lazy" decoding="async" class="vlv-ftile-img" data-fly-image>
                                         @endif
                                     </span>
                                 </a>

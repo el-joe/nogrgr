@@ -15,7 +15,7 @@
                 @if (! $loop->first)<span class="v1-ico v1-ico-plus" aria-hidden="true"></span>@endif
                 <article class="v1-pair mo-card">
                     <a href="{{ $card->url }}" class="v1-pair-img">
-                        @if ($card->image)<img src="{{ $card->image }}" alt="" width="96" height="96" loading="lazy" decoding="async">@endif
+                        @if ($card->image)<img src="{{ $card->image }}" @if ($cardSrcset = \App\Shared\Media\ImageVariant::cardSrcset($card->image)) srcset="{{ $cardSrcset }}" sizes="auto, (min-width: 1024px) 400px, 100vw" @endif alt="" width="96" height="96" loading="lazy" decoding="async">@endif
                         @if ($card->badge)
                             <span class="v1-card-badge v1-pair-badge" data-badge="{{ $card->badgeType }}" dir="auto">{{ $card->badge }}</span>
                         @elseif ($card->flash !== null)

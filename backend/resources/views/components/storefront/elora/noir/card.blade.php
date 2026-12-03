@@ -18,9 +18,9 @@
 <article {{ $attributes->class(['noir-wc mo-card', 'noir-wc-'.$size]) }} data-product="{{ $card->id }}">
     <div class="noir-wc-media mo-card-media">
         @if ($card->image)
-            <img src="{{ $card->image }}" alt="{{ $card->name }}" width="216" height="229" class="noir-wc-img" loading="lazy" decoding="async" data-fly-image>
+            <img src="{{ $card->image }}" @if ($cardSrcset = \App\Shared\Media\ImageVariant::cardSrcset($card->image)) srcset="{{ $cardSrcset }}" sizes="auto, (min-width: 1024px) 400px, 100vw" @endif alt="{{ $card->name }}" width="216" height="229" class="noir-wc-img" loading="lazy" decoding="async" data-fly-image>
             @if ($card->image2)
-                <img src="{{ $card->image2 }}" alt="" width="216" height="229" loading="lazy" decoding="async" aria-hidden="true" data-hover-image>
+                <img src="{{ $card->image2 }}" @if ($cardSrcset = \App\Shared\Media\ImageVariant::cardSrcset($card->image2)) srcset="{{ $cardSrcset }}" sizes="auto, (min-width: 1024px) 400px, 100vw" @endif alt="" width="216" height="229" loading="lazy" decoding="async" aria-hidden="true" data-hover-image>
             @endif
         @else
             <span class="grid size-full place-items-center text-sf-muted" data-fly-image><x-ui::icon name="image" :size="40" /></span>

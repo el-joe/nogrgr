@@ -31,9 +31,9 @@
 <article {{ $attributes->class(['elo-card mo-card', 'elo-card-wide' => $wide]) }} data-product="{{ $card->id }}">
     <div class="elo-card-media mo-card-media">
         @if ($card->image)
-            <img src="{{ $card->image }}" alt="{{ $card->name }}" width="210" height="183" class="size-full object-contain bg-media" loading="{{ $eager ? 'eager' : 'lazy' }}" @if ($eager) fetchpriority="high" @endif decoding="async" data-fly-image>
+            <img src="{{ $card->image }}" @if ($cardSrcset = \App\Shared\Media\ImageVariant::cardSrcset($card->image)) srcset="{{ $cardSrcset }}" sizes="auto, (min-width: 1024px) 400px, 100vw" @endif alt="{{ $card->name }}" width="210" height="183" class="size-full object-contain bg-media" loading="{{ $eager ? 'eager' : 'lazy' }}" @if ($eager) fetchpriority="high" @endif decoding="async" data-fly-image>
             @if ($card->image2)
-                <img src="{{ $card->image2 }}" alt="" width="210" height="183" loading="lazy" decoding="async" aria-hidden="true" data-hover-image>
+                <img src="{{ $card->image2 }}" @if ($cardSrcset = \App\Shared\Media\ImageVariant::cardSrcset($card->image2)) srcset="{{ $cardSrcset }}" sizes="auto, (min-width: 1024px) 400px, 100vw" @endif alt="" width="210" height="183" loading="lazy" decoding="async" aria-hidden="true" data-hover-image>
             @endif
         @else
             <span @class(['grid w-full place-items-center text-sf-muted', 'size-full' => $wide, 'aspect-square' => ! $wide]) data-fly-image><x-ui::icon name="image" :size="40" /></span>

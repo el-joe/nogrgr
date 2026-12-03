@@ -57,7 +57,7 @@
                                 <article class="sqd-col mo-card" data-product="{{ $card->id }}">
                                     <a href="{{ $card->url }}" class="sqd-col-media mo-card-media">
                                         @if ($card->image)
-                                            <img src="{{ $card->image }}" alt="{{ $card->name }}" width="327" height="327" loading="lazy" decoding="async">
+                                            <img src="{{ $card->image }}" @if ($cardSrcset = \App\Shared\Media\ImageVariant::cardSrcset($card->image)) srcset="{{ $cardSrcset }}" sizes="auto, (min-width: 1024px) 400px, 100vw" @endif alt="{{ $card->name }}" width="327" height="327" loading="lazy" decoding="async">
                                         @else
                                             <span class="grid size-full place-items-center text-sf-muted"><x-ui::icon name="image" :size="40" /></span>
                                         @endif

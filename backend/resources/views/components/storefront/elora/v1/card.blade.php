@@ -14,9 +14,9 @@
 <article {{ $attributes->class(['v1-card mo-card', 'v1-card-'.$size]) }} data-product="{{ $card->id }}">
     <div class="v1-card-media mo-card-media">
         @if ($card->image)
-            <img src="{{ $card->image }}" alt="{{ $card->name }}" width="600" height="600" class="block h-auto w-full object-contain" loading="{{ $eager ? 'eager' : 'lazy' }}" decoding="async" data-fly-image>
+            <img src="{{ $card->image }}" @if ($cardSrcset = \App\Shared\Media\ImageVariant::cardSrcset($card->image)) srcset="{{ $cardSrcset }}" sizes="auto, (min-width: 1024px) 400px, 100vw" @endif alt="{{ $card->name }}" width="600" height="600" class="block h-auto w-full object-contain" loading="{{ $eager ? 'eager' : 'lazy' }}" decoding="async" data-fly-image>
             @if ($card->image2 && $size !== 'mini')
-                <img src="{{ $card->image2 }}" alt="" width="600" height="600" loading="lazy" decoding="async" aria-hidden="true" data-hover-image>
+                <img src="{{ $card->image2 }}" @if ($cardSrcset = \App\Shared\Media\ImageVariant::cardSrcset($card->image2)) srcset="{{ $cardSrcset }}" sizes="auto, (min-width: 1024px) 400px, 100vw" @endif alt="" width="600" height="600" loading="lazy" decoding="async" aria-hidden="true" data-hover-image>
             @endif
         @else
             <span class="grid aspect-square w-full place-items-center text-sf-muted" data-fly-image><x-ui::icon name="image" :size="40" /></span>

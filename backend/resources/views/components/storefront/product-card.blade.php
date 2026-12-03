@@ -34,7 +34,7 @@
     @endif
     <div class="eco-card-img">
         @if ($card->image)
-            <img src="{{ $card->image }}" alt="{{ $card->name }}" width="222" height="164" loading="{{ $eager ? 'eager' : 'lazy' }}" @if ($eager) fetchpriority="high" @endif decoding="async" data-fly-image>
+            <img src="{{ $card->image }}" @if ($cardSrcset = \App\Shared\Media\ImageVariant::cardSrcset($card->image)) srcset="{{ $cardSrcset }}" sizes="auto, (min-width: 1024px) 400px, 100vw" @endif alt="{{ $card->name }}" width="222" height="164" loading="{{ $eager ? 'eager' : 'lazy' }}" @if ($eager) fetchpriority="high" @endif decoding="async" data-fly-image>
         @else
             <x-ui::icon name="image" :size="40" class="text-eco-semi" data-fly-image />
         @endif

@@ -12,9 +12,9 @@
     <div class="brz-tile-media mo-card-media">
         <a href="{{ $card->url }}" class="brz-tile-photo" tabindex="-1" aria-hidden="true">
             @if ($card->image)
-                <img src="{{ $card->image }}" alt="" width="272" height="362" class="brz-tile-img" loading="lazy" decoding="async" data-fly-image>
+                <img src="{{ $card->image }}" @if ($cardSrcset = \App\Shared\Media\ImageVariant::cardSrcset($card->image)) srcset="{{ $cardSrcset }}" sizes="auto, (min-width: 1024px) 400px, 100vw" @endif alt="" width="272" height="362" class="brz-tile-img" loading="lazy" decoding="async" data-fly-image>
                 @if ($card->image2)
-                    <img src="{{ $card->image2 }}" alt="" width="272" height="362" loading="lazy" decoding="async" aria-hidden="true" data-hover-image>
+                    <img src="{{ $card->image2 }}" @if ($cardSrcset = \App\Shared\Media\ImageVariant::cardSrcset($card->image2)) srcset="{{ $cardSrcset }}" sizes="auto, (min-width: 1024px) 400px, 100vw" @endif alt="" width="272" height="362" loading="lazy" decoding="async" aria-hidden="true" data-hover-image>
                 @endif
             @else
                 <span class="grid size-full place-items-center text-sf-muted" data-fly-image><x-ui::icon name="image" :size="40" /></span>

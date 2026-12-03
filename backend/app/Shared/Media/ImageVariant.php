@@ -74,4 +74,33 @@ final class ImageVariant
             ? self::fallback($url, 'email', ImageFormat::Png)
             : self::fallback($url, 'og', ImageFormat::Jpeg);
     }
+
+    /**
+     * `srcset` of a product card photo given its `card` copy URL (600 px box): the `thumb`
+     * copy (240) and the card copy, so small / 1x card slots download the 240 px file. Null
+     * when the URL is not an optimizer `-card.avif` copy (external, SVG, not converted).
+     */
+    public static function cardSrcset(?string $cardUrl): ?string
+    {
+        if ($cardUrl === null || $cardUrl === '') {
+            return null;
+        }
+
+        $query = '';
+        $position = strpos($cardUrl, '?');
+        $path = $cardUrl;
+
+        if ($position !== false) {
+            $query = substr($cardUrl, $position);
+            $path = substr($cardUrl, 0, $position);
+        }
+
+        if (! str_ends_with(strtolower($path), '-card.avif')) {
+            return null;
+        }
+
+        $thumb = substr($path, 0, -strlen('-card.avif')).'-thumb.avif'.$query;
+
+        return $thumb.' 240w, '.$cardUrl.' 600w';
+    }
 }
