@@ -24,7 +24,7 @@ return [
     ],
     'payment' => [
         'title' => 'Payment details',
-        'none' => 'No payment method is available right now. Please try again later.',
+        'none' => 'This store can\'t take payments right now. Please try again later.',
         'select' => 'Please select a payment method.',
     ],
     'charged_usd' => 'You will be charged :amount USD. Prices in other currencies are shown for reference only.',
@@ -97,6 +97,6 @@ return [
         'store_order_limit' => 'This store cannot accept new orders at this time. Please try again next month.',
         'coupon_invalid' => 'The coupon can’t be used for this order. Remove it to continue.',
         'empty_cart' => 'Your cart is empty.',
-        'no_gateway' => 'No payment method is available for this store.',
+        'no_gateway' => 'This store can\'t take payments right now.',
     ],
 ];

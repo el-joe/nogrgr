@@ -27,8 +27,34 @@ return [
     'primary_confirm' => 'تعيين :name كبوابة رئيسية؟',
     'primary_set' => ':name هي البوابة الرئيسية الآن.',
     'states' => ['ready' => 'جاهزة', 'testing' => 'تجريبية', 'needs_attention' => 'تحتاج انتباه', 'key_rejected' => 'مفتاح مرفوض', 'hidden' => 'مخفية', 'off' => 'متوقفة'],
+    'mode_live' => 'الوضع المباشر',
+    'mode_test' => 'وضع الاختبار',
+    'requirement' => [
+        'title' => 'إعداد بوابة الدفع.',
+        'body' => 'لا يمكن إطلاق متجرك إلا عندما تعمل بوابة واحدة على الأقل بمفاتيح التاجر الخاصة بك وينجح اختبار اتصالها. حساب المنصة والدفع عند الاستلام لا يُحتسبان.',
+        'body_launched' => 'لا توجد بوابة تعمل بمفاتيح التاجر الخاصة بك. اربط واحدة ليستمر متجرك في استقبال المدفوعات بحسابك.',
+        'return_done' => 'تم ربط بوابة دفع بمفاتيحك الخاصة. يمكنك متابعة الإعداد.',
+        'back_to_setup' => 'العودة إلى الإعداد',
+    ],
+    'test_keys_live' => [
+        'title' => 'مفاتيح اختبار على متجر مُطلق.',
+        'body' => ':gateways ما زالت تستخدم مفاتيح الاختبار: لا يمكن خصم مبالغ حقيقية من المتسوقين. انتقل إلى الوضع المباشر بمفاتيحك المباشرة.',
+    ],
+    'webhook' => [
+        'label' => 'رابط الويب هوك',
+        'copy' => 'نسخ رابط الويب هوك',
+        'help' => [
+            'stripe' => 'في لوحة Stripe › Developers › Webhooks أضف هذا الرابط للأحداث payment_intent.succeeded وpayment_intent.payment_failed وpayment_intent.canceled وcharge.refunded وrefund.updated، ثم الصق مفتاح التوقيع (whsec_…) في الأعلى.',
+            'paypal' => 'في لوحة مطوري PayPal › تطبيقك › Webhooks أضف هذا الرابط للأحداث CHECKOUT.ORDER.APPROVED وPAYMENT.CAPTURE.COMPLETED وPAYMENT.CAPTURE.DENIED وPAYMENT.CAPTURE.REFUNDED، ثم الصق معرّف الويب هوك في الأعلى.',
+        ],
+    ],
+    'unsupported' => [
+        'title' => 'غير متاحة للمتاجر بعد',
+        'reason' => 'تقدّم المنصة هذه البوابات، لكنها لا تستطيع الخصم بمفاتيح التاجر الخاصة بالمتجر بعد، لذلك لا تظهر لمتجرك.',
+    ],
     'readiness' => [
         'title' => 'جاهزية الدفع',
+        'own_gateway' => 'بوابة تعمل بمفاتيحك الخاصة',
         'gateway_ready' => 'بوابة واحدة على الأقل جاهزة',
         'own_keys_valid' => 'مفاتيح التاجر الخاصة متصلة',
         'primary_set' => 'تم اختيار البوابة الرئيسية',

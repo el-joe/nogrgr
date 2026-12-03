@@ -128,6 +128,33 @@ class StorefrontGatewayService
     }
 
     /**
+     * Listed gateways that charge with the store's OWN merchant keys (connection check
+     * passed). This is the mandatory "Set up a payment gateway" requirement (decision
+     * #212): the platform's central config still lists at checkout (platform-collected
+     * orders, #71 / #178) but never satisfies it.
+     *
+     * @return list<GatewayOption>
+     */
+    public function ownOptions(): array
+    {
+        return array_values(array_filter($this->options(), static fn (GatewayOption $option): bool => $option->source === PaymentSource::Tenant));
+    }
+
+    /**
+     * Gateways the platform switched on for storefront orders that cannot run with a
+     * store's own keys yet (no storefront driver), so stores never see them as options.
+     *
+     * @return list<PaymentGatewayCode>
+     */
+    public function unsupportedOffered(): array
+    {
+        return array_values($this->centrallyActive()
+            ->map(static fn (PaymentGateway $gateway): PaymentGatewayCode => $gateway->code)
+            ->reject(fn (PaymentGatewayCode $code): bool => $code->isOffline() || $this->supports($code))
+            ->all());
+    }
+
+    /**
      * The listed option of a code (place order / start payment "still listed" guard).
      */
     public function find(PaymentGatewayCode $code): ?GatewayOption

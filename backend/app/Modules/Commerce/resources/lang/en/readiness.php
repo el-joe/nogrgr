@@ -32,7 +32,7 @@ return [
         'gateway_ready_ok' => 'Shown at checkout: :gateways.',
         'gateway_ready_missing' => 'No gateway is shown at checkout, so shoppers cannot pay online. Switch one on and make sure its connection check passes.',
         'connection_ok' => 'Your own merchant keys are connected: :gateways.',
-        'connection_platform' => 'You use the platform\'s merchant account, so there are no keys of your own to check.',
+        'connection_platform' => 'No gateway uses your own merchant keys yet. Your store needs one to launch and sell.',
         'connection_failed' => 'The last connection check failed for: :gateways. Re-enter the keys and run "Check connection".',
         'primary_ok' => ':gateway is the primary gateway.',
         'primary_missing' => 'No ready gateway is marked as primary. Open a gateway and choose "Set as primary".',

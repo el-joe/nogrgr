@@ -27,8 +27,34 @@ return [
     'primary_confirm' => 'Make :name your primary gateway?',
     'primary_set' => ':name is now your primary gateway.',
     'states' => ['ready' => 'Ready', 'testing' => 'Testing', 'needs_attention' => 'Needs attention', 'key_rejected' => 'Key rejected', 'hidden' => 'Hidden', 'off' => 'Off'],
+    'mode_live' => 'Live mode',
+    'mode_test' => 'Test mode',
+    'requirement' => [
+        'title' => 'Set up a payment gateway.',
+        'body' => 'Your store can launch only when at least one gateway runs on your own merchant keys and its connection check passes. The platform account and cash on delivery do not count.',
+        'body_launched' => 'No gateway runs on your own merchant keys. Connect one so your store keeps taking payments with your own account.',
+        'return_done' => 'A payment gateway is connected with your own keys. You can continue your setup.',
+        'back_to_setup' => 'Back to setup',
+    ],
+    'test_keys_live' => [
+        'title' => 'Test keys on a live store.',
+        'body' => ':gateways still uses test keys: shoppers cannot be charged real money. Switch to live mode with your live keys.',
+    ],
+    'webhook' => [
+        'label' => 'Webhook URL',
+        'copy' => 'Copy webhook URL',
+        'help' => [
+            'stripe' => 'In your Stripe dashboard › Developers › Webhooks, add this URL for payment_intent.succeeded, payment_intent.payment_failed, payment_intent.canceled, charge.refunded and refund.updated, then paste its signing secret (whsec_…) above.',
+            'paypal' => 'In your PayPal developer dashboard › your app › Webhooks, add this URL for CHECKOUT.ORDER.APPROVED, PAYMENT.CAPTURE.COMPLETED, PAYMENT.CAPTURE.DENIED and PAYMENT.CAPTURE.REFUNDED, then paste its webhook ID above.',
+        ],
+    ],
+    'unsupported' => [
+        'title' => 'Not available for stores yet',
+        'reason' => 'The platform offers these gateways, but they cannot charge with a store\'s own merchant keys yet, so they are not listed for your store.',
+    ],
     'readiness' => [
         'title' => 'Payment readiness',
+        'own_gateway' => 'A gateway runs on your own keys',
         'gateway_ready' => 'At least one gateway ready',
         'own_keys_valid' => 'Own merchant keys connected',
         'primary_set' => 'Primary gateway chosen',

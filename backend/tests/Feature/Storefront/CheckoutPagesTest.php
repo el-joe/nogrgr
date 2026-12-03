@@ -80,7 +80,7 @@ it('re-prices the summary for the chosen address through the fragment', function
         ->assertJsonPath('data.block', 'shipping_unavailable');
 });
 
-it('shows the no payment method notice when the store has no gateway', function (): void {
+it('shows "this store can\'t take payments" when the store has no gateway (decision #212)', function (): void {
     $shop = shopSetup();
     $customer = shopCustomer($shop);
     $this->actingAsCustomer($customer, $shop->tenant);
@@ -88,7 +88,7 @@ it('shows the no payment method notice when the store has no gateway', function 
 
     $this->get($this->tenantUrl($shop->tenant, '/checkout'))
         ->assertOk()
-        ->assertSee('No payment method is available right now. Please try again later.');
+        ->assertSee(e(__('commerce::checkout.blocks.no_gateway')), false);
 });
 
 it('opens the pay page of a placed order and the redirect page for a redirect gateway', function (): void {

@@ -5,6 +5,7 @@ namespace App\Modules\Commerce\Services\Payments;
 use App\Modules\Commerce\DTOs\Payments\StoreGatewayRow;
 use App\Modules\Commerce\DTOs\Payments\StoreGatewaySettingsData;
 use App\Modules\Commerce\Enums\GatewayConnection;
+use App\Modules\Commerce\Events\StorePaymentRequirementChecked;
 use App\Modules\Commerce\Exceptions\CommerceException;
 use App\Modules\Commerce\Models\StorePaymentGateway;
 use App\Modules\Commerce\Repositories\Contracts\StorePaymentGatewayRepositoryContract;
@@ -128,6 +129,7 @@ class StoreGatewaySettingsService extends BaseService
         }
 
         $row->save();
+        $this->announceRequirement();
 
         return $row;
     }
@@ -162,8 +164,36 @@ class StoreGatewaySettingsService extends BaseService
             'last_tested_at' => now(),
             'last_error' => $result->ok ? null : mb_substr($result->error?->value.($result->detail !== null ? ': '.$result->detail : ''), 0, 500),
         ])->save();
+        $this->announceRequirement();
 
         return $result;
+    }
+
+    /**
+     * The mandatory requirement (decision #212): at least one listed gateway on the
+     * store's own keys whose connection check passed.
+     */
+    public function requirementMet(): bool
+    {
+        return $this->storefront->ownOptions() !== [];
+    }
+
+    /**
+     * Webhook endpoint the vendor pastes in the gateway's dashboard for own-key payments
+     * (store-api payments webhook on the store's own host).
+     */
+    public function webhookUrl(PaymentGatewayCode $code, string $storeUrl): string
+    {
+        return rtrim($storeUrl, '/').route('store-api.v1.payments.webhook', ['gateway' => $code->value], false);
+    }
+
+    private function announceRequirement(): void
+    {
+        $tenant = tenant();
+
+        if ($tenant !== null) {
+            StorePaymentRequirementChecked::dispatch((int) $tenant->getTenantKey(), $this->requirementMet());
+        }
     }
 
     /**
@@ -177,6 +207,7 @@ class StoreGatewaySettingsService extends BaseService
         $own = array_filter($list, static fn (StoreGatewayRow $item): bool => $item->row->exists && $item->row->use_own && $item->row->is_active);
 
         return [
+            ['key' => 'own_gateway', 'done' => $this->requirementMet()],
             ['key' => 'gateway_ready', 'done' => array_filter($list, static fn (StoreGatewayRow $item): bool => $item->ready) !== []],
             ['key' => 'own_keys_valid', 'done' => array_filter($own, static fn (StoreGatewayRow $item): bool => $item->row->connection_status !== GatewayConnection::Connected) === []],
             ['key' => 'primary_set', 'done' => array_filter($list, static fn (StoreGatewayRow $item): bool => $item->row->is_primary && $item->ready) !== []],

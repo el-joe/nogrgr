@@ -3,6 +3,8 @@
     the selected gateway's editor (mode, use own merchant account, keys masked, check
     connection, save, set primary), the gateways table (mode, status) and the payment
     readiness checklist. Credentials are stored encrypted in the store database.
+    Decision #212: mandatory own-keys requirement banner, way back to the setup, webhook URL
+    to paste, test keys on a launched store warning, gateways not available on store keys.
 --}}
 @php
     $staff = auth('vendor')->user();
@@ -13,6 +15,29 @@
 <x-vendor::layout :title="__('commerce::gateways.title')" page="vendor-orders">
     <div class="grid gap-6">
         <x-ui::page-header :title="__('commerce::gateways.title')" :subtitle="__('commerce::gateways.subtitle')" :breadcrumbs="[__('navigation.admin.settings') => null, __('commerce::gateways.title') => null]" />
+
+        @if ($returnUrl && $requirementMet)
+            <div class="flex flex-wrap items-center justify-between gap-3 rounded-control bg-success-bg px-4 py-3 text-sm text-ink" role="status" data-gateway-return>
+                <span class="flex items-start gap-2"><x-ui::icon name="check-circle" :size="18" class="mt-0.5 shrink-0 text-success" />{{ __('commerce::gateways.requirement.return_done') }}</span>
+                <x-ui::button size="sm" :href="$returnUrl" icon="chevron-left">{{ __('commerce::gateways.requirement.back_to_setup') }}</x-ui::button>
+            </div>
+        @elseif (! $requirementMet && $list !== [])
+            <div class="flex flex-wrap items-start justify-between gap-3 rounded-control bg-warning-bg px-4 py-3 text-sm text-ink" role="status" data-gateway-requirement>
+                <span class="flex items-start gap-2">
+                    <x-ui::icon name="alert-triangle" :size="18" class="mt-0.5 shrink-0 text-warning" />
+                    <span><span class="font-semibold">{{ __('commerce::gateways.requirement.title') }}</span> {{ __($launched ? 'commerce::gateways.requirement.body_launched' : 'commerce::gateways.requirement.body') }}</span>
+                </span>
+                @if ($returnUrl)
+                    <a href="{{ $returnUrl }}" class="text-[13px] font-medium text-ink-brand hover:underline">{{ __('commerce::gateways.requirement.back_to_setup') }}</a>
+                @endif
+            </div>
+        @endif
+        @if ($liveTestKeys !== [])
+            <div class="flex items-start gap-2 rounded-control bg-warning-bg px-4 py-3 text-sm text-ink" role="alert" data-gateway-test-keys>
+                <x-ui::icon name="alert-triangle" :size="18" class="mt-0.5 shrink-0 text-warning" />
+                <span><span class="font-semibold">{{ __('commerce::gateways.test_keys_live.title') }}</span> {{ __('commerce::gateways.test_keys_live.body', ['gateways' => implode(', ', array_map(fn ($option) => $option->name, $liveTestKeys))]) }}</span>
+            </div>
+        @endif
 
         @if ($list === [])
             <x-ui::card>
@@ -31,6 +56,7 @@
                                 </div>
                             </div>
                             <div class="flex items-center gap-2">
+                                <x-ui::badge :tone="$row->mode->value === 'live' ? 'success' : 'warning'" data-gateway-mode="{{ $row->mode->value }}">{{ $row->mode->value === 'live' ? __('commerce::gateways.mode_live') : __('commerce::gateways.mode_test') }}</x-ui::badge>
                                 @if ($row->is_primary)<x-ui::badge tone="brand">{{ __('commerce::gateways.primary') }}</x-ui::badge>@endif
                                 <x-ui::badge :tone="$stateTone[$current->state] ?? 'neutral'">{{ __('commerce::gateways.states.'.$current->state) }}</x-ui::badge>
                             </div>
@@ -65,6 +91,16 @@
                                         autocomplete="off" dir="ltr" :disabled="! $canManage"
                                     />
                                 @endforeach
+                                @if ($webhookUrl)
+                                    <div class="grid gap-1.5" data-webhook-url data-wide>
+                                        <span class="text-sm font-medium text-ink">{{ __('commerce::gateways.webhook.label') }}</span>
+                                        <div class="flex items-center gap-2">
+                                            <code class="min-w-0 flex-1 truncate rounded-control border border-line bg-subtle px-3 py-2 text-xs text-ink" dir="ltr" title="{{ $webhookUrl }}">{{ $webhookUrl }}</code>
+                                            <x-ui::icon-button icon="copy" size="sm" :label="__('commerce::gateways.webhook.copy')" :data-copy-text="$webhookUrl" />
+                                        </div>
+                                        <p class="text-xs text-ink-secondary">{{ __('commerce::gateways.webhook.help.'.$current->code->value) }}</p>
+                                    </div>
+                                @endif
                             </div>
                             @if ($row->last_tested_at)
                                 <p class="text-xs text-ink-secondary">{{ __('commerce::gateways.last_tested', ['date' => $row->last_tested_at->diffForHumans()]) }}@if ($row->last_error) · <span class="text-danger">{{ $row->last_error }}</span>@endif</p>
@@ -105,6 +141,18 @@
                             </table>
                         </div>
                     </x-ui::card>
+
+                    @if ($unsupported !== [])
+                        <x-ui::card data-gateways-unsupported>
+                            <h2 class="ui-card-title font-semibold text-ink">{{ __('commerce::gateways.unsupported.title') }}</h2>
+                            <p class="mt-1 text-xs text-ink-secondary">{{ __('commerce::gateways.unsupported.reason') }}</p>
+                            <ul class="mt-3 flex flex-wrap gap-2">
+                                @foreach ($unsupported as $code)
+                                    <li><x-ui::badge tone="neutral">{{ $code->brand() }}</x-ui::badge></li>
+                                @endforeach
+                            </ul>
+                        </x-ui::card>
+                    @endif
                 </div>
 
                 <x-ui::card class="content-start">

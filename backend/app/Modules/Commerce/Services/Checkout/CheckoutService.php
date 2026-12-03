@@ -13,6 +13,8 @@ use App\Modules\Commerce\DTOs\Payments\GatewayOption;
 use App\Modules\Commerce\Enums\CheckoutAttemptStatus;
 use App\Modules\Commerce\Enums\CheckoutBlock;
 use App\Modules\Commerce\Enums\CouponRejection;
+use App\Modules\Commerce\Enums\PaymentSource;
+use App\Modules\Commerce\Events\StorePaymentRequirementChecked;
 use App\Modules\Commerce\Exceptions\CommerceException;
 use App\Modules\Commerce\Models\Cart;
 use App\Modules\Commerce\Models\CheckoutAttempt;
@@ -58,6 +60,7 @@ class CheckoutService extends BaseService
         $cart = $this->carts->current($context);
         $summary = $this->summary($cart, $context, $addresses);
         $gateways = $this->gateways->options();
+        $this->reportMissingOwnGateway($gateways);
 
         return new CheckoutOptions($addresses, $summary, $gateways, $this->orderLimitReached() ? CheckoutBlock::StoreOrderLimit : $this->block($summary, $addresses, $gateways !== []));
     }
@@ -122,7 +125,9 @@ class CheckoutService extends BaseService
         $gateway = $this->gateways->find($data->gateway);
         $block = $this->block($summary, $addresses, $gateway !== null);
 
-        if ($block === CheckoutBlock::NoGateway) {
+        // The chosen gateway is gone but others are listed: "choose another"; none at all:
+        // "This store can't take payments right now" (decision #212).
+        if ($block === CheckoutBlock::NoGateway && $this->gateways->options() !== []) {
             $block = CheckoutBlock::GatewayUnavailable;
         }
 
@@ -152,6 +157,29 @@ class CheckoutService extends BaseService
             ! $hasGateway => CheckoutBlock::NoGateway,
             default => null,
         };
+    }
+
+    /**
+     * Checkout found no gateway on the store's own keys: let the vendor know (the listener
+     * alerts a launched store once per loss, decision #212).
+     *
+     * @param  list<GatewayOption>  $gateways
+     */
+    private function reportMissingOwnGateway(array $gateways): void
+    {
+        $tenant = tenant();
+
+        if ($tenant === null) {
+            return;
+        }
+
+        foreach ($gateways as $gateway) {
+            if ($gateway->source === PaymentSource::Tenant) {
+                return;
+            }
+        }
+
+        StorePaymentRequirementChecked::dispatch((int) $tenant->getTenantKey(), false);
     }
 
     private function summary(?Cart $cart, CartContextData $context, CheckoutAddressSelectionData $addresses): CartSummary

@@ -77,7 +77,8 @@ class PaymentReadinessService
             ),
             new ReadinessCheck(
                 'connection_checked',
-                $failing === [] ? ReadinessState::Ok : ReadinessState::Attention,
+                // Decision #212: the platform account no longer satisfies the requirement.
+                $failing === [] && $own !== [] ? ReadinessState::Ok : ReadinessState::Attention,
                 match (true) {
                     $failing !== [] => __('commerce::readiness.details.connection_failed', ['gateways' => $names($failing)]),
                     $own === [] => __('commerce::readiness.details.connection_platform'),

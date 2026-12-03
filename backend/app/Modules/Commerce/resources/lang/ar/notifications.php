@@ -3,6 +3,7 @@
 return [
     'store_new_order' => ['title' => 'طلب جديد :number', 'body' => 'قام :customer بتقديم الطلب :number (:total).'],
     'store_order_cancelled' => ['title' => 'تم إلغاء الطلب :number', 'body' => 'تم إلغاء الطلب :number (:total).'],
+    'store_payments_unavailable' => ['title' => 'لا يستطيع متجرك استقبال المدفوعات بحسابك الخاص', 'body' => 'لا توجد في :store بوابة دفع تعمل بمفاتيح التاجر الخاصة به. أعدّ بوابة الدفع ليتمكن المتسوقون من مواصلة الدفع.'],
     'admin_order_paid' => ['title' => 'تم دفع الطلب :number', 'body' => 'استلم متجر :store طلباً مدفوعاً :number (:total).'],
     'admin_shipping_escalation' => ['title' => 'تصعيد شحن: الطلب :number', 'body' => 'تأخر توصيل الطلب :number في متجر :store مع :company ويحتاج إلى متابعة.'],
     'admin_order_cancelled' => ['title' => 'تم إلغاء الطلب :number', 'body' => 'تم إلغاء الطلب :number (:total) في متجر :store.'],
