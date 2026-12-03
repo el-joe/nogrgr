@@ -50,7 +50,7 @@
     $selectedAddressId = $options['shipping_address_id'] ?? null;
 @endphp
 <x-sf::layout :seo="$seo" :title="__st('checkout.title')" page="checkout">
-    {{-- Phone bar of the frame (m 1:76842), the product page's: back, search, favorites, share. --}}
+    {{-- Phone bar of the frame (m 1:76842), the product page's: back, search, share (favourites: bottom menu, #210). --}}
     <div class="sqp-mbar sqc-mbar lg:hidden">
         <a href="{{ route('storefront.cart') }}" class="sqp-round mo-press" aria-label="{{ __st('shell.back') }}"><span class="sqp-ico sqp-ico-back ltr:rotate-180" aria-hidden="true"></span></a>
         <form method="GET" action="{{ route('storefront.search') }}" role="search" class="sqp-search">
@@ -61,9 +61,6 @@
                 <button type="button" class="sqp-camera" data-image-search-open aria-label="{{ __st('search.image.open') }}"><span class="sqp-ico sqp-ico-camera" aria-hidden="true"></span></button>
             @endif
         </form>
-        @if (Route::has('storefront.favorites'))
-            <a href="{{ route('storefront.favorites') }}" class="sqp-round mo-press" aria-label="{{ __st('shell.nav.favorites') }}"><span class="sqp-ico sqp-ico-heart" aria-hidden="true"></span></a>
-        @endif
         <button type="button" class="sqp-round mo-press" data-sq-share data-share-title="{{ $storeName }}" data-share-url="{{ route('storefront.home') }}" data-share-done="{{ __st('souqify_pages.product.link_copied') }}" aria-label="{{ __st('souqify_pages.product.share') }}"><span class="sqp-ico sqp-ico-share" aria-hidden="true"></span></button>
         {{-- Client item 13: language + notifications (the page and the bottom menu have neither). --}}
         <x-sf::top-actions />

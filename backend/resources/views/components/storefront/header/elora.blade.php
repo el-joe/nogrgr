@@ -68,7 +68,7 @@
 
     <div class="lg:hidden">
         @if ($mobileTitle)
-            <x-sf::mobile-bar :title="$mobileTitle" :back="$back" />
+            <x-sf::mobile-bar :title="$mobileTitle" :back="$back" :cart="false" />
         @elseif ($themeBar && $v1)
             {{-- v1 phone (m 1:21411; account bar 315:26265 / 315:26339): account block + delivery place, language and bell in white discs, search pill. --}}
             <div class="v1-mhead">
@@ -105,7 +105,7 @@
                 <x-sf::header.search variant="elora-mobile" class="bloom-mhead-search" />
             </div>
         @elseif ($themeBar && $context->theme()->variant === 3)
-            {{-- Noir phone (m 1:24489): white bar — menu (categories) + logo at the start, language, bell and the cart with the navy count badge at the end; the search pill (m 1:24528) straddles the hero. --}}
+            {{-- Noir phone (m 1:24489): white bar — menu (categories) + logo at the start, language and bell at the end (the frame's cart lives in the bottom menu, #210: once per view); the search pill (m 1:24528) straddles the hero. --}}
             <div class="noir-mhead">
                 <div class="noir-mhead-row">
                     <div class="flex items-start gap-3">
@@ -117,7 +117,6 @@
                     <div class="sf-hacts">
                         <x-sf::top-language />
                         <x-sf::bell />
-                        <x-sf::header.cart compact class="noir-mhead-cart" />
                     </div>
                 </div>
                 <x-sf::header.search variant="elora-mobile" class="noir-mhead-search" />

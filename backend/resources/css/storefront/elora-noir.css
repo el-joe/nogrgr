@@ -112,28 +112,6 @@
     margin-bottom: -2px;
 }
 
-.noir-mhead-cart {
-    --s: 33px;
-    padding: 4px;
-}
-
-.noir-mhead-cart svg {
-    width: 33px;
-    height: 33px;
-}
-
-.noir-mhead-cart [data-cart-count] {
-    height: 13px;
-    min-width: 23px;
-    inset-inline-end: -8px;
-    top: 0;
-    border-radius: 22px;
-    background: var(--nog-primary);
-    font-size: 13.8px;
-    line-height: 13px;
-    box-shadow: 0 2px 0.55px rgb(0 0 0 / 0.15);
-}
-
 .noir-mhead-search {
     position: relative;
     z-index: 5;

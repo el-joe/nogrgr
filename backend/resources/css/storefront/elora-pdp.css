@@ -835,11 +835,6 @@
     background: #f6f5f5;
 }
 
-.epd-bar-heart {
-    border-color: #e3e3e3;
-    background: #fff;
-}
-
 .epd-stepper button {
     display: grid;
     width: 32px;

@@ -58,17 +58,12 @@
             <x-sf::alert tone="danger">{{ __st('cart.cannot_checkout') }}</x-sf::alert>
         @endif
 
-        {{-- Phone bar (m 1:76392): "Check out" with the total + the quantity of the next quick add. --}}
+        {{-- Phone bar (m 1:76392): "Check out" with the total. The frame's second − / + is left out: each line already has its own (#210, once per view). --}}
         <div class="sf-bar sqk-bar lg:hidden" data-sqp-cartbar>
             @if ($saved)
                 <span class="sqk-save">{{ __st('souqify_pages.cart.you_save', ['amount' => StorefrontCart::price($saved)]) }}</span>
             @endif
             <a href="{{ route('storefront.checkout') }}" @class(['sqk-bar-go mo-press', 'pointer-events-none opacity-50' => $blocked]) @if ($blocked) aria-disabled="true" tabindex="-1" @endif data-cart-checkout>{{ __st('souqify_pages.cart.check_out') }}<span class="sqk-bar-total" data-cart-total>{{ StorefrontCart::price($cart['totals']['grand_total']) }}</span></a>
-            <div class="sqp-qty" role="group" aria-label="{{ __st('product.qty') }}" data-sq-qty-mirror data-max="10">
-                <button type="button" data-step="-1" aria-label="{{ __st('souqify_pages.listing.qty_less') }}" disabled><span class="sqk-ico sqk-ico-minus" aria-hidden="true"></span></button>
-                <input type="text" value="1" readonly data-qty aria-label="{{ __st('product.qty') }}">
-                <button type="button" data-step="1" aria-label="{{ __st('souqify_pages.listing.qty_more') }}"><span class="sqk-ico sqk-ico-plus" aria-hidden="true"></span></button>
-            </div>
         </div>
     @endif
 </div>

@@ -299,6 +299,9 @@
     .ecl-img { flex-basis: 200px; height: 175px; }
 
     .elo-cart-bundle-row { max-width: 640px; margin-inline: auto; }
+
+    /* The fixed checkout bar carries "Check out" below 1024px; the summary card shows it once from 1024 (#210). */
+    [data-cart-summary] .elo-sum-btn { display: none; }
 }
 
 /* ---------- Summary + coupon + payment-methods cards (tablet and desktop) ---------- */

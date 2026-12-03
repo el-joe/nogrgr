@@ -71,7 +71,7 @@ Bar contents, start to end (RTL mirrors the order):
 
 | Page | Ecommet | Elora | Souqify |
 |---|---|---|---|
-| PDP | stepper pill (− qty +, 40 high, 1 px border #E8E8E8, radius 32) · "Add to cart" pill, fills the rest, #242424. The stepper is new for Ecommet. | stepper pill (#F6F5F5, two 32 round white buttons) · round favourite 48 · "Add to cart" pill with cart icon | "Add to cart - price" button (radius 12) · stepper (96 x 56, #F0F0F0, radius 8) |
+| PDP | stepper pill (− qty +, 40 high, 1 px border #E8E8E8, radius 32) · "Add to cart" pill, fills the rest, #242424. The stepper is new for Ecommet. | stepper pill (#F6F5F5, two 32 round white buttons) · "Add to cart" pill with cart icon (favourite stays in the action row only, #210) | "Add to cart - price" button (radius 12) · stepper (96 x 56, #F0F0F0, radius 8) |
 | Cart | Total (12 muted over 18 Medium) · "Check out" pill | Total · "Check out" pill with arrow; bar start padding 20 | Total · "Check out" button |
 | Checkout | "Pay $x" pill, full width | "Pay $x" pill with arrow | "Pay $x" button |
 | Listing | Filter · Sort by, two outlined pills of equal width | "filter | sort by" pill, hugging, centred, no card | "n Items in cart - total" button (cart bar) |
@@ -82,6 +82,8 @@ A page with no fixed bar (notifications, account, home) shows the menu alone at 
 ## 3. Item 10 — top bar with search on every inner page
 
 Rule: below 1024 px the theme's own top bar never disappears. The page's own actions sit in a row under it.
+
+Every action appears once per view at any width.
 
 | Page type | Ecommet | Elora | Souqify |
 |---|---|---|---|
@@ -173,6 +175,6 @@ Fill `--sf-accent-subtle`, text and icon `--sf-accent`, radius `--sf-radius-inpu
 | Ecommet PDP `1:3205` | 16 px between "Add to cart" and the menu; no stepper | 8 px; stepper added |
 | Elora PDP `1:21984`, Souqify PDP `1:77802` | own bar: back · search · favourite · share, theme bar hidden | theme top bar stays; back / favourite / share in a row under it |
 | Elora PDP `1:22018`, checkout `1:22449`, listing `1:21569`, tracking `1:23896`; Souqify PDP `1:77840`, cart `1:76558`, checkout `1:76859`, category `1:76380` | bar at the bottom edge, no menu | menu shown, bar 8 px above it |
-| Elora PDP bar `1:22018` | stepper and "Add to cart" only | round favourite added, as in the client's reference image (favourite also stays in the action row) |
+| Elora PDP bar `1:22018` | stepper and "Add to cart" only | unchanged: favourite lives in the action row only (#210, one action once per view) |
 | Elora home `1:21411`, Souqify homes `1:78958`, `1:79267` | "Hi, Abdullah" with a customer photo | default avatar + "Login / Register" or the customer name |
 | Elora and Souqify title bars (`1:22137`, `1:76517`) | title only, or back + title | language, bell and search added at the end |
