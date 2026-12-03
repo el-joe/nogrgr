@@ -1,4 +1,8 @@
-@import 'tailwindcss';
+/*
+ * Tailwind scans only what renders on the central website (decision #191); the automatic
+ * project-wide scan put every panel / storefront utility into this stylesheet.
+ */
+@import 'tailwindcss' source(none);
 @import './tokens/base.css';
 @import './tokens/central.css';
 @import './shared/base.css';
@@ -7,3 +11,13 @@
 @import './central/register.css';
 @import './central/site.css';
 @import './central/theme-preview.css';
+
+@source '../../app/Modules/Content/resources/views/central';
+@source '../../app/Modules/Content/resources/views/components/central';
+@source '../../app/Modules/Content/{Support,Services,Enums,DTOs}';
+@source '../../app/Modules/Platform/resources/views/central';
+@source '../../app/Modules/Identity/resources/views/social';
+@source '../views/components/ui';
+@source '../views/components/layouts';
+@source '../js/central';
+@source '../js/core';

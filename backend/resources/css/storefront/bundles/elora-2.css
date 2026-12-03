@@ -1,0 +1,4 @@
+/* Elora theme elora-2: the shared Elora layers + only this variant's pixel layer (elora-bloom.css, scoped to [data-theme-variant='2']). */
+@import './elora-base.css';
+@import '../elora-bloom.css';
+@import './elora-tail.css';

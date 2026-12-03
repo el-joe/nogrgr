@@ -1,0 +1,4 @@
+/* Souqify theme souqify-5: the shared Souqify layers + only this variant's home layer (souqify-kids.css, scoped to [data-theme-variant='5']). */
+@import './souqify-base.css';
+@import '../souqify-kids.css';
+@import './souqify-tail.css';

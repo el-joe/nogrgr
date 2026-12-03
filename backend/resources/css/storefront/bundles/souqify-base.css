@@ -1,0 +1,15 @@
+/* Souqify bundle head (every variant / page): Tailwind, fonts, tokens, shell, shared Souqify pages. */
+@import './tailwind.css';
+@import '../../fonts/storefront-souqify.css';
+@import '../../tokens/base.css';
+@import '../../tokens/storefront-souqify.css';
+@import '../../shared/base.css';
+@import '../../shared/reveal.css';
+@import '../../shared/toast.css';
+@import '../motion.css';
+@import '../sf.css';
+@import '../souqify.css';
+@import '../souqify-pages.css';
+@import '../souqify-offers.css';
+@import '../souqify-checkout.css';
+@import '../souqify-account.css';

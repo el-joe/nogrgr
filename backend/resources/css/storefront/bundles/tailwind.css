@@ -1,0 +1,21 @@
+/*
+ * Tailwind for the storefront bundles (decision #191): utilities are generated only from the
+ * files that render on a storefront (themes, x-sf / x-ui components, storefront account and
+ * inbox views, the admin storefront galleries, storefront JS), not from the panels — the
+ * automatic project-wide scan put every admin / vendor utility into each store stylesheet.
+ */
+@import 'tailwindcss' source(none);
+
+@source '../../../../app/Modules/Storefront/resources/views/themes';
+@source '../../../../app/Modules/Storefront/resources/views/partials';
+@source '../../../../app/Modules/Storefront/resources/views/custom-themes';
+@source '../../../../app/Modules/Storefront/{Services,Support,Enums,DTOs,View}';
+@source '../../../../app/Modules/Identity/resources/views/storefront';
+@source '../../../../app/Modules/Notifications/resources/views/storefront';
+@source '../../../../app/Modules/Platform/resources/views/admin/storefront-motion.blade.php';
+@source '../../../../app/Modules/Platform/resources/views/admin/storefront-checkout.blade.php';
+@source '../../../views/components/storefront';
+@source '../../../views/components/ui';
+@source '../../../views/components/layouts';
+@source '../../../js/storefront';
+@source '../../../js/core';

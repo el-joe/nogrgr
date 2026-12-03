@@ -23,6 +23,26 @@ export { Swiper };
 
 export const modules = { A11y, Autoplay, EffectFade, FreeMode, Keyboard, Mousewheel, Navigation, Pagination, Thumbs, Zoom };
 
+/**
+ * Slide semantics that keep the wrapper's own role valid (axe aria-allowed-role / list /
+ * aria-required-children): <li> slides of a list stay list items, slides inside a tablist are
+ * role="none" so the tabs stay its direct children, other slides are labelled groups.
+ */
+function slideA11y(element) {
+    const wrapper = element.querySelector('.swiper-wrapper');
+    const role = wrapper?.getAttribute('role');
+
+    if (role === 'tablist') {
+        return { slideRole: 'none', slideLabelMessage: '', itemRoleDescriptionMessage: null };
+    }
+
+    if (wrapper && (role === 'list' || ((wrapper.tagName === 'UL' || wrapper.tagName === 'OL') && !role))) {
+        return { slideRole: null, itemRoleDescriptionMessage: null };
+    }
+
+    return {};
+}
+
 export function baseOptions(element, extra = {}) {
     const scope = element.closest('[data-motion-root]') ?? document.documentElement;
     const nav = (selector) => element.querySelector(selector) ?? element.parentElement?.querySelector(selector) ?? null;
@@ -51,6 +71,7 @@ export function baseOptions(element, extra = {}) {
             slideLabelMessage: t('motion.slide_label'),
             containerRoleDescriptionMessage: t('motion.carousel'),
             itemRoleDescriptionMessage: t('motion.slide'),
+            ...slideA11y(element),
         },
         navigation: { prevEl: nav('[data-motion-prev]'), nextEl: nav('[data-motion-next]') },
         pagination: nav('[data-motion-pagination]') ? { el: nav('[data-motion-pagination]'), clickable: true } : false,

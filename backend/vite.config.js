@@ -43,6 +43,11 @@ const velvetArt = ['resources/images/elora/bg-velvet/flash-logo.avif', 'resource
 /** Storefront default avatar of the phone account block (x-sf::account-chip, shell spec section 4), used by <img> via Vite::asset. */
 const storefrontArt = ['resources/images/storefront/avatar-default.svg'];
 
+/** Per-variant storefront stylesheets (decision #191): a store page loads only its own variant's layer. */
+const storefrontBundles = readdirSync('resources/css/storefront/bundles')
+    .filter((file) => /^(elora|souqify)-\d+\.css$/.test(file))
+    .map((file) => `resources/css/storefront/bundles/${file}`);
+
 /** Store fonts a vendor can pick in Appearance (VEN-034b, StoreFont::cssEntry()), loaded only when chosen. */
 const storeFonts = readdirSync('resources/css/storefront/fonts')
     .filter((file) => file.endsWith('.css'))
@@ -51,7 +56,7 @@ const storeFonts = readdirSync('resources/css/storefront/fonts')
 export default defineConfig({
     plugins: [
         laravel({
-            input: [...surfaces.flatMap((surface) => [`resources/css/${surface}.css`, `resources/js/${surface}.js`]), ...demoImages, ...centralImages, ...vendorBrand, ...vendorAnalyticsArt, ...paymentImages, ...velvetArt, ...storefrontArt, ...storeFonts, 'resources/js/storefront/custom-theme.js'],
+            input: [...surfaces.flatMap((surface) => [`resources/css/${surface}.css`, `resources/js/${surface}.js`]), ...demoImages, ...centralImages, ...vendorBrand, ...vendorAnalyticsArt, ...paymentImages, ...velvetArt, ...storefrontArt, ...storeFonts, ...storefrontBundles, 'resources/js/storefront/custom-theme.js'],
             refresh: ['resources/views/**', 'app/Modules/**/resources/views/**', 'app/Modules/**/routes/**', 'lang/**'],
         }),
         tailwindcss(),

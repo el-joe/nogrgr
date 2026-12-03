@@ -1,0 +1,13 @@
+/* Elora bundle head (every variant / page): Tailwind, fonts, tokens, shell, shared Elora pages. */
+@import './tailwind.css';
+@import '../../fonts/storefront-elora.css';
+@import '../../tokens/base.css';
+@import '../../tokens/storefront-elora.css';
+@import '../../shared/base.css';
+@import '../../shared/reveal.css';
+@import '../../shared/toast.css';
+@import '../motion.css';
+@import '../sf.css';
+@import '../elora.css';
+@import '../elora-pages.css';
+@import '../elora-listing.css';

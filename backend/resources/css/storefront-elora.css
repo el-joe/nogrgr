@@ -1,26 +1,12 @@
-@import 'tailwindcss';
-@import './fonts/storefront-elora.css';
-@import './tokens/base.css';
-@import './tokens/storefront-elora.css';
-@import './shared/base.css';
-@import './shared/reveal.css';
-@import './shared/toast.css';
-@import './storefront/motion.css';
-@import './storefront/sf.css';
-@import './storefront/elora.css';
-@import './storefront/elora-pages.css';
-@import './storefront/elora-listing.css';
+/*
+ * Elora union bundle (all six variants): only for pages without a store variant (admin
+ * storefront galleries). Store pages load storefront/bundles/elora-{variant}.css (decision #191).
+ */
+@import './storefront/bundles/elora-base.css';
 @import './storefront/elora-v1.css';
 @import './storefront/elora-bloom.css';
 @import './storefront/elora-noir.css';
 @import './storefront/elora-coral.css';
 @import './storefront/elora-breeze.css';
 @import './storefront/elora-velvet.css';
-@import './storefront/product-card-cover.css';
-@import './storefront/elora-pdp.css';
-@import './storefront/elora-cart.css';
-@import './storefront/elora-picker.css';
-@import './storefront/elora-checkout.css';
-@import './storefront/elora-account.css';
-@import './storefront/sf-topbar.css';
-@import './storefront/sf-inbox.css';
+@import './storefront/bundles/elora-tail.css';

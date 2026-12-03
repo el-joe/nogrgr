@@ -1,0 +1,4 @@
+/* Elora theme elora-4: the shared Elora layers + only this variant's pixel layer (elora-coral.css, scoped to [data-theme-variant='4']). */
+@import './elora-base.css';
+@import '../elora-coral.css';
+@import './elora-tail.css';

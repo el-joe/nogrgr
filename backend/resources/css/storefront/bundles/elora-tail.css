@@ -1,0 +1,11 @@
+/* Elora bundle tail: after the variant layer, in the original cascade order. */
+@import '../product-card-cover.css';
+@import '../elora-pdp.css';
+@import '../elora-cart.css';
+@import '../elora-picker.css';
+@import '../elora-checkout.css';
+@import '../elora-account.css';
+@import '../sf-topbar.css';
+@import '../sf-inbox.css';
+/* Swiper core layout ships with the page CSS so rails and heroes are laid out (one row, first slide shown) before the lazy Swiper chunk arrives: no layout shift at init. Last, as when the chunk injected it. */
+@import 'swiper/css';

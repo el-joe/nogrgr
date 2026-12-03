@@ -1,4 +1,4 @@
-@import 'tailwindcss';
+@import './storefront/bundles/tailwind.css';
 @import './fonts/storefront-ecommet.css';
 @import './tokens/base.css';
 @import './tokens/storefront-ecommet.css';
@@ -10,3 +10,5 @@
 @import './storefront/ecommet.css';
 @import './storefront/sf-topbar.css';
 @import './storefront/sf-inbox.css';
+/* Swiper core layout ships with the page CSS so rails and heroes are laid out (one row, first slide shown) before the lazy Swiper chunk arrives: no layout shift at init. Last, as when the chunk injected it. */
+@import 'swiper/css';

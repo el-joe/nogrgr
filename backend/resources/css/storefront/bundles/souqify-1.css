@@ -1,0 +1,3 @@
+/* Souqify theme souqify-1 (base): the shared Souqify layers only — variants 2–6 add a home layer scoped to their [data-theme-variant]. */
+@import './souqify-base.css';
+@import './souqify-tail.css';

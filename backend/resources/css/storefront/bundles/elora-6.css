@@ -1,0 +1,4 @@
+/* Elora theme elora-6: the shared Elora layers + only this variant's pixel layer (elora-velvet.css, scoped to [data-theme-variant='6']). */
+@import './elora-base.css';
+@import '../elora-velvet.css';
+@import './elora-tail.css';

@@ -1,25 +1,12 @@
 /**
  * intl-tel-input on every phone field: <input type="tel" data-phone name="phone">.
- * The visitor country comes from <html data-country="sa"> (server side, no geo-IP CDN).
- * Submits `<name>` as typed plus hidden `<name>_e164` and `<name>_country`.
+ * Light hook: the widget (intl-tel-input + its stylesheet, ~50 KB) is imported only when
+ * the root actually holds a phone field, so pages without one never download it.
  */
-import intlTelInput from 'intl-tel-input';
-import 'intl-tel-input/styles';
-
 export function initPhoneInputs(root = document) {
-    const country = document.documentElement.dataset.country || 'sa';
+    if (!root.querySelector('input[data-phone]:not([data-phone-ready])')) {
+        return;
+    }
 
-    root.querySelectorAll('input[data-phone]:not([data-phone-ready])').forEach((input) => {
-        input.dataset.phoneReady = '1';
-        const name = input.getAttribute('name') ?? 'phone';
-
-        intlTelInput(input, {
-            initialCountry: input.dataset.country || country,
-            separateDialCode: true,
-            strictMode: true,
-            hiddenInputs: () => ({ phone: `${name}_e164`, country: `${name}_country` }),
-            countrySearch: true,
-            loadUtils: () => import('intl-tel-input/utils'),
-        });
-    });
+    import('./phone-widget.js').then(({ mountPhoneInputs }) => mountPhoneInputs(root));
 }

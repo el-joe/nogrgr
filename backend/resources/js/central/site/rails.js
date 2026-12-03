@@ -42,7 +42,8 @@ function base(extra = {}) {
             lastSlideMessage: t('motion.last_slide'),
             slideLabelMessage: t('motion.slide_label'),
             containerRoleDescriptionMessage: t('motion.carousel'),
-            itemRoleDescriptionMessage: t('motion.slide'),
+            /* Every central rail is a <ul> of <li> slides: keep them list items (axe list / aria-allowed-role). */
+            slideRole: null,
         },
         on: {
             touchStart: (swiper) => swiper.el.classList.add('is-dragging'),
