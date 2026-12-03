@@ -213,12 +213,16 @@ it('keeps another store\'s products out of reach', function (): void {
 });
 
 it('shows the tools enabled when their provider is connected and disabled with the reason when it is not', function (): void {
+    // Header buttons open the shared remote modals of the card ⋯ menu (decision #218).
     $this->actingAsVendor($this->owner, $this->tenant)->get(($this->url)('/edit'))
         ->assertOk()
-        ->assertSee('data-overlay-open="product-ai-price-modal"', false)
-        ->assertSee('data-overlay-open="product-ai-social-modal"', false)
-        ->assertSee('data-ai-price-fetch', false)
-        ->assertSee(__('ai::tools.quota.unlimited'));
+        ->assertSee('data-remote-modal="product-price-modal"', false)
+        ->assertSee('data-remote-modal="product-social-modal"', false)
+        ->assertSee('id="product-price-modal"', false);
+    $this->actingAsVendor($this->owner, $this->tenant)->get(($this->url)('/actions/price'))
+        ->assertOk()
+        ->assertSee('data-pa-price', false)
+        ->assertDontSee('data-locked', false);
 
     config(['ai.providers.openai.api_key' => null]);
     app()->forgetScopedInstances();
@@ -227,8 +231,11 @@ it('shows the tools enabled when their provider is connected and disabled with t
         ->assertOk()
         ->assertSee(__('ai::tools.price_finder.open'))
         ->assertSee(__('ai::providers.unavailable.not_configured'))
-        ->assertDontSee('data-overlay-open="product-ai-price-modal"', false)
-        ->assertDontSee('data-ai-price-fetch', false);
+        ->assertDontSee('data-remote-modal="product-price-modal"', false);
+    $this->actingAsVendor($this->owner, $this->tenant)->get(($this->url)('/actions/price'))
+        ->assertOk()
+        ->assertSee('data-locked', false)
+        ->assertSee(__('ai::providers.unavailable.not_configured'));
 
     // Even a forged request cannot start a run.
     $this->actingAsVendor($this->owner, $this->tenant)->postJson(($this->url)('/ai-price'), ['country_id' => $this->sa->id])->assertStatus(503);

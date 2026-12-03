@@ -68,17 +68,20 @@ beforeEach(function (): void {
     $this->url = fn (string $path) => $this->tenantUrl($this->tenant, 'admin/catalog/products/'.$this->product->id.$path);
 });
 
-it('shows the content tab with the texts per store language and the Translate with AI modal', function (): void {
+it('shows the content tab with the texts per store language and opens the shared Translate modal', function (): void {
     $this->actingAsVendor($this->owner, $this->tenant)->get(($this->url)('/edit?tab=content'))
         ->assertOk()
         ->assertSee(__('ai::product_translation.tab'))
         ->assertSee(__('ai::product_translation.translate'))
-        ->assertSee('data-ai-translate', false)
-        ->assertSee('data-ai-preview-field="fr|product|name"', false)
-        ->assertSee('data-ai-preview-field="fr|variant:'.$this->variant->id.'|title"', false)
-        // Central English text is not offered for AI (it changes through an edit request).
-        ->assertDontSee('data-ai-preview-field="en|product|name"', false)
+        ->assertSee('data-remote-modal="product-translate-modal"', false)
         ->assertSee('Wireless Earbuds');
+
+    // Decision #218: French is a target, the central ar / en texts are not (edit requests).
+    $this->actingAsVendor($this->owner, $this->tenant)->get(($this->url)('/actions/translate'))
+        ->assertOk()
+        ->assertSee('data-pa-translate', false)
+        ->assertSee('name="locales[]" value="fr"', false)
+        ->assertDontSee('name="locales[]" value="en"', false);
 });
 
 it('previews without saving, then writes only the store override in the chosen language', function (): void {
