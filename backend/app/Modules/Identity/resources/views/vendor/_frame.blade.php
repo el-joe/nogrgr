@@ -4,7 +4,7 @@
     Inputs: $title.
 --}}
 @php
-    $locales = \App\Shared\Support\Locale::enabled();
+    $locales = \App\Shared\Support\Locale::switchable();
 @endphp
 <x-layouts.auth surface="vendor" :title="$title">
     <main class="relative flex min-h-screen flex-col px-4 py-6 sm:px-8">
@@ -19,7 +19,7 @@
                         </button>
                     </x-slot:trigger>
                     @foreach ($locales as $code => $language)
-                        <x-ui::dropdown-item :href="request()->fullUrlWithQuery(['lang' => $code])" :lang="$code">{{ $language['native'] }}</x-ui::dropdown-item>
+                        <x-ui::dropdown-item :href="request()->fullUrlWithQuery(['lang' => $code])" :lang="$code" :reason="$language['ready'] ? null : __('ui.language_not_ready')">{{ $language['native'] }}</x-ui::dropdown-item>
                     @endforeach
                 </x-ui::dropdown>
             </div>

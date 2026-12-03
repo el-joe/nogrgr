@@ -40,7 +40,7 @@ class UpdateOwnerProfileRequest extends FormRequest
             'name' => ['required', 'string', 'min:2', 'max:120'],
             'phone_country' => ['required_with:phone', 'nullable', 'string', 'size:2', $this->phoneRegionRule()],
             'phone' => ['required', 'string', 'max:32', (new Phone)->countryField('phone_country')],
-            'locale' => ['required', 'string', Rule::in(array_keys(Locale::enabled()))],
+            'locale' => ['required', 'string', Rule::in(array_keys(Locale::panelChoices()))],
         ];
     }
 

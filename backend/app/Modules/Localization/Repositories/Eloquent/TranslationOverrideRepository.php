@@ -46,6 +46,17 @@ class TranslationOverrideRepository extends BaseRepository implements Translatio
         return $files;
     }
 
+    public function keyCountsByLocale(string $excludedFile): array
+    {
+        $counts = [];
+
+        foreach ($this->query()->where('file', '!=', $excludedFile)->groupBy('locale')->toBase()->selectRaw('locale, count(*) as aggregate')->get() as $row) {
+            $counts[(string) $row->locale] = (int) $row->aggregate;
+        }
+
+        return $counts;
+    }
+
     public function put(string $file, string $key, string $locale, string $value, ?int $adminId): TranslationOverride
     {
         /** @var TranslationOverride $override */

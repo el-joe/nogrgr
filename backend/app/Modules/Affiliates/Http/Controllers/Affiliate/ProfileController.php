@@ -27,15 +27,9 @@ class ProfileController extends Controller
 
     public function edit(Request $request): View
     {
-        $locales = [];
-
-        foreach (Locale::enabled() as $code => $language) {
-            $locales[$code] = $language['native'];
-        }
-
         return view('affiliates::portal.profile', [
             'affiliate' => $this->affiliate($request),
-            'locales' => $locales,
+            'locales' => Locale::panelChoices(),
             'methods' => [
                 PayoutMethod::Paypal->value => PayoutMethod::Paypal->label(),
                 PayoutMethod::BankTransfer->value => PayoutMethod::BankTransfer->label(),

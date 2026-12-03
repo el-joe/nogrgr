@@ -31,7 +31,7 @@ class UpdateAdminProfileRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'string', 'email:rfc', 'max:191', Rule::unique(Admin::class, 'email')->ignore($admin->getKey())],
-            'locale' => ['nullable', 'string', Rule::in(array_keys(Locale::enabled()))],
+            'locale' => ['nullable', 'string', Rule::in(array_keys(Locale::panelChoices()))],
             'timezone' => ['nullable', 'string', Rule::in(DateTimeZone::listIdentifiers())],
             'avatar' => ['nullable', 'array', 'max:1'],
             'avatar.*' => ['image', 'mimes:jpg,jpeg,png,webp,avif', 'max:2048', 'dimensions:min_width=64,min_height=64'],

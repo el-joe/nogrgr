@@ -6,7 +6,7 @@
 --}}
 @props(['user' => null, 'surface' => 'admin', 'role' => null, 'commands' => [], 'notifications' => [], 'unread' => null, 'tag' => null, 'markAllUrl' => null, 'viewAllUrl' => null, 'latestUrl' => null, 'realtime' => null])
 @php
-    $locales = \App\Shared\Support\Locale::enabled();
+    $locales = \App\Shared\Support\Locale::panel();
     $current = app()->getLocale();
 @endphp
 <header class="sticky top-0 z-30 border-b border-line bg-surface" {{ $attributes }}>
@@ -41,7 +41,7 @@
                         </button>
                     </x-slot:trigger>
                     @foreach ($locales as $code => $language)
-                        <x-ui::dropdown-item :href="request()->fullUrlWithQuery(['lang' => $code])" :lang="$code" :aria-current="$code === $current ? 'true' : 'false'">
+                        <x-ui::dropdown-item :href="request()->fullUrlWithQuery(['lang' => $code])" :lang="$code" :aria-current="$code === $current ? 'true' : 'false'" :reason="$language['ready'] ? null : __('ui.language_not_ready')">
                             <span class="flex items-center justify-between gap-2"><span>{{ $language['native'] }}</span><span class="text-xs uppercase text-ink-muted">{{ $code }}</span></span>
                         </x-ui::dropdown-item>
                     @endforeach

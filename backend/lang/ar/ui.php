@@ -21,6 +21,7 @@ return [
     'breadcrumb' => 'مسار التنقل',
     'show_password' => 'إظهار كلمة المرور',
     'skip_to_content' => 'تخطَّ إلى المحتوى',
+    'language_not_ready' => 'لم تُنشأ النصوص بعد',
     'language' => 'اللغة',
     'languages' => [
         'en' => 'الإنجليزية',

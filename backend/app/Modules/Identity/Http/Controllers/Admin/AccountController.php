@@ -35,7 +35,7 @@ class AccountController extends Controller
 
         return view('identity::admin.account.edit', [
             'admin' => $this->admin($request),
-            'languages' => collect(Locale::enabled())->map(fn (array $language): string => $language['native'])->all(),
+            'languages' => Locale::panelChoices(),
             'timezones' => $timezones,
         ]);
     }

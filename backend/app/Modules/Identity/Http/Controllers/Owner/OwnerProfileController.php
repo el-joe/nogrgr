@@ -46,7 +46,7 @@ class OwnerProfileController extends Controller
             'owner' => $owner,
             'providers' => $providers,
             'hasPassword' => $owner->password !== null,
-            'locales' => collect(Locale::enabled())->map(fn (array $locale): string => $locale['native'])->all(),
+            'locales' => Locale::panelChoices(),
         ]);
     }
 

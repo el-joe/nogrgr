@@ -33,6 +33,14 @@ interface TranslationOverrideRepositoryContract extends RepositoryContract
      */
     public function files(): array;
 
+    /**
+     * Number of panel / module keys (every file but `$excludedFile`, the storefront base set)
+     * per locale: locale => count. One grouped query (decision #195).
+     *
+     * @return array<string, int>
+     */
+    public function keyCountsByLocale(string $excludedFile): array;
+
     public function put(string $file, string $key, string $locale, string $value, ?int $adminId): TranslationOverride;
 
     public function forget(string $file, string $key, ?string $locale = null): int;

@@ -32,7 +32,7 @@ class AccountController extends Controller
         return view('identity::vendor.account.edit', [
             'staff' => $staff,
             'isOwner' => $this->accounts->isStoreOwner($staff),
-            'languages' => collect(Locale::enabled())->map(fn (array $language): string => $language['native'])->all(),
+            'languages' => Locale::panelChoices(),
             'linked' => $this->accounts->linkedSignIn($staff),
         ]);
     }

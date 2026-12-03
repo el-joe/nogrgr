@@ -45,7 +45,7 @@ class UpdateVendorAccountRequest extends FormRequest
             'email' => $owner ? ['nullable'] : ['required', 'string', 'email', 'max:191', Rule::unique(VendorStaff::class, 'email')->ignore($staff->id)],
             'phone_country' => ['required', 'string', 'size:2', $this->phoneRegionRule()],
             'phone' => ['required', 'string', 'max:32', (new Phone)->countryField('phone_country')],
-            'locale' => ['required', 'string', Rule::in(array_keys(Locale::enabled()))],
+            'locale' => ['required', 'string', Rule::in(array_keys(Locale::panelChoices()))],
         ];
     }
 

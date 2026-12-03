@@ -7,6 +7,7 @@ use App\Modules\Localization\Console\SyncStaticTextsCommand;
 use App\Modules\Localization\Enums\GeocodingProvider;
 use App\Modules\Localization\Jobs\SyncExchangeRates;
 use App\Modules\Localization\Listeners\QueueStoreTranslationRun;
+use App\Modules\Localization\Models\Language;
 use App\Modules\Localization\Models\TenantLanguage;
 use App\Modules\Localization\Repositories\Contracts\CityRepositoryContract;
 use App\Modules\Localization\Repositories\Contracts\ContentTranslationLockRepositoryContract;
@@ -34,6 +35,7 @@ use App\Modules\Localization\Services\Geocoding\IpWhoIsLocator;
 use App\Modules\Localization\Services\Geocoding\NominatimGeocoder;
 use App\Modules\Localization\Services\Geocoding\ReverseGeocoder;
 use App\Modules\Localization\Services\Geocoding\UnconfiguredGeocoder;
+use App\Modules\Localization\Services\PanelLanguages;
 use App\Modules\Localization\Services\StaticTexts\StaticTextCatalog;
 use App\Modules\Localization\Services\StaticTexts\StaticTextResolver;
 use App\Modules\Localization\Services\StoreCountries;
@@ -41,7 +43,9 @@ use App\Modules\Localization\Services\StoreLanguages;
 use App\Modules\Localization\Services\Translations\TranslationFileRegistry;
 use App\Modules\Localization\Services\Translations\TranslationKeyLockService;
 use App\Modules\Localization\Support\OverridingTranslationLoader;
+use App\Modules\Localization\Support\PanelTextCache;
 use App\Shared\Modules\ModuleServiceProvider as BaseModuleServiceProvider;
+use App\Shared\Support\Locale;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\Request;
@@ -86,6 +90,7 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
 
         $this->app->scoped(StoreCountries::class);
         $this->app->scoped(StoreLanguages::class);
+        $this->app->scoped(PanelLanguages::class);
 
         require_once __DIR__.'/Support/helpers.php';
 
@@ -124,6 +129,15 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
         $forgetStoreLanguages = static fn () => app(StoreLanguages::class)->forget();
         TenantLanguage::saved($forgetStoreLanguages);
         TenantLanguage::deleted($forgetStoreLanguages);
+
+        /* Panel interface languages = en / ar + generated languages (decision #195). */
+        Locale::usePanelLanguages(static fn (): array => app(PanelLanguages::class)->all());
+        $forgetPanelLanguages = static function (): void {
+            PanelTextCache::bump();
+            app(PanelLanguages::class)->forget();
+        };
+        Language::saved($forgetPanelLanguages);
+        Language::deleted($forgetPanelLanguages);
 
         Blade::directive('st', static fn (string $expression): string => "<?php echo e(__st({$expression})); ?>");
 

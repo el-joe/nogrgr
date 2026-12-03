@@ -78,7 +78,7 @@ class RegisterAffiliateRequest extends FormRequest
             email: (string) $this->validated('email'),
             phone: $this->validated('phone'),
             password: (string) $this->validated('password'),
-            locale: array_key_exists($locale, Locale::enabled()) ? $locale : (string) config('app.locale'),
+            locale: Locale::isPanelLanguage($locale) ? $locale : (string) config('app.locale'),
         );
     }
 }

@@ -21,6 +21,7 @@ return [
     'breadcrumb' => 'Breadcrumb',
     'show_password' => 'Show password',
     'skip_to_content' => 'Skip to content',
+    'language_not_ready' => 'Texts not generated yet',
     'language' => 'Language',
     'languages' => [
         'en' => 'English',

@@ -12,8 +12,8 @@
     $avatar = $user !== null && isset($user->avatar_url) && is_string($user->avatar_url) ? $user->avatar_url : null;
     $securityUrl = $route('security.edit');
     $logoutUrl = $route('logout');
-    $locales = \App\Shared\Support\Locale::enabled();
-    $nextLocale = collect(array_keys($locales))->first(fn ($code) => $code !== app()->getLocale()) ?? app()->getLocale();
+    $locales = \App\Shared\Support\Locale::panelChoices();
+    $nextLocale = \App\Shared\Support\Locale::nextPanelLanguage();
 @endphp
 <x-ui::dropdown align="end" :width="260" :label="__('ui.user.menu')" {{ $attributes }}>
     <x-slot:trigger>
@@ -48,7 +48,7 @@
     @endif
     @if (count($locales) > 1)
         <x-ui::dropdown-item icon="languages" :href="request()->fullUrlWithQuery(['lang' => $nextLocale])" :lang="$nextLocale">
-            {{ __('ui.user.language', ['language' => $locales[app()->getLocale()]['native'] ?? app()->getLocale()]) }}
+            {{ __('ui.user.language', ['language' => $locales[app()->getLocale()] ?? app()->getLocale()]) }}
         </x-ui::dropdown-item>
     @endif
     <button type="button" role="menuitemcheckbox" tabindex="-1" data-theme-toggle aria-checked="false" class="ui-menu-item">

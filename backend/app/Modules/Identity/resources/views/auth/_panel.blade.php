@@ -5,7 +5,7 @@
 --}}
 @php
     $stats = $stats ?? [];
-    $locales = \App\Shared\Support\Locale::enabled();
+    $locales = \App\Shared\Support\Locale::switchable();
     $number = fn ($value) => \Illuminate\Support\Number::format($value, locale: \App\Shared\Support\Locale::numberLocale());
 @endphp
 <x-layouts.auth :surface="$surface" :title="$title">
@@ -49,7 +49,7 @@
                             </button>
                         </x-slot:trigger>
                         @foreach ($locales as $code => $language)
-                            <x-ui::dropdown-item :href="request()->fullUrlWithQuery(['lang' => $code])" :lang="$code">{{ $language['native'] }}</x-ui::dropdown-item>
+                            <x-ui::dropdown-item :href="request()->fullUrlWithQuery(['lang' => $code])" :lang="$code" :reason="$language['ready'] ? null : __('ui.language_not_ready')">{{ $language['native'] }}</x-ui::dropdown-item>
                         @endforeach
                     </x-ui::dropdown>
                 @endif

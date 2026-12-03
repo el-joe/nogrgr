@@ -44,7 +44,7 @@ class UpdateProfileRequest extends FormRequest
             'name' => ['required', 'string', 'min:2', 'max:120'],
             'phone_country' => ['nullable', 'string', 'size:2', $this->phoneRegionRule()],
             'phone' => ['nullable', 'string', 'max:32', (new Phone)->countryField('phone_country')],
-            'locale' => ['required', 'string', Rule::in(array_keys(Locale::enabled()))],
+            'locale' => ['required', 'string', Rule::in(array_keys(Locale::panelChoices()))],
         ];
     }
 
