@@ -116,7 +116,7 @@
         --sf-hbtn-size: 40px;
     }
 
-    /* Bars whose start is (menu +) store name: the name gives way to the actions (ellipsis). */
+    /* Bars whose start is (menu +) store name: the name gives way to the actions (it shrinks to fit, decision #208). */
     .noir-mhead-row > :first-child {
         min-width: 0;
         flex: 1 1 auto;
@@ -140,10 +140,7 @@
     .eco-mbar > a:first-child > span,
     .brz-mhead-row > a:first-child > span,
     .sq-mobile-head > div:first-child > a[aria-label]:not([data-sheet-open]) > span {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        unicode-bidi: plaintext;
+        unicode-bidi: plaintext; /* fit (size, second line, ellipsis): .sf-logo-fit, decision #208 */
     }
 
     .sq-kids-acts {

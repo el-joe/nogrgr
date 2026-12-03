@@ -1335,3 +1335,32 @@
         animation: none;
     }
 }
+
+/* Store name / text logo in x-sf::logo (decision #208): one line inside the logo box's design
+   max width; core/logo-fit.js steps the size down to fit, then allows a second balanced line.
+   Without JS (or before it runs) a long name keeps one line with an ellipsis. */
+@layer components {
+    .sf-logo-fit {
+        display: block;
+        min-width: 0;
+        max-width: var(--sf-logo-max, 240px);
+        /* Clip sideways only, so tall glyphs (Arabic) are never cut at the top / bottom. */
+        overflow-x: clip;
+        overflow-y: visible;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        unicode-bidi: plaintext;
+    }
+
+    .sf-logo-fit[data-logo-lines='2'] {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        overflow: hidden;
+        white-space: normal;
+        text-wrap: balance;
+        overflow-wrap: break-word;
+        line-height: 1.1;
+    }
+}

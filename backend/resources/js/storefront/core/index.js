@@ -6,6 +6,7 @@ import { boot } from '../../core/index.js';
 import { initSliders } from './sliders';
 import { initMotion } from './motion/index.js';
 import { initSwatches } from './swatches';
+import { initLogoFit } from './logo-fit';
 
 export { initSliders } from './sliders';
 export { initMotion, openSheet, closeSheet } from './motion/index.js';
@@ -40,6 +41,9 @@ function initPreferences() {
 }
 
 export function bootStorefront(callback) {
+    /* Store name logos fit their slot before anything else runs (decision #208). */
+    initLogoFit(document);
+
     window.Alpine = Alpine;
     Alpine.start();
 
