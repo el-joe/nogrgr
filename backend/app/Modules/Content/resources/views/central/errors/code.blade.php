@@ -1,5 +1,5 @@
 {{--
-    Any HTTP error in the central website design (decision #201): 400 / 401 / 403 / 405 / 410 /
+    Any HTTP error in the central website design (decision #204): 400 / 401 / 403 / 405 / 410 /
     413 / 429 / 502 and every other status without its own Figma frame on the central host, and
     the last-resort page on every host (static = true: no database, no tenancy, texts from the
     lang files, built assets only). Same body as the Figma error frames (127:12974 …).

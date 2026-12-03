@@ -33,7 +33,7 @@ final class StoreErrorPage
 
     /**
      * Every other 4xx (400, 401, 405, 410, 413, 429 …): the store page with the store header,
-     * footer and bottom menu (decision #201).
+     * footer and bottom menu (decision #204).
      */
     private const CLIENT_ERROR_VIEW = 'pages.errors.status';
 

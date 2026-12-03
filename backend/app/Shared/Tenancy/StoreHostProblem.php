@@ -5,7 +5,7 @@ namespace App\Shared\Tenancy;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Why a store host cannot show a store (decision #201). Each case has its own page in the
+ * Why a store host cannot show a store (decision #204). Each case has its own page in the
  * central website design (content::central.errors.store-host), HTTP status and texts
  * (content::site.errors.store.{value}_*). Store states the store's theme can render
  * (suspended, not launched, maintenance) keep their themed pages instead.

@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 use Throwable;
 
 /**
- * Answers a host the tenancy middleware could not match to a store (decision #201):
+ * Answers a host the tenancy middleware could not match to a store (decision #204):
  * `www.{base}` goes to the central website (301, same path); every other host gets a
  * StoreHostException explaining what the address is — an unknown store sub-domain, a
  * platform-reserved sub-domain, or a custom domain that is not (yet) connected.

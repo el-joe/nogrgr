@@ -13,7 +13,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Public storefront gate (SF-ALL-001 / 003, old StoreLaunchGate + suspension; statuses by
- * decision #201): registered and active but not launched from the setup wizard (decision
+ * decision #204): registered and active but not launched from the setup wizard (decision
  * #160; signed-in staff still preview it) shows the themed "Opening soon" page (503 +
  * Retry-After, with the newsletter "Notify me" form); suspended (admin or unpaid plan) the
  * themed "temporarily unavailable" page (403); cancelled = closed (410) and pending /

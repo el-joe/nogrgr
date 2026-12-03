@@ -132,11 +132,11 @@ return Application::configure(basePath: dirname(__DIR__))
             return JsonResponder::error($exception->getMessage(), 401, redirect: GuardRedirector::loginUrl($request));
         });
 
-        /* A store whose database is not there yet (provisioning, failed setup): "being prepared", 503 (decision #201). */
+        /* A store whose database is not there yet (provisioning, failed setup): "being prepared", 503 (decision #204). */
         $exceptions->render(fn (TenantDatabaseDoesNotExistException $exception, Request $request) => (new StoreHostException(StoreHostProblem::Preparing, strtolower($request->getHost())))->render($request));
 
         /*
-         * HTML error pages for every host (decision #201): panel / central / store theme / static
+         * HTML error pages for every host (decision #204): panel / central / store theme / static
          * page (App\Shared\Http\ErrorPages). JSON requests keep the JSON errors; with APP_DEBUG
          * a non-HTTP exception keeps the debug page.
          */

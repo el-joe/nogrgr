@@ -140,7 +140,7 @@ class TenancyServiceProvider extends ServiceProvider
 
     protected function bootIdentificationFailures(): void
     {
-        // Unknown / reserved sub-domain, unconnected custom domain: explained page, www → central (decision #201).
+        // Unknown / reserved sub-domain, unconnected custom domain: explained page, www → central (decision #204).
         $notFound = static fn ($exception, Request $request) => StoreHostClassifier::fail($request);
 
         Middleware\InitializeTenancyByDomain::$onFail = $notFound;

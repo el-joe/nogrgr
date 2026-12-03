@@ -2,7 +2,7 @@
     Shared error body (Figma 404 127:12974 / 500 127:13129 / 419 127:13167 / 503 127:13205):
     big gradient code or icon disc, title, text and up to two actions.
     Inputs: $code (?string), $icon (?string), $title, $text, $primary [url,label], $secondary [url,label];
-    optional (decision #201): $label (small "Error 404" line under an icon disc), $hint (small
+    optional (decision #204): $label (small "Error 404" line under an icon disc), $hint (small
     guidance line), $links (list of [url,label] text links under the buttons).
 --}}
 <section class="relative flex min-h-[420px] flex-col items-center justify-center overflow-hidden px-4 py-16 text-center lg:min-h-[480px] lg:py-[72px]" aria-labelledby="error-title">

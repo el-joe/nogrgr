@@ -1,5 +1,5 @@
 {{--
-    Ecommet: any other 4xx on a store host (400 / 401 / 405 / 410 / 413 / 429 …, decision #201)
+    Ecommet: any other 4xx on a store host (400 / 401 / 405 / 410 / 413 / 429 …, decision #204)
     inside the store header, footer and bottom menu, laid out like the themed 404 (Storefront
     additions): icon disc, small code, title, plain-words text, primary + secondary action.
     Inputs: $code, optional $retryAfter (?Carbon, 429).

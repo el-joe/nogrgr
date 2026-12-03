@@ -5,7 +5,7 @@
     lazy-loads resources/js/central/site.js), bodyClass (extra classes on the page wrapper),
     newsletter (show the footer newsletter strip), noindex (robots noindex, error pages),
     static (no database reads: the footer skips the site contact channels — 5xx / store host
-    error pages, decision #201).
+    error pages, decision #204).
 --}}
 @props(['seo' => null, 'page' => 'site-page', 'bodyClass' => '', 'newsletter' => false, 'title' => null, 'noindex' => false, 'static' => false])
 <x-layouts.central :title="$seo?->title ?? $title">

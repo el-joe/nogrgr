@@ -18,7 +18,7 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 
 /**
- * HTML error pages for every host (decision #201). One status is answered by the first
+ * HTML error pages for every host (decision #204). One status is answered by the first
  * page that renders, in this order:
  *   affiliate panel → admin / owner / vendor panel page → central website page (central
  *   host) → the store theme page (store host with a resolved store) → the static central

@@ -7,7 +7,7 @@ use App\Shared\Tenancy\CentralDomains;
 require_once __DIR__.'/../Commerce/StoreApiHelpers.php';
 
 /*
-| Store host problems (decision #201): unknown / reserved sub-domains, www, unconnected
+| Store host problems (decision #204): unknown / reserved sub-domains, www, unconnected
 | custom domains get an explained page in the central design (never a bare framework page),
 | JSON keeps JSON, every error response is noindex.
 */

@@ -1,5 +1,5 @@
 {{--
-    Store host problem page in the central website design (decision #201): unknown store
+    Store host problem page in the central website design (decision #204): unknown store
     sub-domain, platform-reserved sub-domain, custom domain not connected / not verified,
     closed store, store still being prepared. Static (no database reads), noindex; the host is
     the only request detail shown. Inputs: $problem (App\Shared\Tenancy\StoreHostProblem), $host.
