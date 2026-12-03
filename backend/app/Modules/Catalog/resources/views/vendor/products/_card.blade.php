@@ -22,6 +22,8 @@
     $canManage = (bool) $staff?->can('catalog.products.manage');
     $actions = \App\Modules\Ai\Support\ProductActionMenu::state($product);
     $adReason = $actions['ad']['reason'];
+    $adOpens = $adReason !== (string) __('ai::actions.menu.no_ads_permission');
+    $adUrl = vendor_route('marketing.ads.studio', ['product' => $product->id]);
     $actionUrl = fn (string $action): string => vendor_route('catalog.products.actions.'.$action, ['product' => $product->id]);
     $summary = $view->summary ?: \Illuminate\Support\Str::limit(trim(strip_tags((string) $view->description)), 220);
     $band = $cheapest ? \App\Modules\Catalog\Support\OpportunityScore::belowMarket($cheapest->marginPercent()) : null;
@@ -76,9 +78,12 @@
         @endif
     </x-slot:meta>
     <x-slot:actions>
-        {{-- Always shown (decision #218): disabled with the reason when video ads are not available. --}}
-        <button type="button" class="vnd-card-cta vnd-card-cta-purple" @if ($adReason) disabled aria-disabled="true" title="{{ $adReason }}" data-ai-unavailable @else data-ad-studio-open data-product-id="{{ $product->id }}" data-product-name="{{ $view->name }}" data-product-image="{{ $image }}" @endif><x-ui::icon name="ad-magic" :size="22" />{{ __('catalog::opportunity_card.create_ad') }}</button>
-        @if ($adReason)
+        {{-- Always shown (decision #218); opens the "Create your Ad" studio (decision #219), which shows the
+             disabled-with-reason state itself (345:12963) — only staff without marketing.ads.manage get a disabled button. --}}
+        @if ($adOpens)
+            <button type="button" class="vnd-card-cta vnd-card-cta-purple" data-remote-modal="ad-studio-modal" data-url="{{ $adUrl }}" @if ($adReason) title="{{ $adReason }}" data-ai-unavailable @endif><x-ui::icon name="ad-magic" :size="22" />{{ __('catalog::opportunity_card.create_ad') }}</button>
+        @else
+            <button type="button" class="vnd-card-cta vnd-card-cta-purple" disabled aria-disabled="true" title="{{ $adReason }}" data-ai-unavailable><x-ui::icon name="ad-magic" :size="22" />{{ __('catalog::opportunity_card.create_ad') }}</button>
             @include('ai::partials.unavailable', ['reason' => $adReason])
         @endif
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -89,7 +94,11 @@
             <x-ui::row-actions :label="__('catalog::vendor.products.actions', ['name' => $view->name])" :width="300" class="vnd-card-menu">
                 <x-ui::dropdown-item icon="store" :href="$product->is_active && $view->available ? $storeUrl : null" target="_blank" rel="noopener" :reason="$product->is_active && $view->available ? null : __($view->available ? 'ai::actions.share.hidden' : 'ai::actions.share.unavailable')">{{ __('catalog::vendor.products.view_on_store') }}</x-ui::dropdown-item>
                 <x-ui::dropdown-item icon="edit" :href="vendor_route('catalog.products.edit', ['product' => $product->id])">{{ __('catalog::vendor.products.edit') }}</x-ui::dropdown-item>
-                <x-ui::dropdown-item icon="ad-magic" :reason="$adReason" data-ad-studio-open :data-product-id="$product->id" :data-product-name="$view->name" :data-product-image="$image">{{ __('catalog::opportunity_card.create_ad') }}</x-ui::dropdown-item>
+                @if ($adOpens)
+                    <x-ui::dropdown-item icon="ad-magic" data-remote-modal="ad-studio-modal" :data-url="$adUrl" :title="$adReason" :data-ai-unavailable="$adReason !== null">{{ __('catalog::opportunity_card.create_ad') }}</x-ui::dropdown-item>
+                @else
+                    <x-ui::dropdown-item icon="ad-magic" :reason="$adReason">{{ __('catalog::opportunity_card.create_ad') }}</x-ui::dropdown-item>
+                @endif
                 @foreach (['social' => ['sparkles', $actions['social']['saved'] ? 'ai::actions.menu.social_view' : 'ai::tools.social.open'], 'price' => ['tag', $actions['price']['saved'] ? 'ai::actions.menu.price_view' : 'ai::tools.price_finder.open'], 'translate' => ['aia-translate', 'ai::actions.menu.translate'], 'share' => ['sh-share', 'ai::actions.menu.share']] as $action => [$icon, $label])
                     @if (\App\Modules\Ai\Support\ProductActionMenu::opens($actions[$action]))
                         <x-ui::dropdown-item :icon="$icon" :data-remote-modal="'product-'.$action.'-modal'" :data-url="$actionUrl($action)" :data-ai-menu="$action" :title="$actions[$action]['reason']" :data-ai-unavailable="$actions[$action]['reason'] !== null">{{ __($label) }}</x-ui::dropdown-item>
