@@ -40,6 +40,10 @@ final class AiProviderConfig extends BaseDTO
      */
     public static function model(AiProvider $provider, AiTask $task): string
     {
+        if ($provider->isWorker()) {
+            return $task->defaultModel($provider);
+        }
+
         $config = (array) config('ai.providers.'.$provider->value, []);
         $task = in_array($task, $provider->tasks(), true) ? $task : AiTask::Text;
         $model = (string) ($config[$task->configKey()] ?? '');

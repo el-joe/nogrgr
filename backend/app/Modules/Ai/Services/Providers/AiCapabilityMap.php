@@ -21,13 +21,43 @@ final class AiCapabilityMap
     }
 
     /**
-     * Capabilities the action needs and the provider lacks.
+     * Capabilities the action needs and the provider lacks: none when the provider covers
+     * one of the action's requirement sets (AiAction::requirementSets()), else the missing
+     * part of the first (native) set.
      *
      * @return list<AiCapability>
      */
     public static function missing(AiAction $action, AiProvider $provider): array
     {
-        return array_values(array_filter($action->requires(), static fn (AiCapability $capability): bool => ! $provider->can($capability)));
+        $first = null;
+
+        foreach ($action->requirementSets() as $set) {
+            $missing = array_values(array_filter($set, static fn (AiCapability $capability): bool => ! $provider->can($capability)));
+
+            if ($missing === []) {
+                return [];
+            }
+
+            $first ??= $missing;
+        }
+
+        return $first ?? [];
+    }
+
+    /**
+     * The requirement set the provider serves the action with (null = none).
+     *
+     * @return list<AiCapability>|null
+     */
+    public static function servedWith(AiAction $action, AiProvider $provider): ?array
+    {
+        foreach ($action->requirementSets() as $set) {
+            if (array_filter($set, static fn (AiCapability $capability): bool => ! $provider->can($capability)) === []) {
+                return $set;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -60,7 +90,7 @@ final class AiCapabilityMap
         $options = [];
 
         foreach (self::providersFor($action) as $provider) {
-            $options[$provider->value] = $provider->label();
+            $options[$provider->value] = $provider->labelFor($action);
         }
 
         return $options;

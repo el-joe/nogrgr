@@ -53,7 +53,7 @@ class ProductAiToolsPresenter
             'platforms' => SocialPlatform::options(),
             'quota' => $status->toClient(),
             'price' => [
-                'unavailable' => AiActions::reason(AiAction::PriceFinder) ?? ($countries === [] ? (string) __('ai::tools.price_finder.no_countries') : null),
+                'unavailable' => AiActions::reason(...AiActions::priceFinder()) ?? ($countries === [] ? (string) __('ai::tools.price_finder.no_countries') : null),
                 'has_saved' => $this->prices->allForProduct($product->id)->contains(static fn (StoreProductPriceData $row): bool => $row->hasResult()),
                 'url' => vendor_route($prefix.'ai-price', ['product' => $product->id]),
             ],

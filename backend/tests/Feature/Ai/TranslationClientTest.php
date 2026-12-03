@@ -47,16 +47,16 @@ it('resolves the provider and the model of each AI action', function (): void {
 
 it('never uses a provider for an action it cannot do', function (): void {
     // A stale or hand-edited setting cannot route image generation to the text-only gateway.
-    config([AiAction::AiLogo->configPath() => 'freellmapi', AiAction::PriceFinder->configPath() => 'freellmapi']);
+    config([AiAction::AiLogo->configPath() => 'freellmapi', AiAction::PriceSearch->configPath() => 'freellmapi']);
     $factory = app(AiClientFactory::class);
 
     expect($factory->providerFor(AiAction::AiLogo))->toBe(AiProvider::OpenAi)
-        ->and($factory->providerFor(AiAction::PriceFinder))->toBe(AiProvider::OpenAi);
+        ->and($factory->providerFor(AiAction::PriceSearch))->toBe(AiProvider::OpenAi);
 });
 
 it('reports an action as unavailable, with the reason, while its provider has no key', function (): void {
     config(['ai.providers.openai.api_key' => null]);
-    $state = app(AiClientFactory::class)->availability(AiAction::PriceFinder);
+    $state = app(AiClientFactory::class)->availability(AiAction::PriceSearch);
 
     expect($state->available)->toBeFalse()
         ->and($state->reason)->toBe(__('ai::providers.unavailable.not_configured'))

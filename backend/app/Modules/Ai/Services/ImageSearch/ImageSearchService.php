@@ -48,7 +48,7 @@ class ImageSearchService
         $query = $this->runner->run(
             AiAction::ImageSearch,
             new AiUsageContext(AiFeature::ImageSearch, $tenantId, 'image_search'),
-            fn (AiSession $session): array => $this->embedder->embed($session->client(), $binary, $mime)['vector'],
+            fn (AiSession $session): array => $this->embedder->embedWith($session, $binary, $mime)['vector'],
         );
 
         return $this->rank($query, $storeProductIds);
@@ -61,8 +61,10 @@ class ImageSearchService
      * @param  list<int>  $storeProductIds
      * @return array<int, float>
      */
-    public function rank(array $query, array $storeProductIds): array
+    public function rank(array $query, array $storeProductIds, ?string $model = null): array
     {
+        $model ??= ImageEmbedder::indexModel();
+
         if ($storeProductIds === []) {
             return [];
         }
@@ -91,8 +93,8 @@ class ImageSearchService
             foreach ($byCentral[$centralId] ?? [] as $storeProductId) {
                 $keep($storeProductId, $score);
             }
-        });
-        $this->embeddings->eachVector(false, $own, static fn (int $id, array $vector) => $keep($id, ImageEmbedder::cosine($query, $vector)));
+        }, $model);
+        $this->embeddings->eachVector(false, $own, static fn (int $id, array $vector) => $keep($id, ImageEmbedder::cosine($query, $vector)), $model);
 
         $scores = array_filter($scores, static fn (float $score): bool => $score >= self::MIN_SCORE);
         arsort($scores);

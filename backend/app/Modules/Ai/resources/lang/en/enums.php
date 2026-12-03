@@ -4,6 +4,7 @@ return [
     'ai_provider' => [
         'openai' => 'OpenAI',
         'freellmapi' => 'FreeLLMAPI (self-hosted)',
+        'local' => 'Local (Python worker)',
     ],
     'ai_action' => [
         'product_translation' => 'Translate one product',
@@ -16,7 +17,8 @@ return [
         'ad_images' => 'Video ad scenes',
         'ad_voice_over' => 'Video ad voice-over',
         'ai_logo' => 'AI logo',
-        'price_finder' => 'AI price finder',
+        'price_finder' => 'Price data — match & validate',
+        'price_search' => 'Price data — search source',
         'image_search' => 'Search by image',
     ],
     'ai_capability' => [
@@ -26,6 +28,8 @@ return [
         'image_generation' => 'Image generation',
         'speech' => 'Text to speech',
         'embeddings' => 'Embeddings',
+        'scraping' => 'Retailer page scraping',
+        'image_embeddings' => 'Image embeddings',
     ],
     'store_translation_scope' => [
         'static_texts' => 'Static texts',

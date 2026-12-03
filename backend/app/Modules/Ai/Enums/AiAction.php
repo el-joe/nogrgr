@@ -31,21 +31,46 @@ enum AiAction: string
     case AdImages = 'ad_images';
     case AdVoiceOver = 'ad_voice_over';
     case AiLogo = 'ai_logo';
+
+    /** Price data — search source: OpenAI web search or the Python scraper (decision #215). */
+    case PriceSearch = 'price_search';
+
+    /**
+     * Price data — match & validate: the LLM that picks the scraper's candidate offers
+     * that are this exact product (decision #215). With "OpenAI web search" as the search
+     * source, OpenAI searches and matches in one call and this provider is not used.
+     */
     case PriceFinder = 'price_finder';
     case ImageSearch = 'image_search';
 
     /**
+     * What the provider must be able to do: the first set of requirementSets() (the
+     * action's native way; used for the "cannot" reason).
+     *
      * @return list<AiCapability>
      */
     public function requires(): array
     {
+        return $this->requirementSets()[0];
+    }
+
+    /**
+     * Alternative ways to serve the action: a provider supports it when it can do every
+     * capability of one set. Image search = image understanding + text embeddings (OpenAI)
+     * or image embeddings (CLIP on the worker); price search = the web search tool
+     * (OpenAI) or the scraper (worker).
+     *
+     * @return non-empty-list<list<AiCapability>>
+     */
+    public function requirementSets(): array
+    {
         return match ($this) {
             self::ProductTranslation, self::CustomTranslation, self::StoreTranslation, self::AdminTranslation,
-            self::SocialCaption, self::AdScript => [AiCapability::Chat],
-            self::SocialImage, self::AdImages, self::AiLogo => [AiCapability::ImageGeneration],
-            self::AdVoiceOver => [AiCapability::Speech],
-            self::PriceFinder => [AiCapability::WebSearch, AiCapability::Vision],
-            self::ImageSearch => [AiCapability::Vision, AiCapability::Embeddings],
+            self::SocialCaption, self::AdScript, self::PriceFinder => [[AiCapability::Chat]],
+            self::SocialImage, self::AdImages, self::AiLogo => [[AiCapability::ImageGeneration]],
+            self::AdVoiceOver => [[AiCapability::Speech]],
+            self::PriceSearch => [[AiCapability::WebSearch], [AiCapability::Scraping]],
+            self::ImageSearch => [[AiCapability::Vision, AiCapability::Embeddings], [AiCapability::ImageEmbeddings]],
         };
     }
 
@@ -56,7 +81,8 @@ enum AiAction: string
             self::SocialCaption, self::AdScript => AiTask::Text,
             self::SocialImage, self::AdImages, self::AiLogo => AiTask::Image,
             self::AdVoiceOver => AiTask::Tts,
-            self::PriceFinder => AiTask::Search,
+            self::PriceFinder => AiTask::Text,
+            self::PriceSearch => AiTask::Search,
             self::ImageSearch => AiTask::Vision,
         };
     }
@@ -82,7 +108,7 @@ enum AiAction: string
             self::ProductTranslation, self::CustomTranslation, self::StoreTranslation, self::AdminTranslation => 'translation',
             self::SocialCaption, self::AdScript => 'content',
             self::SocialImage, self::AdImages, self::AdVoiceOver, self::AiLogo => 'media',
-            self::PriceFinder, self::ImageSearch => 'search',
+            self::PriceSearch, self::PriceFinder, self::ImageSearch => 'search',
         };
     }
 

@@ -66,7 +66,7 @@ class LogoGeneratorService
         $images = $this->runner->run(
             AiAction::AiLogo,
             new AiUsageContext(AiFeature::LogoGeneration, $tenantId, 'logo'),
-            static fn (AiSession $session): array => $session->client()->images($prompt, $session->client()->config()->model, self::OPTIONS),
+            static fn (AiSession $session): array => $session->images(AiAction::AiLogo, $prompt, '1024x1024', self::OPTIONS),
             timeout: 180,
         );
 

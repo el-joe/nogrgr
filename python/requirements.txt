@@ -1,0 +1,20 @@
+# Nogrgr Python AI worker (decision #215). Python 3.12, CPU only.
+# Install: .venv/bin/pip install -r requirements.txt
+# torch / torchvision come from the CPU wheel index (≈200 MB instead of the CUDA build).
+--extra-index-url https://download.pytorch.org/whl/cpu
+fastapi==0.165.1
+uvicorn[standard]==0.55.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+python-multipart==0.0.34
+httpx==0.29.0
+beautifulsoup4==4.15.0
+lxml==6.2.1
+ddgs==9.16.1
+pillow==13.0.0
+numpy==2.5.5
+piper-tts==1.8.0
+onnxruntime==1.32.0
+torch==2.15.0+cpu
+torchvision==0.29.2+cpu
+open_clip_torch==4.2.2

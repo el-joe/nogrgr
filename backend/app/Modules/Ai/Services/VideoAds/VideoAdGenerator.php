@@ -6,6 +6,7 @@ use App\Modules\Ai\DTOs\AiUsageContext;
 use App\Modules\Ai\Enums\AiAction;
 use App\Modules\Ai\Enums\AiErrorType;
 use App\Modules\Ai\Enums\AiFeature;
+use App\Modules\Ai\Enums\AiTask;
 use App\Modules\Ai\Enums\VideoAdOutput;
 use App\Modules\Ai\Enums\VideoAdStatus;
 use App\Modules\Ai\Events\VideoAdUpdated;
@@ -128,10 +129,7 @@ class VideoAdGenerator extends BaseService
 
         foreach (array_slice($script['scenes'], 0, $generated) as $index => $scene) {
             $prompt = $this->scenePrompt($ad, $view->name, $scene['visual'], $reference !== null);
-            $painter = $session->client(AiAction::AdImages);
-            $binary = $reference !== null
-                ? $painter->editImage($reference['binary'], $reference['mime'], $prompt, $painter->config()->model, $ad->aspect->imageSize())
-                : $painter->images($prompt, $painter->config()->model, 1, $ad->aspect->imageSize())[0];
+            $binary = $session->images(AiAction::AdImages, $prompt, $ad->aspect->imageSize(), 1, $reference)[0];
             $path = $ad->directory().'/scene-'.($index + 1).'.png';
             $disk->put($path, $binary);
             $images[] = $path;
@@ -149,11 +147,12 @@ class VideoAdGenerator extends BaseService
 
         if ($voice !== null && trim((string) $script['voiceover']) !== '' && AiActions::available(AiAction::AdVoiceOver)) {
             $this->advance($ad, VideoAdStatus::Voice, 75);
-            $speaker = $session->client(AiAction::AdVoiceOver);
-            $model = $speaker->config()->model;
+            $model = $session->model(AiTask::Tts, AiAction::AdVoiceOver);
             $instructions = ! str_starts_with($model, 'tts-1') ? 'Speak naturally in '.$this->languageName($ad->locale).', '.$ad->tone->prompt().', like a social media ad voice-over.' : null;
-            $audio = $ad->directory().'/voice.mp3';
-            $disk->put($audio, $speaker->speech((string) $script['voiceover'], $voice, $model, $instructions));
+            // OpenAI TTS or Piper on the Python worker (ar / en voice, decision #215).
+            $speech = $session->speech(AiAction::AdVoiceOver, (string) $script['voiceover'], (string) $ad->locale, $voice, $instructions);
+            $audio = $ad->directory().'/voice.'.$speech->extension();
+            $disk->put($audio, $speech->binary);
         }
 
         return ['images' => $images, 'captions' => $captions, 'audio' => $audio];

@@ -264,13 +264,13 @@ it('saves the provider of each AI action and tests each provider', function (): 
 
     // A provider is only accepted for the actions it can do (capability map, decision #187).
     $this->actingAs($admin, 'admin')
-        ->putJson($this->centralUrl('/admin/integrations/ai'), $payload([AiAction::PriceFinder->settingKey() => 'freellmapi', AiAction::AiLogo->settingKey() => 'freellmapi']))
+        ->putJson($this->centralUrl('/admin/integrations/ai'), $payload([AiAction::PriceSearch->settingKey() => 'freellmapi', AiAction::AiLogo->settingKey() => 'freellmapi']))
         ->assertUnprocessable()
-        ->assertJsonValidationErrors([AiAction::PriceFinder->settingKey(), AiAction::AiLogo->settingKey()]);
+        ->assertJsonValidationErrors([AiAction::PriceSearch->settingKey(), AiAction::AiLogo->settingKey()]);
 
     // No key is forced: an action without a connected provider is shown as unavailable instead.
     $this->actingAs($admin, 'admin')->putJson($this->centralUrl('/admin/integrations/ai'), $payload())->assertOk();
-    expect(app(AiClientFactory::class)->availability(AiAction::PriceFinder)->available)->toBeFalse();
+    expect(app(AiClientFactory::class)->availability(AiAction::PriceSearch)->available)->toBeFalse();
 
     $this->actingAs($admin, 'admin')
         ->putJson($this->centralUrl('/admin/integrations/ai'), $payload(['openai_api_key' => 'sk-proj-abcdefghijklYt4q', AiAction::StoreTranslation->settingKey() => 'freellmapi']))
@@ -281,7 +281,7 @@ it('saves the provider of each AI action and tests each provider', function (): 
 
     expect(config(AiAction::StoreTranslation->configPath()))->toBe('freellmapi')
         ->and(app(AiClientFactory::class)->providerFor(AiAction::StoreTranslation))->toBe(AiProvider::FreeLlmApi)
-        ->and(app(AiClientFactory::class)->availability(AiAction::PriceFinder)->available)->toBeTrue()
+        ->and(app(AiClientFactory::class)->availability(AiAction::PriceSearch)->available)->toBeTrue()
         ->and(config('ai.providers.freellmapi.base_url'))->toBe('http://llm.local:3001/v1')
         ->and(config('openai.api_key'))->toBe('sk-proj-abcdefghijklYt4q');
 

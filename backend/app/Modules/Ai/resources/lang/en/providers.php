@@ -12,7 +12,8 @@ return [
         'ad_images' => 'Scene images of a video ad.',
         'ad_voice_over' => 'Spoken voice-over of a video ad.',
         'ai_logo' => 'Logo options in Appearance.',
-        'price_finder' => 'Market prices of a product from trusted retailers, with sources.',
+        'price_finder' => 'Picks the scraped offers that are this exact product (used when the search source is the Python scraper; text-only providers work).',
+        'price_search' => 'Where market prices come from: OpenAI web search (searches and matches in one call) or the Python scraper on the trusted retailers.',
         'image_search' => 'Storefront and panel search by photo (image understanding + index).',
     ],
     'missing' => [
@@ -22,6 +23,32 @@ return [
         'image_generation' => ':provider cannot generate images.',
         'speech' => ':provider cannot generate speech.',
         'embeddings' => ':provider has no embeddings.',
+        'scraping' => ':provider cannot search retailer pages.',
+        'image_embeddings' => ':provider cannot embed images.',
+    ],
+    'local_labels' => [
+        'social_image' => 'Local (ComfyUI)',
+        'ad_images' => 'Local (ComfyUI)',
+        'ai_logo' => 'Local (ComfyUI)',
+        'ad_voice_over' => 'Local TTS (Piper)',
+        'image_search' => 'Local embeddings (CLIP)',
+        'price_search' => 'Python scraper',
+    ],
+    'worker' => [
+        'not_configured' => 'The Python AI worker is not connected yet: add its URL and shared secret in Integrations › AI.',
+        'unreachable' => 'This AI tool is paused: the platform\'s Python AI worker is not answering.',
+        'missing' => [
+            'scraping' => 'This AI tool is paused: the Python AI worker\'s price scraper is not installed.',
+            'speech' => 'This AI tool is paused: the Python AI worker has no Piper voice installed.',
+            'image_embeddings' => 'This AI tool is paused: the Python AI worker has not loaded its CLIP model.',
+            'image_generation' => 'This AI tool is paused: the local ComfyUI image generator is not reachable.',
+        ],
+        'capabilities' => [
+            'scraper' => 'Price data scraper',
+            'tts' => 'Voice-over (Piper)',
+            'image_embeddings' => 'Image search (CLIP)',
+            'image_generation' => 'Image generation (ComfyUI)',
+        ],
     ],
     'unavailable' => [
         'not_configured' => 'This AI tool is not available yet: the platform has not connected its AI provider.',

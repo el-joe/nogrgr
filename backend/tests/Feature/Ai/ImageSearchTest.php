@@ -56,13 +56,13 @@ function imageShop(): object
     $shop = shopSetup('img-'.Str::lower(Str::random(6)));
     // Central product the store does NOT sell: perfect match, must never be returned (#65 scope).
     $shop->foreign = Product::factory()->create(['base_price' => Money::of('10.00'), 'stock' => 5]);
-    ProductImageEmbedding::query()->create(['product_id' => $shop->foreign->id, 'path' => 'catalog/x.jpg', 'source_hash' => sha1('x'), 'description' => 'red sneaker', 'embedding' => imgVec([1, 0, 0]), 'dims' => 256, 'model' => 'test']);
-    ProductImageEmbedding::query()->create(['product_id' => $shop->central->id, 'path' => 'catalog/c.jpg', 'source_hash' => sha1('c'), 'description' => 'red shoe', 'embedding' => imgVec([0.9, 0.3, 0]), 'dims' => 256, 'model' => 'test']);
+    ProductImageEmbedding::query()->create(['product_id' => $shop->foreign->id, 'path' => 'catalog/x.jpg', 'source_hash' => sha1('x'), 'description' => 'red sneaker', 'embedding' => imgVec([1, 0, 0]), 'dims' => 256, 'model' => 'text-embedding-3-small@256']);
+    ProductImageEmbedding::query()->create(['product_id' => $shop->central->id, 'path' => 'catalog/c.jpg', 'source_hash' => sha1('c'), 'description' => 'red shoe', 'embedding' => imgVec([0.9, 0.3, 0]), 'dims' => 256, 'model' => 'text-embedding-3-small@256']);
     $shop->tenant->run(function () use ($shop): void {
         $shop->own->forceFill(['name' => 'Canvas Shoe'])->save();
         $shop->unrelated = StoreProduct::factory()->create(['name' => 'Desk Lamp', 'price' => Money::of('9.00'), 'stock' => 4]);
-        StoreImageEmbedding::query()->create(['store_product_id' => $shop->own->id, 'path' => 'own/a.jpg', 'source_hash' => sha1('a'), 'description' => 'shoe', 'embedding' => imgVec([0.5, 0.86, 0]), 'dims' => 256, 'model' => 'test']);
-        StoreImageEmbedding::query()->create(['store_product_id' => $shop->unrelated->id, 'path' => 'own/b.jpg', 'source_hash' => sha1('b'), 'description' => 'lamp', 'embedding' => imgVec([0, 0, 1]), 'dims' => 256, 'model' => 'test']);
+        StoreImageEmbedding::query()->create(['store_product_id' => $shop->own->id, 'path' => 'own/a.jpg', 'source_hash' => sha1('a'), 'description' => 'shoe', 'embedding' => imgVec([0.5, 0.86, 0]), 'dims' => 256, 'model' => 'text-embedding-3-small@256']);
+        StoreImageEmbedding::query()->create(['store_product_id' => $shop->unrelated->id, 'path' => 'own/b.jpg', 'source_hash' => sha1('b'), 'description' => 'lamp', 'embedding' => imgVec([0, 0, 1]), 'dims' => 256, 'model' => 'text-embedding-3-small@256']);
     });
     tenancy()->end();
 

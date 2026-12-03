@@ -6,7 +6,8 @@
 |--------------------------------------------------------------------------
 |
 | Every AI action (Ai\Enums\AiAction) runs on the provider the admin chose for it:
-| OpenAI or a self-hosted OpenAI-compatible FreeLLMAPI gateway (chat text only).
+| OpenAI or a self-hosted OpenAI-compatible FreeLLMAPI gateway (chat text only), or
+| for scraping / speech / image embeddings / image generation the Python AI worker.
 | Values come only from Admin › Integrations › AI (IntegrationConfigOverlay):
 | `actions.<action>` = provider, `providers.<provider>` = connection + one model per
 | task. This file holds safe defaults only — without an API key OpenAI reports "not
@@ -36,6 +37,15 @@ return [
             'base_url' => 'http://localhost:3001/v1',
             'api_key' => null,
             'model' => null,
+        ],
+        // Python AI worker (python/, decision #215): api_key = the shared secret
+        // (X-Worker-Secret); timeout = short calls (health, one image embedding),
+        // long_timeout = scraping, speech and image generation (queued jobs only).
+        'local' => [
+            'base_url' => 'http://127.0.0.1:8017',
+            'api_key' => null,
+            'timeout' => 20,
+            'long_timeout' => 300,
         ],
     ],
 

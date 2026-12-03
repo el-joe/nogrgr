@@ -36,6 +36,17 @@ enum AiTask: string
             return 'auto';
         }
 
+        // The worker's engines (decision #215): recorded on usage rows and embedding indexes.
+        if ($provider === AiProvider::Local) {
+            return match ($this) {
+                self::Image => 'comfyui-z-image-turbo',
+                self::Tts => 'piper',
+                self::Vision, self::Embedding => 'clip-vit-b-32',
+                self::Search => 'scraper',
+                default => 'local',
+            };
+        }
+
         return match ($this) {
             self::Text, self::Translation, self::Vision => 'gpt-6-luna',
             self::Search => 'gpt-6.2-astra',

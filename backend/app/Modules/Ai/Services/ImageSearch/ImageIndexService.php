@@ -73,7 +73,7 @@ class ImageIndexService
     private function sync(bool $central, int $productId, Collection $media, ?int $tenantId, bool $force): int
     {
         $images = $media->filter(static fn (CatalogMedia $item): bool => str_starts_with((string) $item->mime_type, 'image/') || $item->mime_type === null)->take(self::MAX_IMAGES)->values();
-        $model = ImageEmbedder::embeddingModel().'@'.ImageEmbedder::DIMENSIONS;
+        $model = ImageEmbedder::indexModel();
         $known = $this->embeddings->hashes($central, $productId);
         $this->embeddings->prune($central, $productId, $images->pluck('path')->all());
 
@@ -86,7 +86,6 @@ class ImageIndexService
         $context = new AiUsageContext(AiFeature::ImageIndex, $tenantId, ($central ? 'product:' : 'store_product:').$productId);
 
         return $this->runner->run(AiAction::ImageSearch, $context, function (AiSession $session) use ($todo, $central, $productId, $model): int {
-            $client = $session->client();
             $done = 0;
 
             foreach ($todo as $item) {
@@ -100,7 +99,7 @@ class ImageIndexService
                     continue;
                 }
 
-                $result = $this->embedder->embed($client, $binary, $item->mime_type ?: 'image/jpeg');
+                $result = $this->embedder->embedWith($session, $binary, $item->mime_type ?: 'image/jpeg');
                 $this->embeddings->put($central, $productId, $item->path, [
                     'source_hash' => sha1($item->path.'|'.$item->size.'|'.$model),
                     'description' => $result['description'],

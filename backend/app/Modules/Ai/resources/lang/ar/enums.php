@@ -4,6 +4,7 @@ return [
     'ai_provider' => [
         'openai' => 'OpenAI',
         'freellmapi' => 'FreeLLMAPI (مستضاف ذاتيًا)',
+        'local' => 'محلي (عامل Python)',
     ],
     'ai_action' => [
         'product_translation' => 'ترجمة منتج واحد',
@@ -16,7 +17,8 @@ return [
         'ad_images' => 'مشاهد إعلان الفيديو',
         'ad_voice_over' => 'التعليق الصوتي لإعلان الفيديو',
         'ai_logo' => 'الشعار بالذكاء الاصطناعي',
-        'price_finder' => 'مكتشف الأسعار بالذكاء الاصطناعي',
+        'price_finder' => 'بيانات الأسعار — المطابقة والتحقق',
+        'price_search' => 'بيانات الأسعار — مصدر البحث',
         'image_search' => 'البحث بالصورة',
     ],
     'ai_capability' => [
@@ -26,6 +28,8 @@ return [
         'image_generation' => 'توليد الصور',
         'speech' => 'تحويل النص إلى كلام',
         'embeddings' => 'التضمينات',
+        'scraping' => 'جمع صفحات المتاجر',
+        'image_embeddings' => 'تضمين الصور',
     ],
     'store_translation_scope' => [
         'static_texts' => 'النصوص الثابتة',

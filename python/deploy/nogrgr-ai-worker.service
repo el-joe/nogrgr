@@ -1,0 +1,25 @@
+# /etc/systemd/system/nogrgr-ai-worker.service — Nogrgr Python AI worker (decision #215).
+# sudo systemctl daemon-reload && sudo systemctl enable --now nogrgr-ai-worker
+[Unit]
+Description=Nogrgr Python AI worker (scraper, Piper TTS, CLIP, ComfyUI bridge)
+After=network-online.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/nogrgr/python
+EnvironmentFile=/var/www/nogrgr/python/worker.env
+ExecStart=/var/www/nogrgr/python/scripts/run.sh
+Restart=on-failure
+RestartSec=5
+# Hardening: localhost only, no writes outside the worker folder.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/www/nogrgr/python/models
+MemoryMax=3G
+
+[Install]
+WantedBy=multi-user.target

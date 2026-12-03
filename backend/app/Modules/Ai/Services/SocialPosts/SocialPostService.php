@@ -347,14 +347,11 @@ class SocialPostService extends BaseService
      */
     private function image(AiSession $session, StoreProduct $product, StoreProductView $view): string
     {
-        $client = $session->client(AiAction::SocialImage);
-        $model = $client->config()->model;
         $reference = ProductImageReader::main($product);
         $prompt = 'A scroll-stopping square social media photo for the product "'.$view->name.'": the product as the clear hero in a clean, bright lifestyle setting, natural light, soft shadows, premium e-commerce look. No text, no logos, no watermarks, no people\'s faces.'
             .($reference !== null ? ' Keep the product exactly as in the reference photo: same shape, colours and details.' : '');
-        $binary = $reference !== null
-            ? $client->editImage($reference['binary'], $reference['mime'], $prompt, $model)
-            : $client->images($prompt, $model)[0];
+        // OpenAI images or the local ComfyUI through the worker (AiSession::images, decision #215).
+        $binary = $session->images(AiAction::SocialImage, $prompt, '1024x1024', 1, $reference)[0];
 
         $path = StoreProductSocialPost::DIRECTORY.'/'.$product->id.'/'.Str::lower(Str::random(20)).'.png';
         Storage::disk('public')->put($path, $binary);

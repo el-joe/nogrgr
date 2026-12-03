@@ -323,7 +323,7 @@ enum IntegrationSection: string
     /**
      * AI section (decision #187): one provider select per AI action — offering only the
      * providers able to do it (AiCapabilityMap) — then each provider's connection and one
-     * model per task.
+     * model per task; the Python AI worker (decision #215) has URL, shared secret and timeouts.
      *
      * @return list<SettingField>
      */
@@ -338,6 +338,12 @@ enum IntegrationSection: string
         foreach (AiProvider::cases() as $provider) {
             $fields[] = new SettingField($provider->value.'_base_url', SettingFieldType::Url, true, default: $provider->defaultBaseUrl());
             $fields[] = new SettingField($provider->value.'_api_key', SettingFieldType::Secret);
+
+            // Python AI worker (decision #215): shared secret above + short / long call timeouts.
+            if ($provider->isWorker()) {
+                $fields[] = new SettingField('local_timeout', SettingFieldType::Number, default: 20, min: 2, max: 120);
+                $fields[] = new SettingField('local_long_timeout', SettingFieldType::Number, default: 300, min: 30, max: 900);
+            }
 
             foreach ($provider->tasks() as $task) {
                 $fields[] = new SettingField($provider->value.'_'.$task->configKey(), required: true, maxLength: 120, default: $task->defaultModel($provider));
@@ -365,6 +371,11 @@ enum IntegrationSection: string
 
             foreach ($provider->tasks() as $task) {
                 $map[$provider->value.'_'.$task->configKey()] = [$base.'.'.$task->configKey()];
+            }
+
+            if ($provider->isWorker()) {
+                $map['local_timeout'] = [$base.'.timeout'];
+                $map['local_long_timeout'] = [$base.'.long_timeout'];
             }
         }
 

@@ -35,7 +35,7 @@ class ImageEmbeddingRepository extends BaseRepository implements ImageEmbeddingR
         return $this->forProduct($central, $productId)->when($keep !== [], static fn (Builder $query) => $query->whereNotIn('path', $keep))->delete();
     }
 
-    public function eachVector(bool $central, array $productIds, Closure $each): void
+    public function eachVector(bool $central, array $productIds, Closure $each, ?string $model = null): void
     {
         if ($productIds === []) {
             return;
@@ -44,7 +44,7 @@ class ImageEmbeddingRepository extends BaseRepository implements ImageEmbeddingR
         $key = $this->key($central);
 
         foreach (array_chunk($productIds, 500) as $chunk) {
-            $this->table($central)->toBase()->whereIn($key, $chunk)->select([$key, 'embedding'])->orderBy('id')->lazy(500)->each(static function (object $row) use ($each, $key): void {
+            $this->table($central)->toBase()->whereIn($key, $chunk)->when($model !== null, static fn ($query) => $query->where('model', $model))->select([$key, 'embedding'])->orderBy('id')->lazy(500)->each(static function (object $row) use ($each, $key): void {
                 $vector = json_decode((string) $row->embedding, true);
 
                 if (is_array($vector) && $vector !== []) {

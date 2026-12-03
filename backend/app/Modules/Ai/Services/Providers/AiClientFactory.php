@@ -11,6 +11,7 @@ use App\Modules\Ai\Enums\AiProvider;
 use App\Modules\Ai\Enums\AiTask;
 use App\Modules\Ai\Exceptions\AiRequestException;
 use App\Modules\Ai\Services\Translation\OpenAiCompatibleTranslationClient;
+use App\Modules\Ai\Services\Worker\PythonWorkerClient;
 use App\Modules\Ai\Support\OpenAiCompatibleClient;
 use App\Modules\Integrations\Enums\ConnectionStatus;
 use App\Modules\Integrations\Enums\IntegrationSection;
@@ -23,6 +24,9 @@ use Throwable;
  * AiAction and gets the provider the admin chose for that action (Admin › Integrations ›
  * AI) with the model of the action's task. A saved provider that cannot do the action
  * (AiCapabilityMap) is never used: the action's default provider serves instead.
+ * Actions on the Python worker ("Local", decision #215) get PythonWorkerClient (worker())
+ * instead of an OpenAI-compatible client; their availability also needs the worker's
+ * health report to list the capability.
  */
 class AiClientFactory
 {
@@ -52,7 +56,27 @@ class AiClientFactory
             throw new AiRequestException(AiErrorType::NotConfigured, (string) AiCapabilityMap::reason($action, $provider));
         }
 
+        if ($provider->isWorker()) {
+            throw new AiRequestException(AiErrorType::NotConfigured, 'The action runs on the Python worker; use AiClientFactory::worker().');
+        }
+
         return new OpenAiCompatibleClient($this->config($action, $timeout));
+    }
+
+    /**
+     * Does the action run on the Python worker (decision #215)?
+     */
+    public function usesWorker(AiAction $action): bool
+    {
+        return $this->providerFor($action)->isWorker();
+    }
+
+    /**
+     * The worker client (one shared instance, PythonWorkerClient).
+     */
+    public function worker(): PythonWorkerClient
+    {
+        return app(PythonWorkerClient::class);
     }
 
     public function translation(AiAction $action): TranslationClient
@@ -110,10 +134,32 @@ class AiClientFactory
             $unsupported !== null => $unsupported,
             ! $this->config($action)->isConfigured() => (string) __('ai::providers.unavailable.not_configured'),
             $this->lastTestFailed($provider) => (string) __('ai::providers.unavailable.connection_failed'),
+            $provider->isWorker() => $this->workerReason($action, $provider),
             default => null,
         };
 
         return new AiAvailability($action, $provider, $reason === null, $reason);
+    }
+
+    /**
+     * The worker serves the action only while its health report lists the capability
+     * (Piper voices installed, CLIP loaded, ComfyUI reachable, scraper installed).
+     */
+    private function workerReason(AiAction $action, AiProvider $provider): ?string
+    {
+        $health = $this->worker()->health();
+
+        if (! $health->reachable) {
+            return (string) __('ai::providers.worker.unreachable');
+        }
+
+        foreach (AiCapabilityMap::servedWith($action, $provider) ?? [] as $capability) {
+            if (! $health->can($capability)) {
+                return (string) __('ai::providers.worker.missing.'.$capability->value);
+            }
+        }
+
+        return null;
     }
 
     private function lastTestFailed(AiProvider $provider): bool

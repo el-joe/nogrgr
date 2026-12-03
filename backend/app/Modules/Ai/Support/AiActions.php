@@ -43,4 +43,18 @@ final class AiActions
     {
         return [AiAction::AdScript, AiAction::AdImages];
     }
+
+    /**
+     * Actions "Fetch AI price data" needs (decision #215): the search source, plus the
+     * match & validate LLM when the source is the Python scraper (OpenAI web search
+     * searches and matches in one call).
+     *
+     * @return list<AiAction>
+     */
+    public static function priceFinder(): array
+    {
+        return app(AiClientFactory::class)->usesWorker(AiAction::PriceSearch)
+            ? [AiAction::PriceSearch, AiAction::PriceFinder]
+            : [AiAction::PriceSearch];
+    }
 }

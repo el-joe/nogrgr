@@ -3,7 +3,9 @@
 namespace App\Modules\Ai\Services\PriceFinder;
 
 use App\Modules\Ai\DTOs\AiUsageContext;
+use App\Modules\Ai\DTOs\Worker\PriceOfferData;
 use App\Modules\Ai\Enums\AiAction;
+use App\Modules\Ai\Enums\AiCapability;
 use App\Modules\Ai\Enums\AiErrorType;
 use App\Modules\Ai\Enums\AiFeature;
 use App\Modules\Ai\Enums\AiRunStatus;
@@ -19,6 +21,7 @@ use App\Modules\Ai\Services\Providers\AiActionRunner;
 use App\Modules\Ai\Services\Providers\AiClientFactory;
 use App\Modules\Ai\Services\Providers\AiSession;
 use App\Modules\Ai\Services\Quota\AiQuotaService;
+use App\Modules\Ai\Support\AiActions;
 use App\Modules\Ai\Support\ProductImageReader;
 use App\Modules\Catalog\Models\StoreProduct;
 use App\Modules\Catalog\Repositories\Contracts\StoreProductRepositoryContract;
@@ -41,14 +44,19 @@ use Throwable;
  *
  *   1. identify   title, manufacturer, model / part number, GTIN from the product; one
  *                 vision pass on the main image only when that is too weak (ProductIdentifier)
- *   2. search     OpenAI Responses `web_search`, scoped to the selling country and the
- *                 admin's trusted retailers of that country, answered in a strict JSON schema
+ *   2. search     source chosen by the admin (AiAction::PriceSearch, decision #215):
+ *                 a) OpenAI Responses `web_search`, scoped to the selling country and the
+ *                    admin's trusted retailers of that country, answered in a strict JSON schema;
+ *                 b) the Python worker's scraper (search + fetch + parse the trusted retailers'
+ *                    pages, robots.txt honoured) → candidate offers, then the match & validate
+ *                    LLM (AiAction::PriceFinder: OpenAI or FreeLLMAPI) picks the candidates that
+ *                    are this exact product; prices / URLs always come from the scraped page
  *   3. validate   in PHP (PriceListingValidator): same product, confidence, new condition,
  *                 trusted + actually consulted source, platform currency rate → USD, IQR outliers
  *   4. report     min · median · max, cited sources with links, suggested price from the
  *                 vendor's markup rules (PriceSuggestion) — saved per store product + country
  *
- * Nothing is scraped by us and nothing is applied to prices: the result is a saved
+ * Nothing is applied to prices: the result is a saved
  * suggestion with its age. A fetch is explicit, runs as a queued job (FetchProductPriceData)
  * and counts once against the plan's monthly AI calls when the provider was called.
  */
@@ -106,9 +114,9 @@ class PriceFinderService extends BaseService
      */
     public function request(StoreProduct $product, Country $country, ?int $staffId, int $tenantId): StoreProductPriceData
     {
-        $unavailable = $this->clients->availability(AiAction::PriceFinder);
+        $unavailable = $this->clients->firstUnavailable(...AiActions::priceFinder());
 
-        if (! $unavailable->available) {
+        if ($unavailable !== null) {
             throw new DomainException((string) $unavailable->reason);
         }
 
@@ -155,26 +163,20 @@ class PriceFinderService extends BaseService
             $identity = ProductIdentifier::fromProduct($view);
             $domains = $this->retailers->domainsFor($country->id);
 
+            $scraper = $this->clients->usesWorker(AiAction::PriceSearch);
             $found = $this->runner->run(
-                AiAction::PriceFinder,
+                $scraper ? AiAction::PriceFinder : AiAction::PriceSearch,
                 new AiUsageContext(AiFeature::PriceFinder, $tenantId, 'store_product:'.$product->id),
-                function (AiSession $session) use ($row, $product, $view, $country, $domains, &$identity): array {
-                    $client = $session->client();
-                    $image = ProductIdentifier::isWeak($identity) ? ProductImageReader::main($product) : null;
-
-                    if ($image !== null) {
-                        $identity = ProductIdentifier::withVision($client, $identity, $image);
-                    }
-
-                    $this->stage($row, PriceFinderStage::Search, ['identity' => $identity]);
-
-                    return $client->responses(self::prompt($identity, $view->summary, $country, $domains), self::searchOptions($country, $domains));
+                function (AiSession $session) use ($scraper, $row, $product, $view, $country, $domains, &$identity): array {
+                    return $scraper
+                        ? $this->viaScraper($session, $row, $product, $view->summary, $country, $domains, $identity)
+                        : $this->viaWebSearch($session, $row, $product, $view->summary, $country, $domains, $identity);
                 },
                 timeout: 240,
             );
 
             $this->stage($row, PriceFinderStage::Validate);
-            $this->save($row, $product, $country, $identity, self::listings($found['text']), $domains, array_column($found['citations'], 'url'));
+            $this->save($row, $product, $country, $identity, $found['listings'], $domains, $found['cited']);
             $this->notify($row, 'ready', $view->name, $product);
         } catch (AiQuotaExceededException $exception) {
             $this->fail($row, $exception->getMessage());
@@ -191,6 +193,168 @@ class PriceFinderService extends BaseService
             $this->fail($row, (string) __('ai::tools.errors.generic'));
             $this->notify($row, 'failed', (string) ($row->identity['title'] ?? ''), $product);
         }
+    }
+
+    /**
+     * OpenAI web search: search + match in one Responses call (the search model).
+     *
+     * @param  array{title: string, brand: string|null, model: string|null, gtin: string|null, query: string, vision: bool}  $identity
+     * @param  list<string>  $domains
+     * @return array{listings: list<mixed>, cited: list<string>}
+     */
+    private function viaWebSearch(AiSession $session, StoreProductPriceData $row, StoreProduct $product, ?string $summary, Country $country, array $domains, array &$identity): array
+    {
+        $client = $session->client(AiAction::PriceSearch);
+        $image = ProductIdentifier::isWeak($identity) ? ProductImageReader::main($product) : null;
+
+        if ($image !== null) {
+            $identity = ProductIdentifier::withVision($client, $identity, $image);
+        }
+
+        $this->stage($row, PriceFinderStage::Search, ['identity' => $identity]);
+        $found = $client->responses(self::prompt($identity, $summary, $country, $domains), self::searchOptions($country, $domains));
+
+        return ['listings' => self::listings($found['text']), 'cited' => array_column($found['citations'], 'url')];
+    }
+
+    /**
+     * Python scraper (decision #215): candidate offers from the trusted retailers' pages,
+     * then the match & validate LLM picks the ones that are this product. The LLM is asked
+     * only after the scrape, and its client is built only then, so a platform without an
+     * LLM key stops at that step with the "not configured" reason.
+     *
+     * @param  array{title: string, brand: string|null, model: string|null, gtin: string|null, query: string, vision: bool}  $identity
+     * @param  list<string>  $domains
+     * @return array{listings: list<mixed>, cited: list<string>}
+     */
+    private function viaScraper(AiSession $session, StoreProductPriceData $row, StoreProduct $product, ?string $summary, Country $country, array $domains, array &$identity): array
+    {
+        $matcher = $this->clients->providerFor(AiAction::PriceFinder);
+
+        if (ProductIdentifier::isWeak($identity) && $matcher->can(AiCapability::Vision) && $this->clients->available(AiAction::PriceFinder)) {
+            $image = ProductImageReader::main($product);
+
+            if ($image !== null) {
+                $identity = ProductIdentifier::withVision($session->client(AiAction::PriceFinder), $identity, $image);
+            }
+        }
+
+        $this->stage($row, PriceFinderStage::Search, ['identity' => $identity]);
+        $result = $session->worker()->searchPrices($identity['query'], $country->iso2, $domains, $identity['gtin'], $identity['model'], 2 * (int) config('ai.price_finder.max_sources', 12));
+
+        if ($result->offers === []) {
+            return ['listings' => [], 'cited' => []];
+        }
+
+        $answer = AiActionRunner::json($session->client(AiAction::PriceFinder), self::matchMessages($identity, $summary, $country, $result->offers), 0.1);
+
+        return [
+            'listings' => self::matchedListings($answer, $result->offers),
+            'cited' => array_map(static fn (PriceOfferData $offer): string => $offer->url, $result->offers),
+        ];
+    }
+
+    /**
+     * Chat messages asking the match & validate LLM which scraped candidates are this exact
+     * product (works with a text-only provider such as FreeLLMAPI).
+     *
+     * @param  array{title: string, brand: string|null, model: string|null, gtin: string|null, query: string, vision: bool}  $identity
+     * @param  list<PriceOfferData>  $offers
+     * @return list<array{role: string, content: string}>
+     */
+    public static function matchMessages(array $identity, ?string $summary, Country $country, array $offers): array
+    {
+        $candidates = [];
+
+        foreach ($offers as $index => $offer) {
+            $candidates[] = array_filter([
+                'candidate' => $index,
+                'store' => $offer->store,
+                'title' => $offer->title,
+                'price' => $offer->price,
+                'currency' => $offer->currency,
+                'url' => $offer->url,
+                'brand' => $offer->brand,
+                'gtin' => $offer->gtin,
+                'sku' => $offer->sku,
+                'availability' => $offer->availability,
+                'condition' => $offer->condition,
+                'snippet' => mb_substr($offer->snippet, 0, 300),
+            ], static fn (mixed $value): bool => $value !== null && $value !== '');
+        }
+
+        $product = array_filter([
+            'product' => $identity['query'],
+            'brand' => $identity['brand'],
+            'model' => $identity['model'],
+            'gtin' => $identity['gtin'],
+            'description' => $summary !== null && trim(strip_tags($summary)) !== '' ? mb_substr(trim(strip_tags($summary)), 0, 240) : null,
+            'country' => $country->iso2,
+        ], static fn (mixed $value): bool => $value !== null);
+
+        return [
+            ['role' => 'system', 'content' => implode("\n", [
+                'You are a pricing analyst. You get a product and candidate retail offers scraped from retailer pages and search snippets.',
+                'Decide for EVERY candidate whether it is exactly this product, sold new.',
+                'Answer ONLY with a JSON object {"matches": [{"candidate": integer, "is_same_product": boolean, "match_confidence": number, "condition": "new"|"used"|"refurbished"|"unknown", "in_stock": boolean|null}]}.',
+                '- "is_same_product" is true only for the same brand, model and size / capacity / pack count; a different variant, a bundle, an accessory, a case or a listing page is false.',
+                '- "match_confidence" (0 to 1) is how sure you are that the candidate is this exact product.',
+                '- Judge only from the given fields. Never change prices or URLs and never add candidates.',
+            ])],
+            ['role' => 'user', 'content' => (string) json_encode(['product' => $product, 'candidates' => $candidates], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)],
+        ];
+    }
+
+    /**
+     * Listing rows (the validator's input) from the LLM's judgement: price, currency, URL
+     * and title come from the scraped candidate, never from the model; a candidate the
+     * model did not judge counts as not the same product.
+     *
+     * @param  array<string, mixed>  $answer
+     * @param  list<PriceOfferData>  $offers
+     * @return list<array<string, mixed>>
+     */
+    public static function matchedListings(array $answer, array $offers): array
+    {
+        $judged = [];
+
+        foreach (is_array($answer['matches'] ?? null) ? $answer['matches'] : [] as $match) {
+            if (is_array($match) && is_numeric($match['candidate'] ?? null) && isset($offers[(int) $match['candidate']])) {
+                $judged[(int) $match['candidate']] ??= $match;
+            }
+        }
+
+        $listings = [];
+
+        foreach ($offers as $index => $offer) {
+            $match = $judged[$index] ?? ['is_same_product' => false, 'match_confidence' => 0];
+            $pageCondition = match (true) {
+                $offer->condition === null => null,
+                str_contains(strtolower($offer->condition), 'refurb') => 'refurbished',
+                str_contains(strtolower($offer->condition), 'used') => 'used',
+                str_contains(strtolower($offer->condition), 'new') => 'new',
+                default => null,
+            };
+            $inStock = $offer->availability === null ? null : match (true) {
+                str_contains(strtolower($offer->availability), 'outofstock'), str_contains(strtolower($offer->availability), 'soldout') => false,
+                str_contains(strtolower($offer->availability), 'instock') => true,
+                default => null,
+            };
+
+            $listings[] = [
+                'source' => $offer->store,
+                'url' => $offer->url,
+                'title' => $offer->title,
+                'price' => $offer->price,
+                'currency' => $offer->currency,
+                'condition' => $pageCondition ?? (string) ($match['condition'] ?? 'unknown'),
+                'in_stock' => $inStock ?? (is_bool($match['in_stock'] ?? null) ? $match['in_stock'] : null),
+                'is_same_product' => (bool) ($match['is_same_product'] ?? false),
+                'match_confidence' => is_numeric($match['match_confidence'] ?? null) ? (float) $match['match_confidence'] : 0.0,
+            ];
+        }
+
+        return $listings;
     }
 
     /**

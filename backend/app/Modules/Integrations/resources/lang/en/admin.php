@@ -158,9 +158,14 @@ return [
             'retailers_description' => 'The price finder searches only the retailers you list for the store\'s country. Countries without a list are searched on the open web.',
             'retailers_open' => 'Manage retailers',
             'save_first' => 'Test connection uses the saved settings; unsaved changes are saved first.',
+            'worker_title' => 'Python AI worker',
+            'worker_capabilities' => 'What the worker can run now',
+            'worker_check' => 'Check connection',
+            'worker_checked' => 'Last checked :time.',
             'providers' => [
                 'openai' => 'OpenAI API. Can run every AI action.',
-                'freellmapi' => 'Self-hosted OpenAI-compatible gateway (FreeLLMAPI). Text only: translations, captions and ad scripts.',
+                'freellmapi' => 'Self-hosted OpenAI-compatible gateway (FreeLLMAPI). Text only: translations, captions, ad scripts and price matching.',
+                'local' => 'The platform\'s own worker on this server (127.0.0.1): price-page scraper, Piper voice-over (Arabic + English), CLIP image search and image generation on the local ComfyUI. No LLM: text actions stay on OpenAI or FreeLLMAPI.',
             ],
             'fields' => [
                 'openai_base_url' => 'Base URL',
@@ -175,6 +180,10 @@ return [
                 'freellmapi_base_url' => 'Base URL',
                 'freellmapi_api_key' => 'API key',
                 'freellmapi_model' => 'Model',
+                'local_base_url' => 'Worker URL',
+                'local_api_key' => 'Shared secret',
+                'local_timeout' => 'Short call timeout (seconds)',
+                'local_long_timeout' => 'Long call timeout (seconds)',
             ],
             'help' => [
                 'openai_model' => 'Social captions and ad scripts.',
@@ -186,6 +195,10 @@ return [
                 'openai_embedding_model' => 'Image search index. Changing it re-indexes product images.',
                 'freellmapi_api_key' => 'Optional when the gateway runs without authentication.',
                 'freellmapi_model' => '"auto" lets the gateway pick the model.',
+                'local_base_url' => 'Bind the worker to localhost only, e.g. http://127.0.0.1:8017.',
+                'local_api_key' => 'The same value as NOGRGR_WORKER_SECRET in python/worker.env.',
+                'local_timeout' => 'Health check and one image embedding (search by photo).',
+                'local_long_timeout' => 'Scraping, voice-over and image generation — they run in background jobs.',
             ],
         ],
         'neozena' => [

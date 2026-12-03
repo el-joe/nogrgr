@@ -2,8 +2,10 @@
 
 namespace App\Modules\Ai\Services\Providers;
 
+use App\Modules\Ai\DTOs\Worker\SpeechAudioData;
 use App\Modules\Ai\Enums\AiAction;
 use App\Modules\Ai\Enums\AiTask;
+use App\Modules\Ai\Services\Worker\PythonWorkerClient;
 use App\Modules\Ai\Support\OpenAiCompatibleClient;
 
 /**
@@ -28,6 +30,57 @@ final class AiSession
         $action ??= $this->action;
 
         return $this->clients[$action->value] ??= $this->factory->client($action, $this->timeout);
+    }
+
+    public function usesWorker(?AiAction $action = null): bool
+    {
+        return $this->factory->usesWorker($action ?? $this->action);
+    }
+
+    public function worker(): PythonWorkerClient
+    {
+        return $this->factory->worker();
+    }
+
+    /**
+     * Images of an image action on its provider: OpenAI images (edits when a reference
+     * photo is given) or the local ComfyUI through the worker (image to image with the
+     * reference) — decision #215. Raw PNG binaries.
+     *
+     * @param  array{binary: string, mime: string}|null  $reference
+     * @return list<string>
+     */
+    public function images(AiAction $action, string $prompt, string $size = '1024x1024', int $count = 1, ?array $reference = null): array
+    {
+        if ($this->usesWorker($action)) {
+            [$width, $height] = PythonWorkerClient::dimensions($size);
+            $negative = 'text, letters, watermark, logo, blurry, low quality, distorted';
+
+            return $this->worker()->generateImages($prompt, $width, $height, $count, $reference['binary'] ?? null, $negative)->images;
+        }
+
+        $client = $this->client($action);
+        $model = $client->config()->model;
+
+        if ($reference !== null && $count === 1) {
+            return [$client->editImage($reference['binary'], $reference['mime'], $prompt, $model, $size)];
+        }
+
+        return $client->images($prompt, $model, $count, $size);
+    }
+
+    /**
+     * Spoken audio of a speech action: OpenAI TTS (MP3) or Piper on the worker (MP3 / WAV).
+     */
+    public function speech(AiAction $action, string $text, string $locale, ?string $voice, ?string $instructions = null): SpeechAudioData
+    {
+        if ($this->usesWorker($action)) {
+            return $this->worker()->speech($text, $locale);
+        }
+
+        $client = $this->client($action);
+
+        return new SpeechAudioData($client->speech($text, (string) $voice, $client->config()->model, $instructions), 'mp3', $voice);
     }
 
     /**

@@ -6,6 +6,7 @@ use App\Modules\Ai\DTOs\AiProviderConfig;
 use App\Modules\Ai\Enums\AiErrorType;
 use App\Modules\Ai\Enums\AiProvider;
 use App\Modules\Ai\Exceptions\AiRequestException;
+use App\Modules\Ai\Services\Worker\PythonWorkerClient;
 use App\Modules\Ai\Support\OpenAiCompatibleClient;
 use App\Modules\Integrations\DTOs\ConnectionTestResult;
 use App\Modules\Integrations\Enums\BroadcastDriver;
@@ -226,6 +227,10 @@ class IntegrationConnectionTester
      */
     private function ai(array $settings, AiProvider $provider): string
     {
+        if ($provider->isWorker()) {
+            return $this->worker($settings);
+        }
+
         $prefix = $provider->value.'_';
         $key = $settings[$prefix.'api_key'] ?? null;
         $model = (string) ($settings[$prefix.'model'] ?? '') ?: $provider->defaultModel();
@@ -261,6 +266,43 @@ class IntegrationConnectionTester
         }
 
         return trans_choice('integrations::admin.test.models_found', count($models), ['count' => count($models)]);
+    }
+
+    /**
+     * Python AI worker "Check connection" (decision #215): GET /health with the shared
+     * secret; the detail lists what it can run now (scraper, Piper voices, CLIP, ComfyUI).
+     * The fresh report also refreshes the cached one used for action availability.
+     *
+     * @param  array<string, mixed>  $settings
+     */
+    private function worker(array $settings): string
+    {
+        $secret = $settings['local_api_key'] ?? null;
+
+        if (! is_string($secret) || $secret === '') {
+            throw new ConnectionTestFailed(ConnectionErrorType::Misconfigured, __('ai::providers.worker.not_configured'));
+        }
+
+        config([
+            'ai.providers.local.base_url' => (string) ($settings['local_base_url'] ?? '') ?: AiProvider::Local->defaultBaseUrl(),
+            'ai.providers.local.api_key' => $secret,
+            'ai.providers.local.timeout' => (int) ($settings['local_timeout'] ?? 20) ?: 20,
+        ]);
+
+        $health = app(PythonWorkerClient::class)->health(fresh: true);
+
+        if (! $health->reachable) {
+            $error = (string) $health->error;
+
+            throw new ConnectionTestFailed(str_contains($error, 'secret') || str_contains($error, '401') ? ConnectionErrorType::AuthFailed : ConnectionErrorType::Unreachable, $error);
+        }
+
+        $lines = array_map(
+            static fn (array $line): string => ($line['available'] ? '✓ ' : '✗ ').__('ai::providers.worker.capabilities.'.$line['key']).($line['detail'] !== '' ? ' ('.$line['detail'].')' : ''),
+            $health->lines(),
+        );
+
+        return implode(' · ', $lines);
     }
 
     /**

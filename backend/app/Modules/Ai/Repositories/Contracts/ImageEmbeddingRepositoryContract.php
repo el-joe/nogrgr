@@ -36,12 +36,14 @@ interface ImageEmbeddingRepositoryContract extends RepositoryContract
     public function prune(bool $central, int $productId, array $keep): int;
 
     /**
-     * Stream the vectors of the given products: $each(productId, vector).
+     * Stream the vectors of the given products: $each(productId, vector). Only vectors of
+     * `$model` (the index key "<model>@<dims>") when given: vectors of different embedding
+     * models are never compared (decision #215).
      *
      * @param  list<int>  $productIds
      * @param  Closure(int, list<float>): void  $each
      */
-    public function eachVector(bool $central, array $productIds, Closure $each): void;
+    public function eachVector(bool $central, array $productIds, Closure $each, ?string $model = null): void;
 
     /**
      * Number of indexed images per product id.

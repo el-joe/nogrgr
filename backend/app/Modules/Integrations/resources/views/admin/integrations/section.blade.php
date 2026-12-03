@@ -64,7 +64,7 @@
             </x-ui::card>
 
             <div class="grid items-start gap-6 lg:grid-cols-2">
-                @foreach (AiProvider::cases() as $provider)
+                @foreach (AiProvider::llm() as $provider)
                     <x-ui::card>
                         <div class="mb-5 flex items-start justify-between gap-3">
                             <div class="flex min-w-0 items-start gap-3">
@@ -96,6 +96,57 @@
                     </x-ui::card>
                 @endforeach
             </div>
+
+            {{-- Python AI worker (decision #215): scraper, Piper voices, CLIP, local ComfyUI. --}}
+            @php
+                $workerClient = app(\App\Modules\Ai\Services\Worker\PythonWorkerClient::class);
+                $workerHealth = $workerClient->isConfigured() ? $workerClient->health() : null;
+            @endphp
+            <x-ui::card data-ai-worker>
+                <div class="mb-5 flex items-start justify-between gap-3">
+                    <div class="flex min-w-0 items-start gap-3">
+                        <span class="grid size-10 shrink-0 place-items-center rounded-control bg-subtle text-ink"><x-ui::icon name="layers" :size="20" /></span>
+                        <div class="min-w-0">
+                            <h3 class="text-base font-semibold text-ink">{{ __($base.'.worker_title') }}</h3>
+                            <p class="text-[13px] text-ink-secondary">{{ __($base.'.providers.local') }}</p>
+                        </div>
+                    </div>
+                    @include('integrations::admin.integrations._status', ['key' => AiProvider::Local->value, 'status' => $statuses[AiProvider::Local->value]['status']])
+                </div>
+                <div class="grid gap-5 md:grid-cols-2">
+                    @foreach (['local_base_url', 'local_api_key', 'local_timeout', 'local_long_timeout'] as $key)
+                        @include('integrations::admin.integrations._field', ['field' => $fields[$key], 'state' => $form[$key], 'editable' => $canManage])
+                    @endforeach
+                </div>
+                <h4 class="mb-3 mt-6 text-sm font-semibold text-ink">{{ __($base.'.worker_capabilities') }}</h4>
+                @if ($workerHealth === null)
+                    <p class="text-xs text-ink-secondary" data-ai-worker-state>{{ __('ai::providers.worker.not_configured') }}</p>
+                @elseif (! $workerHealth->reachable)
+                    <p class="flex items-start gap-1.5 text-xs text-warning" data-ai-worker-state>
+                        <x-ui::icon name="alert-triangle" :size="14" class="mt-0.5 shrink-0" />
+                        <span>{{ __('ai::providers.worker.unreachable') }}</span>
+                    </p>
+                @else
+                    <ul class="grid gap-2 sm:grid-cols-2" data-ai-worker-capabilities>
+                        @foreach ($workerHealth->lines() as $line)
+                            <li class="flex items-start gap-2 rounded-control border border-line px-3 py-2 text-sm" data-capability="{{ $line['key'] }}" data-available="{{ $line['available'] ? '1' : '0' }}">
+                                <x-ui::icon :name="$line['available'] ? 'check-circle' : 'x'" :size="16" class="mt-0.5 shrink-0 {{ $line['available'] ? 'text-success' : 'text-ink-muted' }}" />
+                                <span class="min-w-0">
+                                    <span class="block font-medium text-ink">{{ __('ai::providers.worker.capabilities.'.$line['key']) }}</span>
+                                    <span class="block break-words text-xs text-ink-secondary" dir="ltr">{{ $line['detail'] !== '' ? $line['detail'] : __($base.'.matrix_no') }}</span>
+                                </span>
+                            </li>
+                        @endforeach
+                    </ul>
+                    <p class="mt-2 text-xs text-ink-secondary">{{ __($base.'.worker_checked', ['time' => \Illuminate\Support\Carbon::parse($workerHealth->checkedAt)->diffForHumans()]) }}</p>
+                @endif
+                <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+                    @include('integrations::admin.integrations._last-test', ['key' => AiProvider::Local->value, 'last' => $statuses[AiProvider::Local->value]['last']])
+                    @if ($canManage)
+                        <x-ui::button variant="secondary" size="sm" icon="zap" data-integration-test="{{ $testUrl }}" data-test-target="{{ AiProvider::Local->value }}">{{ __($base.'.worker_check') }}</x-ui::button>
+                    @endif
+                </div>
+            </x-ui::card>
             <p class="text-xs text-ink-secondary">{{ __($base.'.save_first') }}</p>
 
             @if (Route::has('admin.ai.retailers.index'))
