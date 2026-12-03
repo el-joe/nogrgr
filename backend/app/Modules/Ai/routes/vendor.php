@@ -3,6 +3,7 @@
 use App\Modules\Ai\Http\Controllers\Vendor\AdStudioController;
 use App\Modules\Ai\Http\Controllers\Vendor\AiLogoController;
 use App\Modules\Ai\Http\Controllers\Vendor\AiTranslationController;
+use App\Modules\Ai\Http\Controllers\Vendor\ProductActionsController;
 use App\Modules\Ai\Http\Controllers\Vendor\ProductAiToolsController;
 use App\Modules\Ai\Http\Controllers\Vendor\ProductAiTranslationController;
 use Illuminate\Support\Facades\Route;
@@ -20,6 +21,10 @@ use Illuminate\Support\Facades\Route;
 | action, decision #187; plan `ai_calls`): vendor.catalog.products.ai-price[.show]|ai-social*
 | (catalog.products.manage) and vendor.catalog.own-products.ai-price[.show]|ai-social*
 | (catalog.own-products.manage).
+| Product actions of the card ⋯ menu / product header (decision #218), remote modal bodies:
+| vendor.catalog.{products|own-products}.actions.social|price|translate (….manage) and
+| .actions.share (VEN-010d, ….view); History .ai-history[.destroy]; multi-country fetch
+| .ai-price.batch; "Apply to price list" .ai-price.plan|apply (imported products).
 | VEN-034a AI logo generator: vendor.store.appearance.ai-logo.generate|apply
 | (store.appearance.manage, plan `ai_logos`).
 | VEN-010c AI Advertising Studio (4-step video ad wizard, plan `ai_ads`):
@@ -94,5 +99,29 @@ Route::middleware('auth:vendor')->prefix('catalog')->name('catalog.')->group(fun
             Route::put('ai-social/{post}', 'socialUpdate')->whereNumber('post')->name('ai-social.update');
             Route::delete('ai-social/{post}', 'socialDestroy')->whereNumber('post')->name('ai-social.destroy');
         });
+    });
+
+    Route::controller(ProductActionsController::class)->group(function (): void {
+        foreach (['products' => 'catalog.products', 'own-products' => 'catalog.own-products'] as $segment => $permission) {
+            Route::prefix($segment.'/{product}')->name($segment.'.')->whereNumber('product')->group(function () use ($permission): void {
+                Route::middleware('permission:'.$permission.'.view,vendor')->group(function (): void {
+                    Route::get('actions/share', 'share')->name('actions.share');
+                    Route::post('actions/share/links', 'shareLinks')->middleware('throttle:60,1')->name('actions.share.links');
+                });
+
+                Route::middleware('permission:'.$permission.'.manage,vendor')->group(function (): void {
+                    Route::get('actions/social', 'social')->name('actions.social');
+                    Route::get('actions/price', 'price')->name('actions.price');
+                    Route::get('actions/translate', 'translate')->name('actions.translate');
+                    Route::get('ai-history/{kind}', 'history')->whereIn('kind', ['social', 'price'])->name('ai-history');
+                    Route::delete('ai-history/{kind}/{run}', 'historyDestroy')->whereIn('kind', ['social', 'price'])->whereNumber('run')->name('ai-history.destroy');
+                    Route::post('ai-history/{kind}/cancel', 'historyCancel')->whereIn('kind', ['social', 'price'])->name('ai-history.cancel');
+                    Route::get('ai-price/overview', 'priceOverview')->name('ai-price.overview');
+                    Route::post('ai-price/batch', 'priceBatch')->middleware('throttle:10,1')->name('ai-price.batch');
+                    Route::post('ai-price/plan', 'pricePlan')->name('ai-price.plan');
+                    Route::post('ai-price/apply', 'priceApply')->middleware('throttle:20,1')->name('ai-price.apply');
+                });
+            });
+        }
     });
 });

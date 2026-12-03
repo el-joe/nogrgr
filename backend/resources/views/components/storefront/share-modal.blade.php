@@ -4,7 +4,7 @@
     Rendered once per product page; every [data-share-open] trigger opens it. A centred 600 px
     dialog from 640 px up, a bottom sheet with a drag handle below (motion/sheet.js: Esc, scrim,
     close, focus trap, focus return, scroll lock). Share links are built here on the store's
-    canonical product URL (#191 / #192) + ?lang + utm; core/share.js only adapts the
+    canonical product URL (#191 / #192) + ?lang + utm by ShareLinks; core/share.js only adapts the
     device-specific ones (Messenger app link, iOS SMS separator, "More…" = navigator.share) and copies.
     <x-sf::share-modal :page="$page" family="elora" />
 --}}
@@ -13,31 +13,13 @@
     /** @var \App\Modules\Storefront\DTOs\Catalog\ProductPageData $page */
     $canonical = \App\Modules\Storefront\Support\StoreCanonicalUrl::to($page->url);
     $locale = app()->getLocale();
-    $link = static function (string $source) use ($canonical, $locale): string {
-        $query = http_build_query(['lang' => $locale, 'utm_source' => $source, 'utm_medium' => 'share', 'utm_campaign' => 'product_share'], '', '&', PHP_QUERY_RFC3986);
-
-        return $canonical.(str_contains($canonical, '?') ? '&' : '?').$query;
-    };
+    $link = static fn (string $source): string => \App\Modules\Storefront\Support\ShareLinks::tracked($canonical, $locale, $source);
     $title = $page->name;
-    $e = static fn (string $value): string => rawurlencode($value);
     $image = $page->images[0] ?? null;
     $media = $image !== null ? \App\Modules\Storefront\Services\Seo\StorefrontSeo::canonicalAsset(\App\Shared\Media\ImageVariant::shareable($image)) : null;
+    // One builder for every share link (ShareLinks, also used by the vendor Share modal — decision #218).
     // Brand tiles keep their brand colour in every theme; Email = ink, SMS = accent (spec 327:11131 section 4).
-    $targets = [
-        'whatsapp' => 'https://wa.me/?text='.$e($title.' '.$link('whatsapp')),
-        'facebook' => 'https://www.facebook.com/sharer/sharer.php?u='.$e($link('facebook')),
-        'x' => 'https://x.com/intent/post?url='.$e($link('x')).'&text='.$e($title),
-        'telegram' => 'https://t.me/share/url?url='.$e($link('telegram')).'&text='.$e($title),
-        // App link: only offered on touch devices (share.js); the web send dialog needs a Facebook app id.
-        'messenger' => 'fb-messenger://share/?link='.$e($link('messenger')),
-        'pinterest' => 'https://www.pinterest.com/pin/create/button/?url='.$e($link('pinterest')).($media ? '&media='.$e($media) : '').'&description='.$e($title),
-        'linkedin' => 'https://www.linkedin.com/sharing/share-offsite/?url='.$e($link('linkedin')),
-        // Snap's documented Share Sheet link (developers.snap.com, "Share link to Snapchat").
-        'snapchat' => 'https://www.snapchat.com/share?link='.$e($link('snapchat')),
-        'email' => 'mailto:?subject='.$e($title).'&body='.$e($title."\n".$link('email')),
-        // Android / RFC 5724 form; share.js swaps "?" for "&" on iOS.
-        'sms' => 'sms:?body='.$e($title.' '.$link('sms')),
-    ];
+    $targets = \App\Modules\Storefront\Support\ShareLinks::targets($link, $title, null, $media);
     $copyUrl = $link('copy_link');
 @endphp
 <div class="mo-sheet sf-share" id="sf-share" data-sheet data-share-modal data-family="{{ $family }}" role="dialog" aria-modal="true" aria-labelledby="sf-share-title" hidden
