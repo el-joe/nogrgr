@@ -2,6 +2,7 @@
 
 namespace App\Modules\Ai\Http\Controllers\Vendor;
 
+use App\Modules\Ai\Enums\AiFeature;
 use App\Modules\Ai\Exceptions\AiQuotaExceededException;
 use App\Modules\Ai\Http\Requests\Vendor\PriceFinderRequest;
 use App\Modules\Ai\Http\Requests\Vendor\SocialPostRequest;
@@ -41,7 +42,7 @@ class ProductAiToolsController extends Controller
 
         return JsonResponder::success(data: [
             'price' => $finder->present($storeProduct, $countries->findOrFail((int) $request->validated('country_id'))),
-            'quota' => $this->quotaPayload(),
+            'quota' => $this->quotaPayload(AiFeature::PriceFinder),
         ]);
     }
 
@@ -62,7 +63,7 @@ class ProductAiToolsController extends Controller
             return JsonResponder::error($exception->getMessage(), 503);
         }
 
-        return JsonResponder::success((string) __('ai::tools.price_finder.queued'), data: ['price' => $finder->present($storeProduct, $country), 'quota' => $this->quotaPayload()], status: 202);
+        return JsonResponder::success((string) __('ai::tools.price_finder.queued'), data: ['price' => $finder->present($storeProduct, $country), 'quota' => $this->quotaPayload(AiFeature::PriceFinder)], status: 202);
     }
 
     /**
@@ -109,11 +110,13 @@ class ProductAiToolsController extends Controller
     }
 
     /**
+     * The tool's own monthly run quota line (decision #218), else the shared AI calls quota.
+     *
      * @return array<string, mixed>
      */
-    private function quotaPayload(): array
+    private function quotaPayload(AiFeature $feature = AiFeature::SocialPost): array
     {
-        return $this->quota->status(PlanLimit::AiCalls, $this->tenantId())->toClient();
+        return ($this->quota->toolStatus($feature, $this->tenantId()) ?? $this->quota->status(PlanLimit::AiCalls, $this->tenantId()))->toClient();
     }
 
     private function tenantId(): int

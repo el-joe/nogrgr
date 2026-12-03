@@ -16,6 +16,8 @@ use Illuminate\Support\Carbon;
  *
  * @property int $id
  * @property int $store_product_id
+ * @property int|null $run_id
+ * @property string|null $tone
  * @property SocialPlatform $platform
  * @property string $locale
  * @property AiRunStatus $status
@@ -41,7 +43,7 @@ class StoreProductSocialPost extends Model
      * @var list<string>
      */
     protected $fillable = [
-        'store_product_id', 'platform', 'locale', 'status', 'caption', 'hashtags', 'text', 'with_image', 'image_path',
+        'store_product_id', 'run_id', 'platform', 'locale', 'status', 'tone', 'caption', 'hashtags', 'text', 'with_image', 'image_path',
         'image_error', 'error', 'requested_by', 'requested_at', 'generated_at',
     ];
 
@@ -52,6 +54,7 @@ class StoreProductSocialPost extends Model
     {
         return [
             'store_product_id' => 'integer',
+            'run_id' => 'integer',
             'platform' => SocialPlatform::class,
             'status' => AiRunStatus::class,
             'hashtags' => 'array',

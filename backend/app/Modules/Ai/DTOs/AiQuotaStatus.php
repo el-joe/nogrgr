@@ -39,6 +39,12 @@ final class AiQuotaStatus extends BaseDTO
      */
     public function label(): string
     {
+        if (in_array($this->limit, [PlanLimit::AiSocialRuns, PlanLimit::AiPriceRuns], true)) {
+            return $this->unlimited()
+                ? (string) __('ai::tools.quota.runs_unlimited')
+                : (string) __('ai::tools.quota.runs_left', ['left' => number_format((int) $this->remaining()), 'max' => number_format((int) $this->max)]);
+        }
+
         return $this->unlimited()
             ? (string) __('ai::tools.quota.unlimited')
             : (string) __('ai::tools.quota.left', ['left' => number_format((int) $this->remaining()), 'max' => number_format((int) $this->max)]);

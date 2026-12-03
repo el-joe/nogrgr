@@ -22,4 +22,9 @@ enum PlanLimit: string
     case ImageSearches = 'image_searches';
     case AiLogos = 'ai_logos';
     case AiAds = 'ai_ads';
+    // Product AI actions (decision #218): monthly runs of each tool and how long its history is kept (days).
+    case AiSocialRuns = 'ai_social_runs';
+    case AiPriceRuns = 'ai_price_runs';
+    case AiSocialHistoryDays = 'ai_social_history_days';
+    case AiPriceHistoryDays = 'ai_price_history_days';
 }

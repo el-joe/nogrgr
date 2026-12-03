@@ -7,6 +7,10 @@ return [
         'unlimited' => 'Uses 1 AI call · unlimited on your plan',
         'reached_title' => 'Monthly AI limit reached',
         'upgrade' => 'Upgrade plan',
+        'runs_left' => ':left of :max runs left this month',
+        'runs_unlimited' => 'Unlimited runs on your plan',
+        'reached_social' => 'You have used all :max social post runs of your plan this month. The quota resets on :date — upgrade your plan for more.',
+        'reached_price' => 'Not enough price data runs left this month (:left of :max; one run per country). The quota resets on :date — upgrade your plan for more.',
     ],
     'errors' => [
         'language' => 'Choose one of your store languages.',

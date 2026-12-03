@@ -112,7 +112,7 @@ class PriceFinderService extends BaseService
      *
      * @throws AiQuotaExceededException|DomainException
      */
-    public function request(StoreProduct $product, Country $country, ?int $staffId, int $tenantId): StoreProductPriceData
+    public function request(StoreProduct $product, Country $country, ?int $staffId, int $tenantId, ?int $runId = null, bool $useImage = true, bool $quotaChecked = false): StoreProductPriceData
     {
         $unavailable = $this->clients->firstUnavailable(...AiActions::priceFinder());
 
@@ -126,9 +126,11 @@ class PriceFinderService extends BaseService
             return $row;
         }
 
-        $this->quota->ensureAvailable(AiFeature::PriceFinder, $tenantId);
+        if (! $quotaChecked) {
+            $this->quota->ensureAvailable(AiFeature::PriceFinder, $tenantId);
+        }
 
-        $row->fill(['status' => AiRunStatus::Queued, 'stage' => null, 'error' => null, 'requested_by' => $staffId, 'requested_at' => now()])->save();
+        $row->fill(['run_id' => $runId, 'use_image' => $useImage, 'status' => AiRunStatus::Queued, 'stage' => null, 'error' => null, 'requested_by' => $staffId, 'requested_at' => now()])->save();
         FetchProductPriceData::dispatch($row->id);
 
         return $row;
@@ -205,7 +207,8 @@ class PriceFinderService extends BaseService
     private function viaWebSearch(AiSession $session, StoreProductPriceData $row, StoreProduct $product, ?string $summary, Country $country, array $domains, array &$identity): array
     {
         $client = $session->client(AiAction::PriceSearch);
-        $image = ProductIdentifier::isWeak($identity) ? ProductImageReader::main($product) : null;
+        // "Include product image in search" (decision #218): off = never look at the photo.
+        $image = $row->use_image && ProductIdentifier::isWeak($identity) ? ProductImageReader::main($product) : null;
 
         if ($image !== null) {
             $identity = ProductIdentifier::withVision($client, $identity, $image);
@@ -231,7 +234,7 @@ class PriceFinderService extends BaseService
     {
         $matcher = $this->clients->providerFor(AiAction::PriceFinder);
 
-        if (ProductIdentifier::isWeak($identity) && $matcher->can(AiCapability::Vision) && $this->clients->available(AiAction::PriceFinder)) {
+        if ($row->use_image && ProductIdentifier::isWeak($identity) && $matcher->can(AiCapability::Vision) && $this->clients->available(AiAction::PriceFinder)) {
             $image = ProductImageReader::main($product);
 
             if ($image !== null) {
@@ -402,6 +405,88 @@ class PriceFinderService extends BaseService
     }
 
     /**
+     * Every selling country of the modal at once (decision #218): each country's state
+     * (present()) plus the market summary over the countries that have a result — lowest /
+     * highest listing (with its store and country), the median of every listing, the offer
+     * count and the suggested customer prices (each country keeps its own suggestion; the
+     * card shows one value or a range).
+     *
+     * @param  iterable<Country>  $countries
+     * @return array{countries: list<array<string, mixed>>, summary: array<string, mixed>|null, active: bool}
+     */
+    public function overview(StoreProduct $product, iterable $countries): array
+    {
+        $rows = [];
+        $prices = [];
+        $low = null;
+        $high = null;
+        $suggested = [];
+        $own = [];
+        $withResult = 0;
+        $active = false;
+        $fetchedAt = null;
+
+        foreach ($countries as $country) {
+            $state = $this->present($product, $country) + ['country' => (string) $country->name, 'iso2' => (string) $country->iso2];
+            $rows[] = $state;
+            $active = $active || $state['active'];
+            $row = $this->prices->forProduct($product->id, $country->id);
+
+            if ($row === null || ! $row->hasResult() || $row->sample_size === 0) {
+                continue;
+            }
+
+            $withResult++;
+            $fetchedAt = $fetchedAt === null || $row->fetched_at?->gt($fetchedAt) ? $row->fetched_at : $fetchedAt;
+
+            foreach ($row->sources ?? [] as $source) {
+                $minor = (int) $source['price_minor'];
+                $prices[] = $minor;
+                $label = trim((string) $source['source']).' · '.$country->iso2;
+
+                if ($low === null || $minor < $low[0]) {
+                    $low = [$minor, $label];
+                }
+
+                if ($high === null || $minor > $high[0]) {
+                    $high = [$minor, $label];
+                }
+            }
+
+            if ($row->suggested_minor !== null) {
+                $suggested[] = $row->suggested_minor;
+            }
+
+            [$rule] = $this->ownPrices($product, $country->id);
+
+            if ($rule !== null) {
+                $own[] = $rule;
+            }
+        }
+
+        $median = PriceMath::median($prices);
+        $ownMinor = $own === [] ? null : min($own);
+        $format = static fn (?int $minor): ?string => $minor === null ? null : Money::ofMinor($minor)->format();
+
+        $summary = $withResult === 0 ? null : [
+            'min' => $format($low[0] ?? null),
+            'min_source' => $low[1] ?? null,
+            'median' => $format($median),
+            'max' => $format($high[0] ?? null),
+            'max_source' => $high[1] ?? null,
+            'offers' => count($prices),
+            'countries' => $withResult,
+            'own' => $format($ownMinor),
+            'own_vs_median' => $ownMinor !== null && $median ? (int) round(($ownMinor - $median) / $median * 100) : null,
+            'suggested' => $suggested === [] ? null : (min($suggested) === max($suggested) ? $format(min($suggested)) : $format(min($suggested)).' – '.$format(max($suggested))),
+            'suggested_count' => count($suggested),
+            'fetched_at' => $fetchedAt?->translatedFormat('j M Y, H:i'),
+        ];
+
+        return ['countries' => $rows, 'summary' => $summary, 'active' => $active];
+    }
+
+    /**
      * State of the product's price data in one country for the modal.
      *
      * @return array<string, mixed>
@@ -437,6 +522,8 @@ class PriceFinderService extends BaseService
                 'basis_label' => $row->suggestion_basis !== null ? (string) __('ai::tools.price_finder.basis.'.$row->suggestion_basis) : null,
                 'own_price' => $money($rule ?? $row->own_price_minor),
                 'sources' => array_map(static fn (array $source): array => $source + [
+                    'match' => (float) ($source['confidence'] ?? 0) >= 0.85 ? 'exact' : 'similar',
+                    'found' => $row->fetched_at?->translatedFormat('j M'),
                     'price' => Money::ofMinor((int) $source['price_minor'])->format(),
                     'original' => $source['currency'] === Money::BASE_CURRENCY ? null : number_format((float) $source['original_price'], 2).' '.$source['currency'],
                 ], $row->sources ?? []),

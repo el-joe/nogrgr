@@ -107,6 +107,15 @@ return [
         'tiktok' => 'تيك توك',
         'snapchat' => 'سناب شات',
         'linkedin' => 'لينكدإن',
+        'pinterest' => 'بنترست',
+        'telegram' => 'تيليجرام',
+    ],
+    'social_tone' => [
+        'friendly' => 'ودّي ومتحمس',
+        'professional' => 'احترافي',
+        'luxury' => 'فاخر',
+        'playful' => 'مرح',
+        'urgent' => 'عاجل / تخفيضات',
     ],
     'logo_style' => [
         'modern_minimal' => 'عصري بسيط',

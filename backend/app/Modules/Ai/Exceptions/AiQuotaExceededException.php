@@ -13,7 +13,13 @@ final class AiQuotaExceededException extends RuntimeException
 {
     public function __construct(public readonly AiQuotaStatus $status)
     {
-        parent::__construct((string) __('ai::tools.quota.reached', ['max' => (int) $status->max, 'date' => $status->resetsAt->translatedFormat('j M Y')]), 429);
+        $key = match ($status->limit->value) {
+            'ai_social_runs' => 'ai::tools.quota.reached_social',
+            'ai_price_runs' => 'ai::tools.quota.reached_price',
+            default => 'ai::tools.quota.reached',
+        };
+
+        parent::__construct((string) __($key, ['max' => (int) $status->max, 'left' => (int) $status->remaining(), 'date' => $status->resetsAt->translatedFormat('j M Y')]), 429);
     }
 
     public function render(): JsonResponse

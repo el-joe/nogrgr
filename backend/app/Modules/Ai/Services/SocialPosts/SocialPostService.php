@@ -7,14 +7,18 @@ use App\Modules\Ai\DTOs\SocialPostRequestData;
 use App\Modules\Ai\Enums\AiAction;
 use App\Modules\Ai\Enums\AiErrorType;
 use App\Modules\Ai\Enums\AiFeature;
+use App\Modules\Ai\Enums\AiRunKind;
 use App\Modules\Ai\Enums\AiRunStatus;
 use App\Modules\Ai\Enums\SocialPlatform;
+use App\Modules\Ai\Enums\SocialTone;
 use App\Modules\Ai\Exceptions\AiQuotaExceededException;
 use App\Modules\Ai\Exceptions\AiRequestException;
 use App\Modules\Ai\Jobs\GenerateProductSocialPosts;
+use App\Modules\Ai\Models\StoreProductAiRun;
 use App\Modules\Ai\Models\StoreProductSocialPost;
 use App\Modules\Ai\Notifications\ProductAiToolNotification;
 use App\Modules\Ai\Repositories\Contracts\StoreProductSocialPostRepositoryContract;
+use App\Modules\Ai\Services\Product\ProductAiRunService;
 use App\Modules\Ai\Services\Product\ProductAiTranslationService;
 use App\Modules\Ai\Services\Providers\AiActionRunner;
 use App\Modules\Ai\Services\Providers\AiClientFactory;
@@ -56,14 +60,16 @@ class SocialPostService extends BaseService
         private readonly AiClientFactory $clients,
         private readonly AiQuotaService $quota,
         private readonly VendorStaffRepositoryContract $staff,
+        private readonly ProductAiRunService $runs,
     ) {}
 
     /**
-     * Queue the posts of the chosen platforms × languages (existing ones are regenerated).
+     * Queue the posts of the chosen platforms × languages (existing ones are regenerated) as
+     * one History run (decision #218). Null when every asked post is already being written.
      *
      * @throws AiQuotaExceededException|DomainException
      */
-    public function request(StoreProduct $product, SocialPostRequestData $data, ?int $staffId, int $tenantId): void
+    public function request(StoreProduct $product, SocialPostRequestData $data, ?int $staffId, int $tenantId): ?StoreProductAiRun
     {
         $unavailable = $this->clients->firstUnavailable(...($data->withImage ? [AiAction::SocialCaption, AiAction::SocialImage] : [AiAction::SocialCaption]));
 
@@ -80,6 +86,7 @@ class SocialPostService extends BaseService
 
         $this->quota->ensureAvailable(AiFeature::SocialPost, $tenantId);
         $ids = [];
+        $run = null;
 
         foreach ($locales as $locale) {
             foreach ($data->platforms as $platform) {
@@ -89,14 +96,18 @@ class SocialPostService extends BaseService
                     continue;
                 }
 
-                $post->fill(['status' => AiRunStatus::Queued, 'error' => null, 'image_error' => null, 'with_image' => $data->withImage, 'requested_by' => $staffId, 'requested_at' => now()])->save();
+                $run ??= $this->runs->start($product, AiRunKind::Social, ['locales' => $locales] + $data->settings(), 0, $staffId);
+                $post->fill(['run_id' => $run->id, 'status' => AiRunStatus::Queued, 'error' => null, 'image_error' => null, 'with_image' => $data->withImage, 'tone' => $data->tone->value, 'requested_by' => $staffId, 'requested_at' => now()])->save();
                 $ids[] = $post->id;
             }
         }
 
-        if ($ids !== []) {
-            GenerateProductSocialPosts::dispatch($product->id, $ids, $data->withImage);
+        if ($run !== null) {
+            $this->runs->syncSocial($run->id);
+            GenerateProductSocialPosts::dispatch($product->id, $ids, $data->withImage, $run->id, $data->tone->value, $data->hashtags, $data->useReference);
         }
+
+        return $run;
     }
 
     /**
@@ -104,7 +115,7 @@ class SocialPostService extends BaseService
      *
      * @param  list<int>  $postIds
      */
-    public function run(int $storeProductId, array $postIds, bool $withImage): void
+    public function run(int $storeProductId, array $postIds, bool $withImage, SocialTone $tone = SocialTone::Friendly, bool $hashtags = true, bool $useReference = true): void
     {
         $posts = $this->posts->query()->where('store_product_id', $storeProductId)->whereKey($postIds)->where('status', AiRunStatus::Queued->value)->get();
         $product = $this->products->query()->find($storeProductId);
@@ -130,19 +141,19 @@ class SocialPostService extends BaseService
             $result = $this->runner->run(
                 AiAction::SocialCaption,
                 new AiUsageContext(AiFeature::SocialPost, (int) $tenant?->getTenantKey(), 'store_product:'.$product->id),
-                function (AiSession $session) use ($posts, $view, $languages, $tenant, $withImage, $product, &$imageError): array {
+                function (AiSession $session) use ($posts, $view, $languages, $tenant, $withImage, $product, $tone, $hashtags, $useReference, &$imageError): array {
                     $captions = [];
 
                     foreach ($posts->groupBy('locale') as $locale => $group) {
                         $platforms = $group->map(static fn (StoreProductSocialPost $post): SocialPlatform => $post->platform)->all();
-                        $captions[(string) $locale] = self::captions($session, $view, array_values($platforms), (string) $locale, $languages[$locale] ?? (string) $locale, (string) ($tenant->name ?? ''));
+                        $captions[(string) $locale] = self::captions($session, $view, array_values($platforms), (string) $locale, $languages[$locale] ?? (string) $locale, (string) ($tenant->name ?? ''), $tone, $hashtags);
                     }
 
                     $image = null;
 
                     if ($withImage) {
                         try {
-                            $image = $this->image($session, $product, $view);
+                            $image = $this->image($session, $product, $view, $useReference);
                         } catch (AiRequestException $exception) {
                             // The captions are still worth saving; the image can be asked for again.
                             report($exception);
@@ -225,6 +236,18 @@ class SocialPostService extends BaseService
         return $this->posts->findForProduct($product->id, $id) ?? abort(404);
     }
 
+    /**
+     * Latest saved caption of the product (the share message, decision #218): the newest
+     * ready post in the locale, else in any language; null when none.
+     */
+    public function latestCaption(StoreProduct $product, string $locale): ?string
+    {
+        $query = fn () => $this->posts->query()->where('store_product_id', $product->id)->where('status', AiRunStatus::Ready->value)->whereNotNull('caption')->latest('generated_at');
+        $post = $query()->where('locale', $locale)->first() ?? $query()->first();
+
+        return $post instanceof StoreProductSocialPost ? trim((string) $post->caption) : null;
+    }
+
     public function hasSaved(StoreProduct $product): bool
     {
         return $this->posts->query()->where('store_product_id', $product->id)->whereNotNull('generated_at')->exists();
@@ -260,6 +283,10 @@ class SocialPostService extends BaseService
                 'error' => $status === AiRunStatus::Failed ? ($post->error ?: (string) __('ai::tools.social.errors.timeout')) : null,
                 'has_result' => $post->hasResult(),
                 'text' => (string) $post->text,
+                'caption' => (string) $post->caption,
+                'hashtags' => $post->hashtags ?? [],
+                'run_id' => $post->run_id,
+                'tone' => $post->tone,
                 'max' => $post->platform->maxCaption(),
                 'image' => $post->image_path !== null ? $disk->url($post->image_path) : $fallback,
                 'ai_image' => $post->image_path !== null,
@@ -280,18 +307,19 @@ class SocialPostService extends BaseService
      * @param  list<SocialPlatform>  $platforms
      * @return array<string, array{caption: string, hashtags: list<string>}>
      */
-    private static function captions(AiSession $session, StoreProductView $view, array $platforms, string $locale, string $languageName, string $storeName): array
+    private static function captions(AiSession $session, StoreProductView $view, array $platforms, string $locale, string $languageName, string $storeName, SocialTone $tone = SocialTone::Friendly, bool $hashtags = true): array
     {
         $rules = [];
 
         foreach ($platforms as $platform) {
-            $rules[] = '"'.$platform->value.'": '.$platform->style().' At most '.$platform->maxHashtags().' hashtags.';
+            $rules[] = '"'.$platform->value.'": '.$platform->style().($hashtags ? ' At most '.$platform->maxHashtags().' hashtags.' : '');
         }
 
         $answer = AiActionRunner::json($session->client(AiAction::SocialCaption), [
             ['role' => 'system', 'content' => 'You write social media posts for an online store. Answer ONLY with a JSON object {"posts": {<platform>: {"caption": string, "hashtags": [string]}}} with exactly these platforms: '
                 .implode(', ', array_map(static fn (SocialPlatform $platform): string => $platform->value, $platforms)).'. '
-                .'Write every caption and hashtag in '.$languageName.' ('.$locale.'). Hashtags without spaces. Never invent discounts, prices or facts that are not given. Do not put the link or the hashtags inside the caption.'
+                .'Write every caption and hashtag in '.$languageName.' ('.$locale.'). Hashtags without spaces. Never invent discounts, prices or facts that are not given. Do not put the link or the hashtags inside the caption. '.$tone->instruction()
+                .($hashtags ? '' : ' Return an empty "hashtags" array and use no emojis.')
                 ."\nPlatform rules:\n".implode("\n", $rules)],
             ['role' => 'user', 'content' => (string) json_encode([
                 'store' => $storeName,
@@ -301,7 +329,9 @@ class SocialPostService extends BaseService
             ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)],
         ], 0.8);
 
-        return self::parse($answer, $platforms);
+        $parsed = self::parse($answer, $platforms);
+
+        return $hashtags ? $parsed : array_map(static fn (array $row): array => ['caption' => $row['caption'], 'hashtags' => []], $parsed);
     }
 
     /**
@@ -345,9 +375,9 @@ class SocialPostService extends BaseService
      * One square lifestyle image of the product (from its real photo when there is one),
      * stored on the store's public disk. Returns the path.
      */
-    private function image(AiSession $session, StoreProduct $product, StoreProductView $view): string
+    private function image(AiSession $session, StoreProduct $product, StoreProductView $view, bool $useReference = true): string
     {
-        $reference = ProductImageReader::main($product);
+        $reference = $useReference ? ProductImageReader::main($product) : null;
         $prompt = 'A scroll-stopping square social media photo for the product "'.$view->name.'": the product as the clear hero in a clean, bright lifestyle setting, natural light, soft shadows, premium e-commerce look. No text, no logos, no watermarks, no people\'s faces.'
             .($reference !== null ? ' Keep the product exactly as in the reference photo: same shape, colours and details.' : '');
         // OpenAI images (edits from the real photo when there is one) through AiSession::images.

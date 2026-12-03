@@ -41,12 +41,25 @@ enum AiFeature: string
     }
 
     /**
-     * Features metered by a plan quota.
+     * Monthly run quota of the tool itself, checked on top of planLimit() (decision #218:
+     * social post runs, price data runs — each queued run / country fetch is one usage row).
+     */
+    public function runLimit(): ?PlanLimit
+    {
+        return match ($this) {
+            self::SocialPost => PlanLimit::AiSocialRuns,
+            self::PriceFinder => PlanLimit::AiPriceRuns,
+            default => null,
+        };
+    }
+
+    /**
+     * Features metered by a plan quota (the shared one or a tool's own run quota).
      *
      * @return list<self>
      */
     public static function meteredBy(PlanLimit $limit): array
     {
-        return array_values(array_filter(self::cases(), static fn (self $feature): bool => $feature->planLimit() === $limit));
+        return array_values(array_filter(self::cases(), static fn (self $feature): bool => $feature->planLimit() === $limit || $feature->runLimit() === $limit));
     }
 }

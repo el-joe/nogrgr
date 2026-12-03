@@ -5,7 +5,7 @@ namespace App\Modules\Ai\Enums;
 use App\Shared\Enums\Concerns\HasEnumHelpers;
 
 /**
- * Platforms of "Generate social media posts" (VEN-010c, as the old project plus Snapchat),
+ * Platforms of "Generate social media posts" (VEN-010c, as the old project plus Snapchat; Pinterest and Telegram added by the approved design, decision #218),
  * with the caption rules sent to the model.
  */
 enum SocialPlatform: string
@@ -18,6 +18,8 @@ enum SocialPlatform: string
     case TikTok = 'tiktok';
     case Snapchat = 'snapchat';
     case LinkedIn = 'linkedin';
+    case Pinterest = 'pinterest';
+    case Telegram = 'telegram';
 
     public function maxCaption(): int
     {
@@ -26,6 +28,8 @@ enum SocialPlatform: string
             self::X => 280,
             self::Snapchat => 250,
             self::LinkedIn => 3000,
+            self::Pinterest => 500,
+            self::Telegram => 4096,
         };
     }
 
@@ -35,7 +39,8 @@ enum SocialPlatform: string
             self::Instagram => 12,
             self::TikTok => 6,
             self::Facebook, self::LinkedIn => 5,
-            self::X, self::Snapchat => 3,
+            self::X, self::Snapchat, self::Telegram => 3,
+            self::Pinterest => 8,
         };
     }
 
@@ -48,6 +53,8 @@ enum SocialPlatform: string
             self::TikTok => 'TikTok video caption: punchy, trend-aware first line, very short, one call to action.',
             self::Snapchat => 'Snapchat story text: casual, very short, playful.',
             self::LinkedIn => 'LinkedIn post: professional and benefit-led, 2-3 short paragraphs, no slang, at most one emoji.',
+            self::Pinterest => 'Pinterest pin description: keyword-rich and inspiring, 2-3 short sentences that help the pin be found in search.',
+            self::Telegram => 'Telegram channel post: clear and friendly, a short headline line then 2-3 short lines, one call to action.',
         };
     }
 }

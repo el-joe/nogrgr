@@ -107,6 +107,15 @@ return [
         'tiktok' => 'TikTok',
         'snapchat' => 'Snapchat',
         'linkedin' => 'LinkedIn',
+        'pinterest' => 'Pinterest',
+        'telegram' => 'Telegram',
+    ],
+    'social_tone' => [
+        'friendly' => 'Friendly & upbeat',
+        'professional' => 'Professional',
+        'luxury' => 'Luxury',
+        'playful' => 'Playful',
+        'urgent' => 'Urgent / sale',
     ],
     'logo_style' => [
         'modern_minimal' => 'Modern minimal',

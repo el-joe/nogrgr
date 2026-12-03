@@ -39,16 +39,38 @@ class AiQuotaService
      */
     public function ensureAvailable(AiFeature $feature, int $tenantId): void
     {
-        $limit = $feature->planLimit();
+        $this->ensureRuns($feature, $tenantId, 1);
+    }
 
-        if ($limit === null) {
-            return;
+    /**
+     * Room for $runs more runs of the feature this month: the shared plan quota and the
+     * tool's own run quota (decision #218; a multi-country price fetch asks for one run
+     * per country).
+     *
+     * @throws AiQuotaExceededException
+     */
+    public function ensureRuns(AiFeature $feature, int $tenantId, int $runs): void
+    {
+        foreach ([$feature->runLimit(), $feature->planLimit()] as $limit) {
+            if ($limit === null) {
+                continue;
+            }
+
+            $status = $this->status($limit, $tenantId);
+
+            if ($status->max !== null && $status->used + max(1, $runs) > $status->max) {
+                throw new AiQuotaExceededException($status);
+            }
         }
+    }
 
-        $status = $this->status($limit, $tenantId);
+    /**
+     * The quota line of a tool modal: its own run quota when it has one, else the shared one.
+     */
+    public function toolStatus(AiFeature $feature, int $tenantId): ?AiQuotaStatus
+    {
+        $limit = $feature->runLimit() ?? $feature->planLimit();
 
-        if ($status->reached()) {
-            throw new AiQuotaExceededException($status);
-        }
+        return $limit === null ? null : $this->status($limit, $tenantId);
     }
 }

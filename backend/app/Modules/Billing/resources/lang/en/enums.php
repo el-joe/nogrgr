@@ -15,6 +15,10 @@ return [
         'image_searches' => 'Image searches / month',
         'ai_logos' => 'AI logos',
         'ai_ads' => 'AI video ads / month',
+        'ai_social_runs' => 'AI social post runs / month',
+        'ai_price_runs' => 'AI price data runs / month',
+        'ai_social_history_days' => 'AI social post history (days)',
+        'ai_price_history_days' => 'AI price data history (days)',
     ],
     'plan_limit_override_mode' => [
         'plan' => 'Use plan',

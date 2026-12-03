@@ -19,6 +19,7 @@ use App\Modules\Ai\Policies\AdminTranslationRunPolicy;
 use App\Modules\Ai\Repositories\Contracts\AdminTranslationRunRepositoryContract;
 use App\Modules\Ai\Repositories\Contracts\AiUsageLogRepositoryContract;
 use App\Modules\Ai\Repositories\Contracts\ImageEmbeddingRepositoryContract;
+use App\Modules\Ai\Repositories\Contracts\StoreProductAiRunRepositoryContract;
 use App\Modules\Ai\Repositories\Contracts\StoreProductPriceDataRepositoryContract;
 use App\Modules\Ai\Repositories\Contracts\StoreProductSocialPostRepositoryContract;
 use App\Modules\Ai\Repositories\Contracts\StoreTranslationItemRepositoryContract;
@@ -27,6 +28,7 @@ use App\Modules\Ai\Repositories\Contracts\VideoAdRepositoryContract;
 use App\Modules\Ai\Repositories\Eloquent\AdminTranslationRunRepository;
 use App\Modules\Ai\Repositories\Eloquent\AiUsageLogRepository;
 use App\Modules\Ai\Repositories\Eloquent\ImageEmbeddingRepository;
+use App\Modules\Ai\Repositories\Eloquent\StoreProductAiRunRepository;
 use App\Modules\Ai\Repositories\Eloquent\StoreProductPriceDataRepository;
 use App\Modules\Ai\Repositories\Eloquent\StoreProductSocialPostRepository;
 use App\Modules\Ai\Repositories\Eloquent\StoreTranslationItemRepository;
@@ -71,6 +73,7 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
         StoreProductPriceDataRepositoryContract::class => StoreProductPriceDataRepository::class,
         TrustedRetailerRepositoryContract::class => TrustedRetailerRepository::class,
         StoreProductSocialPostRepositoryContract::class => StoreProductSocialPostRepository::class,
+        StoreProductAiRunRepositoryContract::class => StoreProductAiRunRepository::class,
     ];
 
     public function register(): void
@@ -95,7 +98,7 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
         Event::listen([ProductCreated::class, ProductUpdated::class, OwnProductSaved::class], IndexChangedProductImages::class);
 
         // VEN-012b Content & translations tab + "Translate with AI" modal of a product page.
-        View::composer(['ai::vendor.product-translation.tab', 'ai::vendor.product-translation.modal', 'ai::vendor.product-translation.button'], static function (ViewInstance $view): void {
+        View::composer(['ai::vendor.product-translation.tab', 'ai::vendor.product-translation.button'], static function (ViewInstance $view): void {
             $product = $view->getData()['product'] ?? null;
 
             if (! $product instanceof StoreProduct || isset($view->getData()['aiContent'])) {

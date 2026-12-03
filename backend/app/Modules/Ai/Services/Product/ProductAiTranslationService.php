@@ -28,6 +28,7 @@ use App\Shared\Services\BaseService;
 use Closure;
 use DomainException;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 /**
  * VEN-012b "Translate with AI" of one store product and its variants into chosen store
@@ -52,6 +53,24 @@ class ProductAiTranslationService extends BaseService
     public const CENTRAL_FIELDS = ['name', 'summary', 'description', 'meta_title', 'meta_description'];
 
     public const OWN_FIELDS = ['name', 'label', 'summary', 'description', 'meta_title', 'meta_description'];
+
+    /**
+     * Field groups of the Translate modal (approved design 346:12493, decision #218):
+     * group => item fields it covers ("attributes" = variant titles and the own label).
+     *
+     * @var array<string, list<string>>
+     */
+    public const GROUPS = [
+        'name' => ['name'],
+        'summary' => ['summary'],
+        'description' => ['description'],
+        'attributes' => ['title', 'label'],
+        'meta_title' => ['meta_title'],
+        'meta_description' => ['meta_description'],
+    ];
+
+    /** Longest translation per group (design validation; the rest are long texts). */
+    public const MAX_LENGTH = ['name' => 255, 'meta_title' => 70, 'meta_description' => 160, 'attributes' => 255];
 
     /**
      * Override rows of the current apply() (one row per item, saved once).
@@ -128,7 +147,7 @@ class ProductAiTranslationService extends BaseService
      *
      * @throws DomainException when no language / nothing to translate / the provider fails
      */
-    public function preview(StoreProduct $product, array $locales, bool $regenerate = false): array
+    public function preview(StoreProduct $product, array $locales, bool $regenerate = false, ?array $groups = null, ?string $source = null, bool $overwrite = false, bool $keepTerms = true): array
     {
         $this->guardLocales($locales);
 
@@ -147,13 +166,13 @@ class ProductAiTranslationService extends BaseService
         }
 
         $context = new AiUsageContext(AiFeature::ProductTranslation, tenancy()->initialized ? (int) tenant()?->getTenantKey() : null, 'store_product:'.$product->id);
-        $glossary = $this->glossary($product);
+        $glossary = $this->glossary($product, $keepTerms);
         $result = [];
 
         foreach ($locales as $locale) {
             $items = [];
 
-            foreach ($this->targets($product, $locale) as $key => $fields) {
+            foreach ($this->filterGroups($this->targets($product, $locale, $source, $overwrite), $groups) as $key => $fields) {
                 $items[$key] = new TranslationItemData((string) $key, array_map(static fn (array $source): string => $source[1], $fields), array_map(static fn (array $source): string => $source[0], $fields), '');
             }
 
@@ -189,7 +208,7 @@ class ProductAiTranslationService extends BaseService
      * @param  array<string, array<string, array<string, string|null>>>  $translations  locale => item key => field => text
      * @return int fields written
      */
-    public function apply(StoreProduct $product, array $translations): int
+    public function apply(StoreProduct $product, array $translations, bool $overwrite = false): int
     {
         $this->guardLocales(array_map('strval', array_keys($translations)));
         $this->writeCache = [];
@@ -197,7 +216,7 @@ class ProductAiTranslationService extends BaseService
         $dirty = [];
 
         foreach ($translations as $locale => $items) {
-            $targets = $this->targets($product, (string) $locale);
+            $targets = $this->targets($product, (string) $locale, null, $overwrite);
 
             foreach ($items as $key => $fields) {
                 foreach ($fields as $field => $text) {
@@ -236,8 +255,9 @@ class ProductAiTranslationService extends BaseService
      *
      * @return array<string, array<string, array{0: string, 1: string}>>
      */
-    public function targets(StoreProduct $product, string $locale): array
+    public function targets(StoreProduct $product, string $locale, ?string $source = null, bool $overwrite = false): array
     {
+        $order = $source !== null && in_array($source, self::CORE, true) ? array_values(array_unique([$source, ...self::CORE])) : self::CORE;
         $own = $product->isOwn();
         $productLocks = $this->locks->lockedKeys($own ? StoreTranslationSection::Products->lockType() : StoreTranslationSection::ProductOverrides->lockType(), $locale);
         $variantLocks = $this->locks->lockedKeys($own ? StoreTranslationSection::Variants->lockType() : StoreTranslationSection::VariantOverrides->lockType(), $locale);
@@ -249,7 +269,7 @@ class ProductAiTranslationService extends BaseService
             foreach ($fields as $field) {
                 $source = null;
 
-                foreach (self::CORE as $code) {
+                foreach ($order as $code) {
                     $text = (string) ($overrideRead($field, $code) ?: $read($field, $code));
 
                     if (trim($text) !== '') {
@@ -259,7 +279,8 @@ class ProductAiTranslationService extends BaseService
                     }
                 }
 
-                if ($source === null || $source[0] === $locale || isset($locks[$lockId.'|'.$field])) {
+                // "Overwrite manual edits" (decision #218) lets AI write a hand-locked field too.
+                if ($source === null || $source[0] === $locale || (! $overwrite && isset($locks[$lockId.'|'.$field]))) {
                     continue;
                 }
 
@@ -360,6 +381,142 @@ class ProductAiTranslationService extends BaseService
     }
 
     /**
+     * Setup data of the Translate modal (decision #218): per store language its state —
+     * translated (date), outdated (the source changed after) or not translated — and per
+     * field group which languages already have it.
+     *
+     * @return array{languages: array<string, array{status: string, date: string|null}>, coverage: array<string, array<string, bool>>, words: array<string, int>, sources: list<string>}
+     */
+    public function overview(StoreProduct $product): array
+    {
+        $languages = [];
+        $coverage = [];
+        $words = [];
+        $sourceUpdated = $product->isOwn() ? $product->updated_at : ($product->centralProduct?->updated_at ?? $product->updated_at);
+        $writtenAt = $product->isOwn() ? $product->updated_at : ProductOverride::query()->where('product_id', (int) $product->central_product_id)->value('updated_at');
+        $sources = [];
+
+        foreach (array_keys($this->storeLanguages()) as $locale) {
+            $targets = $this->targets($product, $locale);
+            $total = 0;
+            $done = 0;
+
+            foreach ($this->records($product) as $key => [$fields, $read, $overrideRead]) {
+                foreach ($fields as $field) {
+                    if (! isset($targets[$key][$field])) {
+                        continue;
+                    }
+
+                    $group = self::groupOf($field);
+                    $value = trim((string) ($product->isOwn() ? $read($field, $locale) : $overrideRead($field, $locale)));
+                    $total++;
+                    $done += $value !== '' ? 1 : 0;
+                    $coverage[$group][$locale] = ($coverage[$group][$locale] ?? true) && $value !== '';
+                    $words[$group] = max($words[$group] ?? 0, str_word_count(strip_tags($targets[$key][$field][1])));
+                    $sources[$targets[$key][$field][0]] = true;
+                }
+            }
+
+            if ($total === 0) {
+                continue;
+            }
+
+            $date = $writtenAt !== null ? Carbon::parse($writtenAt) : null;
+            $status = match (true) {
+                $done === 0 => 'none',
+                $done < $total => 'partial',
+                $date !== null && $sourceUpdated !== null && $sourceUpdated->gt($date) => 'outdated',
+                default => 'translated',
+            };
+            $languages[$locale] = ['status' => $status, 'date' => $status === 'none' ? null : $date?->translatedFormat('j M')];
+        }
+
+        return ['languages' => $languages, 'coverage' => $coverage, 'words' => $words, 'sources' => array_keys($sources)];
+    }
+
+    /**
+     * Current store text of every translatable field in one locale (Changed / New / Same chips).
+     *
+     * @return array<string, array<string, string>>
+     */
+    public function current(StoreProduct $product, string $locale): array
+    {
+        $result = [];
+
+        foreach ($this->records($product) as $key => [$fields, $read, $overrideRead]) {
+            foreach ($fields as $field) {
+                $result[$key][$field] = trim((string) ($product->isOwn() ? $read($field, $locale) : $overrideRead($field, $locale)));
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * Source text per item / field for the preview table (the language AI translates from).
+     *
+     * @return array<string, array<string, array{0: string, 1: string}>>
+     */
+    public function sourceTexts(StoreProduct $product, string $locale, ?string $source = null, bool $overwrite = false): array
+    {
+        return $this->targets($product, $locale, $source, $overwrite);
+    }
+
+    /**
+     * Terms "Keep brand terms as-is" protects: the store name, SKU and the maker (factory).
+     *
+     * @return list<string>
+     */
+    public function protectedTerms(StoreProduct $product): array
+    {
+        $terms = [];
+        $name = tenancy()->initialized ? (string) tenant()?->getAttribute('name') : '';
+        $sku = $product->isOwn() ? $product->sku : $product->centralProduct?->sku;
+        $maker = $product->isOwn() ? null : $product->centralProduct?->factory;
+
+        foreach ([$name, $sku, $maker] as $term) {
+            if (is_string($term) && trim($term) !== '') {
+                $terms[] = trim($term);
+            }
+        }
+
+        return array_values(array_unique($terms));
+    }
+
+    public static function groupOf(string $field): string
+    {
+        foreach (self::GROUPS as $group => $fields) {
+            if (in_array($field, $fields, true)) {
+                return $group;
+            }
+        }
+
+        return $field;
+    }
+
+    /**
+     * @param  array<string, array<string, array{0: string, 1: string}>>  $targets
+     * @param  list<string>|null  $groups
+     * @return array<string, array<string, array{0: string, 1: string}>>
+     */
+    private function filterGroups(array $targets, ?array $groups): array
+    {
+        if ($groups === null) {
+            return $targets;
+        }
+
+        foreach ($targets as $key => $fields) {
+            $targets[$key] = array_filter($fields, static fn (string $field): bool => in_array(self::groupOf($field), $groups, true), ARRAY_FILTER_USE_KEY);
+
+            if ($targets[$key] === []) {
+                unset($targets[$key]);
+            }
+        }
+
+        return $targets;
+    }
+
+    /**
      * @param  list<string>  $locales
      */
     private function guardLocales(array $locales): void
@@ -382,9 +539,15 @@ class ProductAiTranslationService extends BaseService
      *
      * @return array<string, string>
      */
-    private function glossary(StoreProduct $product): array
+    private function glossary(StoreProduct $product, bool $keepTerms = true): array
     {
         $glossary = [];
+
+        if ($keepTerms) {
+            foreach ($this->protectedTerms($product) as $term) {
+                $glossary[$term] = '';
+            }
+        }
         $name = tenancy()->initialized ? (string) tenant()?->getAttribute('name') : '';
 
         if ($name !== '') {

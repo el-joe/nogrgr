@@ -17,6 +17,8 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property int $store_product_id
  * @property int $country_id
+ * @property int|null $run_id
+ * @property bool $use_image
  * @property AiRunStatus $status
  * @property PriceFinderStage|null $stage
  * @property array{title: string, brand: string|null, model: string|null, gtin: string|null, query: string, vision: bool}|null $identity
@@ -43,7 +45,7 @@ class StoreProductPriceData extends Model
      * @var list<string>
      */
     protected $fillable = [
-        'store_product_id', 'country_id', 'status', 'stage', 'identity', 'min_minor', 'median_minor', 'max_minor',
+        'store_product_id', 'run_id', 'country_id', 'status', 'stage', 'use_image', 'identity', 'min_minor', 'median_minor', 'max_minor',
         'suggested_minor', 'own_price_minor', 'suggestion_basis', 'sources', 'sample_size', 'rejected', 'error',
         'requested_by', 'requested_at', 'fetched_at',
     ];
@@ -56,6 +58,8 @@ class StoreProductPriceData extends Model
         return [
             'store_product_id' => 'integer',
             'country_id' => 'integer',
+            'run_id' => 'integer',
+            'use_image' => 'boolean',
             'status' => AiRunStatus::class,
             'stage' => PriceFinderStage::class,
             'identity' => 'array',
