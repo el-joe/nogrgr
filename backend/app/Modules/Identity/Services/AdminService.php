@@ -25,6 +25,7 @@ class AdminService extends BaseService
     public function __construct(
         private readonly AdminRepositoryContract $admins,
         private readonly Auditor $auditor,
+        private readonly PermissionSyncService $permissions,
     ) {}
 
     public function create(AdminData $data, Admin $actor): Admin
@@ -49,6 +50,37 @@ class AdminService extends BaseService
         AdminAccountCreated::dispatch($admin, $actor);
 
         return $admin;
+    }
+
+    /**
+     * First platform admin of a fresh server (`php artisan admin:create`): no signed-in actor,
+     * so no super-admin guard and no "account created by" notification. The central
+     * permissions and the super-admin role are synced first, then the role is assigned.
+     *
+     * @throws AdminRuleException when the email is already an admin
+     */
+    public function createSuperAdmin(AdminData $data): Admin
+    {
+        if ($this->admins->emailExists($data->email)) {
+            throw AdminRuleException::emailTaken(strtolower($data->email));
+        }
+
+        $this->permissions->central();
+
+        return $this->transaction(function () use ($data): Admin {
+            /** @var Admin $admin */
+            $admin = $this->admins->create([
+                'name' => $data->name,
+                'email' => strtolower($data->email),
+                'password' => (string) $data->password,
+                'status' => $data->status,
+                'locale' => app()->getLocale(),
+            ]);
+            $admin->assignRole(SystemRole::SuperAdmin->value);
+            $this->auditor->record('admin.role_changed', $admin, ['before' => ['role' => null], 'after' => ['role' => SystemRole::SuperAdmin->value]]);
+
+            return $admin;
+        }, $this->connection());
     }
 
     public function update(Admin $admin, AdminData $data, Admin $actor): Admin

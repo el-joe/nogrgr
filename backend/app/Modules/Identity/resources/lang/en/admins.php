@@ -53,6 +53,7 @@ return [
     'empty_description' => 'Invite the people who run the platform with you.',
     'load_error' => 'The form could not be loaded. Please try again.',
     'rules' => [
+        'email_taken' => 'An admin with the email :email already exists.',
         'delete_self' => 'You cannot delete your own account.',
         'deactivate_self' => 'You cannot deactivate your own account.',
         'last_super_admin' => 'This is the last active super admin. Make another admin a super admin first.',

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Identity;
 
+use App\Modules\Identity\Console\CreateAdminCommand;
 use App\Modules\Identity\Console\SyncPermissionsCommand;
 use App\Modules\Identity\Events\AdminAccountCreated;
 use App\Modules\Identity\Events\AdminPasswordChanged;
@@ -85,7 +86,7 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
         $this->bootPermissionRules();
 
         if ($this->app->runningInConsole()) {
-            $this->commands([SyncPermissionsCommand::class]);
+            $this->commands([SyncPermissionsCommand::class, CreateAdminCommand::class]);
         }
     }
 

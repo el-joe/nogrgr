@@ -24,6 +24,11 @@ final class AdminRuleException extends DomainException
         return new self(__('identity::admins.rules.last_super_admin'));
     }
 
+    public static function emailTaken(string $email): self
+    {
+        return new self(__('identity::admins.rules.email_taken', ['email' => $email]));
+    }
+
     public static function superAdminOnly(): self
     {
         return new self(__('identity::admins.rules.super_admin_only'));

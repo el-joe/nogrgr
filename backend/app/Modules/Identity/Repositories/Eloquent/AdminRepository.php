@@ -18,6 +18,11 @@ class AdminRepository extends BaseRepository implements AdminRepositoryContract
         return Admin::class;
     }
 
+    public function emailExists(string $email): bool
+    {
+        return $this->query()->whereRaw('LOWER(email) = ?', [strtolower(trim($email))])->exists();
+    }
+
     public function countActiveWithRole(string $role): int
     {
         return $this->query()->role($role, 'admin')->where('status', AccountStatus::Active->value)->count();

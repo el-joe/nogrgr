@@ -12,6 +12,11 @@ use Illuminate\Database\Eloquent\Collection;
 interface AdminRepositoryContract extends RepositoryContract
 {
     /**
+     * Is this email (case-insensitive) already an admin account?
+     */
+    public function emailExists(string $email): bool;
+
+    /**
      * Active admins holding the role (e.g. "super-admin").
      */
     public function countActiveWithRole(string $role): int;
