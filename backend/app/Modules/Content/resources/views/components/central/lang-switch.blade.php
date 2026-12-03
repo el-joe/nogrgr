@@ -1,6 +1,6 @@
 {{--
     Language switcher (Figma 12:42481): globe + current language ("En" / "ع"); links to
-    the other enabled locale via route('central.locale'). Hidden when only one locale.
+    the other enabled locale via route('central.locale') (on a store host error page: ?lang=). Hidden when only one locale.
 --}}
 @props(['compact' => false])
 @php
@@ -8,7 +8,8 @@
     $current = app()->getLocale();
     $next = collect(array_keys($locales))->first(fn (string $code): bool => $code !== $current);
     $short = fn (string $code): string => $code === 'ar' ? 'ع' : \Illuminate\Support\Str::ucfirst($code);
-    $url = $next ? (\Illuminate\Support\Facades\Route::has('central.locale') ? route('central.locale', ['locale' => $next]) : request()->fullUrlWithQuery(['lang' => $next])) : null;
+    $onCentralHost = in_array(request()->getHost(), \App\Shared\Tenancy\CentralDomains::all(), true);
+    $url = $next ? ($onCentralHost && \Illuminate\Support\Facades\Route::has('central.locale') ? route('central.locale', ['locale' => $next]) : request()->fullUrlWithQuery(['lang' => $next])) : null;
 @endphp
 @if ($url)
     <a href="{{ $url }}" {{ $attributes->class(['site-lang group inline-flex items-center gap-2 text-site-gray transition-colors hover:text-site-ink', 'text-lg' => $compact, 'text-xl' => ! $compact]) }}

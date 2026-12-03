@@ -4,6 +4,7 @@ namespace App\Shared\Tenancy;
 
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Foundation\Http\Kernel as HttpKernel;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\ParallelTesting;
 use Illuminate\Support\ServiceProvider;
@@ -139,7 +140,8 @@ class TenancyServiceProvider extends ServiceProvider
 
     protected function bootIdentificationFailures(): void
     {
-        $notFound = static fn () => abort(404);
+        // Unknown / reserved sub-domain, unconnected custom domain: explained page, www → central (decision #201).
+        $notFound = static fn ($exception, Request $request) => StoreHostClassifier::fail($request);
 
         Middleware\InitializeTenancyByDomain::$onFail = $notFound;
         Middleware\InitializeTenancyBySubdomain::$onFail = $notFound;

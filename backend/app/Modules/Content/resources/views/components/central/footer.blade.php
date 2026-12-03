@@ -4,7 +4,7 @@
     info) and the #5B5453 copyright bar. Contact info/socials come from $siteChannels
     (view composer) and fall back to the support e-mail.
 --}}
-@props(['newsletter' => true])
+@props(['newsletter' => true, 'static' => false])
 @php
     $has = fn (string $name): bool => \Illuminate\Support\Facades\Route::has($name);
     $columns = [
@@ -13,7 +13,7 @@
     ];
     $columns = array_map(fn ($column) => $column->filter(fn (array $link): bool => $has($link[0]))->values(), $columns);
     $mobileLinks = collect([['central.contact', 'contact'], ['central.about', 'about_us'], ['central.privacy', 'privacy'], ['central.terms', 'terms']])->filter(fn (array $link): bool => $has($link[0]));
-    $channels = $siteChannels ?? app(\App\Modules\Content\Services\CentralSiteService::class)->channels();
+    $channels = $static ? [] : ($siteChannels ?? app(\App\Modules\Content\Services\CentralSiteService::class)->channels());
     $contacts = collect($channels['contacts'] ?? []);
     if ($contacts->isEmpty() && filled(config('mail.from.address'))) {
         $contacts = collect([['key' => 'email', 'icon' => 'mail', 'value' => (string) config('mail.from.address'), 'href' => 'mailto:'.config('mail.from.address')]]);

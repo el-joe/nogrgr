@@ -27,23 +27,32 @@ it('renders the themed 404 in arabic', function (): void {
         ->assertSee('هذه الصفحة غير موجودة');
 });
 
-it('shows "Opening soon" for a store that is not live yet and keeps the newsletter open', function (): void {
+it('shows "being prepared" (503 + Retry-After) for a store that is still provisioning', function (): void {
     $shop = shopSetup();
     $shop->tenant->forceFill(['status' => TenantStatus::Provisioning])->save();
 
     $this->get($this->tenantUrl($shop->tenant, '/'))
-        ->assertOk()
-        ->assertSee('Opening shortly')
-        ->assertSee('/newsletter"', false);
+        ->assertStatus(503)
+        ->assertHeader('Retry-After')
+        ->assertSee('This store is being prepared');
 });
 
-it('shows the suspended page with a 503 for a suspended store', function (): void {
+it('shows the suspended page with a 403 for a suspended store', function (): void {
     $shop = shopSetup();
     $shop->tenant->forceFill(['status' => TenantStatus::Suspended])->save();
 
     $this->get($this->tenantUrl($shop->tenant, '/cart'))
-        ->assertStatus(503)
+        ->assertForbidden()
         ->assertSee('This store is temporarily unavailable', false);
+});
+
+it('shows the closed page with a 410 for a cancelled store', function (): void {
+    $shop = shopSetup();
+    $shop->tenant->forceFill(['status' => TenantStatus::Cancelled])->save();
+
+    $this->get($this->tenantUrl($shop->tenant, '/'))
+        ->assertStatus(410)
+        ->assertSee('This store has closed');
 });
 
 it('renders the themed 500, 419, 403 and maintenance views', function (string $view, string $text): void {

@@ -29,7 +29,8 @@ it('shows the opening soon page to the public until launch', function (): void {
     launchPending($shop->tenant);
 
     $this->get($this->tenantUrl($shop->tenant, '/'))
-        ->assertOk()
+        ->assertStatus(503)
+        ->assertHeader('Retry-After', '3600')
         ->assertSee('Opening shortly');
 });
 

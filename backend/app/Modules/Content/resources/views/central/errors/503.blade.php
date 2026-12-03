@@ -9,6 +9,6 @@
         ? __('content::site.errors.503_text', ['app' => $appName, 'time' => $retryAfter->copy()->locale(app()->getLocale())->translatedFormat('H:i T')])
         : __('content::site.errors.503_text_generic', ['app' => $appName]));
 @endphp
-<x-central::layout :title="__('content::site.errors.503_title')" page="site-error">
-    @include('content::central.errors._body', ['icon' => 'settings', 'title' => __('content::site.errors.503_title'), 'text' => $text, 'primary' => [url()->current(), __('content::site.errors.check_status')]])
+<x-central::layout :title="__('content::site.errors.503_title')" page="site-error" noindex :static="$static ?? false">
+    @include('content::central.errors._body', ['code' => null, 'icon' => 'settings', 'title' => __('content::site.errors.503_title'), 'text' => $text, 'primary' => [url()->current(), __('content::site.errors.check_status')]])
 </x-central::layout>
