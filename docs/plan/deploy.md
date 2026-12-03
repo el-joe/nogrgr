@@ -22,6 +22,19 @@ php artisan reverb:restart
 php artisan up
 ```
 
+**First deploy of a fresh server only** (after the steps above): create the first platform
+admin. It syncs the central permissions + `super-admin` role, asks the name, email and a
+hidden, confirmed password (12+ characters with letters, numbers and symbols), refuses an
+email that is already an admin and never prints the password:
+
+```bash
+php artisan admin:create                         # interactive
+# CI / provisioning scripts: password from the environment (kept out of history and `ps`)
+ADMIN_PASSWORD='…' php artisan admin:create --no-interaction --name="Platform owner" --email=owner@example.com
+```
+
+Then sign in at `/admin/login`; further admins are added from Admin › Admins.
+
 ## Cache, sessions and storefront speed (decision #190)
 
 Production keeps cache **and** sessions in Redis (client-approved; no Octane). Required `.env`
@@ -92,20 +105,34 @@ gzip + immutable-cache proxy: see the "with compression" column in decision #191
 
 ## Queue workers
 
-Jobs run on four queues, in this priority order: `provisioning` (new store databases —
-without it a new store stays on "Preparing your store …"), `default`, `notifications`
-(database + Reverb + mail notifications) and `mail` (verify / reset / invitation mails).
-Horizon (`config/horizon.php`, `supervisor-1`) already lists all four; a plain
-Supervisor worker must name them all too:
+Two Redis queue connections, each with its own `retry_after` above the longest job it runs
+(otherwise Redis hands a still-running job to a second worker and it runs twice):
+
+| Connection | Queues (priority order) | Jobs | Job timeout | `retry_after` |
+|---|---|---|---|---|
+| `redis` | `default`, `notifications` (database + Reverb + mail notifications), `mail` (verify / reset / invitation mails) | everything short | 60 s | `REDIS_QUEUE_RETRY_AFTER` = 90 |
+| `redis-long` | `provisioning` (new store databases — without it a new store stays on "Preparing your store …"), `long` | every job above a minute (`App\Shared\Support\LongQueue` / `RunsOnLongQueue`): AI video ad (900 s), AI translation runs and chunks, social posts, price finder, image index, store "translate missing", catalog import pages, price lists, video posters, cache tools and the fixed-shipping recompute (1800 s) | up to 1800 s | `REDIS_LONG_QUEUE_RETRY_AFTER` = 1900 |
+
+Keep `REDIS_LONG_QUEUE_RETRY_AFTER` above 1800 and `REDIS_QUEUE_RETRY_AFTER` above 60.
+Horizon (`config/horizon.php`) runs them with two supervisors, so a long job never blocks
+the short queues: `supervisor-1` (`redis`: default, notifications, mail · timeout 60 ·
+production up to 10 processes) and `supervisor-long` (`redis-long`: provisioning, long ·
+timeout 1800 · memory 256 MB · production up to 4 processes).
 
 ```bash
 php artisan horizon                              # production (Supervisor keeps it running)
-# without Horizon:
-php artisan queue:work --queue=provisioning,default,notifications,mail --memory=1024 --timeout=900 --tries=3
+# without Horizon: two Supervisor programs, one per connection
+php artisan queue:work redis      --queue=default,notifications,mail --memory=512  --timeout=60   --tries=3
+php artisan queue:work redis-long --queue=provisioning,long          --memory=1024 --timeout=1800 --tries=3
 ```
 
-`tests/Unit/Architecture/HorizonQueuesTest.php` fails when code uses a queue the
-supervisor does not run.
+Supervisor program for Horizon: `stopwaitsecs=1810` (above the 1800 s job timeout, so a
+deploy's `horizon:terminate` lets a running video ad / translation run finish instead of
+killing it). Same for the `redis-long` worker program without Horizon.
+
+`tests/Unit/Architecture/HorizonQueuesTest.php` fails when code uses a queue no supervisor
+runs, when a job above 60 s is not on the long connection, or when a `retry_after` is not
+above its supervisor's timeout.
 
 ## Why each sync step exists
 
@@ -135,7 +162,7 @@ so **a queue worker must be running**.
 ```bash
 php artisan migrate                                          # once after updating (catalog_import_run_pages)
 php artisan queue:restart                                    # workers pick up the new code
-php artisan queue:work --queue=provisioning,default,notifications,mail --memory=1024 --timeout=900 --tries=3   # keep running (Supervisor / Horizon in production)
+php artisan queue:work redis-long --queue=provisioning,long --memory=1024 --timeout=1800 --tries=3   # import pages run here; keep running (Supervisor / Horizon in production)
 
 php artisan catalog:import-neozena --dry-run                 # totals, pages, mapping, sample items; writes nothing
 php artisan catalog:import-neozena --force                   # queue every page, then watch: progress bar + final counts
@@ -185,9 +212,10 @@ export APP_URL=http://vendor.localhost:8000 CENTRAL_DOMAINS=localhost,127.0.0.1 
 php artisan storefront:qa-stores                  # vendor (Ecommet), elora (elora-1), souqify (souqify-1)
 php artisan storefront:qa-stores --store=vendor   # only one of them
 
-# serve (same env), from backend/public, plus a worker
+# serve (same env), from backend/public, plus two workers (short and long connection)
 PHP_CLI_SERVER_WORKERS=6 php -S 127.0.0.1:8000 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php
-php artisan queue:work redis --queue=critical,notifications,default,provisioning
+php artisan queue:work redis --queue=default,notifications,mail --timeout=60
+php artisan queue:work redis-long --queue=provisioning,long --timeout=1800
 ```
 
 | What | Where |
