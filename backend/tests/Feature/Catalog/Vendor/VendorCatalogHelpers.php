@@ -1,6 +1,8 @@
 <?php
 
 use App\Modules\Catalog\Enums\StoreProductSource;
+use App\Modules\Catalog\Models\Category;
+use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\StoreProduct;
 use App\Modules\Identity\Models\VendorStaff;
 use App\Modules\Localization\Models\Country;
@@ -53,5 +55,22 @@ if (! function_exists('catalogStore')) {
 
             return $staff;
         });
+    }
+
+    /**
+     * Approves the store for the whole central catalog as it is now (decision #195: a
+     * store without approved categories is offered nothing): every product without a
+     * category goes into a fresh top-level category, and every top-level category becomes
+     * one of the store's selling categories. Call it after creating the test's products.
+     */
+    function approveCatalogFor(Tenant $tenant): void
+    {
+        $uncategorized = Product::query()->whereDoesntHave('categories')->pluck('id')->all();
+
+        if ($uncategorized !== []) {
+            Category::factory()->create()->products()->syncWithoutDetaching($uncategorized);
+        }
+
+        $tenant->forceFill(['selling_category_ids' => Category::query()->whereNull('parent_id')->pluck('id')->map(static fn (mixed $id): int => (int) $id)->all()])->save();
     }
 }

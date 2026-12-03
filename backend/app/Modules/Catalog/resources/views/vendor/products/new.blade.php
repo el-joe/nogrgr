@@ -5,7 +5,9 @@
     vendor decides: Pending (approve = add to store, reject) and Rejected (restore).
     Approving = store_products rows only (central data is never copied, decision #65);
     rejecting = one slim row; pending itself is computed, never stored.
-    Data: $tab (NewProductTab), $pendingCount, $rejectedCount, $categoryOptions.
+    A store without approved categories is offered nothing (decision #195): the page says so
+    and links to Catalog › Categories, where the store requests its selling categories.
+    Data: $tab (NewProductTab), $pendingCount, $rejectedCount, $categoryOptions, $hasCategories.
 --}}
 @php
     use App\Modules\Catalog\Enums\NewProductTab;
@@ -35,6 +37,16 @@
             @endif
         </div>
     </div>
+
+    @unless ($hasCategories)
+        <x-ui::card data-no-categories data-reveal="fade-up">
+            <x-ui::empty-state icon="layers" :title="__('catalog::vendor.new.no_categories_title')" :description="__('catalog::vendor.new.no_categories_description')">
+                @if (auth('vendor')->user()?->can('catalog.categories.view'))
+                    <x-ui::button icon="layers" :href="vendor_route('catalog.categories.index').'#category-change-title'">{{ __('catalog::vendor.new.no_categories_action') }}</x-ui::button>
+                @endif
+            </x-ui::empty-state>
+        </x-ui::card>
+    @endunless
 
     <x-ui::tabs id="new-products-tabs" variant="segmented" :active="$tab->value" :label="__('catalog::vendor.new.tabs.label')" :items="$tabItems" />
 

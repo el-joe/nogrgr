@@ -69,6 +69,7 @@ beforeEach(function (): void {
     $this->lamp->categories()->attach($this->gadgets->id);
     $this->fan->categories()->attach($this->gadgets->id);
     Product::factory()->count(2)->create()->each(fn (Product $peer) => $peer->categories()->attach($this->gadgets->id));
+    approveCatalogFor($this->tenant);
 });
 
 it('ranks only products sold above cost, by margin', function (): void {

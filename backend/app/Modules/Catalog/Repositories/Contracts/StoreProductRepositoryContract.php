@@ -58,8 +58,8 @@ interface StoreProductRepositoryContract extends RepositoryContract
     /**
      * Central products offered to the tenant (decision #181): published and either
      * explicitly assigned to it, or open to every store inside the store's approved
-     * selling categories with their sub-categories (no restriction for a store without
-     * approved categories).
+     * selling categories with their sub-categories (a store without approved categories
+     * is offered only what is explicitly assigned to it, decision #195).
      *
      * @return Builder<Product>
      */

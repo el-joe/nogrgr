@@ -22,6 +22,7 @@ function catalogShop(string $slug = 'shop'): object
     $shop = shopSetup($slug);
     $category = Category::factory()->create(['slug' => 'gadgets-'.$slug, 'name' => 'Gadgets']);
     $shop->central->categories()->attach($category->id);
+    approveShopCategories($shop->tenant);
     $shop->tenant->run(function () use ($shop, $category): void {
         $shop->own->forceFill(['name' => 'Desk Lamp', 'category_ids' => [$category->id]])->save();
     });

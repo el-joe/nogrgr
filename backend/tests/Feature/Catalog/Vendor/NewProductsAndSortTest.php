@@ -24,6 +24,7 @@ beforeEach(function (): void {
     $this->theirs = Product::factory()->create(['name' => ['en' => 'Their Chair'], 'assignment_scope' => AssignmentScope::Selected]);
     ProductTenantAssignment::query()->create(['product_id' => $this->theirs->id, 'tenant_id' => $this->other->id]);
     $this->draft = Product::factory()->draft()->create(['name' => ['en' => 'Draft Desk']]);
+    approveCatalogFor($this->tenant);
     $this->url = fn (string $path = '') => $this->tenantUrl($this->tenant, 'admin/catalog/products'.$path);
 });
 

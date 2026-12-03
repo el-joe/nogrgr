@@ -9,8 +9,9 @@ use App\Modules\Platform\Models\Tenant;
  * The central categories a store is approved to sell in (decision #181):
  * `tenants.selling_category_ids` (top-level categories, changed only through an approved
  * tenant change request) expanded with every sub-category. An empty list means the store
- * has no category restriction (stores created before categories were chosen at sign-up) —
- * the same reading as the storefront menu (CategoryCatalog).
+ * is offered NO central products (client rule, decision #195 amending #181 b): only the
+ * products explicitly assigned to it still reach it. The storefront menu reads it the same
+ * way (CategoryCatalog).
  */
 final class StoreSellingCategories
 {
@@ -22,7 +23,7 @@ final class StoreSellingCategories
     public function __construct(private readonly CategoryRepositoryContract $categories) {}
 
     /**
-     * Approved category ids with all their descendants; [] = unrestricted.
+     * Approved category ids with all their descendants; [] = none (nothing offered by category).
      *
      * @return list<int>
      */
@@ -42,8 +43,8 @@ final class StoreSellingCategories
     }
 
     /**
-     * Whether a store approved for `$approved` (top-level ids, [] = unrestricted) sells in
-     * at least one of `$categoryIds` (any depth).
+     * Whether a store approved for `$approved` (top-level ids, [] = none) sells in at least
+     * one of `$categoryIds` (any depth). A store without approved categories sells in none.
      *
      * @param  list<int>  $approved
      * @param  list<int>  $categoryIds
@@ -51,7 +52,7 @@ final class StoreSellingCategories
     public function sellsAny(array $approved, array $categoryIds): bool
     {
         if ($approved === []) {
-            return true;
+            return false;
         }
 
         $approved = array_flip($approved);

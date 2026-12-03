@@ -109,15 +109,17 @@ class StoreProductRepository extends BaseRepository implements StoreProductRepos
         $tenant = $current instanceof Tenant && (int) $current->getTenantKey() === $tenantId ? $current : Tenant::query()->find($tenantId);
         $categoryIds = $this->sellingCategories->expandedFor($tenant instanceof Tenant ? $tenant : null);
 
-        if ($categoryIds === []) {
-            return $query->offeredTo($tenantId);
-        }
-
         // Explicitly assigned products stay offered whatever their category; products open
-        // to every store only inside the store's approved categories (decision #181).
+        // to every store only inside the store's approved categories — a store without
+        // approved categories gets nothing by category (decisions #181 b, #195).
         $assigned = static fn (QueryBuilder $exists) => $exists->selectRaw('1')->from('product_tenant_assignments')
             ->whereColumn('product_tenant_assignments.product_id', 'products.id')
             ->where('product_tenant_assignments.tenant_id', $tenantId);
+
+        if ($categoryIds === []) {
+            return $query->whereExists($assigned);
+        }
+
         $inCategories = static fn (QueryBuilder $exists) => $exists->selectRaw('1')->from('category_product')
             ->whereColumn('category_product.product_id', 'products.id')
             ->whereIn('category_product.category_id', $categoryIds);

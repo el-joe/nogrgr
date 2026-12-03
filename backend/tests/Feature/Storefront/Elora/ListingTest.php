@@ -24,6 +24,7 @@ beforeEach(function (): void {
     $mid = Category::factory()->create(['slug' => 'elp-mid', 'name' => 'Lighting', 'parent_id' => $top->id]);
     $leaf = Category::factory()->create(['slug' => 'elp-leaf', 'name' => 'Lamps', 'parent_id' => $mid->id]);
     $this->shop->central->categories()->attach($leaf->id);
+    approveShopCategories($this->shop->tenant);
     $this->shop->tenant->run(fn () => $this->shop->own->forceFill(['name' => 'Desk Lamp', 'category_ids' => [$leaf->id]])->save());
     tenancy()->end();
     $this->url = fn (string $path): string => $this->tenantUrl($this->shop->tenant, $path);

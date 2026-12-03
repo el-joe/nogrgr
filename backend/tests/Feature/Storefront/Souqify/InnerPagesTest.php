@@ -27,6 +27,7 @@ beforeEach(function (): void {
     $this->shop->tenant->run(fn () => app(StoreThemeService::class)->activate('souqify-1'));
     $category = Category::factory()->create(['slug' => 'sq-gadgets', 'name' => 'Gadgets']);
     $this->shop->central->categories()->attach($category->id);
+    approveShopCategories($this->shop->tenant);
     $this->shop->tenant->run(fn () => $this->shop->own->forceFill(['name' => 'Desk Lamp', 'category_ids' => [$category->id]])->save());
     tenancy()->end();
     $this->url = fn (string $path): string => $this->tenantUrl($this->shop->tenant, $path);

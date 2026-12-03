@@ -9,6 +9,8 @@ use App\Modules\Catalog\Http\Requests\Vendor\ReviewProductsRequest;
 use App\Modules\Catalog\Services\Vendor\NewProductReviewService;
 use App\Modules\Catalog\Services\Vendor\StoreCatalogService;
 use App\Modules\Catalog\Services\Vendor\StoreProductPricingService;
+use App\Modules\Catalog\Support\StoreSellingCategories;
+use App\Modules\Platform\Models\Tenant;
 use App\Shared\Http\Controller;
 use App\Shared\Http\JsonResponder;
 use DomainException;
@@ -34,6 +36,8 @@ class NewProductController extends Controller
             'categoryOptions' => $this->review->categoryOptions(),
             'pendingCount' => $this->review->pendingCount(fresh: true),
             'rejectedCount' => $this->review->rejectedCount(),
+            // No approved categories = nothing offered (decision #195): the page says why.
+            'hasCategories' => StoreSellingCategories::approved(tenant() instanceof Tenant ? tenant() : null) !== [],
         ]);
     }
 

@@ -34,6 +34,7 @@ beforeEach(function (): void {
     $this->shop = shopSetup();
     $category = Category::factory()->create(['slug' => 'souqify-home-gadgets', 'name' => 'Gadgets']);
     $this->shop->central->categories()->attach($category->id);
+    approveShopCategories($this->shop->tenant);
     $this->category = $category;
     $this->shop->tenant->run(fn () => $this->shop->own->forceFill(['name' => 'Desk Lamp', 'category_ids' => [$category->id]])->save());
     tenancy()->end();

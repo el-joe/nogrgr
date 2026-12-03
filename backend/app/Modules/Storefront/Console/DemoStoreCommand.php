@@ -2,6 +2,7 @@
 
 namespace App\Modules\Storefront\Console;
 
+use App\Modules\Catalog\Models\Category;
 use App\Modules\Localization\Models\Country;
 use App\Modules\Platform\DTOs\ProvisionTenantData;
 use App\Modules\Platform\Enums\TenantStatus;
@@ -45,7 +46,8 @@ class DemoStoreCommand extends Command
         }
 
         if ($this->option('platform')) {
-            $tenant->forceFill(['selling_category_ids' => null])->save();
+            // Every top-level catalogue category (none approved = nothing offered, #195).
+            $tenant->forceFill(['selling_category_ids' => Category::query()->whereNull('parent_id')->orderBy('id')->pluck('id')->map(static fn (mixed $id): int => (int) $id)->all()])->save();
             app(TenantRepositoryContract::class)->markPlatformDemoStore($tenant);
         }
 

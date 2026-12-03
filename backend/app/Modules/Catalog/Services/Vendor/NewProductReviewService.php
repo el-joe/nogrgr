@@ -150,7 +150,7 @@ class NewProductReviewService extends BaseService
 
     /**
      * Category filter options id => path: the store's approved categories with their
-     * sub-categories (every category for a store without approved categories).
+     * sub-categories (none for a store without approved categories, decision #195).
      *
      * @return array<int, string>
      */
@@ -160,6 +160,6 @@ class NewProductReviewService extends BaseService
         $tenant = tenant();
         $allowed = $this->sellingCategories->expandedFor($tenant instanceof Tenant ? $tenant : null);
 
-        return $allowed === [] ? $options : array_intersect_key($options, array_flip($allowed));
+        return array_intersect_key($options, array_flip($allowed));
     }
 }

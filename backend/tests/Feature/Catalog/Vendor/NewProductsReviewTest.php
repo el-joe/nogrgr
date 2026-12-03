@@ -145,3 +145,33 @@ it('tells the store staff once with the number of products really pending', func
         && $notification->vendorRoute === 'catalog.products.new');
     expect(__('catalog::requests.notifications.new_products.title'))->not->toBe('catalog::requests.notifications.new_products.title');
 });
+
+it('offers a store without approved categories only what is assigned to it and says why (decision #195)', function (): void {
+    $this->tenant->forceFill(['selling_category_ids' => null])->save();
+    storeProduct($this->tenant, $this->outside->id);
+
+    expect(($this->cards)())->toContain('Assigned Mug')->not->toContain('Sold Lamp')->not->toContain('Child Kettle');
+    $this->actingAsVendor($this->owner, $this->tenant)->postJson(($this->url)('/new/import'), ['ids' => [$this->inCategory->id]])->assertUnprocessable();
+
+    $this->actingAsVendor($this->owner, $this->tenant)->get(($this->url)('/new'))->assertOk()
+        ->assertSee(__('catalog::vendor.new.no_categories_title'))
+        ->assertSee($this->tenantUrl($this->tenant, 'admin/catalog/categories').'#category-change-title', false);
+
+    // A product imported earlier stays in the store untouched (#181 f).
+    expect($this->tenant->run(fn () => StoreProduct::query()->where('central_product_id', $this->outside->id)->exists()))->toBeTrue();
+
+    $this->tenant->forceFill(['selling_category_ids' => [$this->sold->id]])->save();
+    $this->actingAsVendor($this->owner, $this->tenant)->get(($this->url)('/new'))->assertOk()->assertDontSee(__('catalog::vendor.new.no_categories_title'));
+});
+
+it('leaves a store without approved categories out of the digest unless a product is assigned to it', function (): void {
+    Queue::fake();
+    [$bare] = catalogStore('bare');
+
+    $listener = app(NotifyStoresOfOfferedProduct::class);
+    $listener->handle(new ProductOfferedToStores($this->inCategory->id, allStores: true));
+    app()->call([new SendNewProductsDigest, 'handle']);
+
+    Queue::assertPushed(NotifyStoreOfNewProducts::class, fn (NotifyStoreOfNewProducts $job): bool => $job->tenantId === $this->tenant->id);
+    Queue::assertNotPushed(NotifyStoreOfNewProducts::class, fn (NotifyStoreOfNewProducts $job): bool => $job->tenantId === $bare->id);
+});

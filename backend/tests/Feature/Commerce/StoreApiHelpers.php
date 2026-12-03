@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\StoreProduct;
 use App\Modules\Commerce\Enums\GatewayConnection;
@@ -136,6 +137,17 @@ if (! function_exists('shopSetup')) {
         $time = time();
 
         return 't='.$time.',v1='.hash_hmac('sha256', $time.'.'.$payload, $secret);
+    }
+}
+
+if (! function_exists('approveShopCategories')) {
+    /**
+     * Approves the store for every top-level central category that exists now (decision
+     * #195: without approved categories the storefront menu shows no central category).
+     */
+    function approveShopCategories(Tenant $tenant): void
+    {
+        $tenant->forceFill(['selling_category_ids' => Category::query()->whereNull('parent_id')->pluck('id')->map(static fn (mixed $id): int => (int) $id)->all()])->save();
     }
 }
 

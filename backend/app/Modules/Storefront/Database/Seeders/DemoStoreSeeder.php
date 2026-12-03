@@ -44,7 +44,9 @@ use RuntimeException;
  * products (variants, prices, stock, weights, photos from resources/images/storefront-demo)
  * imported into the store, central + store banners, a flash sale, a coupon (DEMO10), a
  * shipping rule for the store's countries, CMS pages and customers with delivered orders
- * and reviews. Idempotent: central rows are keyed by "demo-" slugs / codes.
+ * and reviews. Idempotent: central rows are keyed by "demo-" slugs / codes. The store is
+ * approved for the demo categories (added to its selling categories, never removed): a
+ * store without approved categories is offered nothing (decision #195).
  *
  *   php artisan storefront:demo-store {store slug}
  *   php artisan db:seed --class="App\Modules\Storefront\Database\Seeders\DemoStoreSeeder"  (DEMO_STORE=slug, else the first active store)
@@ -103,6 +105,7 @@ class DemoStoreSeeder extends Seeder
         $countryIds = array_values(array_map('intval', $tenant->selling_country_ids ?? array_filter([$tenant->default_country_id])));
 
         $products = $this->centralProducts();
+        $this->approveDemoCategories($tenant);
         $this->centralBanners();
         $this->flashSale($products);
         $this->coupon();
@@ -124,6 +127,25 @@ class DemoStoreSeeder extends Seeder
         }
 
         $this->command?->info("Demo data ready in store {$tenant->slug}: ".count($products).' products.');
+    }
+
+    /**
+     * Adds the demo categories (top level) to the store's approved selling categories,
+     * keeping the ones it already has.
+     */
+    private function approveDemoCategories(Tenant $tenant): void
+    {
+        $demo = Category::query()
+            ->whereIn('slug', array_map(static fn (string $key): string => 'demo-'.$key, array_keys(self::CATEGORIES)))
+            ->get(['id', 'parent_id'])
+            ->map(static fn (Category $category): int => (int) ($category->parent_id ?? $category->id))
+            ->all();
+        $current = array_map('intval', (array) ($tenant->selling_category_ids ?? []));
+        $approved = array_values(array_unique([...$current, ...$demo]));
+
+        if (array_diff($approved, $current) !== []) {
+            $tenant->forceFill(['selling_category_ids' => $approved])->save();
+        }
     }
 
     private function usesEloraBase(): bool

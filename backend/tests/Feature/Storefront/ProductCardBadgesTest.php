@@ -30,6 +30,7 @@ beforeEach(function (): void {
     $this->shop = shopSetup();
     $category = Category::factory()->create(['slug' => 'badge-gadgets', 'name' => 'Gadgets']);
     $this->shop->central->categories()->attach($category->id);
+    approveShopCategories($this->shop->tenant);
     $this->shop->tenant->run(fn () => app(StoreThemeService::class)->activate('elora-1'));
     tenancy()->end();
     $this->badges = app(BadgeService::class);

@@ -97,6 +97,7 @@ it('lists today\'s chances with the already-added state', function (): void {
     $fresh = Product::factory()->create(['name' => ['en' => 'Trending Lamp'], 'sold_count' => 40, 'base_price' => Money::ofMinor(10000), 'cost_price' => Money::ofMinor(4000)]);
     $this->central->update(['base_price' => Money::ofMinor(10000), 'cost_price' => Money::ofMinor(8000)]);
     Product::factory()->create(['name' => ['en' => 'No Cost Kettle'], 'sold_count' => 99]);
+    approveCatalogFor($this->tenant);
 
     $this->actingAsVendor($this->owner, $this->tenant)->get(($this->url)('/opportunities'))->assertOk()
         ->assertSee('data-page="vendor-opportunities"', false)
@@ -117,6 +118,7 @@ it('lists today\'s chances with the already-added state', function (): void {
 
 it('adds an opportunity to chosen markets and shows them as already added', function (): void {
     $lamp = Product::factory()->create(['name' => ['en' => 'Trending Lamp']]);
+    approveCatalogFor($this->tenant);
     $markets = ($this->url)("/opportunities/{$lamp->id}/markets");
 
     $this->actingAsVendor($this->owner, $this->tenant)->get($markets)->assertOk()->assertSee('data-markets-form', false)->assertSee($this->sa->name);
