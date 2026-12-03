@@ -74,6 +74,19 @@ return [
             'after_commit' => false,
         ],
 
+        /* Jobs that may run longer than a minute (App\Shared\Support\LongQueue: AI runs, the
+           video ad ~900 s, imports, provisioning, cache tools, shipping recompute up to
+           1800 s). retry_after must stay above the longest job timeout, otherwise Redis
+           hands a still-running job to a second worker. Run by Horizon "supervisor-long". */
+        'redis-long' => [
+            'driver' => 'redis',
+            'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
+            'queue' => 'long',
+            'retry_after' => (int) env('REDIS_LONG_QUEUE_RETRY_AFTER', 1900),
+            'block_for' => null,
+            'after_commit' => false,
+        ],
+
         'deferred' => [
             'driver' => 'deferred',
         ],

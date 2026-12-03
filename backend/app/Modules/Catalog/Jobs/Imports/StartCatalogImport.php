@@ -3,6 +3,7 @@
 namespace App\Modules\Catalog\Jobs\Imports;
 
 use App\Modules\Catalog\Services\Imports\CatalogImportService;
+use App\Shared\Support\Concerns\RunsOnLongQueue;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
@@ -11,13 +12,16 @@ use Illuminate\Foundation\Queue\Queueable;
  */
 class StartCatalogImport implements ShouldQueue
 {
-    use Queueable;
+    use Queueable, RunsOnLongQueue;
 
     public int $tries = 1;
 
     public int $timeout = 120;
 
-    public function __construct(public readonly int $runId) {}
+    public function __construct(public readonly int $runId)
+    {
+        $this->onLongQueue();
+    }
 
     public function handle(CatalogImportService $imports): void
     {

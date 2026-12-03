@@ -3,6 +3,7 @@
 namespace App\Modules\Ai\Jobs;
 
 use App\Modules\Ai\Services\SocialPosts\SocialPostService;
+use App\Shared\Support\Concerns\RunsOnLongQueue;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
@@ -12,7 +13,7 @@ use Illuminate\Foundation\Queue\Queueable;
  */
 class GenerateProductSocialPosts implements ShouldQueue
 {
-    use Queueable;
+    use Queueable, RunsOnLongQueue;
 
     public int $tries = 1;
 
@@ -21,7 +22,10 @@ class GenerateProductSocialPosts implements ShouldQueue
     /**
      * @param  list<int>  $postIds
      */
-    public function __construct(public readonly int $storeProductId, public readonly array $postIds, public readonly bool $withImage) {}
+    public function __construct(public readonly int $storeProductId, public readonly array $postIds, public readonly bool $withImage)
+    {
+        $this->onLongQueue();
+    }
 
     public function handle(SocialPostService $posts): void
     {

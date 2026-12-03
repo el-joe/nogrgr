@@ -5,6 +5,7 @@ namespace App\Modules\Ai\Jobs;
 use App\Modules\Ai\Enums\StoreTranslationSection;
 use App\Modules\Ai\Exceptions\AiRequestException;
 use App\Modules\Ai\Services\StoreTranslation\StoreTranslationRunService;
+use App\Shared\Support\Concerns\RunsOnLongQueue;
 use Illuminate\Bus\Batchable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -18,7 +19,7 @@ use Illuminate\Foundation\Queue\Queueable;
 class TranslateStoreChunk implements ShouldQueue
 {
     use Batchable;
-    use Queueable;
+    use Queueable, RunsOnLongQueue;
 
     public int $tries = 4;
 
@@ -31,7 +32,9 @@ class TranslateStoreChunk implements ShouldQueue
         public readonly int $runId,
         public readonly StoreTranslationSection $section,
         public readonly array $keys,
-    ) {}
+    ) {
+        $this->onLongQueue();
+    }
 
     /**
      * @return list<int>

@@ -3,6 +3,7 @@
 namespace App\Modules\Ai\Jobs;
 
 use App\Modules\Ai\Services\AdminTranslation\AdminTranslationRunService;
+use App\Shared\Support\Concerns\RunsOnLongQueue;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -14,7 +15,7 @@ use Throwable;
  */
 class StartAdminTranslationRun implements ShouldBeUnique, ShouldQueue
 {
-    use Queueable;
+    use Queueable, RunsOnLongQueue;
 
     public int $tries = 3;
 
@@ -22,7 +23,10 @@ class StartAdminTranslationRun implements ShouldBeUnique, ShouldQueue
 
     public int $uniqueFor = 900;
 
-    public function __construct(public readonly int $runId) {}
+    public function __construct(public readonly int $runId)
+    {
+        $this->onLongQueue();
+    }
 
     /**
      * @return list<int>

@@ -29,6 +29,7 @@ use App\Modules\Localization\Services\StoreTranslationService;
 use App\Modules\Platform\Models\Tenant;
 use App\Modules\Platform\Repositories\Contracts\TenantRepositoryContract;
 use App\Shared\Services\BaseService;
+use App\Shared\Support\LongQueue;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
@@ -118,7 +119,8 @@ class StoreTranslationRunService extends BaseService
 
         $jobs = array_map(static fn (array $chunk): TranslateStoreChunk => new TranslateStoreChunk($runId, $chunk['section'], $chunk['keys']), $chunks);
 
-        Bus::batch($jobs)
+        // Chunks run up to 5 minutes: the long queue (the batch decides where its jobs are pushed).
+        LongQueue::batch(Bus::batch($jobs))
             ->name('store-translation:'.$runId)
             ->allowFailures()
             ->finally(static function () use ($runId): void {

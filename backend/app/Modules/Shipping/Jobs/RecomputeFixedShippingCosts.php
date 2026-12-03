@@ -3,6 +3,7 @@
 namespace App\Modules\Shipping\Jobs;
 
 use App\Modules\Shipping\Services\ProductFixedShippingSync;
+use App\Shared\Support\Concerns\RunsOnLongQueue;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -14,7 +15,7 @@ use Illuminate\Foundation\Queue\Queueable;
  */
 class RecomputeFixedShippingCosts implements ShouldBeUnique, ShouldQueue
 {
-    use Queueable;
+    use Queueable, RunsOnLongQueue;
 
     public int $tries = 3;
 
@@ -23,7 +24,10 @@ class RecomputeFixedShippingCosts implements ShouldBeUnique, ShouldQueue
     /**
      * @param  list<int>|null  $productIds  null = whole catalog
      */
-    public function __construct(public readonly ?array $productIds = null) {}
+    public function __construct(public readonly ?array $productIds = null)
+    {
+        $this->onLongQueue();
+    }
 
     public function uniqueId(): string
     {

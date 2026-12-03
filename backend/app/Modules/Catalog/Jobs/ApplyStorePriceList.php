@@ -3,6 +3,7 @@
 namespace App\Modules\Catalog\Jobs;
 
 use App\Modules\Catalog\Services\Vendor\StorePriceListService;
+use App\Shared\Support\Concerns\RunsOnLongQueue;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -17,14 +18,17 @@ class ApplyStorePriceList implements ShouldQueue
 {
     use Dispatchable;
     use InteractsWithQueue;
-    use Queueable;
+    use Queueable, RunsOnLongQueue;
     use SerializesModels;
 
     public int $tries = 1;
 
     public int $timeout = 600;
 
-    public function __construct(public readonly string $runId) {}
+    public function __construct(public readonly string $runId)
+    {
+        $this->onLongQueue();
+    }
 
     public function handle(StorePriceListService $service): void
     {

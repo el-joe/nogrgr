@@ -3,6 +3,7 @@
 namespace App\Modules\Ai\Jobs;
 
 use App\Modules\Ai\Services\PriceFinder\PriceFinderService;
+use App\Shared\Support\Concerns\RunsOnLongQueue;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
@@ -13,13 +14,16 @@ use Illuminate\Foundation\Queue\Queueable;
  */
 class FetchProductPriceData implements ShouldQueue
 {
-    use Queueable;
+    use Queueable, RunsOnLongQueue;
 
     public int $tries = 1;
 
     public int $timeout = 300;
 
-    public function __construct(public readonly int $priceDataId) {}
+    public function __construct(public readonly int $priceDataId)
+    {
+        $this->onLongQueue();
+    }
 
     public function handle(PriceFinderService $finder): void
     {

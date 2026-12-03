@@ -99,6 +99,8 @@ return [
 
     'waits' => [
         'redis:default' => 60,
+        'redis-long:provisioning' => 120,
+        'redis-long:long' => 600,
     ],
 
     /*
@@ -200,9 +202,9 @@ return [
     'defaults' => [
         'supervisor-1' => [
             'connection' => 'redis',
-            /* Every queue the app dispatches to, highest priority first (RQA-VEN-002,
-               guarded by tests/Unit/Architecture/HorizonQueuesTest.php). */
-            'queue' => ['provisioning', 'default', 'notifications', 'mail'],
+            /* Short jobs (60 s), highest priority first (RQA-VEN-002, guarded by
+               tests/Unit/Architecture/HorizonQueuesTest.php). Connection retry_after 90 s. */
+            'queue' => ['default', 'notifications', 'mail'],
             'balance' => 'auto',
             'autoScalingStrategy' => 'time',
             'maxProcesses' => 1,
@@ -211,6 +213,24 @@ return [
             'memory' => 128,
             'tries' => 1,
             'timeout' => 60,
+            'nice' => 0,
+        ],
+
+        /* Jobs that may run longer than a minute (App\Shared\Support\LongQueue) on their own
+           connection: timeout 1800 s (the longest job), below redis-long's retry_after
+           (1900 s), so a running job is never started twice; separate processes, so the
+           short queues above are never blocked by a video ad or a translation run. */
+        'supervisor-long' => [
+            'connection' => 'redis-long',
+            'queue' => ['provisioning', 'long'],
+            'balance' => 'auto',
+            'autoScalingStrategy' => 'time',
+            'maxProcesses' => 1,
+            'maxTime' => 0,
+            'maxJobs' => 0,
+            'memory' => 256,
+            'tries' => 1,
+            'timeout' => 1800,
             'nice' => 0,
         ],
     ],
@@ -222,11 +242,19 @@ return [
                 'balanceMaxShift' => 1,
                 'balanceCooldown' => 3,
             ],
+            'supervisor-long' => [
+                'maxProcesses' => 4,
+                'balanceMaxShift' => 1,
+                'balanceCooldown' => 3,
+            ],
         ],
 
         'local' => [
             'supervisor-1' => [
                 'maxProcesses' => 3,
+            ],
+            'supervisor-long' => [
+                'maxProcesses' => 2,
             ],
         ],
     ],

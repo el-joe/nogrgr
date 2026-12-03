@@ -5,6 +5,8 @@ namespace App\Modules\Platform\Jobs;
 use App\Modules\Platform\Models\Tenant;
 use App\Modules\Platform\Repositories\Contracts\TenantRepositoryContract;
 use App\Modules\Platform\Services\TenantProvisioningService;
+use App\Shared\Support\Concerns\RunsOnLongQueue;
+use App\Shared\Support\LongQueue;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -19,13 +21,16 @@ class ProvisionTenant implements ShouldQueue
 {
     use Dispatchable;
     use InteractsWithQueue;
-    use Queueable;
+    use Queueable, RunsOnLongQueue;
 
     public int $tries = 1;
 
     public int $timeout = 600;
 
-    public function __construct(public readonly int $tenantId) {}
+    public function __construct(public readonly int $tenantId)
+    {
+        $this->onLongQueue(LongQueue::PROVISIONING);
+    }
 
     public function handle(TenantRepositoryContract $tenants, TenantProvisioningService $provisioning): void
     {

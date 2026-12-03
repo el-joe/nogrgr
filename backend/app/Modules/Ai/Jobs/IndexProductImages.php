@@ -4,6 +4,7 @@ namespace App\Modules\Ai\Jobs;
 
 use App\Modules\Ai\Exceptions\AiRequestException;
 use App\Modules\Ai\Services\ImageSearch\ImageIndexService;
+use App\Shared\Support\Concerns\RunsOnLongQueue;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -15,7 +16,7 @@ use Illuminate\Foundation\Queue\Queueable;
  */
 class IndexProductImages implements ShouldBeUnique, ShouldQueue
 {
-    use Queueable;
+    use Queueable, RunsOnLongQueue;
 
     public int $tries = 3;
 
@@ -27,7 +28,9 @@ class IndexProductImages implements ShouldBeUnique, ShouldQueue
         public readonly bool $central,
         public readonly int $productId,
         public readonly bool $force = false,
-    ) {}
+    ) {
+        $this->onLongQueue();
+    }
 
     public function uniqueId(): string
     {

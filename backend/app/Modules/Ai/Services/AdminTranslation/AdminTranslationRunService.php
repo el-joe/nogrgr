@@ -28,6 +28,7 @@ use App\Modules\Localization\Repositories\Contracts\LanguageRepositoryContract;
 use App\Modules\Localization\Services\Translations\TranslationEditorService;
 use App\Modules\Localization\Services\Translations\TranslationKeyLockService;
 use App\Shared\Services\BaseService;
+use App\Shared\Support\LongQueue;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
@@ -257,7 +258,8 @@ class AdminTranslationRunService extends BaseService
         }
 
         $runId = $run->id;
-        Bus::batch($chunks)
+        // Chunks run up to 5 minutes: the long queue (the batch decides where its jobs are pushed).
+        LongQueue::batch(Bus::batch($chunks))
             ->name('admin-translation:'.$runId)
             ->allowFailures()
             ->finally(static function () use ($runId): void {

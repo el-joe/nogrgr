@@ -5,7 +5,8 @@ use Symfony\Component\Finder\Finder;
 /*
 | RQA-VEN-002: every queue the app dispatches to — onQueue('x'), public $queue = 'x',
 | const QUEUE = 'x' — is run by the Horizon supervisor, otherwise those jobs (store
-| provisioning, notifications, mail) never run in production.
+| provisioning, notifications, mail) never run in production. Long jobs (LongQueue) run
+| on the redis-long connection whose retry_after is above their timeout.
 */
 
 it('runs every queue used in app/ on the Horizon supervisor', function (): void {
@@ -43,5 +44,36 @@ it('runs every queue used in app/ on the Horizon supervisor', function (): void 
 it('lists the supervisor queues in priority order', function (): void {
     $config = require dirname(__DIR__, 3).'/config/horizon.php';
 
-    expect($config['defaults']['supervisor-1']['queue'])->toBe(['provisioning', 'default', 'notifications', 'mail']);
+    expect($config['defaults']['supervisor-1']['queue'])->toBe(['default', 'notifications', 'mail'])
+        ->and($config['defaults']['supervisor-long']['queue'])->toBe(['provisioning', 'long'])
+        ->and($config['defaults']['supervisor-long']['connection'])->toBe('redis-long');
+});
+
+it('never lets Redis hand a running job to a second worker: retry_after above every timeout of its connection', function (): void {
+    $root = dirname(__DIR__, 3);
+    $horizon = require $root.'/config/horizon.php';
+    $connections = (require $root.'/config/queue.php')['connections'];
+
+    foreach ($horizon['defaults'] as $name => $supervisor) {
+        expect($connections[$supervisor['connection']]['retry_after'])->toBeGreaterThan($supervisor['timeout'], $name.': retry_after must exceed the supervisor timeout');
+    }
+
+    // A job above the short supervisor's 60 s must run on the long connection (LongQueue).
+    foreach ((new Finder)->files()->in($root.'/app')->name('*.php') as $file) {
+        $contents = $file->getContents();
+
+        if (preg_match('/public\s+int\s+\$timeout\s*=\s*(\d+)/', $contents, $match) !== 1) {
+            continue;
+        }
+
+        $timeout = (int) $match[1];
+        $long = str_contains($contents, 'RunsOnLongQueue');
+
+        expect($timeout)->toBeLessThan($long ? $connections['redis-long']['retry_after'] : $connections['redis']['retry_after'], $file->getRelativePathname());
+
+        if ($timeout > $horizon['defaults']['supervisor-1']['timeout']) {
+            expect($long)->toBeTrue($file->getRelativePathname().' runs '.$timeout.' s: use RunsOnLongQueue');
+            expect($timeout)->toBeLessThanOrEqual($horizon['defaults']['supervisor-long']['timeout'], $file->getRelativePathname());
+        }
+    }
 });

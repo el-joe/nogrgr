@@ -20,6 +20,7 @@ use App\Modules\Catalog\Repositories\Contracts\CatalogImportRepositoryContract;
 use App\Modules\Identity\Models\Admin;
 use App\Shared\Money\Money;
 use App\Shared\Services\BaseService;
+use App\Shared\Support\LongQueue;
 use DomainException;
 use Illuminate\Bus\Batch;
 use Illuminate\Support\Facades\Bus;
@@ -32,7 +33,8 @@ use Throwable;
  */
 class CatalogImportService extends BaseService
 {
-    public const QUEUE = 'default';
+    /** Import jobs run up to 10 minutes: the long queue (LongQueue, retry_after above their timeout). */
+    public const QUEUE = LongQueue::QUEUE;
 
     /**
      * Items shown by the "Preview" step.
@@ -513,9 +515,8 @@ class CatalogImportService extends BaseService
      */
     private function dispatchPages(int $runId, array $pages): void
     {
-        $batch = Bus::batch(array_map(static fn (int $page): ImportCatalogPage => new ImportCatalogPage($runId, $page), $pages))
+        $batch = LongQueue::batch(Bus::batch(array_map(static fn (int $page): ImportCatalogPage => new ImportCatalogPage($runId, $page), $pages)), self::QUEUE)
             ->name('catalog-import-'.$runId)
-            ->onQueue(self::QUEUE)
             ->allowFailures()
             ->before(static function (Batch $batch) use ($runId): void {
                 app(CatalogImportRepositoryContract::class)->query()->whereKey($runId)->update(['batch_id' => $batch->id]);

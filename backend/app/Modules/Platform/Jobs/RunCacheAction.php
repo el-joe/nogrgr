@@ -6,6 +6,7 @@ use App\Modules\Platform\Enums\CacheRunStatus;
 use App\Modules\Platform\Models\CacheClearRun;
 use App\Modules\Platform\Repositories\Contracts\CacheClearRunRepositoryContract;
 use App\Modules\Platform\Services\CacheToolsService;
+use App\Shared\Support\Concerns\RunsOnLongQueue;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -18,13 +19,16 @@ class RunCacheAction implements ShouldQueue
 {
     use Dispatchable;
     use InteractsWithQueue;
-    use Queueable;
+    use Queueable, RunsOnLongQueue;
 
     public int $tries = 1;
 
     public int $timeout = 1800;
 
-    public function __construct(public readonly int $runId) {}
+    public function __construct(public readonly int $runId)
+    {
+        $this->onLongQueue();
+    }
 
     public function handle(CacheClearRunRepositoryContract $runs, CacheToolsService $tools): void
     {

@@ -31,7 +31,7 @@ class ImportNeozenaCommand extends Command
      */
     public const NO_WORKER_HINT_SECONDS = 30;
 
-    public const WORKER_HINT = 'Pages are imported by queue jobs: keep a worker running, e.g. `php artisan queue:work --queue='.CatalogImportService::QUEUE.'` (Supervisor / Horizon in production).';
+    public const WORKER_HINT = 'Pages are imported by queue jobs: keep a worker running, e.g. `php artisan queue:work redis-long --queue='.CatalogImportService::QUEUE.' --timeout=1800` (Supervisor / Horizon in production).';
 
     protected $signature = 'catalog:import-neozena
         {--pages= : Import at most this many pages}

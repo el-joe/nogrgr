@@ -7,6 +7,7 @@ use App\Modules\Catalog\Models\CatalogMedia;
 use App\Modules\Catalog\Services\Media\VideoPosterGenerator;
 use App\Shared\Media\ImageOptimizer;
 use App\Shared\Media\ImagePlacement;
+use App\Shared\Support\Concerns\RunsOnLongQueue;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Throwable;
@@ -18,13 +19,16 @@ use Throwable;
  */
 class GenerateVideoPoster implements ShouldQueue
 {
-    use Queueable;
+    use Queueable, RunsOnLongQueue;
 
     public int $tries = 2;
 
     public int $timeout = 180;
 
-    public function __construct(public readonly int $mediaId) {}
+    public function __construct(public readonly int $mediaId)
+    {
+        $this->onLongQueue();
+    }
 
     public function handle(VideoPosterGenerator $generator): void
     {

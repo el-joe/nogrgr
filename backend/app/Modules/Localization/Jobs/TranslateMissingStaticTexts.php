@@ -4,6 +4,7 @@ namespace App\Modules\Localization\Jobs;
 
 use App\Modules\Localization\Services\StoreTranslationService;
 use App\Modules\Platform\Repositories\Contracts\TenantRepositoryContract;
+use App\Shared\Support\Concerns\RunsOnLongQueue;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -16,7 +17,7 @@ use Illuminate\Foundation\Queue\Queueable;
  */
 class TranslateMissingStaticTexts implements ShouldBeUnique, ShouldQueue
 {
-    use Queueable;
+    use Queueable, RunsOnLongQueue;
 
     public int $tries = 2;
 
@@ -24,7 +25,10 @@ class TranslateMissingStaticTexts implements ShouldBeUnique, ShouldQueue
 
     public int $uniqueFor = 900;
 
-    public function __construct(public readonly int $tenantId, public readonly string $locale) {}
+    public function __construct(public readonly int $tenantId, public readonly string $locale)
+    {
+        $this->onLongQueue();
+    }
 
     public function uniqueId(): string
     {

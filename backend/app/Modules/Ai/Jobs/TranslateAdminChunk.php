@@ -4,6 +4,7 @@ namespace App\Modules\Ai\Jobs;
 
 use App\Modules\Ai\Exceptions\AiRequestException;
 use App\Modules\Ai\Services\AdminTranslation\AdminTranslationRunService;
+use App\Shared\Support\Concerns\RunsOnLongQueue;
 use Illuminate\Bus\Batchable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -17,7 +18,7 @@ use Illuminate\Foundation\Queue\Queueable;
 class TranslateAdminChunk implements ShouldQueue
 {
     use Batchable;
-    use Queueable;
+    use Queueable, RunsOnLongQueue;
 
     public int $tries = 4;
 
@@ -30,7 +31,9 @@ class TranslateAdminChunk implements ShouldQueue
         public readonly int $runId,
         public readonly string $section,
         public readonly array $keys,
-    ) {}
+    ) {
+        $this->onLongQueue();
+    }
 
     /**
      * @return list<int>

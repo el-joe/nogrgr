@@ -3,6 +3,7 @@
 namespace App\Modules\Ai\Jobs;
 
 use App\Modules\Ai\Services\VideoAds\VideoAdGenerator;
+use App\Shared\Support\Concerns\RunsOnLongQueue;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
@@ -14,13 +15,16 @@ use Illuminate\Foundation\Queue\Queueable;
  */
 class GenerateVideoAd implements ShouldQueue
 {
-    use Queueable;
+    use Queueable, RunsOnLongQueue;
 
     public int $tries = 1;
 
     public int $timeout = 900;
 
-    public function __construct(public readonly int $adId) {}
+    public function __construct(public readonly int $adId)
+    {
+        $this->onLongQueue();
+    }
 
     public function handle(VideoAdGenerator $generator): void
     {
