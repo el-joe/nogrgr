@@ -10,15 +10,16 @@ use App\Modules\Storefront\Models\StoreBanner;
 use App\Modules\Storefront\Services\Banners\BannerCatalog;
 use App\Modules\Storefront\Services\Banners\BannerImageStore;
 use App\Modules\Storefront\Services\StoreThemeService;
+use App\Shared\Media\ImagePlacement;
 use Illuminate\Database\Seeder;
 use RuntimeException;
 
 /**
  * Demo banners of the Souqify home (Figma 1:72835) for one store: two beside the hero
- * (`home.side`, 932 × 576); no promo pair (client, decision #214: the demo `home.promo` banners were removed). Store (tenant) banners
+ * (`home.side`, 936 × 520 + 780 × 416 phone art, decision #214); no promo pair (client, decision #214: the demo `home.promo` banners were removed). Store (tenant) banners
  * only; a placement is only topped up to two (central + store banners count), so existing
  * banners are never changed or duplicated. A store on a Souqify theme also gets one hero shaped
- * for its 813 × 600 slider (1626 × 1200 + phone crop), sorted before the other slides; stores on
+ * in the standard hero shape (1440 × 540 + 780 × 416 phone, decision #214), sorted before the other slides; stores on
  * Souqify Fresh / Tech / Home / Kids / Style also get that variant's Figma hero art first.
  *
  *   DEMO_STORE=vendor php artisan db:seed --class="App\Modules\Storefront\Database\Seeders\SouqifyHomeDemoSeeder"
@@ -96,13 +97,13 @@ class SouqifyHomeDemoSeeder extends Seeder
     {
         $paths = DemoStoreSeeder::demoBannerPaths(self::HERO);
 
-        if (app(StoreThemeService::class)->resolveTheme(null)?->family !== ThemeFamily::Souqify || StoreBanner::query()->whereIn('image_path', $paths)->exists()) {
+        if (app(StoreThemeService::class)->resolveTheme(null)?->family !== ThemeFamily::Souqify || StoreBanner::query()->where(fn ($query) => $query->whereIn('image_path', $paths)->orWhere('title->en', 'Unleash the Next Gen.'))->exists()) {
             return;
         }
 
         $images = app(BannerImageStore::class);
         $image = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::HERO.'.avif'));
-        $mobile = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::HERO.'-mobile.avif'));
+        $mobile = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::HERO.'-mobile.avif'), ImagePlacement::BannerMobile);
 
         StoreBanner::query()->create([
             'placement' => BannerPlacement::HomeHero,
@@ -113,6 +114,8 @@ class SouqifyHomeDemoSeeder extends Seeder
             'image_width' => $image['width'],
             'image_height' => $image['height'],
             'mobile_image_path' => $mobile['path'],
+            'mobile_image_width' => $mobile['width'],
+            'mobile_image_height' => $mobile['height'],
             'link_url' => '/new-in',
             // Before every other slide: central and store demo slides start at 1.
             'sort_order' => 0,
@@ -135,7 +138,7 @@ class SouqifyHomeDemoSeeder extends Seeder
 
         $images = app(BannerImageStore::class);
         $image = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::FRESH_HERO.'.avif'));
-        $mobile = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::FRESH_HERO.'-mobile.avif'));
+        $mobile = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::FRESH_HERO.'-mobile.avif'), ImagePlacement::BannerMobile);
 
         StoreBanner::query()->whereIn('image_path', DemoStoreSeeder::demoBannerPaths(self::HERO))->where('sort_order', 0)->update(['sort_order' => 1]);
         StoreBanner::query()->create([
@@ -146,6 +149,8 @@ class SouqifyHomeDemoSeeder extends Seeder
             'image_width' => $image['width'],
             'image_height' => $image['height'],
             'mobile_image_path' => $mobile['path'],
+            'mobile_image_width' => $mobile['width'],
+            'mobile_image_height' => $mobile['height'],
             'link_url' => '/new-in',
             'sort_order' => 0,
             'is_active' => true,
@@ -168,7 +173,7 @@ class SouqifyHomeDemoSeeder extends Seeder
 
         $images = app(BannerImageStore::class);
         $image = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::TECH_HERO.'.avif'));
-        $mobile = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::TECH_HERO.'-mobile.avif'));
+        $mobile = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::TECH_HERO.'-mobile.avif'), ImagePlacement::BannerMobile);
 
         StoreBanner::query()->whereIn('image_path', [...DemoStoreSeeder::demoBannerPaths(self::HERO), ...DemoStoreSeeder::demoBannerPaths(self::FRESH_HERO)])->where('sort_order', 0)->update(['sort_order' => 1]);
         StoreBanner::query()->create([
@@ -179,6 +184,8 @@ class SouqifyHomeDemoSeeder extends Seeder
             'image_width' => $image['width'],
             'image_height' => $image['height'],
             'mobile_image_path' => $mobile['path'],
+            'mobile_image_width' => $mobile['width'],
+            'mobile_image_height' => $mobile['height'],
             'link_url' => '/new-in',
             'sort_order' => 0,
             'is_active' => true,
@@ -201,7 +208,7 @@ class SouqifyHomeDemoSeeder extends Seeder
 
         $images = app(BannerImageStore::class);
         $image = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::HOME_HERO.'.avif'));
-        $mobile = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::HOME_HERO.'-mobile.avif'));
+        $mobile = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::HOME_HERO.'-mobile.avif'), ImagePlacement::BannerMobile);
 
         StoreBanner::query()->whereIn('image_path', [...DemoStoreSeeder::demoBannerPaths(self::HERO), ...DemoStoreSeeder::demoBannerPaths(self::FRESH_HERO), ...DemoStoreSeeder::demoBannerPaths(self::TECH_HERO)])->where('sort_order', 0)->update(['sort_order' => 1]);
         StoreBanner::query()->create([
@@ -212,6 +219,8 @@ class SouqifyHomeDemoSeeder extends Seeder
             'image_width' => $image['width'],
             'image_height' => $image['height'],
             'mobile_image_path' => $mobile['path'],
+            'mobile_image_width' => $mobile['width'],
+            'mobile_image_height' => $mobile['height'],
             'link_url' => '/new-in',
             'sort_order' => 0,
             'is_active' => true,
@@ -234,7 +243,7 @@ class SouqifyHomeDemoSeeder extends Seeder
 
         $images = app(BannerImageStore::class);
         $image = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::KIDS_HERO.'.avif'));
-        $mobile = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::KIDS_HERO.'-mobile.avif'));
+        $mobile = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::KIDS_HERO.'-mobile.avif'), ImagePlacement::BannerMobile);
 
         StoreBanner::query()->create([
             'placement' => BannerPlacement::HomeHero,
@@ -244,6 +253,8 @@ class SouqifyHomeDemoSeeder extends Seeder
             'image_width' => $image['width'],
             'image_height' => $image['height'],
             'mobile_image_path' => $mobile['path'],
+            'mobile_image_width' => $mobile['width'],
+            'mobile_image_height' => $mobile['height'],
             'link_url' => '/new-in',
             'sort_order' => 0,
             'is_active' => true,
@@ -266,7 +277,7 @@ class SouqifyHomeDemoSeeder extends Seeder
 
         $images = app(BannerImageStore::class);
         $image = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::STYLE_HERO.'.avif'));
-        $mobile = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::STYLE_HERO.'-mobile.avif'));
+        $mobile = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.self::STYLE_HERO.'-mobile.avif'), ImagePlacement::BannerMobile);
 
         StoreBanner::query()->create([
             'placement' => BannerPlacement::HomeHero,
@@ -276,6 +287,8 @@ class SouqifyHomeDemoSeeder extends Seeder
             'image_width' => $image['width'],
             'image_height' => $image['height'],
             'mobile_image_path' => $mobile['path'],
+            'mobile_image_width' => $mobile['width'],
+            'mobile_image_height' => $mobile['height'],
             'link_url' => '/new-in',
             'sort_order' => 0,
             'is_active' => true,
@@ -349,6 +362,7 @@ class SouqifyHomeDemoSeeder extends Seeder
             }
 
             $image = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.$file.'.avif'));
+            $mobile = $images->storeLocal(base_path(DemoStoreSeeder::IMAGE_DIRECTORY.'/'.$file.'-mobile.avif'), ImagePlacement::BannerMobile);
 
             StoreBanner::query()->create([
                 'placement' => $placement,
@@ -358,6 +372,9 @@ class SouqifyHomeDemoSeeder extends Seeder
                 'image_path' => $image['path'],
                 'image_width' => $image['width'],
                 'image_height' => $image['height'],
+                'mobile_image_path' => $mobile['path'],
+                'mobile_image_width' => $mobile['width'],
+                'mobile_image_height' => $mobile['height'],
                 'link_url' => $link,
                 'sort_order' => $sort,
                 'is_active' => true,

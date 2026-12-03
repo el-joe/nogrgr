@@ -15,8 +15,9 @@ use App\Modules\Storefront\Enums\SocialNetwork;
 use App\Modules\Storefront\Models\StoreBanner;
 use App\Modules\Storefront\Models\StoreSocialLink;
 use App\Modules\Storefront\Services\Banners\BannerImageStore;
+use App\Shared\Media\ImageOptimizer;
+use App\Shared\Media\ImagePlacement;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 
 /**
@@ -38,6 +39,18 @@ class EloraHomeDemoSeeder extends Seeder
 
     /** Products of a newly demoed flash sale (one desktop rail and a bit). */
     private const FLASH_PRODUCTS = 10;
+
+    /**
+     * Subtitle + button of each slide: the message used to live in the old art (decision #214).
+     *
+     * @var list<array{subtitle: array{en: string, ar: string}, cta_label: array{en: string, ar: string}}>
+     */
+    private const SLIDE_TEXTS = [
+        ['subtitle' => ['en' => 'Lanterns, dates and gifts for the holy month', 'ar' => 'فوانيس وتمور وهدايا للشهر الفضيل'], 'cta_label' => ['en' => 'Shop offers', 'ar' => 'تسوق العروض']],
+        ['subtitle' => ['en' => 'Sweets and gifts to share the joy', 'ar' => 'حلويات وهدايا لمشاركة الفرحة'], 'cta_label' => ['en' => 'Shop offers', 'ar' => 'تسوق العروض']],
+        ['subtitle' => ['en' => 'Gifts the whole family will love', 'ar' => 'هدايا تسعد العائلة كلها'], 'cta_label' => ['en' => 'Shop gifts', 'ar' => 'تسوق الهدايا']],
+        ['subtitle' => ['en' => 'Warm offers for every evening', 'ar' => 'عروض دافئة لكل أمسية'], 'cta_label' => ['en' => 'Shop offers', 'ar' => 'تسوق العروض']],
+    ];
 
     /** @var list<array{en: string, ar: string}> */
     private const SLIDES = [
@@ -85,21 +98,25 @@ class EloraHomeDemoSeeder extends Seeder
             $file = 'elora-hero-'.($index + 1).'.avif';
 
             // Stores seeded before the static images moved to AVIF keep their WebP row.
-            if (StoreBanner::query()->whereIn('image_path', [BannerImageStore::DIRECTORY.'/'.$file, BannerImageStore::DIRECTORY.'/elora-hero-'.($index + 1).'.webp'])->exists()) {
+            if (StoreBanner::query()->where(fn ($query) => $query->whereIn('image_path', [BannerImageStore::DIRECTORY.'/'.$file, BannerImageStore::DIRECTORY.'/elora-hero-'.($index + 1).'.webp'])->orWhere('title->en', $title['en']))->exists()) {
                 continue;
             }
 
-            $path = BannerImageStore::DIRECTORY.'/'.$file;
-            $source = base_path(self::IMAGE_DIRECTORY.'/demo/hero-'.($index + 1).'.avif');
-            $this->copy('demo/hero-'.($index + 1).'.avif', $path);
-            $size = getimagesize($source) ?: [null, null];
+            // Standard hero art (decision #214): desktop 1440 × 540 + phone 780 × 416, through the optimizer.
+            $image = $images->storeLocal(base_path(self::IMAGE_DIRECTORY.'/demo/hero-'.($index + 1).'.avif'), ImagePlacement::Banner, 'elora-hero-'.($index + 1));
+            $mobile = $images->storeLocal(base_path(self::IMAGE_DIRECTORY.'/demo/hero-'.($index + 1).'-mobile.avif'), ImagePlacement::BannerMobile, 'elora-hero-'.($index + 1).'-mobile');
 
             StoreBanner::query()->create([
                 'placement' => BannerPlacement::HomeHero,
                 'title' => $title,
-                'image_path' => $path,
-                'image_width' => $size[0],
-                'image_height' => $size[1],
+                'subtitle' => self::SLIDE_TEXTS[$index]['subtitle'],
+                'cta_label' => self::SLIDE_TEXTS[$index]['cta_label'],
+                'image_path' => $image['path'],
+                'image_width' => $image['width'],
+                'image_height' => $image['height'],
+                'mobile_image_path' => $mobile['path'],
+                'mobile_image_width' => $mobile['width'],
+                'mobile_image_height' => $mobile['height'],
                 'link_url' => '/offers',
                 'sort_order' => $index + 1,
                 'is_active' => true,
@@ -110,20 +127,20 @@ class EloraHomeDemoSeeder extends Seeder
         StoreBanner::query()->where('image_path', 'like', BannerImageStore::DIRECTORY.'/elora-hero-%')->first()?->touch();
     }
 
-    private function copy(string $file, string $path): void
-    {
-        if (! Storage::disk('public')->put($path, (string) file_get_contents(base_path(self::IMAGE_DIRECTORY.'/'.$file)))) {
-            throw new RuntimeException("Could not write {$path} to the store disk.");
-        }
-    }
-
     private function flashSale(): void
     {
-        $banner = BannerImageStore::DIRECTORY.'/'.self::FLASH_BANNER;
-        $this->copy('flash-sale.avif', $banner);
+        // Standard flash sale art (decision #214): desktop 1440 × 160 + phone 780 × 208.
+        $optimizer = app(ImageOptimizer::class);
+        $banner = $optimizer->storeLocal(base_path(self::IMAGE_DIRECTORY.'/flash-sale.avif'), BannerImageStore::DIRECTORY, BannerImageStore::DISK, ImagePlacement::FlashSale, pathinfo(self::FLASH_BANNER, PATHINFO_FILENAME));
+        $mobile = $optimizer->storeLocal(base_path(self::IMAGE_DIRECTORY.'/flash-sale-mobile.avif'), BannerImageStore::DIRECTORY, BannerImageStore::DISK, ImagePlacement::BannerMobile, pathinfo(self::FLASH_BANNER, PATHINFO_FILENAME).'-mobile');
         $attributes = [
             'title' => ['en' => 'Save on electronics. Best sellers + more', 'ar' => 'وفّر على الإلكترونيات. الأكثر مبيعًا والمزيد'],
-            'banner_path' => $banner,
+            'banner_path' => $banner->path,
+            'banner_width' => $banner->width,
+            'banner_height' => $banner->height,
+            'mobile_banner_path' => $mobile->path,
+            'mobile_banner_width' => $mobile->width,
+            'mobile_banner_height' => $mobile->height,
             'is_active' => true,
         ];
         $sale = StoreFlashSale::query()->where('ends_at', '>', now())->orderBy('id')->first();

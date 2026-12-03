@@ -36,9 +36,9 @@ class BannerImageStore
      *
      * @return array{path: string, width: int|null, height: int|null}
      */
-    public function storeLocal(string $source, ImagePlacement $placement = ImagePlacement::Banner): array
+    public function storeLocal(string $source, ImagePlacement $placement = ImagePlacement::Banner, ?string $name = null): array
     {
-        $stored = $this->optimizer->storeLocal($source, self::DIRECTORY, self::DISK, $placement);
+        $stored = $this->optimizer->storeLocal($source, self::DIRECTORY, self::DISK, $placement, $name);
 
         return ['path' => $stored->path, 'width' => $stored->width, 'height' => $stored->height];
     }

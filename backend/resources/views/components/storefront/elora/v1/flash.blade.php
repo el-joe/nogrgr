@@ -12,10 +12,10 @@
         $art = new \App\Modules\Storefront\DTOs\BannerData(
             id: $sale->id, source: 'flash', placement: 'flash_sale', title: $title, subtitle: null,
             imageUrl: $sale->bannerUrl ?: \Illuminate\Support\Facades\Vite::asset('resources/images/elora/flash-sale.avif'),
-            mobileImageUrl: $sale->bannerUrl ? $sale->mobileBannerUrl : null, url: $more, ctaLabel: null,
+            mobileImageUrl: $sale->bannerUrl ? $sale->mobileBannerUrl : \Illuminate\Support\Facades\Vite::asset('resources/images/elora/flash-sale-mobile.avif'), url: $more, ctaLabel: null,
             alt: __st('elora.flash.title').' — '.$title,
-            width: $sale->bannerUrl ? $sale->bannerWidth : 2880, height: $sale->bannerUrl ? $sale->bannerHeight : 302, sortOrder: 0,
-            mobileWidth: $sale->mobileBannerWidth, mobileHeight: $sale->mobileBannerHeight,
+            width: $sale->bannerUrl ? $sale->bannerWidth : 1440, height: $sale->bannerUrl ? $sale->bannerHeight : 160, sortOrder: 0,
+            mobileWidth: $sale->bannerUrl ? $sale->mobileBannerWidth : 780, mobileHeight: $sale->bannerUrl ? $sale->mobileBannerHeight : 208,
         );
     @endphp
     <section {{ $attributes->class(['v1-flash']) }} aria-labelledby="v1-flash-title">

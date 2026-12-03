@@ -261,14 +261,15 @@ class DemoStoreSeeder extends Seeder
         $sort = 1;
 
         foreach ($banners as $file => [$title, $subtitle, $link]) {
-            if (Banner::query()->whereIn('image_path', self::demoBannerPaths($file))->exists()) {
+            // Also by title: banners whose art was replaced (storefront:refresh-banner-art, #214) keep their row.
+            if (Banner::query()->where(fn ($query) => $query->whereIn('image_path', self::demoBannerPaths($file))->orWhere('title->en', $title['en']))->exists()) {
                 $sort++;
 
                 continue;
             }
 
             $image = $images->storeLocal(base_path(self::IMAGE_DIRECTORY.'/'.$file.'.avif'));
-            $mobile = $images->storeLocal(base_path(self::IMAGE_DIRECTORY.'/'.$file.'-mobile.avif'));
+            $mobile = $images->storeLocal(base_path(self::IMAGE_DIRECTORY.'/'.$file.'-mobile.avif'), ImagePlacement::BannerMobile);
 
             Banner::query()->create([
                 'placement' => BannerPlacement::HomeHero,
@@ -279,6 +280,8 @@ class DemoStoreSeeder extends Seeder
                 'image_width' => $image['width'],
                 'image_height' => $image['height'],
                 'mobile_image_path' => $mobile['path'],
+                'mobile_image_width' => $mobile['width'],
+                'mobile_image_height' => $mobile['height'],
                 'link_url' => $link,
                 'sort_order' => $sort++,
                 'is_active' => true,
@@ -291,13 +294,13 @@ class DemoStoreSeeder extends Seeder
     {
         $file = 'banner-hero-gaming';
 
-        if (StoreBanner::query()->whereIn('image_path', self::demoBannerPaths($file))->exists()) {
+        if (StoreBanner::query()->where(fn ($query) => $query->whereIn('image_path', self::demoBannerPaths($file))->orWhere('title->en', 'Level up your game night'))->exists()) {
             return;
         }
 
         $images = app(BannerImageStore::class);
         $image = $images->storeLocal(base_path(self::IMAGE_DIRECTORY.'/'.$file.'.avif'));
-        $mobile = $images->storeLocal(base_path(self::IMAGE_DIRECTORY.'/'.$file.'-mobile.avif'));
+        $mobile = $images->storeLocal(base_path(self::IMAGE_DIRECTORY.'/'.$file.'-mobile.avif'), ImagePlacement::BannerMobile);
 
         StoreBanner::query()->create([
             'placement' => BannerPlacement::HomeHero,
@@ -308,6 +311,8 @@ class DemoStoreSeeder extends Seeder
             'image_width' => $image['width'],
             'image_height' => $image['height'],
             'mobile_image_path' => $mobile['path'],
+            'mobile_image_width' => $mobile['width'],
+            'mobile_image_height' => $mobile['height'],
             'link_url' => '/category/demo-gaming',
             'sort_order' => 3,
             'is_active' => true,

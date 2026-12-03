@@ -41,11 +41,13 @@ it('fills a store with the demo catalog once', function (): void {
 
         $banners = app(BannerCatalog::class)->forPlacement('home.hero', $sa->id, 'en');
         expect(array_column(array_map(static fn ($banner): array => $banner->toArray(), $banners), 'source'))->toBe(['central', 'central', 'vendor'])
-            ->and($banners[0]->width)->toBe(1440);
+            ->and($banners[0]->width)->toBe(1440)
+            ->and(collect($banners)->every(fn ($banner): bool => $banner->fits('desktop') && $banner->fits('phone')))->toBeTrue();
 
-        foreach (['home.side' => 932, 'home.promo' => 1340] as $placement => $width) {
-            $extra = app(BannerCatalog::class)->forPlacement($placement, $sa->id, 'en');
-            expect($extra)->toHaveCount(2)->and($extra[0]->width)->toBe($width);
-        }
+        // Standard demo art (decision #214): side tiles with phone art, no promo pair any more.
+        $side = app(BannerCatalog::class)->forPlacement('home.side', $sa->id, 'en');
+        expect($side)->toHaveCount(2)->and($side[0]->width)->toBe(936)
+            ->and($side[0]->fits('desktop') && $side[0]->fits('phone'))->toBeTrue()
+            ->and(app(BannerCatalog::class)->forPlacement('home.promo', $sa->id, 'en'))->toBe([]);
     });
 });

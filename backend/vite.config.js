@@ -38,7 +38,7 @@ const paymentImages = readdirSync('resources/images/payments')
     .map((file) => `resources/images/payments/${file}`);
 
 /** Elora art used by <img> via Vite::asset: Velvet "FLASH SALE" artwork (Figma 1:29078, elora/velvet/flash) and the v1 flash-sale fallback banner (elora/v1/flash). */
-const velvetArt = ['resources/images/elora/bg-velvet/flash-logo.avif', 'resources/images/elora/flash-sale.avif'];
+const velvetArt = ['resources/images/elora/bg-velvet/flash-logo.avif', 'resources/images/elora/flash-sale.avif', 'resources/images/elora/flash-sale-mobile.avif'];
 
 /** Storefront default avatar of the phone account block (x-sf::account-chip, shell spec section 4), used by <img> via Vite::asset. */
 const storefrontArt = ['resources/images/storefront/avatar-default.svg'];
