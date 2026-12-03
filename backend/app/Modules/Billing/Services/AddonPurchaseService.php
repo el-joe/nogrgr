@@ -9,6 +9,7 @@ use App\Modules\Billing\Enums\AddonType;
 use App\Modules\Billing\Enums\InvoiceStatus;
 use App\Modules\Billing\Enums\InvoiceType;
 use App\Modules\Billing\Events\AddonPurchasePaid;
+use App\Modules\Billing\Events\CustomTranslationPurchasePaid;
 use App\Modules\Billing\Events\LanguagePurchasePaid;
 use App\Modules\Billing\Exceptions\BillingRuleException;
 use App\Modules\Billing\Models\AddonPurchase;
@@ -98,6 +99,40 @@ class AddonPurchaseService extends BaseService
     }
 
     /**
+     * One custom AI translation run of the store's own content into one language at the
+     * admin's single USD price (decision #199, type ai_translation). An open purchase of
+     * the same language is reused only while its price and parts are unchanged; otherwise
+     * it is cancelled (invoice voided) and a new one is issued. Paying it fires
+     * CustomTranslationPurchasePaid.
+     *
+     * @param  list<string>|null  $sections
+     */
+    public function purchaseCustomTranslation(int $tenantId, string $languageCode, string $languageName, Money $price, ?array $sections = null, ?string $billToName = null): AddonPurchase
+    {
+        if (! $price->isPositive()) {
+            throw new BillingRuleException(__('billing::messages.invalid_amount'));
+        }
+
+        $code = strtolower($languageCode);
+        $meta = ['custom_translation' => true, 'language_code' => $code, 'sections' => $sections];
+        $open = $this->purchases->openFor($tenantId, AddonType::AiTranslation, $code);
+
+        if ($open !== null && ($open->amount_minor !== $price->minor || ($open->meta['sections'] ?? null) !== $sections)) {
+            $this->cancel($open);
+        }
+
+        return $this->purchase(
+            $tenantId,
+            AddonType::AiTranslation,
+            $code,
+            $price,
+            __('billing::invoices.line.custom_translation', ['language' => $languageName]),
+            $billToName,
+            $meta,
+        );
+    }
+
+    /**
      * The store's unpaid purchase of a language, if any.
      */
     public function openLanguagePurchase(int $tenantId, string $languageCode): ?AddonPurchase
@@ -144,6 +179,11 @@ class AddonPurchaseService extends BaseService
 
         if ($purchase->type === AddonType::Language && is_numeric($languageId)) {
             event(new LanguagePurchasePaid($purchase->tenant_id, (int) $languageId, $purchase->item_code, $purchase->id));
+        }
+
+        if ($purchase->type === AddonType::AiTranslation && ($purchase->meta['custom_translation'] ?? false) === true) {
+            $sections = $purchase->meta['sections'] ?? null;
+            event(new CustomTranslationPurchasePaid($purchase->tenant_id, $purchase->item_code, $purchase->id, is_array($sections) ? array_values(array_map('strval', $sections)) : null));
         }
 
         return $purchase;

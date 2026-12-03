@@ -24,6 +24,7 @@ return [
     'line' => [
         'plan' => 'باقة :plan (:term)',
         'language' => 'لغة مدفوعة: :language',
+        'custom_translation' => 'ترجمة مخصصة بالذكاء الاصطناعي: :language',
         'discount' => '(كود الخصم :code: −:amount)',
     ],
     'columns' => [

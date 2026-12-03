@@ -193,6 +193,7 @@ enum IntegrationSection: string
                 new SettingField('seller_name', maxLength: 120),
                 new SettingField('seller_tax_number', maxLength: 64),
                 new SettingField('seller_address', SettingFieldType::Textarea, maxLength: 500),
+                new SettingField('custom_translation_price_minor', SettingFieldType::Money, default: 0, min: 0, max: 10000000),
             ],
             self::Commerce => [
                 new SettingField('reservation_minutes', SettingFieldType::Number, true, default: 30, min: 5, max: 1440),
@@ -291,6 +292,7 @@ enum IntegrationSection: string
                 'seller_name' => ['billing.seller.name'],
                 'seller_address' => ['billing.seller.address'],
                 'seller_tax_number' => ['billing.seller.tax_number'],
+                'custom_translation_price_minor' => ['billing.custom_translation_price_minor'],
             ],
             self::Commerce => [
                 'reservation_minutes' => ['commerce.reservation_minutes'],

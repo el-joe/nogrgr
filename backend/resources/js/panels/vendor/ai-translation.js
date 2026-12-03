@@ -68,8 +68,9 @@ function bindLiveRun(root) {
             const changed = String(data?.run ?? '') !== previous.run || Boolean(data?.active) !== previous.active;
 
             if (changed) {
-                const purchase = root.querySelector('[data-ai-translation-purchase]');
-                const busy = purchase && (purchase.contains(document.activeElement) || purchase.querySelector('[data-stripe-card]:not([hidden])'));
+                // Never reload away a payment form in use ("Pay & translate" or the paid "Translate your content").
+                const busy = [...root.querySelectorAll('[data-ai-translation-purchase], [data-ai-translation-custom]')]
+                    .some((form) => form.contains(document.activeElement) || form.querySelector('[data-stripe-card]:not([hidden])'));
 
                 if (busy) {
                     reloadHistory(root);

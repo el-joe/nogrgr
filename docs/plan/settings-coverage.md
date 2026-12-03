@@ -37,6 +37,7 @@ Client item 6 / 7 ("search if there are missed configurations that should be tak
 | Home variants / Templates / Template parts / Blade theme queue | Admin › Storefront › Themes catalogue, Theme review queue | carried over (decision #120) |
 | Badge product lists **per country** (old admin "badge products") | Admin › Catalog › Product badges · Country selector | **added (decision #182)**: the hub wrote only the "All countries" list |
 | Affiliate default commission type | Admin › Settings › Platform › Affiliates | carried over (decision #177) |
+| — (new client decision) Custom AI translation price per language run | Admin › Settings › Platform › Billing (`custom_translation_price_minor`, USD, 0 = free) | **added (decision #199)** |
 | — (was `.env` / config in old) | Admin › Settings › Platform › Billing, Commerce, Domains; Integrations › Broadcasting, Cloudflare, Neozena, Geocoding, Firebase | new, no old counterpart |
 
 ## Vendor

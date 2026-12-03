@@ -2,10 +2,12 @@
 
 namespace App\Modules\Localization;
 
+use App\Modules\Billing\Events\CustomTranslationPurchasePaid;
 use App\Modules\Billing\Events\LanguagePurchasePaid;
 use App\Modules\Localization\Console\SyncStaticTextsCommand;
 use App\Modules\Localization\Enums\GeocodingProvider;
 use App\Modules\Localization\Jobs\SyncExchangeRates;
+use App\Modules\Localization\Listeners\QueueCustomTranslationRun;
 use App\Modules\Localization\Listeners\QueueStoreTranslationRun;
 use App\Modules\Localization\Models\Language;
 use App\Modules\Localization\Models\TenantLanguage;
@@ -124,6 +126,7 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
         parent::boot();
 
         Event::listen(LanguagePurchasePaid::class, QueueStoreTranslationRun::class);
+        Event::listen(CustomTranslationPurchasePaid::class, QueueCustomTranslationRun::class);
 
         /* The cached storefront language list follows every store language change. */
         $forgetStoreLanguages = static fn () => app(StoreLanguages::class)->forget();

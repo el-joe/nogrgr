@@ -24,6 +24,7 @@ return [
     'line' => [
         'plan' => ':plan plan (:term)',
         'language' => 'Paid language: :language',
+        'custom_translation' => 'Custom AI translation: :language',
         'discount' => '(promo code :code: −:amount)',
     ],
     'columns' => [

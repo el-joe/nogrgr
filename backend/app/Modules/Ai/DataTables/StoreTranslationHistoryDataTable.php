@@ -150,7 +150,11 @@ final class StoreTranslationHistoryDataTable extends BaseDataTable
                 return (string) __('ai::ai_translation.history.scope_parts', ['parts' => implode(', ', array_map(static fn (StoreTranslationScope $scope): string => $scope->label(), StoreTranslationScope::fromSections($sections)))]);
             }
 
-            return (string) __('ai::ai_translation.history.scope_'.($row->getRawOriginal('trigger') === 'delta' ? 'delta' : 'store'));
+            return (string) __('ai::ai_translation.history.scope_'.match ($row->getRawOriginal('trigger')) {
+                'delta' => 'delta',
+                'custom' => 'custom',
+                default => 'store',
+            });
         }
 
         $subject = (string) $row->getAttribute('subject');

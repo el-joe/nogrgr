@@ -7,7 +7,7 @@ return [
     'tab_all' => 'كل لغات ISO',
     'subtitle' => ':count عملية شراء للغات وللترجمة بالذكاء الاصطناعي من المتاجر.',
     'search' => 'ابحث بالمتجر أو اللغة أو الفاتورة',
-    'ai_translation_of' => 'ترجمة بالذكاء الاصطناعي · :language',
+    'ai_translation_of' => 'ترجمة مخصصة بالذكاء الاصطناعي · :language',
     'columns' => [
         'store' => 'المتجر',
         'purchase' => 'المشتريات',

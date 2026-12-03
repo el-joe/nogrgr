@@ -11,6 +11,7 @@ use App\Modules\Integrations\Repositories\Contracts\SettingsRepositoryContract;
 use App\Modules\Integrations\Services\Testing\IntegrationConnectionTester;
 use App\Modules\Integrations\Support\SecretMask;
 use App\Modules\Platform\Services\Auditor;
+use App\Shared\Money\Money;
 use App\Shared\Services\BaseService;
 
 /**
@@ -106,6 +107,7 @@ class IntegrationSettingsService extends BaseService
             $changes[$field->key] = match ($field->type) {
                 SettingFieldType::Toggle => (bool) $value,
                 SettingFieldType::Number => $value === null || $value === '' ? null : (int) $value,
+                SettingFieldType::Money => $value === null || $value === '' ? 0 : Money::of((string) $value)->minor,
                 default => $value === null ? null : trim((string) $value),
             };
         }

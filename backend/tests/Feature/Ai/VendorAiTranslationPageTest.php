@@ -18,6 +18,7 @@ use App\Modules\Localization\Enums\TranslationRunTrigger;
 use App\Modules\Localization\Events\StoreTranslationRunQueued;
 use App\Modules\Localization\Models\Language;
 use App\Modules\Localization\Models\StoreTranslationRun;
+use App\Modules\Localization\Services\LanguageService;
 use App\Modules\Localization\Services\TenantLanguageService;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\Event;
@@ -176,6 +177,8 @@ it('retries a failed run and runs a completed one again', function (): void {
     $old = ($this->run)(['language_code' => 'de', 'language_id' => $this->german->id, 'status' => TranslationRunStatus::Failed]);
     $failed = ($this->run)(['language_code' => 'de', 'language_id' => $this->german->id, 'status' => TranslationRunStatus::Failed, 'last_error' => 'Timeout']);
     $done = ($this->run)(['language_code' => 'fr', 'language_id' => $this->french->id, 'status' => TranslationRunStatus::Completed]);
+    app(LanguageService::class)->activateForTenant($this->tenant, 'fr');
+    config(['billing.custom_translation_price_minor' => 0]);
     ($this->as)();
 
     $this->postJson(($this->url)('/runs/'.$old->id.'/retry'))->assertUnprocessable();
@@ -189,7 +192,7 @@ it('retries a failed run and runs a completed one again', function (): void {
     $new = StoreTranslationRun::query()->withoutGlobalScopes()->latest('id')->first();
     expect($new->id)->not->toBe($done->id)
         ->and($new->language_code)->toBe('fr')
-        ->and($new->trigger)->toBe(TranslationRunTrigger::Delta)
+        ->and($new->trigger)->toBe(TranslationRunTrigger::Custom)
         ->and($new->status)->toBe(TranslationRunStatus::Queued);
     Event::assertDispatchedTimes(StoreTranslationRunQueued::class, 2);
 

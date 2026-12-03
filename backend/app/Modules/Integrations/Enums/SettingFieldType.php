@@ -26,6 +26,9 @@ enum SettingFieldType: string
     /** Time of day, 24 h "HH:MM" (e.g. the daily Neozena sync). */
     case Time = 'time';
 
+    /** USD amount typed in dollars, stored as integer minor units (App\Shared\Money\Money). */
+    case Money = 'money';
+
     public function isSecret(): bool
     {
         return $this === self::Secret || $this === self::File;

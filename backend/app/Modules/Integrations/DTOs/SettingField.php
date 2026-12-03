@@ -47,6 +47,8 @@ final class SettingField extends BaseDTO
             SettingFieldType::Number => ['integer', 'min:'.$this->min, 'max:'.$this->max],
             SettingFieldType::Ipv4 => ['string', 'ipv4'],
             SettingFieldType::Time => ['string', 'date_format:H:i'],
+            // Typed in USD (2 decimals); min / max are minor units.
+            SettingFieldType::Money => ['numeric', 'decimal:0,2', 'min:'.($this->min / 100), 'max:'.($this->max / 100)],
             SettingFieldType::File => ['file', 'max:16'],
             default => ['string', 'max:'.$this->maxLength],
         };

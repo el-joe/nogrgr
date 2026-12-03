@@ -7,7 +7,7 @@ return [
     'tab_all' => 'All ISO',
     'subtitle' => ':count language and AI translation purchases by stores.',
     'search' => 'Search store, language or invoice',
-    'ai_translation_of' => 'AI translation · :language',
+    'ai_translation_of' => 'Custom AI translation · :language',
     'columns' => [
         'store' => 'Store',
         'purchase' => 'Purchase',

@@ -2,7 +2,6 @@
 
 namespace App\Modules\Localization\DataTables;
 
-use App\Modules\Billing\Enums\AddonType;
 use App\Modules\Billing\Models\AddonPurchase;
 use App\Modules\Billing\Repositories\Contracts\AddonPurchaseRepositoryContract;
 use App\Modules\Localization\Services\LanguagePurchaseService;
@@ -12,7 +11,8 @@ use Yajra\DataTables\EloquentDataTable;
 
 /**
  * Vendor › Settings › Languages › Purchases history (VEN-073b): this store's language
- * purchases (Billing add-ons, read only) with amount, status, date and invoice.
+ * purchases and custom AI translation runs (decision #199) — Billing add-ons, read only —
+ * with amount, status, date and invoice.
  *
  * @extends BaseDataTable<AddonPurchase>
  */
@@ -44,7 +44,7 @@ final class StoreLanguagePurchasesDataTable extends BaseDataTable
 
     protected function filter(Builder $query, array $filters): Builder
     {
-        return $this->purchases->adminListing(['status' => $filters['status'] ?? null, 'type' => AddonType::Language->value, 'search' => $filters['search'] ?? null])
+        return $this->purchases->adminListing(['status' => $filters['status'] ?? null, 'type' => null, 'search' => $filters['search'] ?? null])
             ->where('addon_purchases.tenant_id', $this->tenantId);
     }
 

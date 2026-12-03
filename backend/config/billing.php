@@ -18,6 +18,10 @@ return [
     // finance ledger marks the store "Overdue" (ADM-050).
     'settlement_overdue_days' => 30,
 
+    // Price (USD minor units) of one custom AI translation run of a store's own content
+    // into one language (decision #199). 0 = free. Admin › Settings › Platform › Billing.
+    'custom_translation_price_minor' => 0,
+
     // Seller block printed on invoices.
     'seller' => [
         'name' => null,

@@ -8,13 +8,17 @@ use App\Modules\Catalog\Models\StoreCategory;
 use App\Modules\Identity\Models\VendorStaff;
 use App\Modules\Localization\Enums\StaticTextSource;
 use App\Modules\Localization\Enums\StoreContentType;
+use App\Modules\Localization\Enums\TranslationRunTrigger;
+use App\Modules\Localization\Events\StoreTranslationRunQueued;
 use App\Modules\Localization\Jobs\TranslateMissingStaticTexts;
 use App\Modules\Localization\Models\ContentTranslationLock;
 use App\Modules\Localization\Models\Language;
+use App\Modules\Localization\Models\StoreTranslationRun;
 use App\Modules\Localization\Models\TenantStaticText;
 use App\Modules\Localization\Services\LanguageService;
 use App\Modules\Localization\Services\StaticTexts\StaticTextCatalog;
 use App\Modules\Localization\Services\TenantLanguageService;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 
@@ -108,10 +112,22 @@ it('lists, edits, suggests and resets static texts of a store language', functio
 
 it('queues "translate missing" and fills only empty, unlocked texts', function (): void {
     Queue::fake();
+    Event::fake([StoreTranslationRunQueued::class]);
+    // The custom run of a language beyond ar / en uses the store-translation action (decision #199).
+    config(['ai.providers.openai.api_key' => 'sk-test-key', 'billing.custom_translation_price_minor' => 0]);
     ($this->as)();
     $this->postJson(($this->url)('/static/translate-missing'), ['locale' => 'xx'])->assertUnprocessable();
-    $this->postJson(($this->url)('/static/translate-missing'), ['locale' => 'fr'])->assertOk();
-    Queue::assertPushed(TranslateMissingStaticTexts::class, fn ($job): bool => $job->tenantId === $this->tenant->id && $job->locale === 'fr');
+
+    // ar: the platform static texts only, free.
+    $this->postJson(($this->url)('/static/translate-missing'), ['locale' => 'ar'])->assertOk();
+    Queue::assertPushed(TranslateMissingStaticTexts::class, fn ($job): bool => $job->tenantId === $this->tenant->id && $job->locale === 'ar');
+
+    // fr: a custom run of the store's own content, free while the admin price is 0.
+    $this->postJson(($this->url)('/static/translate-missing'), ['locale' => 'fr'])->assertOk()
+        ->assertJsonPath('message', __('localization::custom_translation.queued', ['language' => 'French']));
+    $run = StoreTranslationRun::query()->withoutGlobalScopes()->where('tenant_id', $this->tenant->id)->sole();
+    expect($run->trigger)->toBe(TranslationRunTrigger::Custom)->and($run->language_code)->toBe('fr')->and($run->addon_purchase_id)->toBeNull();
+    Event::assertDispatched(StoreTranslationRunQueued::class);
 
     $this->putJson(($this->url)('/static'), ['key' => $this->key, 'locale' => 'fr', 'value' => 'Mon texte'])->assertOk();
     fakeTranslationClient();

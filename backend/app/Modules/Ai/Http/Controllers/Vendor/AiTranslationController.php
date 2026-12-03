@@ -20,6 +20,7 @@ use App\Modules\Integrations\Enums\GatewayPurpose;
 use App\Modules\Integrations\Exceptions\PaymentGatewayException;
 use App\Modules\Integrations\Payments\PaymentDriverRegistry;
 use App\Modules\Localization\Exceptions\TranslationRuleException;
+use App\Modules\Localization\Services\CustomTranslationService;
 use App\Modules\Platform\Models\Tenant;
 use App\Shared\Http\Controller;
 use App\Shared\Http\JsonResponder;
@@ -32,8 +33,9 @@ use Illuminate\Http\Request;
 /**
  * Vendor › Settings › AI translation (VEN-074 / 074a, Figma 180:28706 / 180:29374 /
  * 182:29054, decision #99): run KPIs, live per-section progress of the current run,
- * languages card + "Pay & translate" (shared language purchase / checkout, USD), run
- * history (server-side table) with Run again / Retry.
+ * languages card + "Pay & translate" (shared language purchase / checkout, USD),
+ * "Translate your content" (custom run at the admin's price per language, decision #199),
+ * run history (server-side table) with Run again / Retry.
  * Permissions: settings.languages.view (page, status, history) /
  * settings.languages.manage (buy, run again, retry).
  */
@@ -41,7 +43,7 @@ class AiTranslationController extends Controller
 {
     public function __construct(private readonly AiTranslationOverviewService $overview) {}
 
-    public function index(Request $request, InvoiceCheckoutService $checkout): View
+    public function index(Request $request, InvoiceCheckoutService $checkout, CustomTranslationService $custom): View
     {
         $tenant = $this->tenant();
         $purchasable = $this->overview->purchasable($tenant);
@@ -59,6 +61,8 @@ class AiTranslationController extends Controller
             'partLanguages' => $this->overview->partLanguages($tenant),
             'partScopes' => StoreTranslationScope::cases(),
             'unavailable' => AiActions::reason(AiAction::StoreTranslation),
+            'customPrice' => $custom->price(),
+            'customLanguage' => is_string($request->query('translate')) ? strtolower((string) $request->query('translate')) : null,
             'canTranslateProducts' => $staff?->can('catalog.products.view') ?? false,
             'live' => StoreTranslationLive::config((int) $tenant->id, vendor_route('settings.ai-translation.status')),
         ]);
@@ -132,11 +136,32 @@ class AiTranslationController extends Controller
     }
 
     /**
-     * "Translate one part" of the store into one of its languages (no payment, decision #187).
+     * "Translate your content" (decision #199): free at price 0 (queued at once), otherwise
+     * a form post → hosted checkout or the inline Stripe card as JSON, like "Pay & translate".
      */
-    public function translatePart(StoreTranslationPartRequest $request): JsonResponse
+    public function translatePart(StoreTranslationPartRequest $request, PaymentDriverRegistry $drivers): RedirectResponse|JsonResponse
     {
-        return $this->attempt(fn () => $this->overview->translatePart($this->tenant(), $request->payload()), (string) __('ai::ai_translation.parts.queued'));
+        $tenant = $this->tenant();
+        $json = $request->expectsJson();
+        $start = fn (): array => $this->overview->translatePart($tenant, $request->payload(), $this->staff($request)?->email);
+
+        try {
+            $started = $json && $request->payload()->gateway !== null ? $drivers->inline($start) : $start();
+        } catch (PaymentGatewayException|TranslationRuleException|BillingRuleException $exception) {
+            return $json
+                ? JsonResponder::error($exception->getMessage(), 422)
+                : redirect()->to(vendor_route('settings.ai-translation'))->with('error', $exception->getMessage());
+        }
+
+        if (isset($started['run'])) {
+            $message = (string) __('ai::ai_translation.parts.queued');
+
+            return $json
+                ? JsonResponder::success($message, redirect: vendor_route('settings.ai-translation'))
+                : redirect()->to(vendor_route('settings.ai-translation'))->with('ai_translation_result', ['type' => 'success', 'message' => $message]);
+        }
+
+        return $json ? PaymentStartResponse::json($started) : redirect()->away($started['redirect']);
     }
 
     public function retry(int $run): JsonResponse
@@ -157,7 +182,9 @@ class AiTranslationController extends Controller
 
     private function result(PaymentLog $log, bool $cancelled): RedirectResponse
     {
-        $name = $this->overview->languageNameById((int) (($log->payload ?? [])['language_id'] ?? 0));
+        $payload = $log->payload ?? [];
+        $custom = isset($payload['custom_translation']);
+        $name = $custom ? $this->overview->languageNames()[(string) $payload['custom_translation']] ?? strtoupper((string) $payload['custom_translation']) : $this->overview->languageNameById((int) ($payload['language_id'] ?? 0));
         $amount = $log->amount_minor !== null ? '$'.number_format($log->amount_minor / 100, 2) : '';
         [$type, $key] = match ($log->status) {
             PaymentLogStatus::Captured => ['success', 'paid'],
@@ -166,7 +193,7 @@ class AiTranslationController extends Controller
         };
 
         return redirect()->to(vendor_route('settings.ai-translation'))
-            ->with('ai_translation_result', ['type' => $type, 'message' => __('ai::ai_translation.result.'.$key, ['language' => $name, 'amount' => $amount])]);
+            ->with('ai_translation_result', ['type' => $type, 'message' => __('ai::ai_translation.result.'.($custom && $key === 'paid' ? 'custom_paid' : $key), ['language' => $name, 'amount' => $amount])]);
     }
 
     private function log(int $payment): PaymentLog

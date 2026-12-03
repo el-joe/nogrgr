@@ -240,7 +240,7 @@ return [
         ],
         'billing' => [
             'title' => 'Billing',
-            'description' => 'Tax, invoice due dates, the renewal grace period and the seller block printed on platform invoices.',
+            'description' => 'Tax, invoice due dates, the renewal grace period, the seller block printed on platform invoices and the price of a custom AI translation run.',
             'fields' => [
                 'tax_rate_bp' => 'Tax rate (basis points)',
                 'invoice_due_days' => 'Invoice due after (days)',
@@ -249,12 +249,14 @@ return [
                 'seller_name' => 'Seller name',
                 'seller_tax_number' => 'Seller tax number',
                 'seller_address' => 'Seller address',
+                'custom_translation_price_minor' => 'Custom AI translation price per language',
             ],
             'help' => [
                 'tax_rate_bp' => '100 = 1 %. 1500 = 15 %. 0 = no tax line.',
                 'grace_days' => 'A past-due subscription keeps working this many days before it expires.',
                 'settlement_overdue_days' => 'A store whose open balance is older than this, with no settlement since, shows as Overdue in Finance › Ledger.',
                 'seller_name' => 'Printed on invoices. Defaults to the platform name.',
+                'custom_translation_price_minor' => 'One price for every store: a store pays it once per language run that translates all its own content (own products, pages, banners, menus, changed store texts) into one language. 0 = free. Translating one item or field, the languages you generate and the run included in a bought language stay free.',
             ],
         ],
         'commerce' => [

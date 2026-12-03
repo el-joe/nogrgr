@@ -72,7 +72,7 @@ return [
         'date' => 'Date',
         'invoice' => 'Invoice',
         'empty_title' => 'No purchases yet',
-        'empty_description' => 'Languages you buy appear here with their invoice.',
+        'empty_description' => 'Languages you buy and custom AI translations you pay for appear here with their invoice.',
     ],
     'errors' => [
         'already_purchased' => 'You have already bought this language. Its AI translation is running and it switches on when it finishes.',

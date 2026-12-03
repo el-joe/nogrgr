@@ -4,7 +4,8 @@
     Header (Translate a product → products list / VEN-012b tab, Translate full store →
     purchase), 074a result banner, KPI cards, current run with live per-section progress
     (Reverb tenant.<id>.translation-runs + poll), languages card + "Pay & translate"
-    (shared language purchase, USD, hosted page or inline Stripe card), run history (Yajra).
+    (shared language purchase, USD, hosted page or inline Stripe card), "Translate your content"
+    (custom run, admin price per language run, decision #199), run history (Yajra).
 --}}
 @use('App\Modules\Localization\Enums\TranslationRunStatus')
 @use('App\Modules\Localization\Models\Language')
@@ -119,35 +120,60 @@
             </x-ui::card>
         </div>
 
-        {{-- "Translate one part" (decision #187): one language, chosen parts, no payment. --}}
-        <x-ui::card :title="__('ai::ai_translation.parts.title')" :subtitle="__('ai::ai_translation.parts.subtitle')" data-ai-translation-parts>
+        {{-- "Translate your content" (decisions #187 / #199): one store language, the chosen parts (all = the whole
+             store); free at price 0, otherwise paid first at the admin's price per language run (shared invoice
+             checkout, USD). Disabled with the reason when the AI cannot run — before any payment. --}}
+        @php
+            $customFree = ! $customPrice->isPositive();
+            $customPriceLabel = $customPrice->format();
+            $customSelected = $customLanguage !== null && array_key_exists($customLanguage, $partLanguages) ? $customLanguage : array_key_first($partLanguages);
+            $customSubmit = $customFree ? __('ai::ai_translation.parts.submit') : __('ai::ai_translation.parts.pay', ['price' => $customPriceLabel]);
+        @endphp
+        <x-ui::card :title="__('ai::ai_translation.parts.title')" :subtitle="__('ai::ai_translation.parts.subtitle')" id="ai-translation-parts" data-ai-translation-parts>
             @if ($partLanguages === [])
                 <x-ui::empty-state icon="languages" compact :title="__('ai::ai_translation.parts.none_title')" :description="__('ai::ai_translation.parts.none_body')" />
             @elseif (! $canManage)
                 <p class="text-sm text-ink-secondary">{{ __('ai::ai_translation.purchase.no_permission') }}</p>
+            @elseif (! $customFree && $gateways->isEmpty())
+                <p class="text-sm text-ink-secondary">{{ __('ai::ai_translation.purchase.no_gateways') }}</p>
             @else
-                <form method="POST" action="{{ vendor_route('settings.ai-translation.parts') }}" data-ajax novalidate class="grid gap-5">
+                <form method="POST" action="{{ vendor_route('settings.ai-translation.parts') }}" @if ($customFree) data-ajax @else data-ai-translation-custom @endif novalidate class="grid gap-5">
                     @csrf
-                    <div class="max-w-sm">
-                        <x-ui::select name="language_code" :label="__('ai::ai_translation.parts.language')" :options="$partLanguages" :selected="array_key_first($partLanguages)" :search="count($partLanguages) > 8" required />
+                    <div class="flex flex-wrap items-end gap-4">
+                        <div class="w-full max-w-sm">
+                            <x-ui::select name="language_code" :label="__('ai::ai_translation.parts.language')" :options="$partLanguages" :selected="$customSelected" :search="count($partLanguages) > 8" required />
+                        </div>
+                        <x-ui::badge :tone="$customFree ? 'success' : 'info'" data-custom-price>
+                            <bdi>{{ $customFree ? __('ai::ai_translation.parts.price_free') : __('ai::ai_translation.parts.price', ['price' => $customPriceLabel]) }}</bdi>
+                        </x-ui::badge>
                     </div>
                     <fieldset class="grid gap-3">
                         <legend class="mb-3 text-sm font-medium text-ink">{{ __('ai::ai_translation.parts.scope') }}</legend>
                         <div class="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
                             @foreach ($partScopes as $scope)
-                                <x-ui::checkbox name="scopes[]" :value="$scope->value" :label="$scope->label()" :description="$scope->description()" :checked="$loop->first" />
+                                <x-ui::checkbox name="scopes[]" :value="$scope->value" :label="$scope->label()" :description="$scope->description()" checked />
                             @endforeach
                         </div>
                     </fieldset>
+                    @if (! $customFree && $unavailable === null)
+                        <div class="grid gap-3 sm:max-w-sm">
+                            @if ($gateways->count() === 1)
+                                <input type="hidden" name="gateway" value="{{ $gateways->first()->code->value }}">
+                            @else
+                                <x-ui::select name="gateway" :label="__('ai::ai_translation.purchase.gateway')" :options="$gateways->mapWithKeys(fn ($gateway) => [$gateway->code->value => $gateway->code->label()])->all()" :selected="$gateways->first()->code->value" :search="false" />
+                            @endif
+                            <x-ui::stripe-card :gateways="$gateways" :purpose="$purpose" />
+                        </div>
+                    @endif
                     <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-                        <p class="text-xs text-ink-secondary">{{ __('ai::ai_translation.parts.note') }}</p>
+                        <p class="text-xs text-ink-secondary">{{ $customFree ? __('ai::ai_translation.parts.note_free') : __('ai::ai_translation.parts.note_paid', ['price' => $customPriceLabel]) }}</p>
                         @if ($unavailable !== null)
                             <div class="grid justify-items-end gap-1">
-                                <x-ui::button type="button" icon="sparkles" disabled :title="$unavailable" data-ai-unavailable>{{ __('ai::ai_translation.parts.submit') }}</x-ui::button>
+                                <x-ui::button type="button" icon="sparkles" disabled :title="$unavailable" data-ai-unavailable>{{ $customSubmit }}</x-ui::button>
                                 @include('ai::partials.unavailable', ['reason' => $unavailable])
                             </div>
                         @else
-                            <x-ui::button type="submit" icon="sparkles">{{ __('ai::ai_translation.parts.submit') }}</x-ui::button>
+                            <x-ui::button type="submit" icon="sparkles">{{ $customSubmit }}</x-ui::button>
                         @endif
                     </div>
                 </form>

@@ -83,7 +83,7 @@ class StoreTranslationRunRepository extends BaseRepository implements StoreTrans
             ->selectRaw('coalesce(sum(done_items), 0) as items')
             ->selectRaw('count(distinct case when done_items > 0 then language_code end) as item_languages')
             ->selectRaw('coalesce(sum(prompt_tokens + completion_tokens), 0) as tokens')
-            ->selectRaw('count(distinct case when addon_purchase_id is not null then language_code end) as paid_languages')
+            ->selectRaw("count(distinct case when addon_purchase_id is not null and `trigger` = 'purchase' then language_code end) as paid_languages")
             ->first();
 
         return [

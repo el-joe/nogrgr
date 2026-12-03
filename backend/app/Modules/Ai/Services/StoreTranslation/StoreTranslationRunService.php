@@ -176,8 +176,9 @@ class StoreTranslationRunService extends BaseService
             return;
         }
 
-        // A weekly delta only refreshes a bought language: it never switches one back on.
-        if ($run->trigger !== TranslationRunTrigger::Delta) {
+        // Only the run of a language purchase switches it on; a weekly delta or a custom run
+        // (decision #199) only refreshes texts of a language the store already has.
+        if ($run->trigger === TranslationRunTrigger::Purchase) {
             $this->languages->activateForTenant($tenant, $run->language_code);
         }
 

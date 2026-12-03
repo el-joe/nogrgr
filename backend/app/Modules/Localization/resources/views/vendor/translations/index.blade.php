@@ -2,7 +2,9 @@
     Vendor › Settings › Store translations (VEN-075, Vendor Panel (new screens) 90:114518):
     storefront static texts of one language — tabs All keys / Missing {language} / Locked
     (by Nogrgr) / Edited, search, language picker, key · English · language · lock columns,
-    edit (with "Translate" suggestion), reset; "Translate missing with AI" (queued).
+    edit (with "Translate" suggestion), reset; "Translate missing with AI" (queued; for a
+    language beyond ar / en a custom run of the store's own content at the admin's price per
+    language run, paid on Settings › AI translation, decision #199).
 --}}
 @php
     $language = $locales[$locale] ?? strtoupper($locale);
@@ -18,13 +20,26 @@
         <x-ui::page-header :title="__('localization::vendor_translations.title')" :subtitle="__('localization::vendor_translations.subtitle')" :breadcrumbs="[__('navigation.admin.settings') => null, __('localization::vendor_translations.title') => null]">
             @if ($canManage && $locale !== 'en' && $counts['missing'] > 0)
                 <x-slot:actions>
-                    @if ($aiUnavailable !== null)
+                    @php
+                        // ar: platform texts only (free); other languages: a custom run of the store's own content (decision #199).
+                        $reason = $custom === null ? $aiUnavailable : $custom['unavailable'];
+                        $label = $custom === null || $custom['free'] ? __('localization::vendor_translations.translate_missing') : __('localization::vendor_translations.translate_missing_paid', ['price' => $custom['price']->format()]);
+                    @endphp
+                    @if ($reason !== null)
                         <div class="grid justify-items-end gap-1">
-                            <x-ui::button icon="sparkles" disabled :title="$aiUnavailable" data-ai-unavailable>{{ __('localization::vendor_translations.translate_missing') }}</x-ui::button>
-                            @include('ai::partials.unavailable', ['reason' => $aiUnavailable])
+                            <x-ui::button icon="sparkles" disabled :title="$reason" data-ai-unavailable>{{ $label }}</x-ui::button>
+                            @include('ai::partials.unavailable', ['reason' => $reason])
                         </div>
+                    @elseif ($custom !== null && ! $custom['free'] && ! $custom['canPay'])
+                        <div class="grid justify-items-end gap-1">
+                            <x-ui::button icon="sparkles" disabled :title="__('localization::vendor_translations.translate_missing_no_pay')">{{ $label }}</x-ui::button>
+                            <p class="text-xs text-ink-muted">{{ __('localization::vendor_translations.translate_missing_no_pay') }}</p>
+                        </div>
+                    @elseif ($custom !== null && ! $custom['free'])
+                        {{-- Paid: the payment form of Settings › AI translation, language preselected. --}}
+                        <x-ui::button icon="sparkles" :href="vendor_route('settings.ai-translation', ['translate' => $locale]).'#ai-translation-parts'" :title="__('localization::vendor_translations.translate_missing_paid_hint', ['price' => $custom['price']->format(), 'language' => $language])">{{ $label }}</x-ui::button>
                     @else
-                        <x-ui::button icon="sparkles" :href="vendor_route('settings.translations.static.translate-missing', ['locale' => $locale])" data-confirm-method="POST" data-confirm-tone="brand" :data-confirm-title="__('localization::vendor_translations.translate_missing')" :data-confirm="__('localization::vendor_translations.translate_missing_confirm', ['count' => $counts['missing'], 'language' => $language])">{{ __('localization::vendor_translations.translate_missing') }}</x-ui::button>
+                        <x-ui::button icon="sparkles" :href="vendor_route('settings.translations.static.translate-missing', ['locale' => $locale])" data-confirm-method="POST" data-confirm-tone="brand" :data-confirm-title="__('localization::vendor_translations.translate_missing')" :data-confirm="$custom === null ? __('localization::vendor_translations.translate_missing_confirm', ['count' => $counts['missing'], 'language' => $language]) : __('localization::vendor_translations.translate_missing_store_confirm', ['language' => $language])">{{ $label }}</x-ui::button>
                     @endif
                 </x-slot:actions>
             @endif

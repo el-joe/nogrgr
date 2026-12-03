@@ -2,9 +2,7 @@
 
 namespace App\Modules\Ai\Services\StoreTranslation;
 
-use App\Modules\Ai\DTOs\StoreTranslationPartData;
 use App\Modules\Ai\Enums\AiAction;
-use App\Modules\Ai\Enums\StoreTranslationScope;
 use App\Modules\Ai\Enums\StoreTranslationSection;
 use App\Modules\Ai\Models\StoreTranslationItem;
 use App\Modules\Ai\Repositories\Contracts\AiUsageLogRepositoryContract;
@@ -16,17 +14,18 @@ use App\Modules\Catalog\Models\StoreProduct;
 use App\Modules\Catalog\Repositories\Contracts\StoreProductRepositoryContract;
 use App\Modules\Integrations\Enums\PaymentGatewayCode;
 use App\Modules\Integrations\Exceptions\PaymentGatewayException;
+use App\Modules\Localization\DTOs\CustomTranslationRunData;
 use App\Modules\Localization\Enums\TranslationRunStatus;
-use App\Modules\Localization\Enums\TranslationRunTrigger;
 use App\Modules\Localization\Exceptions\TranslationRuleException;
 use App\Modules\Localization\Models\Language;
 use App\Modules\Localization\Models\StoreTranslationRun;
 use App\Modules\Localization\Repositories\Contracts\LanguageRepositoryContract;
 use App\Modules\Localization\Repositories\Contracts\StoreTranslationRunRepositoryContract;
+use App\Modules\Localization\Services\CustomTranslationService;
 use App\Modules\Localization\Services\StoreLanguageService;
 use App\Modules\Platform\Models\Tenant;
 use App\Shared\Services\BaseService;
-use DomainException;
+use Closure;
 use Illuminate\Support\Collection;
 
 /**
@@ -67,6 +66,7 @@ class AiTranslationOverviewService extends BaseService
         private readonly StoreTranslationRegistry $registry,
         private readonly StoreLanguageService $storeLanguages,
         private readonly AiClientFactory $clients,
+        private readonly CustomTranslationService $custom,
     ) {}
 
     /**
@@ -188,21 +188,16 @@ class AiTranslationOverviewService extends BaseService
      */
     public function startPurchase(Tenant $tenant, int $languageId, PaymentGatewayCode $gateway, ?string $email): array
     {
-        return $this->storeLanguages->startPurchase(
-            $tenant,
-            $this->storeLanguages->findPurchasable($tenant, $languageId),
-            $gateway,
-            $email,
-            static fn (PaymentLog $log): array => [
-                'success' => vendor_route('settings.ai-translation.payment.result', ['payment' => $log->id]),
-                'cancel' => vendor_route('settings.ai-translation.payment.cancel', ['payment' => $log->id]),
-            ],
-        );
+        return $this->storeLanguages->startPurchase($tenant, $this->storeLanguages->findPurchasable($tenant, $languageId), $gateway, $email, $this->returnUrls());
     }
 
     /**
-     * "Run again" of a completed run (latest of its language): a new run that only
-     * translates new or changed content (items with an unchanged source are skipped).
+     * "Run again" of a completed run (latest of its language): a new custom run that only
+     * translates new or changed content (items with an unchanged source are skipped). Free
+     * only while the admin's custom-translation price is 0 (decision #199); otherwise the
+     * page sends the store to the paid "Translate your content" form instead.
+     *
+     * @throws TranslationRuleException
      */
     public function runAgain(Tenant $tenant, int $runId): StoreTranslationRun
     {
@@ -218,56 +213,48 @@ class AiTranslationOverviewService extends BaseService
             throw TranslationRuleException::aiUnavailable($availability->reason);
         }
 
-        return $this->storeLanguages->queueRun((int) $tenant->id, $run->language_id, $run->language_code, null, TranslationRunTrigger::Delta);
+        if (! $this->custom->isFree()) {
+            throw TranslationRuleException::paymentRequired($this->custom->price()->format());
+        }
+
+        return $this->custom->start($tenant, new CustomTranslationRunData($run->language_code), null, $this->returnUrls())['run'];
     }
 
     /**
-     * Languages a part of the store can be translated into: the store's own non-core
-     * languages — bought ones (already paid) and free ones (decision #184) alike.
+     * Languages the store's own content can be translated into (decision #199): every
+     * switched-on store language, ar / en included.
      *
      * @return array<string, string> code => name
      */
     public function partLanguages(Tenant $tenant): array
     {
-        $options = [];
-
-        foreach ($this->storeLanguages->storeLanguages($tenant) as $row) {
-            if (! $row['core'] && $row['row'] !== null) {
-                $options[$row['code']] = (string) ($row['language']?->native_name ?: $row['language']?->name ?: strtoupper($row['code']));
-            }
-        }
-
-        return $options;
+        return $this->custom->languages($tenant);
     }
 
     /**
-     * "Translate one part" (decision #187): a run limited to the chosen sections. No
-     * payment — a bought language is already paid for, a free language is free; only new
-     * or changed texts of those parts are translated (as "Run again").
+     * "Translate your content" (decision #199): the chosen parts (all = the whole store)
+     * into one store language — queued at once at price 0, otherwise through the shared
+     * invoice checkout (the run is queued when the payment settles).
      *
-     * @throws DomainException
+     * @return array{run: StoreTranslationRun}|array{log: PaymentLog, redirect: string}
+     *
+     * @throws TranslationRuleException
+     * @throws PaymentGatewayException
      */
-    public function translatePart(Tenant $tenant, StoreTranslationPartData $data): StoreTranslationRun
+    public function translatePart(Tenant $tenant, CustomTranslationRunData $data, ?string $email): array
     {
-        if (! array_key_exists($data->languageCode, $this->partLanguages($tenant))) {
-            throw new DomainException((string) __('ai::ai_translation.parts.errors.language'));
-        }
+        return $this->custom->start($tenant, $data, $email, $this->returnUrls());
+    }
 
-        $unavailable = $this->clients->availability(AiAction::StoreTranslation);
-
-        if (! $unavailable->available) {
-            throw new DomainException((string) $unavailable->reason);
-        }
-
-        $latest = $this->runs->latestByLanguage((int) $tenant->id)->get($data->languageCode);
-
-        if ($latest instanceof StoreTranslationRun && $latest->status->isActive()) {
-            throw new DomainException((string) __('ai::ai_translation.parts.errors.running'));
-        }
-
-        $language = $this->storeLanguages->storeLanguages($tenant)->firstWhere('code', $data->languageCode)['language'] ?? null;
-
-        return $this->storeLanguages->queueRun((int) $tenant->id, $language?->id, $data->languageCode, null, TranslationRunTrigger::Delta, StoreTranslationScope::sectionValues($data->scopes));
+    /**
+     * @return Closure(PaymentLog): array{success: string, cancel: string}
+     */
+    private function returnUrls(): Closure
+    {
+        return static fn (PaymentLog $log): array => [
+            'success' => vendor_route('settings.ai-translation.payment.result', ['payment' => $log->id]),
+            'cancel' => vendor_route('settings.ai-translation.payment.cancel', ['payment' => $log->id]),
+        ];
     }
 
     /**

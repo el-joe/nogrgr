@@ -47,6 +47,24 @@
     @case(SettingFieldType::Time)
         <x-ui::input :name="$field->key" type="time" :label="$label" :value="$state['value']" :required="$required" :helper="$help" dir="ltr" step="60" :disabled="! $editable" />
         @break
+    @case(SettingFieldType::Money)
+        {{-- Stored in USD minor units, typed in dollars. --}}
+        <x-ui::input
+            :name="$field->key"
+            type="number"
+            icon="wallet"
+            :label="$label.' (USD)'"
+            :value="old($field->key, number_format(((int) $state['value']) / 100, 2, '.', ''))"
+            :required="$required"
+            :helper="$help"
+            dir="ltr"
+            min="{{ $field->min / 100 }}"
+            max="{{ $field->max / 100 }}"
+            step="0.01"
+            inputmode="decimal"
+            :disabled="! $editable"
+        />
+        @break
     @case(SettingFieldType::Number)
         <x-ui::input
             :name="$field->key"

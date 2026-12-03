@@ -202,7 +202,10 @@ class StoreLanguageService extends BaseService
     {
         $log = $this->checkout->logFor((int) $tenant->id, $logId);
 
-        return $log !== null && isset(($log->payload ?? [])['language_id']) ? $log : null;
+        $payload = $log?->payload ?? [];
+
+        // A language purchase or a custom AI translation run (decision #199).
+        return $log !== null && (isset($payload['language_id']) || isset($payload['custom_translation'])) ? $log : null;
     }
 
     /**
