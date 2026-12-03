@@ -156,7 +156,7 @@
     </div>
 
     @if ($editable && ! $isNew)
-        <x-ui::modal id="day-rule-modal" :title="__('shipping::companies.day_rules.create_title')" size="sm">
+        <x-ui::modal id="day-rule-modal" :title="__('shipping::companies.day_rules.create_title')">
             @include('shipping::admin.partials.remote-states')
             <x-slot:footer>
                 <x-ui::button variant="secondary" data-overlay-close>{{ __('shipping::common.cancel') }}</x-ui::button>

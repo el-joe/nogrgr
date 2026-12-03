@@ -84,7 +84,7 @@
     </div>
 
     @if ($canManage)
-        <x-ui::modal id="label-modal" :title="__('catalog::labels.create_title')" size="md">
+        <x-ui::modal id="label-modal" :title="__('catalog::labels.create_title')">
             @include('catalog::admin.partials.remote-states', ['error' => __('catalog::common.load_error')])
             <x-slot:footer>
                 <x-ui::button variant="secondary" data-overlay-close>{{ __('catalog::common.cancel') }}</x-ui::button>

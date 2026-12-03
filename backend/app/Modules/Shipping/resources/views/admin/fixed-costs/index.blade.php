@@ -64,7 +64,7 @@
     </div>
 
     @if ($canManage)
-        <x-ui::modal id="fixed-cost-modal" :title="__('shipping::fixed_costs.create_title')" size="sm">
+        <x-ui::modal id="fixed-cost-modal" :title="__('shipping::fixed_costs.create_title')">
             @include('shipping::admin.partials.remote-states')
             <x-slot:footer>
                 <x-ui::button variant="secondary" data-overlay-close>{{ __('shipping::common.cancel') }}</x-ui::button>

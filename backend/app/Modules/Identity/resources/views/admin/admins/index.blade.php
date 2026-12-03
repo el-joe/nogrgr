@@ -51,7 +51,7 @@
     </x-ui::datatable>
 
     @if ($canManage)
-        <x-ui::modal id="admin-modal" :title="__('identity::admins.create_title')" size="sm">
+        <x-ui::modal id="admin-modal" :title="__('identity::admins.create_title')">
             @include('identity::admin._remote-modal-states', ['error' => __('identity::admins.load_error')])
             <x-slot:footer>
                 <x-ui::button variant="secondary" data-overlay-close>{{ __('ui.cancel') }}</x-ui::button>

@@ -32,7 +32,7 @@
         </x-slot:filters>
     </x-ui::datatable>
 
-    <x-ui::modal id="owner-ticket-modal" :title="__('support::tickets.new_ticket_title')" size="lg">
+    <x-ui::modal id="owner-ticket-modal" :title="__('support::tickets.new_ticket_title')">
         @include('support::tickets._remote-states')
         <x-slot:footer>
             <x-ui::button variant="secondary" data-overlay-close>{{ __('ui.cancel') }}</x-ui::button>

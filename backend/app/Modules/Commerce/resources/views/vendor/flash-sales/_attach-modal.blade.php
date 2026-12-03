@@ -4,7 +4,7 @@
     <x-ui::button data-remote-modal="flash-sale-attach-modal" :data-url="vendor_route('marketing.flash-sales.available-for-product', ['product' => $product->id])">
 --}}
 @if (auth('vendor')->user()?->can('flash-sales.manage'))
-    <x-ui::modal id="flash-sale-attach-modal" size="sm" :title="__('commerce::vendor_promotions.flash_sales.attach.title')" subtitle=" ">
+    <x-ui::modal id="flash-sale-attach-modal" :title="__('commerce::vendor_promotions.flash_sales.attach.title')" subtitle=" ">
         @include('commerce::admin.partials.remote-states')
         <x-slot:footer>
             <x-ui::button variant="secondary" data-overlay-close>{{ __('commerce::promotions.cancel') }}</x-ui::button>

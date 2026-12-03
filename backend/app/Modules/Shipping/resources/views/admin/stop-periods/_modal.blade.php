@@ -1,4 +1,4 @@
-<x-ui::modal id="stop-period-modal" :title="__('shipping::stop_periods.create_title')" size="md">
+<x-ui::modal id="stop-period-modal" :title="__('shipping::stop_periods.create_title')">
     @include('shipping::admin.partials.remote-states')
     <x-slot:footer>
         <x-ui::button variant="secondary" data-overlay-close>{{ __('shipping::common.cancel') }}</x-ui::button>

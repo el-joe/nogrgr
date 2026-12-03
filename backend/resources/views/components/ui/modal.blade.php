@@ -1,28 +1,24 @@
 {{--
     Modal (Figma 32:10353) → Bottom sheet under 640px (32:10414).
-    size: sm 400 | md 560 | lg 720 | xl 960 | 2xl 1140 | max min(1200, 92vw) | full (whole viewport).
-    Header with close, body padding 24, footer with actions on the inline-end. Esc / scrim
-    close it (a dirty form asks first), focus is trapped, page scroll is locked
+    Every panel modal is large (client decision #207): min(1200px, 92vw) wide, sticky header
+    (+ optional `filters` slot of r38 pills) and sticky footer (optional `note` slot) around
+    a scrolling body; under 640 px a full-screen sheet with stacked full-width buttons.
+    Plain form fields inside a single-column grid form pair up two per row on wide screens
+    (panels/base.css "Large modal forms"). size="full" = whole viewport; size="compact" =
+    the old 560 px dialog, kept for one-sentence yes / no questions only (the shared confirm,
+    #ui-confirm, is its own component). Legacy sm / md / lg / xl / 2xl / max all mean large.
+    Esc / scrim close it (a dirty form asks first), focus is trapped, page scroll is locked
     (resources/js/panels/ui/overlays.js). Open with data-overlay-open="<id>".
     close-on-success closes it after its data-ajax form succeeds.
-
-    Large modal (vendor TP/Modal — Large 297:39624): size="xl" (or 2xl / full) gets a sticky
-    header (+ optional `filters` slot of r38 pills) and a sticky footer (optional `note`
-    slot, r8 48 × 200 buttons, primary first) around a scrolling body. Under 640 it is a
-    bottom sheet from 64 px (297:39806) with stacked full-width buttons.
 --}}
-@props(['id', 'title', 'subtitle' => null, 'size' => 'md', 'sheet' => true, 'closeOnSuccess' => false, 'static' => false])
+@props(['id', 'title', 'subtitle' => null, 'size' => 'large', 'sheet' => true, 'closeOnSuccess' => false, 'static' => false])
 @php
-    $width = [
-        'sm' => 'max-w-[400px]',
-        'md' => 'max-w-[560px]',
-        'lg' => 'max-w-[720px]',
-        'xl' => 'max-w-[960px]',
-        '2xl' => 'max-w-[1140px]',
-        'max' => 'max-w-[min(1200px,92vw)]',
+    $width = match ($size) {
         'full' => 'max-w-none',
-    ][$size] ?? 'max-w-[560px]';
-    $large = in_array($size, ['xl', '2xl', 'max', 'full'], true);
+        'compact' => 'max-w-[560px]',
+        default => 'max-w-[min(1200px,92vw)]',
+    };
+    $large = $size !== 'compact';
 @endphp
 <div
     id="{{ $id }}"

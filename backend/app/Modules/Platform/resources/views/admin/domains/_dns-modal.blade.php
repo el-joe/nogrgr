@@ -6,7 +6,7 @@
 @php
     $types = collect(\App\Modules\Platform\Enums\DnsRecordType::cases())->mapWithKeys(fn ($type) => [$type->value => $type->label()])->all();
 @endphp
-<x-ui::modal id="dns-record-modal" :title="__('platform::domains.dns.create_title')" :subtitle="__('platform::domains.dns.modal_subtitle')" size="md">
+<x-ui::modal id="dns-record-modal" :title="__('platform::domains.dns.create_title')" :subtitle="__('platform::domains.dns.modal_subtitle')">
     <form
         id="dns-record-form"
         method="POST"

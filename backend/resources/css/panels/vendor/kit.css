@@ -129,9 +129,13 @@
 }
 
 @media (max-width: 639.98px) {
+    /* Every modal is large (decision #207): a full-screen sheet on phones. */
     :root[data-surface='vendor'] .ui-overlay[data-sheet] .ui-overlay-panel.ui-modal-large {
-        max-height: calc(100vh - 64px);
-        max-height: min(92vh, calc(100dvh - 64px));
+        height: 100vh;
+        height: 100dvh;
+        max-height: 100vh;
+        max-height: 100dvh;
+        border-radius: 0;
     }
 
     :root[data-surface='vendor'] .ui-overlay[data-sheet] .ui-modal-large .ui-modal-header {

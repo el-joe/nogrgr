@@ -66,7 +66,7 @@
         </x-slot:filters>
     </x-ui::datatable>
 
-    <x-ui::modal id="template-preview-modal" :title="__('notifications::templates.preview')" size="lg">
+    <x-ui::modal id="template-preview-modal" :title="__('notifications::templates.preview')">
         <div class="mb-3 flex justify-end">
             <div class="inline-flex gap-1 rounded-control bg-subtle p-1" role="group" aria-label="{{ __('notifications::templates.fields.locale') }}">
                 @foreach (['en', 'ar'] as $locale)

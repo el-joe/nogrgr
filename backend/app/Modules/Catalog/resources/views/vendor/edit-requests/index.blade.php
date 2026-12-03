@@ -41,7 +41,7 @@
         </x-slot:filters>
     </x-ui::datatable>
 
-    <x-ui::modal id="edit-request-detail" :title="__('catalog::vendor.edit_requests.title')" size="lg">
+    <x-ui::modal id="edit-request-detail" :title="__('catalog::vendor.edit_requests.title')">
         @include('catalog::admin.partials.remote-states', ['error' => __('catalog::vendor.edit_requests.load_error')])
     </x-ui::modal>
 

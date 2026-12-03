@@ -126,7 +126,7 @@
         </x-ui::card>
     </div>
 
-    <x-ui::modal id="domain-edit-modal" :title="__('platform::owner.domains.edit_title')" size="sm">
+    <x-ui::modal id="domain-edit-modal" :title="__('platform::owner.domains.edit_title')">
         <div data-remote-loading class="grid gap-4" aria-busy="true">
             <x-ui::skeleton shape="rect" class="h-10 w-full" />
             <x-ui::skeleton shape="rect" class="h-10 w-2/3" />

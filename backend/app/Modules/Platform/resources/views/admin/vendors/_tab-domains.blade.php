@@ -125,7 +125,7 @@
 </x-ui::card>
 
 @if ($can('store'))
-    <x-ui::modal id="add-domain" :title="__('platform::vendors.domains.add')" :subtitle="__('platform::vendors.domains.add_hint')" size="sm">
+    <x-ui::modal id="add-domain" :title="__('platform::vendors.domains.add')" :subtitle="__('platform::vendors.domains.add_hint')">
         <form id="add-domain-form" method="POST" action="{{ route('admin.vendors.domains.store', $tenant->id) }}" data-ajax data-vendor-reload-form class="grid gap-5" novalidate>
             @csrf
             <x-ui::input name="host" :label="__('platform::vendors.domains.host')" :placeholder="__('platform::vendors.domains.host_placeholder')" required maxlength="253" autocomplete="off" spellcheck="false" dir="ltr" data-autofocus />

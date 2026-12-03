@@ -1,5 +1,5 @@
 {{-- Pay an unpaid invoice (VEN-061): gateway choice → the existing invoice checkout (finance.subscription.checkout, action invoice). --}}
-<x-ui::modal id="invoice-pay-modal" :title="__('billing::vendor_subscription.invoice.title')" :subtitle="__('billing::vendor_subscription.invoice.subtitle')" size="sm">
+<x-ui::modal id="invoice-pay-modal" :title="__('billing::vendor_subscription.invoice.title')" :subtitle="__('billing::vendor_subscription.invoice.subtitle')">
     @if ($gateways->isEmpty())
         <x-ui::empty-state compact variant="error" icon="credit-card" :title="__('billing::vendor_subscription.no_gateways_title')" :description="__('billing::vendor_subscription.no_gateways')" />
     @else

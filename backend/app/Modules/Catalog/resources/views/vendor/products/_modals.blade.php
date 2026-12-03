@@ -3,7 +3,7 @@
     decision #206), bulk markup
     (selected cards), shipping details (VEN-010e) and request a central edit (VEN-013a).
 --}}
-<x-ui::modal id="price-list-modal" :title="__('catalog::vendor.price_list.title')" :subtitle="__('catalog::vendor.price_list.currency_note')" size="max">
+<x-ui::modal id="price-list-modal" :title="__('catalog::vendor.price_list.title')" :subtitle="__('catalog::vendor.price_list.currency_note')">
     @include('catalog::admin.partials.remote-states', ['error' => __('catalog::vendor.price_list.load_error')])
     <x-slot:footer>
         <x-ui::button variant="secondary" data-overlay-close>{{ __('catalog::vendor.cancel') }}</x-ui::button>

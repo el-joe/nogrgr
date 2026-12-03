@@ -277,7 +277,7 @@
         </x-ui::modal>
 
         @if ($renewable)
-            <x-ui::modal id="renew-modal" :title="__('billing::vendor_subscription.renew.title')" :subtitle="__('billing::vendor_subscription.renew.subtitle')" size="sm">
+            <x-ui::modal id="renew-modal" :title="__('billing::vendor_subscription.renew.title')" :subtitle="__('billing::vendor_subscription.renew.subtitle')">
                 @if ($gateways->isEmpty())
                     <x-ui::empty-state compact variant="error" icon="credit-card" :title="__('billing::vendor_subscription.no_gateways_title')" :description="__('billing::vendor_subscription.no_gateways')" />
                 @else
@@ -302,7 +302,7 @@
             </x-ui::modal>
         @endif
 
-        <x-ui::modal id="invoice-pay-modal" :title="__('billing::vendor_subscription.invoice.title')" :subtitle="__('billing::vendor_subscription.invoice.subtitle')" size="sm">
+        <x-ui::modal id="invoice-pay-modal" :title="__('billing::vendor_subscription.invoice.title')" :subtitle="__('billing::vendor_subscription.invoice.subtitle')">
             @if ($invoiceGateways->isEmpty())
                 <x-ui::empty-state compact variant="error" icon="credit-card" :title="__('billing::vendor_subscription.no_gateways_title')" :description="__('billing::vendor_subscription.no_gateways')" />
             @else

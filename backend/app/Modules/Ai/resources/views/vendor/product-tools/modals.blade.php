@@ -15,7 +15,7 @@
     @php($quotaText = $aiTools['quota']['label'])
 
     {{-- VEN-010b Fetch AI price data --}}
-    <x-ui::modal id="product-ai-price-modal" :title="__('ai::tools.price_finder.title')" :subtitle="__('ai::tools.price_finder.subtitle')" size="lg">
+    <x-ui::modal id="product-ai-price-modal" :title="__('ai::tools.price_finder.title')" :subtitle="__('ai::tools.price_finder.subtitle')">
         <div class="grid gap-5" data-ai-price data-url="{{ $aiTools['price']['url'] }}" data-poll-ms="3000" @if ($aiTools['open'] === 'price') data-ai-autoload @endif
             data-text-fetch="{{ __('ai::tools.price_finder.fetch') }}"
             data-text-again="{{ __('ai::tools.price_finder.again') }}"
@@ -126,7 +126,7 @@
         download. States: none yet, queued / running, ready, failed, provider unavailable
         (Generate disabled with the reason), monthly limit reached.
     --}}
-    <x-ui::modal id="product-ai-social-modal" :title="__('ai::tools.social.title')" :subtitle="__('ai::tools.social.subtitle')" size="lg">
+    <x-ui::modal id="product-ai-social-modal" :title="__('ai::tools.social.title')" :subtitle="__('ai::tools.social.subtitle')">
         <div class="grid gap-5" data-ai-social data-url="{{ $aiTools['social']['url'] }}" data-poll-ms="3000" @if ($aiTools['open'] === 'social') data-ai-autoload @endif
             data-text-copied="{{ __('ai::tools.social.copied') }}"
             data-text-pick="{{ __('ai::tools.social.pick') }}"

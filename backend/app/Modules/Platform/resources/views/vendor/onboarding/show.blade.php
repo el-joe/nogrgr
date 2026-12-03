@@ -171,7 +171,7 @@
     </div>
 
     @if ($canUploadLogo)
-        <x-ui::modal id="logo-modal" :title="__('platform::onboarding.logo.title')" :subtitle="__('platform::onboarding.logo.hint')" size="lg" close-on-success>
+        <x-ui::modal id="logo-modal" :title="__('platform::onboarding.logo.title')" :subtitle="__('platform::onboarding.logo.hint')" close-on-success>
             <form method="POST" action="{{ vendor_route('onboarding.logo') }}" enctype="multipart/form-data" class="grid gap-4" data-ajax data-logo-form novalidate>
                 @csrf
                 <x-vendor::logo-builder id="onboarding-logo" :style="$logoStyle" :store-name="$tenant->name">

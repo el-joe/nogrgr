@@ -109,7 +109,7 @@
     </div>
 
     @if (! $isNew && $canManage)
-        <x-ui::modal id="branch-import-modal" :title="__('inventory::branches.stock.import_title')" :subtitle="__('inventory::branches.stock.import_help')" size="sm" close-on-success>
+        <x-ui::modal id="branch-import-modal" :title="__('inventory::branches.stock.import_title')" :subtitle="__('inventory::branches.stock.import_help')" close-on-success>
             <form id="branch-import-form" method="POST" action="{{ route('admin.shipping.branches.stock.import', $branch) }}" enctype="multipart/form-data" data-ajax novalidate class="grid gap-4">
                 @csrf
                 <x-ui::file-upload name="file" :label="__('inventory::branches.stock.file')" accept=".csv,text/csv" required />

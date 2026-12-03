@@ -29,7 +29,7 @@
 
 @layer components {
     :root[data-surface='vendor'] .ui-overlay:not([data-drawer]) .ui-overlay-panel.ads-panel {
-        max-width: 1027px;
+        max-width: min(1200px, 92vw);
     }
 
     .ads-title {

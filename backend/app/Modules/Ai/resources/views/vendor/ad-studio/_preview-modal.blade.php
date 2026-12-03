@@ -3,7 +3,7 @@
     player (MP4 or animated slideshow), headline, hook, post caption, Download / Copy.
     Filled by panels/vendor/ad-studio.js from the ad's status URL.
 --}}
-<x-ui::modal id="ad-preview-modal" :title="__('ai::ad_studio.preview.title')" size="xl">
+<x-ui::modal id="ad-preview-modal" :title="__('ai::ad_studio.preview.title')">
     <div class="grid gap-6 md:grid-cols-[minmax(0,320px)_minmax(0,1fr)]" data-ad-preview-body data-show-url="{{ vendor_route('marketing.ads.show', ['ad' => '__ID__']) }}" data-copied="{{ __('ai::ad_studio.result.copied') }}" data-scene="{{ __('ai::ad_studio.preview.slide', ['number' => '__N__']) }}">
         <div class="ads-player" data-ad-player></div>
         <div class="grid content-start gap-4">

@@ -88,7 +88,7 @@
     </div>
 
     @if ($canManage)
-        <x-ui::modal id="default-company-modal" :title="__('shipping::settings.defaults.add')" size="sm" close-on-success>
+        <x-ui::modal id="default-company-modal" :title="__('shipping::settings.defaults.add')" close-on-success>
             <form id="default-company-form" method="POST" action="{{ route('admin.shipping.settings.defaults.store') }}" data-ajax novalidate class="grid gap-5">
                 @csrf
                 <x-ui::select name="country_id" :label="__('shipping::settings.defaults.country')" :options="$countries" :placeholder="__('shipping::settings.defaults.country')" required />

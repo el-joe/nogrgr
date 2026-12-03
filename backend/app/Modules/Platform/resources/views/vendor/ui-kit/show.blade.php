@@ -333,7 +333,7 @@
         </div>
     </x-ui::card>
 
-    <x-ui::modal id="vendor-kit-large" size="xl" :title="__('platform::vendor_ui_kit.cards.large_title')" :subtitle="__('platform::vendor_ui_kit.cards.large_subtitle')">
+    <x-ui::modal id="vendor-kit-large" :title="__('platform::vendor_ui_kit.cards.large_title')" :subtitle="__('platform::vendor_ui_kit.cards.large_subtitle')">
         <x-slot:filters>
             <div class="flex gap-2" data-pill-group role="group" aria-label="{{ __('ui.filters.title') }}">
                 @foreach (['all_themes', 'marketplace', 'fashion', 'grocery'] as $pill)

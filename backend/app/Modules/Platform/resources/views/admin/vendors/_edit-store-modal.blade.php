@@ -1,5 +1,5 @@
 {{-- Vendor profile › Edit store (modal): store name, owner contact, countries. --}}
-<x-ui::modal id="edit-store" :title="__('platform::vendors.profile.edit_store')" :subtitle="__('platform::vendors.profile.edit_store_hint')" size="lg">
+<x-ui::modal id="edit-store" :title="__('platform::vendors.profile.edit_store')" :subtitle="__('platform::vendors.profile.edit_store_hint')">
     <form id="edit-store-form" method="POST" action="{{ route('admin.vendors.update', $tenant->id) }}" data-ajax class="grid gap-5" novalidate>
         @csrf
         @method('PUT')

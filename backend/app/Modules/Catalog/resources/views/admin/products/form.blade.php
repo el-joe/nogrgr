@@ -272,7 +272,7 @@
     </form>
 
     @unless ($isNew)
-        <x-ui::modal id="price-list-modal" :title="__('catalog::products.price_list')" :subtitle="__('catalog::products.prices.subtitle')" size="lg">
+        <x-ui::modal id="price-list-modal" :title="__('catalog::products.price_list')" :subtitle="__('catalog::products.prices.subtitle')">
             @include('catalog::admin.partials.remote-states', ['error' => __('catalog::products.prices.load_error')])
             <x-slot:footer>
                 <x-ui::button variant="secondary" data-overlay-close>{{ __('catalog::products.prices.close') }}</x-ui::button>

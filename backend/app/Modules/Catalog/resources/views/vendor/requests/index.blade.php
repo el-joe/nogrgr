@@ -82,7 +82,7 @@
     </div>
 
     @if ($createUrl && ! $isManufacturing)
-        <x-ui::modal id="vendor-request-modal" :title="__('catalog::vendor_requests.new.'.$key)" :subtitle="__('catalog::vendor_requests.create.'.$key.'_subtitle')" size="xl">
+        <x-ui::modal id="vendor-request-modal" :title="__('catalog::vendor_requests.new.'.$key)" :subtitle="__('catalog::vendor_requests.create.'.$key.'_subtitle')">
             @include('catalog::admin.partials.remote-states', ['error' => __('catalog::requests.thread.load_error')])
             <x-slot:footer>
                 <x-ui::button variant="secondary" data-overlay-close>{{ __('catalog::vendor_requests.create.cancel') }}</x-ui::button>

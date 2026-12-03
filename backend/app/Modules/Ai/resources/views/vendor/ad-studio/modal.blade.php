@@ -36,9 +36,9 @@
         ];
     @endphp
     <script type="application/json" data-ad-studio-config>@json($config + ['texts' => $texts])</script>
-    <div id="ad-studio-modal" class="ui-overlay" data-overlay data-sheet data-static role="dialog" aria-modal="true" aria-labelledby="ad-studio-title" aria-describedby="ad-studio-intro" aria-hidden="true" inert data-ad-studio>
+    <div id="ad-studio-modal" class="ui-overlay" data-overlay data-sheet data-large data-static role="dialog" aria-modal="true" aria-labelledby="ad-studio-title" aria-describedby="ad-studio-intro" aria-hidden="true" inert data-ad-studio>
         <div class="ui-overlay-scrim"></div>
-        <div class="ui-overlay-panel ads-panel max-w-[1027px]">
+        <div class="ui-overlay-panel ui-modal-large ads-panel max-w-[min(1200px,92vw)]">
             <div class="ui-sheet-grabber mx-auto mt-2 h-1 w-10 rounded-full bg-line-strong" data-sheet-handle aria-hidden="true"></div>
             <form class="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6" novalidate data-ad-studio-form>
                 <div class="grid gap-8 sm:gap-12">

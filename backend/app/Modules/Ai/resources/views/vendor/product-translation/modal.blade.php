@@ -15,7 +15,7 @@
         $aiItemLabel = fn (string $key): string => $key === 'product' ? __('ai::product_translation.product') : __('ai::product_translation.variant', ['id' => substr($key, 8)]);
         $aiPrefix = $product->isOwn() ? 'catalog.own-products.ai-translate.' : 'catalog.products.ai-translate.';
     @endphp
-    <x-ui::modal id="product-ai-translate-modal" :title="__('ai::product_translation.modal_title')" :subtitle="__('ai::product_translation.modal_intro')" size="lg">
+    <x-ui::modal id="product-ai-translate-modal" :title="__('ai::product_translation.modal_title')" :subtitle="__('ai::product_translation.modal_intro')">
         <div class="grid gap-5" data-ai-translate data-preview-url="{{ vendor_route($aiPrefix.'preview', ['product' => $product->id]) }}" data-apply-url="{{ vendor_route($aiPrefix.'apply', ['product' => $product->id]) }}">
             <fieldset class="grid gap-2">
                 <legend class="mb-2 text-sm font-medium text-ink">{{ __('ai::product_translation.languages') }}</legend>

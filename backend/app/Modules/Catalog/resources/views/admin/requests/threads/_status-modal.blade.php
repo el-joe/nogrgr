@@ -1,5 +1,5 @@
 {{-- Status modal (list rows and detail header): select of the kind's statuses. --}}
-<x-ui::modal id="request-status-modal" :title="__('catalog::requests.status_modal.title')" :subtitle="__('catalog::requests.status_modal.subtitle')" size="sm">
+<x-ui::modal id="request-status-modal" :title="__('catalog::requests.status_modal.title')" :subtitle="__('catalog::requests.status_modal.subtitle')">
     <form id="request-status-form" method="POST" action="{{ $action ?? '#' }}" data-request-status-form novalidate class="grid gap-4">
         @csrf
         <x-ui::select name="status" :label="__('catalog::requests.status_modal.status')" :options="$statuses" :selected="$current ?? null" :search="false" required />

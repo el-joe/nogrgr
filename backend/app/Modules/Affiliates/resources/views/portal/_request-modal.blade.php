@@ -3,7 +3,7 @@
     121:103107) and the vendor "Withdraw" modal (VEN-055a, 87:111915): requestable
     amount, minimum, amount + note. Inputs: $action (POST URL), $overview, $title.
 --}}
-<x-ui::modal id="payout-request-modal" :title="$title" :subtitle="__('affiliates::panel.payouts.modal_subtitle')" size="sm">
+<x-ui::modal id="payout-request-modal" :title="$title" :subtitle="__('affiliates::panel.payouts.modal_subtitle')">
     <form method="POST" action="{{ $action }}" data-ajax class="grid gap-4" novalidate>
         @csrf
         <dl class="grid grid-cols-2 gap-3 rounded-control bg-subtle p-4 text-sm">

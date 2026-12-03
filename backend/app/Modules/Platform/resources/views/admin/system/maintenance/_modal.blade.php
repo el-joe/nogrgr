@@ -8,7 +8,7 @@
     $canManage = (bool) auth('admin')->user()?->can('system.maintenance.manage');
     $scopes = \App\Modules\Platform\Enums\MaintenanceScope::options();
 @endphp
-<x-ui::modal id="maintenance-modal" :title="$canManage ? __('platform::maintenance.create_title') : __('platform::maintenance.details.title')" :subtitle="__('platform::maintenance.modal_subtitle', ['tz' => config('app.timezone')])" size="md">
+<x-ui::modal id="maintenance-modal" :title="$canManage ? __('platform::maintenance.create_title') : __('platform::maintenance.details.title')" :subtitle="__('platform::maintenance.modal_subtitle', ['tz' => config('app.timezone')])">
     <form
         id="maintenance-form"
         method="POST"

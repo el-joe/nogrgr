@@ -42,7 +42,7 @@
     </x-ui::datatable>
 
     @if ($stores !== [])
-        <x-ui::modal id="domain-add-modal" :title="__('platform::owner.domains.add_title')" :subtitle="__('platform::owner.domains.add_subtitle')" size="md">
+        <x-ui::modal id="domain-add-modal" :title="__('platform::owner.domains.add_title')" :subtitle="__('platform::owner.domains.add_subtitle')">
             <form id="domain-add-form" method="POST" action="{{ route('owner.domains.store') }}" data-ajax data-domain-add class="grid gap-5"
                 data-instructions-url="{{ route('owner.domains.instructions', ['tenant' => '__TENANT__']) }}" novalidate>
                 @csrf
@@ -64,7 +64,7 @@
         </x-ui::modal>
     @endif
 
-    <x-ui::modal id="domain-edit-modal" :title="__('platform::owner.domains.edit_title')" size="sm">
+    <x-ui::modal id="domain-edit-modal" :title="__('platform::owner.domains.edit_title')">
         <div data-remote-loading class="grid gap-4" aria-busy="true">
             <x-ui::skeleton shape="rect" class="h-10 w-full" />
             <x-ui::skeleton shape="rect" class="h-10 w-2/3" />

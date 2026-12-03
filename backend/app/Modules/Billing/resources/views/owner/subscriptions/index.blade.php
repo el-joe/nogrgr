@@ -59,7 +59,7 @@
         </x-slot:empty>
     </x-ui::datatable>
 
-    <x-ui::modal id="renew-modal" :title="__('billing::owner.subscriptions.renew_title')" :subtitle="__('billing::owner.subscriptions.renew_subtitle')" size="sm">
+    <x-ui::modal id="renew-modal" :title="__('billing::owner.subscriptions.renew_title')" :subtitle="__('billing::owner.subscriptions.renew_subtitle')">
         @if ($gateways->isEmpty())
             <x-ui::empty-state compact variant="error" icon="credit-card" :title="__('billing::owner.subscriptions.no_gateways_title')" :description="__('billing::owner.subscriptions.no_gateways')" />
         @else

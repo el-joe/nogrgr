@@ -99,7 +99,7 @@
         @endif
     </div>
 
-    <x-ui::modal id="translation-modal" :title="__('localization::translations.title')" size="lg">
+    <x-ui::modal id="translation-modal" :title="__('localization::translations.title')">
         @include('identity::admin._remote-modal-states', ['error' => __('localization::translations.load_error')])
         <x-slot:footer>
             <x-ui::button variant="secondary" data-overlay-close>{{ __('ui.cancel') }}</x-ui::button>
@@ -108,7 +108,7 @@
     </x-ui::modal>
 
     @if ($canManage && $locale !== 'en')
-        <x-ui::modal id="ai-keys-modal" :title="__('ai::admin_translation.keys.title')" size="sm">
+        <x-ui::modal id="ai-keys-modal" :title="__('ai::admin_translation.keys.title')">
             @include('identity::admin._remote-modal-states', ['error' => __('localization::translations.load_error')])
             <x-slot:footer>
                 <x-ui::button variant="secondary" data-overlay-close>{{ __('ui.cancel') }}</x-ui::button>
@@ -119,7 +119,7 @@
 
     @include('ai::admin.translation.progress-modal')
 
-    <x-ui::modal id="translation-view-modal" :title="__('localization::translations.title')" size="lg">
+    <x-ui::modal id="translation-view-modal" :title="__('localization::translations.title')">
         @include('identity::admin._remote-modal-states', ['error' => __('localization::translations.load_error')])
         <x-slot:footer>
             <x-ui::button variant="secondary" data-overlay-close>{{ __('ui.close') }}</x-ui::button>

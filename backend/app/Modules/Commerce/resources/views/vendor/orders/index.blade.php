@@ -82,7 +82,7 @@
         </x-ui::datatable>
     </div>
 
-    <x-ui::modal id="vendor-order-modal" size="lg" :title="__('commerce::vendor_orders.update_shipping')">
+    <x-ui::modal id="vendor-order-modal" :title="__('commerce::vendor_orders.update_shipping')">
         @include('commerce::admin.partials.remote-states')
     </x-ui::modal>
 </x-vendor::layout>

@@ -60,7 +60,7 @@
 </section>
 
 @if ($changeRequestUrl && ! $pending && ! $allIncluded && ! $atLimit && $options !== [])
-    <x-ui::modal id="category-change-modal" size="xl" :title="__('catalog::taxonomy.change_request.modal_title')" :subtitle="__('catalog::taxonomy.change_request.modal_subtitle')" close-on-success>
+    <x-ui::modal id="category-change-modal" :title="__('catalog::taxonomy.change_request.modal_title')" :subtitle="__('catalog::taxonomy.change_request.modal_subtitle')" close-on-success>
         <form id="category-change-form" method="POST" action="{{ $changeRequestUrl }}" class="grid gap-4" data-ajax novalidate>
             @csrf
             <x-ui::select name="category_ids" multiple :label="__('catalog::taxonomy.change_request.categories_label')" :options="$options" :placeholder="__('catalog::taxonomy.change_request.categories_placeholder')" required />

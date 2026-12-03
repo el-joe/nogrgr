@@ -147,7 +147,7 @@
     </div>
 
     @if ($canManage && $request->isPending())
-        <x-ui::modal id="edit-reject-modal" :title="__('catalog::requests.edits.reject_title')" :subtitle="__('catalog::requests.edits.reject_subtitle')" size="sm">
+        <x-ui::modal id="edit-reject-modal" :title="__('catalog::requests.edits.reject_title')" :subtitle="__('catalog::requests.edits.reject_subtitle')">
             <form id="edit-reject-form" method="POST" action="{{ route('admin.requests.edits.reject', $request->id) }}" data-ajax data-reload-form novalidate class="grid gap-4">
                 @csrf
                 <x-ui::textarea name="reason" :label="__('catalog::requests.edits.reason')" :placeholder="__('catalog::requests.edits.reason_placeholder')" maxlength="1000" rows="4" required />

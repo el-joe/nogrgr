@@ -37,7 +37,7 @@
         </x-ui::datatable>
     </div>
 
-    <x-ui::modal id="template-preview-modal" :title="__('notifications::vendor_templates.preview')" size="lg">
+    <x-ui::modal id="template-preview-modal" :title="__('notifications::vendor_templates.preview')">
         <div class="grid gap-3">
             <div class="inline-flex w-fit gap-1 rounded-control bg-subtle p-1" role="group" aria-label="{{ __('notifications::templates.fields.locale') }}">
                 @foreach (\App\Modules\Notifications\Models\EmailTemplate::LOCALES as $locale)

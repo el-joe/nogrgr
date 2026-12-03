@@ -210,7 +210,7 @@
     </form>
 
     @if ($section === IntegrationSection::Mail && $canManage)
-        <x-ui::modal id="mail-test-modal" :title="__('integrations::admin.mail.send_test')" :subtitle="__('integrations::admin.mail.test_modal_help')" size="sm" close-on-success>
+        <x-ui::modal id="mail-test-modal" :title="__('integrations::admin.mail.send_test')" :subtitle="__('integrations::admin.mail.test_modal_help')" close-on-success>
             <form id="mail-test-form" method="POST" action="{{ $testUrl }}" data-ajax novalidate class="grid gap-4">
                 @csrf
                 <x-ui::input name="email" type="email" :label="__('integrations::admin.mail.test_recipient')" :value="auth('admin')->user()?->email" required dir="ltr" icon="mail" />

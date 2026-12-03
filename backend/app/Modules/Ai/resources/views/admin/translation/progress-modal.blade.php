@@ -5,7 +5,7 @@
     (Reverb channel admin.translation-runs + poll fallback), read by
     resources/js/panels/admin/ai-translation-runs.js.
 --}}
-<x-ui::modal id="ai-run-modal" :title="__('ai::admin_translation.progress.title')" size="md">
+<x-ui::modal id="ai-run-modal" :title="__('ai::admin_translation.progress.title')">
     <div data-ai-run-loading class="grid gap-4" aria-busy="true">
         <x-ui::skeleton shape="rect" class="h-8 w-full" />
         <x-ui::skeleton shape="rect" class="h-8 w-full" />

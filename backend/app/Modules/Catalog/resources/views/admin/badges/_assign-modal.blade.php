@@ -3,7 +3,7 @@
     (debounced, paged) with checkboxes, or a whole category (with its sub-categories).
     Rows are rendered by catalog.js from the JSON search endpoint.
 --}}
-<x-ui::modal id="badge-assign-modal" :title="__('catalog::badges.modal.title', ['name' => $countryId !== 0 ? __('catalog::badges.list_title_country', ['name' => $badge->name, 'country' => $countryName]) : $badge->name])" size="lg" close-on-success>
+<x-ui::modal id="badge-assign-modal" :title="__('catalog::badges.modal.title', ['name' => $countryId !== 0 ? __('catalog::badges.list_title_country', ['name' => $badge->name, 'country' => $countryName]) : $badge->name])" close-on-success>
     <form id="badge-assign-form" method="POST" action="{{ route('admin.catalog.badges.assign', [$type, ...$countryQuery]) }}" data-ajax novalidate class="grid gap-5"
         data-badge-assign data-search-url="{{ route('admin.catalog.badges.search', [$type, ...$countryQuery]) }}"
         data-label-submit="{{ __('catalog::badges.modal.submit', ['count' => ':count']) }}" data-label-submit-none="{{ __('catalog::badges.modal.submit_none') }}" data-label-submit-category="{{ __('catalog::badges.modal.submit_category') }}"

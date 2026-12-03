@@ -3,7 +3,7 @@
     @param string|null $action
     @param string|null $email  recipient (default: the signed-in admin)
 --}}
-<x-ui::modal id="template-test-modal" :title="__('notifications::templates.send_test')" :subtitle="__('notifications::templates.send_test_help')" size="sm" close-on-success>
+<x-ui::modal id="template-test-modal" :title="__('notifications::templates.send_test')" :subtitle="__('notifications::templates.send_test_help')" close-on-success>
     <form id="template-test-form" method="POST" action="{{ $action ?? '' }}" data-ajax novalidate class="grid gap-4">
         @csrf
         <p class="text-sm text-ink-secondary">{{ __('notifications::templates.test_to', ['email' => (string) ($email ?? auth('admin')->user()?->email)]) }}</p>

@@ -698,6 +698,41 @@
         }
     }
 
+    /* Large modals (decision #207): the body scrolls between the fixed header and footer;
+       under 640 px the sheet fills the screen. */
+    .ui-overlay-panel.ui-modal-large .ui-modal-body {
+        overscroll-behavior: contain;
+    }
+
+    @media (max-width: 639.98px) {
+        :root .ui-overlay[data-sheet] .ui-overlay-panel.ui-modal-large {
+            height: 100vh;
+            height: 100dvh;
+            max-height: 100vh;
+            max-height: 100dvh;
+            border-radius: 0;
+        }
+    }
+
+    /* Large modal forms: plain fields of a one-column grid form pair up two per row on wide
+       screens; everything else (text, tables, rich editors, switches, sections) keeps the
+       full width. Helper text keeps a readable line length. */
+    @media (min-width: 1024px) {
+        .ui-modal-large .ui-modal-body :is(form, [data-remote-body] > div).grid:not([class*='grid-cols']):not([data-modal-flow]) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            column-gap: 24px;
+        }
+
+        .ui-modal-large .ui-modal-body :is(form, [data-remote-body] > div).grid:not([class*='grid-cols']):not([data-modal-flow]) > :not([data-field]),
+        .ui-modal-large .ui-modal-body :is(form, [data-remote-body] > div).grid:not([class*='grid-cols']):not([data-modal-flow]) > [data-field]:has(textarea, [contenteditable], table, .ui-locale-tabs, [data-wide]) {
+            grid-column: 1 / -1;
+        }
+    }
+
+    .ui-modal-large :is(.ui-helper, .ui-modal-body > p, .ui-modal-body form > p) {
+        max-width: 80ch;
+    }
+
     .ui-overlay[data-drawer] {
         justify-content: flex-end;
         align-items: stretch;

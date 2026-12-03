@@ -49,7 +49,7 @@
         </x-slot:filters>
     </x-ui::datatable>
 
-    <x-ui::modal id="audit-modal" :title="__('identity::audit.detail')" size="lg">
+    <x-ui::modal id="audit-modal" :title="__('identity::audit.detail')">
         @include('identity::admin._remote-modal-states', ['error' => __('identity::audit.load_error')])
         <x-slot:footer>
             <x-ui::button variant="secondary" data-overlay-close>{{ __('ui.close') }}</x-ui::button>

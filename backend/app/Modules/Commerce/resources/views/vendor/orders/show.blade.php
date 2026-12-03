@@ -106,7 +106,7 @@
         </div>
     </div>
 
-    <x-ui::modal id="vendor-order-modal" size="lg" :title="$title">
+    <x-ui::modal id="vendor-order-modal" :title="$title">
         @include('commerce::admin.partials.remote-states')
     </x-ui::modal>
 </x-vendor::layout>

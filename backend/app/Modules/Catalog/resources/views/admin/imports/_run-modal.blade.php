@@ -3,7 +3,7 @@
     (loaded when the modal opens, with loading / error + retry states) and Start.
     @param ImportDriver $driver, array<string, string> $drivers
 --}}
-<x-ui::modal id="run-import-modal" :title="__('catalog::imports.modal.title')" :subtitle="__('catalog::imports.modal.subtitle')" size="lg">
+<x-ui::modal id="run-import-modal" :title="__('catalog::imports.modal.title')" :subtitle="__('catalog::imports.modal.subtitle')">
     <form id="run-import-form" method="POST" action="{{ route('admin.catalog.imports.store') }}" class="grid gap-5" data-import-form data-preview-url="{{ route('admin.catalog.imports.preview') }}" novalidate>
         @csrf
         <div class="grid gap-4 sm:grid-cols-2">
