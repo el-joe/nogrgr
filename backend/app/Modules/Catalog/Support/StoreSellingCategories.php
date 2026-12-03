@@ -44,6 +44,18 @@ final class StoreSellingCategories
     }
 
     /**
+     * Top-level ids (e.g. the snapshot taken at the store's catalog cut-off, decision #205)
+     * with all their descendants.
+     *
+     * @param  list<int>  $ids
+     * @return list<int>
+     */
+    public function expandIds(array $ids): array
+    {
+        return $this->expand(array_values(array_filter($ids, static fn (int $id): bool => $id > 0)));
+    }
+
+    /**
      * @return list<int>
      */
     public static function approved(?Tenant $tenant): array

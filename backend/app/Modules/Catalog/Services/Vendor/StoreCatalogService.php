@@ -155,7 +155,9 @@ class StoreCatalogService extends BaseService
     public function import(?array $centralIds): int
     {
         $tenantId = self::tenantId();
-        $query = $this->store->newCentral($tenantId);
+        // "Add all" = everything pending; explicit ids may also be older offered products the
+        // store removed after its initial sync (they are not "new", decision #205).
+        $query = $centralIds === null ? $this->store->newCentral($tenantId) : $this->store->undecidedCentral($tenantId);
 
         if ($centralIds !== null) {
             $centralIds = array_values(array_unique(array_map('intval', $centralIds)));

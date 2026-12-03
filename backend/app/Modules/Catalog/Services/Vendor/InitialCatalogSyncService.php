@@ -1,0 +1,117 @@
+<?php
+
+namespace App\Modules\Catalog\Services\Vendor;
+
+use App\Modules\Catalog\DTOs\Vendor\InitialCatalogSyncResult;
+use App\Modules\Catalog\Enums\StoreProductChange;
+use App\Modules\Catalog\Events\Store\StoreProductsChanged;
+use App\Modules\Catalog\Repositories\Contracts\StoreProductRejectionRepositoryContract;
+use App\Modules\Catalog\Repositories\Contracts\StoreProductRepositoryContract;
+use App\Modules\Catalog\Support\StoreSellingCategories;
+use App\Modules\Platform\Models\Tenant;
+use App\Shared\Services\BaseService;
+use Carbon\CarbonInterface;
+use Illuminate\Support\Collection;
+
+/**
+ * Initial catalog sync (client decision #205, old `TenantCatalogSyncService` onboarding
+ * "initial catalog" behaviour): the central products that are published and offered to a
+ * store when it opens (explicit assignments + approved categories, or every category on an
+ * "All categories" plan — #181 b, #197, #201) join it directly as active selection rows,
+ * exactly what Approve writes (#65, nothing copied). The moment is recorded as the store's
+ * cut-off (`catalog_synced_at` + the approved categories at that moment); New products then
+ * lists only what the platform offers after it.
+ *
+ * Scales by id chunks: one central id query and one bulk insert per chunk, one
+ * `StoreProductsChanged` (= one product index bump, one pending-count reset) at the end, no
+ * new-products notification. Idempotent: a re-run keeps the first cut-off and adds only the
+ * missing products; rejected products are never re-added.
+ */
+class InitialCatalogSyncService extends BaseService
+{
+    public const CHUNK = 1000;
+
+    public function __construct(
+        private readonly StoreProductRepositoryContract $store,
+        private readonly StoreProductRejectionRepositoryContract $rejections,
+        private readonly NewProductReviewService $review,
+    ) {}
+
+    /**
+     * @param  CarbonInterface|null  $cutoff  used only when the store has none yet (default now)
+     */
+    public function sync(Tenant $tenant, ?CarbonInterface $cutoff = null, bool $dryRun = false): InitialCatalogSyncResult
+    {
+        $started = hrtime(true);
+        $cutoffWasSet = $tenant->catalog_synced_at === null;
+
+        if ($cutoffWasSet) {
+            $tenant->forceFill([
+                'catalog_synced_at' => $cutoff ?? now(),
+                'catalog_sync_category_ids' => StoreSellingCategories::approved($tenant),
+            ]);
+
+            if (! $dryRun) {
+                // Saving a tenant drops its cached host resolution, which needs the domains.
+                $tenant->loadMissing('domains')->save();
+            }
+        }
+
+        $effectiveCutoff = $tenant->catalog_synced_at;
+
+        [$imported, $rejectedKept] = $tenant->run(fn (): array => $dryRun ? $this->count($tenant) : $this->import($tenant));
+
+        if ($dryRun && $cutoffWasSet) {
+            $tenant->forceFill(['catalog_synced_at' => null, 'catalog_sync_category_ids' => null]);
+            $tenant->syncOriginal();
+        }
+
+        return new InitialCatalogSyncResult(
+            tenantId: (int) $tenant->getTenantKey(),
+            imported: $imported,
+            rejectedKept: $rejectedKept,
+            cutoff: $effectiveCutoff,
+            cutoffWasSet: $cutoffWasSet,
+            dryRun: $dryRun,
+            durationMs: (int) round((hrtime(true) - $started) / 1_000_000),
+        );
+    }
+
+    /**
+     * @return array{0: int, 1: int}
+     */
+    private function count(Tenant $tenant): array
+    {
+        return [$this->store->initialSyncCentral($tenant)->count(), $this->rejections->count()];
+    }
+
+    /**
+     * @return array{0: int, 1: int}
+     */
+    private function import(Tenant $tenant): array
+    {
+        $created = [];
+        $sort = $this->store->nextSortOrder();
+
+        $this->store->initialSyncCentral($tenant)
+            ->select('products.id')
+            ->chunkById(self::CHUNK, function (Collection $products) use (&$created, &$sort): void {
+                $ids = $products->pluck('id')->map(static fn (mixed $id): int => (int) $id)->all();
+
+                $this->transaction(function () use ($ids, &$created, &$sort): void {
+                    $new = $this->store->insertCentralSelections($ids, $sort);
+                    $sort += count($ids);
+                    array_push($created, ...$new);
+                }, $this->store->query()->getModel()->getConnectionName());
+            }, 'products.id', 'id');
+
+        if ($created !== []) {
+            event(new StoreProductsChanged((int) $tenant->getTenantKey(), StoreProductChange::Imported, $created));
+        }
+
+        // The cut-off changes what counts as pending even when nothing was missing.
+        $this->review->forgetPendingCount();
+
+        return [count($created), $this->rejections->count()];
+    }
+}

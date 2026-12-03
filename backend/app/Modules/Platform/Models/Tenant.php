@@ -33,6 +33,8 @@ use Stancl\Tenancy\Database\Models\Tenant as BaseTenant;
  * @property int $provisioning_attempts
  * @property string|null $provisioning_error
  * @property Carbon|null $provisioned_at
+ * @property Carbon|null $catalog_synced_at
+ * @property list<int>|null $catalog_sync_category_ids
  * @property Carbon|null $suspended_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -62,7 +64,7 @@ class Tenant extends BaseTenant implements TenantWithDatabase
         return [
             'id', 'name', 'slug', 'owner_id', 'status', 'owner_name', 'owner_email', 'owner_phone', 'default_country_id',
             'selling_country_ids', 'selling_category_ids', 'profit_percent_bps', 'affiliate_commission_bps', 'provisioning_attempts',
-            'provisioning_error', 'provisioned_at', 'suspended_at', 'created_at', 'updated_at',
+            'provisioning_error', 'provisioned_at', 'catalog_synced_at', 'catalog_sync_category_ids', 'suspended_at', 'created_at', 'updated_at',
         ];
     }
 
@@ -86,6 +88,8 @@ class Tenant extends BaseTenant implements TenantWithDatabase
             'affiliate_commission_bps' => 'integer',
             'provisioning_attempts' => 'integer',
             'provisioned_at' => 'datetime',
+            'catalog_synced_at' => 'datetime',
+            'catalog_sync_category_ids' => 'array',
             'suspended_at' => 'datetime',
         ];
     }

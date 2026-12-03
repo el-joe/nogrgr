@@ -5,6 +5,7 @@ namespace App\Modules\Catalog;
 use App\Modules\Billing\Events\InvoicePaid;
 use App\Modules\Billing\Events\SubscriptionPlanChanging;
 use App\Modules\Catalog\Console\ImportNeozenaCommand;
+use App\Modules\Catalog\Console\InitialCatalogSyncCommand;
 use App\Modules\Catalog\Enums\ImportDriver;
 use App\Modules\Catalog\Enums\RequestKind;
 use App\Modules\Catalog\Events\CatalogImportFinished;
@@ -17,6 +18,7 @@ use App\Modules\Catalog\Listeners\NotifyCatalogImportFinished;
 use App\Modules\Catalog\Listeners\NotifyStoresOfOfferedProduct;
 use App\Modules\Catalog\Listeners\Requests\SendRequestNotifications;
 use App\Modules\Catalog\Listeners\Requests\SettleRequestPayment;
+use App\Modules\Catalog\Listeners\SyncCatalogOnStoreProvisioned;
 use App\Modules\Catalog\Models\Requests\BrandRequest;
 use App\Modules\Catalog\Models\Requests\ManufacturingRequest;
 use App\Modules\Catalog\Models\Requests\ProductRequest;
@@ -72,6 +74,7 @@ use App\Modules\Catalog\Support\RequestsBadgeCounter;
 use App\Modules\Catalog\Support\VendorRequestsBadgeCounter;
 use App\Modules\Identity\Models\Admin;
 use App\Modules\Identity\Models\VendorStaff;
+use App\Modules\Platform\Events\TenantProvisioned;
 use App\Shared\Modules\ModuleServiceProvider as BaseModuleServiceProvider;
 use App\Shared\Navigation\Contracts\PanelBadgeCounter;
 use Illuminate\Console\Scheduling\Schedule;
@@ -133,13 +136,14 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
         Event::listen(ProductOfferedToStores::class, NotifyStoresOfOfferedProduct::class);
         Event::listen(StoreProductsChanged::class, ForgetNewProductsCount::class);
         Event::listen(SubscriptionPlanChanging::class, KeepCategoriesOnPlanChange::class);
+        Event::listen(TenantProvisioned::class, SyncCatalogOnStoreProvisioned::class);
 
         $this->bootRequests();
 
         Gate::policy(StoreProduct::class, StoreProductPolicy::class);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([ImportNeozenaCommand::class]);
+            $this->commands([ImportNeozenaCommand::class, InitialCatalogSyncCommand::class]);
         }
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {

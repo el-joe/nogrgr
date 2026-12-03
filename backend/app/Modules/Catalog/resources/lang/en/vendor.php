@@ -263,7 +263,7 @@ return [
         'already' => 'This product is already in your store.',
         'load_error' => 'The preview could not be loaded.',
         'empty_title' => 'Nothing to review',
-        'empty_description' => 'New products Nogrgr publishes in your categories appear here first. They reach your product list and storefront only after you approve them.',
+        'empty_description' => 'The products that were already in the catalog when your store opened were added to your products directly. New products Nogrgr publishes in your categories after that appear here first and reach your product list and storefront only after you approve them.',
         'no_categories_title' => 'Your store has no categories yet',
         'no_categories_description' => 'Nogrgr offers each store only the products of its own approved categories, so nothing is offered to your store yet. Choose the categories you sell to start receiving new products.',
         'no_categories_action' => 'Choose your categories',

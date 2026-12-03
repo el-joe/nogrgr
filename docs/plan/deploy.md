@@ -15,6 +15,7 @@ php artisan permissions:sync                     # PermissionCatalog → central
 php artisan localization:sync-static-texts       # new storefront base keys → every store (decision #57)
 php artisan finance:backfill-ledger              # ledger postings missing or drifted from ORDER_FORMULAS §3
 php artisan orders:backfill-sold-counts          # sold_count of existing orders, idempotent (decision #190)
+php artisan catalog:initial-sync --all            # ONE-TIME (release of decision #205): existing stores get the catalog published before they opened
 
 php artisan optimize                             # config, routes, views, events cache
 php artisan queue:restart                        # Horizon: php artisan horizon:terminate
@@ -148,6 +149,14 @@ above its supervisor's timeout.
   ledger and corrects orders whose ledger postings drifted from the settlement figures (for
   example a refund above the vendor share posted by an earlier release, QA-P5-011).
   `--dry-run` reports without writing.
+
+- **`catalog:initial-sync --all`** (one-time, release of decision #205; safe to re-run):
+  every active store receives, as active selections, the offered central products published
+  before the store was created, and its New products cut-off is set to its creation date —
+  New products then lists only what was offered after the store opened. Rejected products
+  stay rejected; a store that already has a cut-off keeps it. `--dry-run` shows the counts,
+  `catalog:initial-sync <id|slug>` runs one store. New stores are synced automatically by
+  the provisioning queue (`SyncInitialStoreCatalog`), so the step is not needed again.
 
 ## Neozena catalog import from the CLI (`catalog:import-neozena`)
 

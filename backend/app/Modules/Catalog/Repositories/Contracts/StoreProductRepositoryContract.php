@@ -7,6 +7,7 @@ use App\Modules\Catalog\Enums\StoreProductSort;
 use App\Modules\Catalog\Enums\StoreProductSource;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\StoreProduct;
+use App\Modules\Platform\Models\Tenant;
 use App\Shared\Repositories\Contracts\RepositoryContract;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -102,6 +103,32 @@ interface StoreProductRepositoryContract extends RepositoryContract
      * @return Builder<Product>
      */
     public function newCentral(int $tenantId, array $filters = []): Builder;
+
+    /**
+     * Offered central products the store neither imported nor rejected, whatever their
+     * publish date (explicit imports by id, decision #205).
+     *
+     * @return Builder<Product>
+     */
+    public function undecidedCentral(int $tenantId): Builder;
+
+    /**
+     * Initial catalog sync (decision #205): undecided offered products that were already in
+     * the platform catalog at the store's cut-off (`catalog_synced_at`); every undecided
+     * offered product when the store has no cut-off yet. Rejected products never return.
+     *
+     * @return Builder<Product>
+     */
+    public function initialSyncCentral(Tenant $tenant): Builder;
+
+    /**
+     * Bulk "approve": one active selection row per central product (nothing copied,
+     * decision #65), sort orders from `$firstSortOrder`; ids already in the store are skipped.
+     *
+     * @param  list<int>  $centralIds
+     * @return list<int> the new store_products ids
+     */
+    public function insertCentralSelections(array $centralIds, int $firstSortOrder): array;
 
     /**
      * Published central products the store rejected. Filters: search, category_id.

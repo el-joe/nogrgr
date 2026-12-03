@@ -105,9 +105,7 @@ class StoreProductRepository extends BaseRepository implements StoreProductRepos
     public function offeredCentral(int $tenantId): Builder
     {
         $query = Product::query()->published();
-        $current = tenant();
-        $tenant = $current instanceof Tenant && (int) $current->getTenantKey() === $tenantId ? $current : Tenant::query()->find($tenantId);
-        $categoryIds = $this->sellingCategories->expandedFor($tenant instanceof Tenant ? $tenant : null);
+        $categoryIds = $this->sellingCategories->expandedFor($this->tenantFor($tenantId));
 
         // Explicitly assigned products stay offered whatever their category; products open
         // to every store only inside the store's approved categories — a store without
@@ -187,7 +185,104 @@ class StoreProductRepository extends BaseRepository implements StoreProductRepos
 
     public function newCentral(int $tenantId, array $filters = []): Builder
     {
-        return $this->applyCentralFilters($this->excludeDecided($this->offeredCentral($tenantId)), $filters);
+        $query = $this->undecidedCentral($tenantId);
+        $tenant = $this->tenantFor($tenantId);
+
+        if ($tenant?->catalog_synced_at !== null) {
+            $query->whereNot(fn (Builder $before) => $this->beforeCutoff($before, $tenant));
+        }
+
+        return $this->applyCentralFilters($query, $filters);
+    }
+
+    public function undecidedCentral(int $tenantId): Builder
+    {
+        return $this->excludeDecided($this->offeredCentral($tenantId));
+    }
+
+    public function initialSyncCentral(Tenant $tenant): Builder
+    {
+        $query = $this->undecidedCentral((int) $tenant->getTenantKey());
+
+        return $tenant->catalog_synced_at === null
+            ? $query
+            : $query->where(fn (Builder $before) => $this->beforeCutoff($before, $tenant));
+    }
+
+    public function insertCentralSelections(array $centralIds, int $firstSortOrder): array
+    {
+        $centralIds = array_values(array_unique(array_map('intval', $centralIds)));
+
+        if ($centralIds === []) {
+            return [];
+        }
+
+        $now = now();
+        $rows = [];
+
+        foreach ($centralIds as $offset => $centralId) {
+            $rows[] = [
+                'source' => StoreProductSource::Central->value,
+                'central_product_id' => $centralId,
+                'is_active' => true,
+                'sort_order' => $firstSortOrder + $offset,
+                'imported_at' => $now,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+        }
+
+        // The unique central_product_id index makes a concurrent or repeated insert a no-op.
+        $this->query()->toBase()->insertOrIgnore($rows);
+
+        return $this->query()->where('imported_at', $now)->whereIn('central_product_id', $centralIds)
+            ->pluck('id')->map(static fn (mixed $id): int => (int) $id)->all();
+    }
+
+    /**
+     * Products that were already in the platform catalog for the store at its cut-off
+     * (decision #205): published up to `catalog_synced_at` (a missing publish date counts as
+     * old) and, at that moment, either assigned to the store or open to every store in one
+     * of the categories it was approved for (`catalog_sync_category_ids` with sub-categories).
+     * They joined the store at the initial sync; only the rest of the offer is "new".
+     *
+     * @param  Builder<Product>  $query
+     * @return Builder<Product>
+     */
+    private function beforeCutoff(Builder $query, Tenant $tenant): Builder
+    {
+        $cutoff = $tenant->catalog_synced_at;
+        $tenantId = (int) $tenant->getTenantKey();
+        $snapshot = $this->sellingCategories->expandIds(array_map('intval', (array) ($tenant->catalog_sync_category_ids ?? [])));
+
+        return $query
+            ->where(static fn (Builder $published) => $published->whereNull('products.published_at')->orWhere('products.published_at', '<=', $cutoff))
+            ->where(static function (Builder $known) use ($cutoff, $tenantId, $snapshot): void {
+                $known->whereExists(static fn (QueryBuilder $exists) => $exists->selectRaw('1')->from('product_tenant_assignments')
+                    ->whereColumn('product_tenant_assignments.product_id', 'products.id')
+                    ->where('product_tenant_assignments.tenant_id', $tenantId)
+                    ->where(static fn (QueryBuilder $at) => $at->whereNull('product_tenant_assignments.created_at')->orWhere('product_tenant_assignments.created_at', '<=', $cutoff)));
+
+                if ($snapshot !== []) {
+                    $known->orWhere(static fn (Builder $open) => $open->where('products.assignment_scope', AssignmentScope::All)
+                        ->whereExists(static fn (QueryBuilder $exists) => $exists->selectRaw('1')->from('category_product')
+                            ->whereColumn('category_product.product_id', 'products.id')
+                            ->whereIn('category_product.category_id', $snapshot)));
+                }
+            });
+    }
+
+    private function tenantFor(int $tenantId): ?Tenant
+    {
+        $current = tenant();
+
+        if ($current instanceof Tenant && (int) $current->getTenantKey() === $tenantId) {
+            return $current;
+        }
+
+        $tenant = Tenant::query()->find($tenantId);
+
+        return $tenant instanceof Tenant ? $tenant : null;
     }
 
     public function rejectedCentral(array $filters = []): Builder
