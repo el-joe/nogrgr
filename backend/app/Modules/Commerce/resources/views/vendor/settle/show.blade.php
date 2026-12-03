@@ -1,7 +1,7 @@
 {{--
-    VEN-021d Pay platform (Figma Vendor Panel 84:103244): what this vendor-collected order
-    owes the platform (platform share − paid settlements), split into shipping and product
-    cost, then a platform gateway → hosted checkout → result page. The chosen gateway's
+    VEN-021d Pay platform (Figma Vendor Panel 84:103244): what this order owes the platform —
+    store-collected: platform share − paid settlements, split into shipping and product cost;
+    platform-collected: the store's negative share (QA-DEC-007, decision #72) — then a platform gateway → hosted checkout → result page. The chosen gateway's
     fee is charged on top (decision #178): the fee and the total follow the gateway radio
     (Alpine, amounts priced by the server per gateway).
 --}}
@@ -18,10 +18,14 @@
         ])->all(),
     ];
     $firstCharge = $first !== null ? $charges[$first] : null;
+    // QA-DEC-007: the copy follows who collected the money (ORDER_FORMULAS §3). Store-collected →
+    // the platform's share (shipping + product cost); platform-collected → the store's share came
+    // out negative (discounts / refunds above its profit) and the store pays the difference.
+    $storeCollected = $figures->collectedBy === \App\Modules\Commerce\Enums\CollectedBy::Vendor;
 @endphp
 <x-vendor::layout :title="$title" page="vendor-orders">
     <div class="grid gap-6">
-        <x-ui::page-header :title="$title" :subtitle="__('commerce::settlement.pay_subtitle')"
+        <x-ui::page-header :title="$title" :subtitle="$storeCollected ? __('commerce::settlement.pay_subtitle') : __('commerce::settlement.pay_subtitle_shortfall')"
             :breadcrumbs="[__('navigation.vendor.orders') => vendor_route('sales.orders.index'), '#'.$order->number => vendor_route('sales.orders.show', ['order' => $order->uuid]), __('commerce::settlement.pay_short') => null]" />
 
         @if (session('error'))
@@ -32,8 +36,12 @@
             <x-ui::card>
                 <h2 class="ui-card-title mb-4 font-semibold text-ink">{{ __('commerce::settlement.breakdown') }}</h2>
                 <dl class="grid gap-2.5 text-sm">
-                    <div class="flex justify-between gap-4"><dt class="text-ink-secondary">{{ __('commerce::settlement.shipping_cost') }}</dt><dd class="font-semibold text-ink" dir="ltr">{{ $shipping->format() }}</dd></div>
-                    <div class="flex justify-between gap-4"><dt class="text-ink-secondary">{{ __('commerce::settlement.product_cost') }}</dt><dd class="font-semibold text-ink" dir="ltr">{{ $product->format() }}</dd></div>
+                    @if ($storeCollected)
+                        <div class="flex justify-between gap-4"><dt class="text-ink-secondary">{{ __('commerce::settlement.shipping_cost') }}</dt><dd class="font-semibold text-ink" dir="ltr">{{ $shipping->format() }}</dd></div>
+                        <div class="flex justify-between gap-4"><dt class="text-ink-secondary">{{ __('commerce::settlement.product_cost') }}</dt><dd class="font-semibold text-ink" dir="ltr">{{ $product->format() }}</dd></div>
+                    @else
+                        <div class="flex justify-between gap-4"><dt class="text-ink-secondary">{{ __('commerce::settlement.negative_share') }}</dt><dd class="font-semibold text-danger" dir="ltr">{{ $figures->vendorShare->format() }}</dd></div>
+                    @endif
                     @if ($figures->settlementsPaid->isPositive())
                         <div class="flex justify-between gap-4"><dt class="text-ink-secondary">{{ __('commerce::settlement.paid') }}</dt><dd class="font-semibold text-ink" dir="ltr">{{ $figures->settlementsPaid->format() }}</dd></div>
                     @endif

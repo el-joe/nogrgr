@@ -14,6 +14,7 @@ use App\Modules\Billing\Models\LedgerTransaction;
 use App\Modules\Billing\Models\PaymentLog;
 use App\Modules\Commerce\Enums\FulfilmentStatus;
 use App\Modules\Commerce\Enums\OrderStatus;
+use App\Modules\Commerce\Enums\PaymentSource;
 use App\Modules\Commerce\Enums\SettlementStatus;
 use App\Modules\Commerce\Models\Order;
 use App\Modules\Commerce\Models\OrderSettlement;
@@ -267,4 +268,23 @@ it('lets the store review returns but not inspect platform-shipped items', funct
 
     $foreign = ReturnRequest::withoutTenantScope()->create($return->only(['order_uuid', 'order_number', 'order_item_id', 'product_name', 'quantity', 'type', 'reason_code', 'description', 'status', 'created_by_type']) + ['reference' => 'RMA-X', 'tenant_id' => $other->tenant->id]);
     $this->getJson(($this->url)("/returns/{$foreign->id}"))->assertNotFound();
+});
+
+it('words Pay platform after the side that collected the order (QA-DEC-007)', function (): void {
+    ($this->as)();
+    $pay = $this->tenantUrl($this->shop->tenant, "admin/finance/settle/{$this->order->uuid}");
+
+    $this->get($pay)->assertOk()
+        ->assertSee(__('commerce::settlement.pay_subtitle'))->assertSee(__('commerce::settlement.product_cost'))
+        ->assertDontSee(__('commerce::settlement.negative_share'));
+
+    // Platform-collected order whose store share came out negative (e.g. a store flash-sale loss).
+    $this->shop->tenant->run(fn () => Order::query()->whereKey($this->order->id)->update([
+        'payment_source' => PaymentSource::Central->value, 'vendor_profit' => -8420,
+    ]));
+
+    $this->get($pay)->assertOk()
+        ->assertSee(__('commerce::settlement.pay_subtitle_shortfall'))
+        ->assertSee(__('commerce::settlement.negative_share'))->assertSee('-$84.20')
+        ->assertDontSee(__('commerce::settlement.pay_subtitle'))->assertDontSee(__('commerce::settlement.product_cost'));
 });

@@ -18,6 +18,8 @@ return [
     'pay_title' => 'Pay platform · #:number',
     'pay_short' => 'Pay platform',
     'pay_subtitle' => 'You collected this order\'s payment; settle the platform\'s share (product cost and shipping).',
+    'pay_subtitle_shortfall' => 'The platform collected this order\'s payment, but your discounts or refunds exceeded your profit on it; pay the difference.',
+    'negative_share' => 'Your store share (negative)',
     'breakdown' => 'Settlement breakdown',
     'shipping_cost' => 'Shipping cost',
     'product_cost' => 'Product cost',
