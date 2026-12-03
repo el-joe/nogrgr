@@ -226,7 +226,10 @@ async function applyPriceList(form) {
 
 const previewPricing = debounce(async (form) => {
     try {
-        const payload = await http.post(form.dataset.previewUrl, new FormData(form), { silent: true, toast: false });
+        const data = new FormData(form);
+        // The edit form spoofs PUT; the preview route is POST (a PUT there answered 405).
+        data.delete('_method');
+        const payload = await http.post(form.dataset.previewUrl, data, { silent: true, toast: false });
         const rows = payload?.data?.rows ?? [];
 
         form.querySelectorAll('[data-price-row]').forEach((row) => {
@@ -239,7 +242,7 @@ const previewPricing = debounce(async (form) => {
         });
 
         const summary = payload?.data?.summary ?? {};
-        ['average', 'profit'].forEach((key) => {
+        ['average', 'markup', 'profit'].forEach((key) => {
             const cell = form.querySelector(`[data-summary="${key}"]`);
 
             if (cell) {

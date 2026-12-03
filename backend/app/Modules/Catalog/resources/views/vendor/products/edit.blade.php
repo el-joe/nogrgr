@@ -118,7 +118,7 @@
                         <dl class="grid gap-2.5 text-sm">
                             <div class="flex justify-between gap-3"><dt class="text-ink-secondary">{{ __('catalog::vendor.edit.central_price') }}</dt><dd class="font-semibold text-ink" dir="ltr" data-summary="central">{{ $summary['central'] ?? '—' }}</dd></div>
                             <div class="flex justify-between gap-3"><dt class="text-ink-secondary">{{ __('catalog::vendor.edit.avg_price') }}</dt><dd class="font-semibold text-ink" dir="ltr" data-summary="average">{{ $summary['average'] ?? '—' }}</dd></div>
-                            <div class="flex justify-between gap-3"><dt class="text-ink-secondary">{{ __('catalog::vendor.edit.markup') }}</dt><dd class="font-semibold text-ink" dir="ltr" data-summary="markup">{{ rtrim(rtrim(number_format($summary['markup'], 2), '0'), '.') }}%</dd></div>
+                            <div class="flex justify-between gap-3"><dt class="text-ink-secondary">{{ __('catalog::vendor.edit.markup') }}</dt><dd class="font-semibold text-ink" dir="ltr" data-summary="markup">{{ $summary['markup'] }}</dd></div>
                             <div class="flex justify-between gap-3"><dt class="text-ink-secondary">{{ __('catalog::vendor.edit.est_profit') }}</dt><dd class="font-semibold text-ink" dir="ltr" data-summary="profit">{{ $summary['profit'] ?? '—' }}</dd></div>
                         </dl>
                         <p class="flex gap-2 rounded-control bg-info-bg p-3 text-xs text-info"><x-ui::icon name="info" :size="16" class="shrink-0" />{{ __('catalog::vendor.edit.live_note') }}</p>

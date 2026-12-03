@@ -123,8 +123,9 @@ it('previews unsaved pricing rows without writing them', function (): void {
         ->postJson(($this->url)("/{$this->product->id}/pricing/preview"), ['pricing' => ['product' => [(string) $this->sa->id => ['profit_type' => 'percentage', 'profit_value' => 45]]]])
         ->assertOk()
         ->assertJsonFragment(['iso2' => 'SA', 'price' => '$36.00', 'profit' => '$10.80'])
-        // Decision #162: the summary shows the store's markup %, not a "100 − profit" platform share.
-        ->assertJsonPath('data.summary.markup', fn ($markup): bool => (float) $markup === (float) ($this->tenant->profit_percent_bps / 100))
+        // Decision #162: the summary shows the markup %, not a "100 − profit" platform share;
+        // QA-DEC-011: the one the prices use (here the unsaved 45 % row), not the store default.
+        ->assertJsonPath('data.summary.markup', fn (string $markup): bool => str_contains($markup, '45%'))
         ->assertJsonMissingPath('data.summary.platform_share');
 
     expect($this->tenant->run(fn () => StoreProduct::query()->find($this->product->id)->markup))->toBeNull();

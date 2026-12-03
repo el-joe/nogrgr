@@ -156,6 +156,7 @@ return [
         'central_price' => 'Central price',
         'avg_price' => 'Your avg price',
         'markup' => 'Markup %',
+        'markup_mixed' => 'Varies by country',
         'est_profit' => 'Est. profit / unit',
         'live_note' => 'Price changes go live on your storefront as soon as you save.',
         'stock_title' => 'Stock & weight',

@@ -9,6 +9,7 @@ use App\Modules\Catalog\DTOs\Vendor\StoreVariantView;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\StoreProduct;
 use App\Modules\Catalog\Models\StoreProductVariant;
+use App\Modules\Commerce\Enums\ProfitType;
 use App\Modules\Commerce\Pricing\CountryPriceTable;
 use App\Modules\Commerce\Pricing\FixedShipping;
 use App\Modules\Commerce\Pricing\ProfitRule;
@@ -278,15 +279,17 @@ class StoreProductPricingService
     }
 
     /**
-     * Summary card of the pricing tab: central price, average store price, the store's
-     * default markup % on the price (decision #162, not a split), average profit per unit.
+     * Summary card of the pricing tab: central price, average store price, the markup the
+     * prices actually use (decision #162, not a split), average profit per unit.
+     * The markup is read from the rows' rules, which Commerce\Pricing resolved (product /
+     * variant override per country, else the store default) — QA-DEC-011; the store default
+     * shows only while there are no rows.
      *
      * @param  list<StorePriceRow>  $rows
-     * @return array{central: string|null, average: string|null, markup: float, profit: string|null}
+     * @return array{central: string|null, average: string|null, markup: string, profit: string|null}
      */
     public function summary(StoreProductView $view, array $rows): array
     {
-        $markup = $this->defaultPercentage();
         $count = count($rows);
         $average = static fn (callable $pick): ?string => $count > 0
             ? Money::ofMinor((int) round(array_sum(array_map($pick, $rows)) / $count))->format()
@@ -295,9 +298,39 @@ class StoreProductPricingService
         return [
             'central' => $view->costBasis()?->format(),
             'average' => $average(static fn (StorePriceRow $row): int => $row->price->minor),
-            'markup' => max(0.0, $markup),
+            'markup' => $this->markupLabel($rows),
             'profit' => $average(static fn (StorePriceRow $row): int => $row->profit->minor),
         ];
+    }
+
+    /**
+     * "25%", a range "20–25%" when the countries differ, "$5.00" for a fixed markup, or
+     * "Mixed" when rows use both kinds.
+     *
+     * @param  list<StorePriceRow>  $rows
+     */
+    private function markupLabel(array $rows): string
+    {
+        $percent = static fn (float $value): string => rtrim(rtrim(number_format($value, 2, '.', ''), '0'), '.').'%';
+
+        if ($rows === []) {
+            return $percent(max(0.0, $this->defaultPercentage()));
+        }
+
+        $types = array_unique(array_map(static fn (StorePriceRow $row): string => $row->rule->type->value, $rows));
+
+        if (count($types) > 1) {
+            return (string) __('catalog::vendor.edit.markup_mixed');
+        }
+
+        $values = array_map(static fn (StorePriceRow $row): float => $row->rule->value, $rows);
+        $min = min($values);
+        $max = max($values);
+        $format = $rows[0]->rule->type === ProfitType::Fixed
+            ? static fn (float $value): string => Money::of($value)->format()
+            : $percent;
+
+        return $min === $max ? $format($min) : $format($min).' – '.$format($max);
     }
 
     /**
