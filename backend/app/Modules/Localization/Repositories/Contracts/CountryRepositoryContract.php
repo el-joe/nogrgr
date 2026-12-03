@@ -36,9 +36,24 @@ interface CountryRepositoryContract extends RepositoryContract
     public function active(?array $ids = null): Collection;
 
     /**
-     * Highest store setup quick-pick position in use (0 when none).
+     * Store setup quick picks, row-locked for the rest of the transaction, by position (then id).
+     *
+     * @return array<int, int|null> id => current quick_pick_order
      */
-    public function maxQuickPickOrder(): int;
+    public function lockQuickPicks(): array;
+
+    /**
+     * Row-locks one country for the rest of the transaction.
+     */
+    public function lockCountry(int $id): void;
+
+    /**
+     * Writes positions 1..N for the given ids in that order, touching only the rows that change.
+     *
+     * @param  list<int>  $orderedIds
+     * @param  array<int, int|null>  $current  id => current position (from lockQuickPicks)
+     */
+    public function writeQuickPickOrder(array $orderedIds, array $current): void;
 
     /**
      * @return array<string, int> iso2 => id

@@ -49,6 +49,7 @@ class CountryController extends Controller
     {
         return view('localization::admin.countries.form', [
             'country' => $country,
+            'quickPickSlots' => $this->countries->quickPickSlots($country),
             'currencies' => $this->currencies->options(),
             'languages' => $this->languages->options(),
         ]);

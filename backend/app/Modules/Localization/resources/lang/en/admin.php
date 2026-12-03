@@ -190,7 +190,7 @@ return [
         'activated' => ':name is now enabled.',
         'deactivated' => ':name was disabled.',
         'quick_pick_helper' => 'Shown as a one-tap chip on the Countries step of the store setup wizard. Other active countries stay in "More countries".',
-        'quick_pick_order_helper' => 'Position among the quick picks (1 = first). Countries with the same number are sorted by name.',
+        'quick_pick_order_helper' => 'Position among the quick picks, 1 to :max (1 = first). A taken position moves that country and the ones after it down by one; a bigger number puts it last.',
         'quick_pick_needs_active' => 'Enable the country first: only enabled countries can be quick picks.',
         'quick_pick_inactive' => 'Only an enabled country can be a quick pick in store setup. Enable the country or turn the quick pick off.',
         'quick_pick_badge' => 'Quick pick #:order',

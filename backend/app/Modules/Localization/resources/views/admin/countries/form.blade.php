@@ -7,6 +7,7 @@
     $title = __('localization::admin.countries.edit_title', ['name' => $country->name]);
     $activeState = (bool) old('is_active', $country->is_active);
     $quickState = (bool) old('is_quick_pick', $country->is_quick_pick);
+    /** @var int $quickPickSlots positions 1..N (+1 for a new quick pick), unique and contiguous */
 @endphp
 <x-layouts.panel surface="admin" :title="$title">
     <x-ui::page-header
@@ -42,7 +43,7 @@
                     @error('is_quick_pick')<p class="text-xs text-danger" role="alert">{{ $message }}</p>@enderror
                 </div>
                 <div class="max-w-xs" x-show="quick && active" @unless ($quickState && $activeState) x-cloak @endunless>
-                    <x-ui::input type="number" name="quick_pick_order" :label="__('localization::admin.countries.fields.quick_pick_order')" :value="$country->quick_pick_order" :helper="__('localization::admin.countries.quick_pick_order_helper')" min="1" max="999" step="1" inputmode="numeric" dir="ltr" x-bind:required="quick && active" />
+                    <x-ui::input type="number" name="quick_pick_order" :label="__('localization::admin.countries.fields.quick_pick_order')" :value="$country->quick_pick_order ?? $quickPickSlots" :helper="__('localization::admin.countries.quick_pick_order_helper', ['max' => $quickPickSlots])" min="1" max="{{ $quickPickSlots }}" step="1" inputmode="numeric" dir="ltr" x-bind:required="quick && active" />
                 </div>
             </div>
         </x-ui::card>

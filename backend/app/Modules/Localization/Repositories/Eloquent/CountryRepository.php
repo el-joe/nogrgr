@@ -54,9 +54,38 @@ class CountryRepository extends BaseRepository implements CountryRepositoryContr
             ->get();
     }
 
-    public function maxQuickPickOrder(): int
+    public function lockQuickPicks(): array
     {
-        return (int) $this->query()->where('is_quick_pick', true)->max('quick_pick_order');
+        /** @var array<int, int|null> $rows */
+        $rows = $this->query()
+            ->where('is_quick_pick', true)
+            ->orderByRaw('quick_pick_order is null')
+            ->orderBy('quick_pick_order')
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->pluck('quick_pick_order', 'id')
+            ->map(fn (mixed $order): ?int => $order === null ? null : (int) $order)
+            ->all();
+
+        return $rows;
+    }
+
+    public function lockCountry(int $id): void
+    {
+        $this->query()->whereKey($id)->lockForUpdate()->first(['id']);
+    }
+
+    public function writeQuickPickOrder(array $orderedIds, array $current): void
+    {
+        foreach ($orderedIds as $index => $id) {
+            $position = $index + 1;
+
+            if (array_key_exists($id, $current) && $current[$id] === $position) {
+                continue;
+            }
+
+            $this->query()->whereKey($id)->update(['is_quick_pick' => true, 'quick_pick_order' => $position]);
+        }
     }
 
     public function idsByIso2(): array
