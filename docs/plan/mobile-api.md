@@ -98,6 +98,10 @@ Public (a token only adds `favorited`). Same services as the themes, so prices e
 | GET | `pages` / `pages/{slug}` | published CMS pages (`slug, title, type, group, show_in_footer, is_contact`, detail adds `body` HTML + `meta_description`) |
 | GET | `shell` | `header_links`, `menu` (category tree), `footer {columns, legal, about, copyright}`, `social [{network, label, icon, url}]`, `promo_bar`, `payment_badges` |
 
+## Delivery country (decision #198)
+
+One country prices the cart lines (the per-gram fixed shipping inside the unit price) **and** picks the shipping zone, availability and coupons: the **delivery country**. Cart calls (`GET /cart`, add / update / coupon) use `X-Country` (the app's country switcher = the delivery country until an address is chosen) → the cart's country → the customer's default address → store default. `GET /checkout/options?shipping_address_id=` and `POST /checkout/place` price for the **selected address's country**, so the placed order pays that country's fixed shipping even when `X-Country` differs (before #198 lines followed `X-Country`). Apps should, like the themes: when the user switches country, select a saved address of that country if there is one; after the user picks an address in another country, re-read the cart / options (totals and per-line unit prices change) and show "Prices updated for delivery to <country>" (static text `checkout.prices_updated`); send that address's country as `X-Country` for catalog calls from then on.
+
 ## Store API order extras
 
 | Method | Path | Notes |

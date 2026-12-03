@@ -3,15 +3,18 @@
 use App\Modules\Billing\Models\PlanLimitOverride;
 use App\Modules\Catalog\Enums\DeliveryScope;
 use App\Modules\Commerce\Models\Cart;
+use App\Modules\Commerce\Models\Order;
 use App\Modules\Commerce\Models\StoreCoupon;
 
 require_once __DIR__.'/StoreApiHelpers.php';
 
 /*
-| Checkout conditions as the old project (docs/plan/release-qa/checkout-parity.md): prices
-| follow the shopper's country, the shipping zone follows the saved / selected address, the
-| Store API quotes what the pages show, digital products do not ship, a coupon below its
-| minimum spend is removed, and the plan's monthly order quota closes the checkout.
+| Checkout conditions (docs/plan/release-qa/checkout-parity.md, decision #198): one delivery
+| country prices the lines (fixed shipping inside the unit price) and picks the zone — the
+| shopper's country (X-Country / switcher) until a checkout address in another country
+| overrides it; the Store API quotes what the pages show, digital products do not ship, a
+| coupon below its minimum spend is removed, and the plan's monthly order quota closes the
+| checkout.
 | Shop: SA ships ($5 up to 1 kg), AE has no rule; central 24.00 + 20 % + 1.20 fixed in SA.
 */
 
@@ -19,30 +22,56 @@ beforeEach(function (): void {
     $this->shop = shopSetup();
 });
 
-it('prices for the shopper country but ships to the default address country', function (): void {
+it('prices and ships the cart for the shopper delivery country', function (): void {
+    // Default address in SA, switcher (X-Country) AE: the cart is for AE until checkout.
     shopActingAs(shopCustomer($this->shop));
 
     $this->postJson(storeApi('cart/items'), ['store_product_id' => $this->shop->catalog->id, 'quantity' => 2], shopHeaders($this->shop->tenant) + ['X-Country' => 'AE'])
         ->assertCreated()
-        ->assertJsonPath('data.country_id', $this->shop->sa->id)
-        // AE prices (no fixed shipping there): 2 x 28.80; SA zone: 5.00.
+        ->assertJsonPath('data.country_id', $this->shop->ae->id)
+        // AE prices (no fixed shipping there): 2 x 28.80; AE has no zone.
         ->assertJsonPath('data.totals.items_total.amount', 5760)
-        ->assertJsonPath('data.totals.shipping.amount', 500)
-        ->assertJsonPath('data.totals.grand_total.amount', 6260);
+        ->assertJsonPath('data.shipping.available', false);
 });
 
-it('keeps the shopper country price and takes the zone from the selected address at checkout', function (): void {
+it('prices the checkout for the selected address country, not the switcher country', function (): void {
+    shopGateway($this->shop->tenant);
+    shopActingAs(shopCustomer($this->shop));
+    $headers = shopHeaders($this->shop->tenant) + ['X-Country' => 'AE'];
+
+    $this->postJson(storeApi('cart/items'), ['store_product_id' => $this->shop->catalog->id, 'quantity' => 2], $headers)->assertCreated();
+
+    // Default address in SA: SA fixed shipping (1.20 once per line) + the SA zone 5.00.
+    $this->getJson(storeApi('checkout/options'), $headers)
+        ->assertOk()
+        ->assertJsonPath('data.cart.country_id', $this->shop->sa->id)
+        ->assertJsonPath('data.cart.totals.items_total.amount', 5880)
+        ->assertJsonPath('data.cart.totals.shipping.amount', 500)
+        ->assertJsonPath('data.cart.totals.grand_total.amount', 6380)
+        ->assertJsonPath('data.can_pay', true);
+
+    $this->postJson(storeApi('checkout/place'), ['gateway' => 'stripe'], $headers + ['Idempotency-Key' => 'delivery-country-1'])->assertCreated();
+
+    $order = $this->shop->tenant->run(fn () => Order::query()->firstOrFail());
+    expect($order->country_id)->toBe($this->shop->sa->id)
+        ->and($order->items_grand_total)->toBe(5880)
+        ->and($order->grand_total)->toBe(6380);
+});
+
+it('takes the zone and the prices from an address in a country without shipping', function (): void {
     shopGateway($this->shop->tenant);
     shopActingAs(shopCustomer($this->shop, $this->shop->ae->id));
     $headers = shopHeaders($this->shop->tenant) + ['X-Country' => 'SA'];
 
-    $this->postJson(storeApi('cart/items'), ['store_product_id' => $this->shop->catalog->id, 'quantity' => 2], $headers)->assertCreated();
+    $this->postJson(storeApi('cart/items'), ['store_product_id' => $this->shop->catalog->id, 'quantity' => 2], $headers)
+        ->assertCreated()
+        ->assertJsonPath('data.totals.items_total.amount', 5880);
 
-    // Default address in AE: no rule there, so shipping is unavailable (old message).
+    // Default address in AE: AE prices (no fixed shipping) and no rule there (blocked, #139).
     $this->getJson(storeApi('checkout/options'), $headers)
         ->assertOk()
         ->assertJsonPath('data.cart.shipping.available', false)
-        ->assertJsonPath('data.cart.totals.items_total.amount', 5880)
+        ->assertJsonPath('data.cart.totals.items_total.amount', 5760)
         ->assertJsonPath('data.block', 'shipping_unavailable');
 });
 

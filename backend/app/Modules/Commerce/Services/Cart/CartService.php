@@ -62,29 +62,40 @@ class CartService extends BaseService
     }
 
     /**
-     * Lines are priced for the shopper's country; shipping, availability and coupons use
-     * the shipping country (old CustomerCountryResolver: the given address country →
-     * default saved address → the shopper's country).
+     * One delivery country (decision #198) prices the lines (fixed shipping inside the unit
+     * price) and drives the shipping zone, availability and coupons: the checkout address
+     * country when one is given (summaryOf), else the shopper's delivery country
+     * (deliveryCountry()).
      */
     public function summary(CartContextData $context): CartSummary
     {
         $cart = $this->current($context);
 
+        $countryId = $this->deliveryCountry($cart, $context);
+
         return $this->withoutUnmetCoupon($this->summaries->summarize(
             $cart,
-            $this->shippingCountry($cart, $context),
+            $countryId,
             $context->customer?->id,
-            priceCountryId: $this->pricingCountry($cart, $context),
+            priceCountryId: $countryId,
         ));
     }
 
+    /**
+     * `$shippingCountryId` = the country of the checkout delivery address: it prices the
+     * lines too, so the order pays that country's fixed shipping (#198).
+     */
     public function summaryOf(Cart $cart, CartContextData $context, ?int $shippingCountryId = null): CartSummary
     {
+        $countryId = $shippingCountryId !== null && $this->countries->isAvailable($shippingCountryId)
+            ? $shippingCountryId
+            : $this->deliveryCountry($cart, $context);
+
         return $this->withoutUnmetCoupon($this->summaries->summarize(
             $cart,
-            $shippingCountryId ?? $this->shippingCountry($cart, $context),
+            $shippingCountryId ?? $countryId,
             $context->customer?->id,
-            priceCountryId: $this->pricingCountry($cart, $context),
+            priceCountryId: $countryId,
         ));
     }
 
@@ -145,7 +156,8 @@ class CartService extends BaseService
     {
         $cart = $this->current($context) ?? throw CommerceException::notFound('cart_not_found');
         $code = Str::upper(trim($code));
-        $summary = $this->summaries->summarize($cart, $this->shippingCountry($cart, $context), $context->customer?->id, $code, priceCountryId: $this->pricingCountry($cart, $context));
+        $countryId = $this->deliveryCountry($cart, $context);
+        $summary = $this->summaries->summarize($cart, $countryId, $context->customer?->id, $code, priceCountryId: $countryId);
 
         if ($summary->composed->isEmpty()) {
             throw CommerceException::notFound('cart_empty');
@@ -189,11 +201,12 @@ class CartService extends BaseService
     }
 
     /**
-     * Country the lines are priced for: the shopper's (switcher / detected / X-Country) →
-     * the cart's chosen country → the customer's default address → the store default → the
-     * first selling country.
+     * The shopper's delivery country before a checkout address is chosen (decision #198,
+     * amends #129 a): the storefront delivery country (switcher / detected / checkout address
+     * override) or `X-Country` → the cart's chosen country → the customer's default address →
+     * the store default → the first selling country. It prices the lines and picks the zone.
      */
-    public function pricingCountry(?Cart $cart, CartContextData $context): ?int
+    public function deliveryCountry(?Cart $cart, CartContextData $context): ?int
     {
         foreach ([$context->countryId, $cart?->country_id] as $countryId) {
             if ($countryId !== null && $this->countries->isAvailable($countryId)) {
@@ -217,15 +230,6 @@ class CartService extends BaseService
         $first = $this->countries->available()->first();
 
         return $first?->id;
-    }
-
-    /**
-     * Country the cart ships to before an address is chosen at checkout: the customer's
-     * default saved address, else the pricing country.
-     */
-    public function shippingCountry(?Cart $cart, CartContextData $context): ?int
-    {
-        return $this->defaultAddressCountry($context->customer) ?? $this->pricingCountry($cart, $context);
     }
 
     private function defaultAddressCountry(?Customer $customer): ?int
@@ -301,7 +305,8 @@ class CartService extends BaseService
     private function assertPurchasable(Cart $cart, CartContextData $context, CartItem $item): void
     {
         $item->setRelation('storeProduct', $this->products->find($item->store_product_id));
-        [$line] = $this->lines->resolve([$item], $this->pricingCountry($cart, $context));
+        $countryId = $this->deliveryCountry($cart, $context);
+        [$line] = $this->lines->resolve([$item], $countryId, priceCountryId: $countryId);
 
         if ($line->issue !== null) {
             throw new CommerceException($line->issue->message(), 422, $line->issue->value, ['available' => $line->available]);
