@@ -51,7 +51,7 @@ All are kept in `/root/nogrgr-secrets.env` (mode 600).
 RAM budget (recommended box): MySQL buffer pool 4–6 GB, PHP-FPM ~40 children × ~60 MB, Horizon up to
 14 workers (10 short + 4 long, `config/horizon.php` production), Redis ≤ 1 GB, Python worker ≤ 2 GB
 (CLIP on CPU, systemd `MemoryMax=2G`), FreeLLMAPI ~200 MB. Disk: code + vendor + node_modules ~2 GB,
-Python venv (CPU torch) ~1.3 GB + CLIP weights ~0.6 GB, then uploads (`backend/storage`), one MySQL DB per
+Python venv (CPU torch) ~1.2 GB + CLIP weights ~0.58 GB, then uploads (`backend/storage`), one MySQL DB per
 store, binlogs and 14 days of local backups.
 
 ### 0.3 Rules for the Claude running this file
@@ -914,11 +914,12 @@ CPU only (`torch …+cpu` wheels). Infrastructure settings in `python/worker.env
 shipped in `python/deploy/nogrgr-ai-worker.service` (Python service, no PHP restart semantics needed;
 systemd gives hardening — `ProtectSystem=strict`, `MemoryMax=2G` — and journald logs).
 
-> TODO (state when this runbook was written): the ComfyUI / Piper removal was still uncommitted in
-> `python/`. The steps below follow the pruned version (requirements without `piper-tts`/`onnxruntime`,
-> `download_models.sh` = CLIP only, unit `MemoryMax=2G`). If the checked-out commit still contains
-> `nogrgr_worker/comfy.py`, `tts.py` or `piper-tts` in `requirements.txt`, stop and ask the human to
-> push the pruned worker first.
+State as of commit `81543056` (deploy.md "Python AI worker"): no ComfyUI, no Piper, no LLM; image,
+voice-over and video run on OpenAI from Laravel. Disk ≈ 1.8 GB (venv ≈ 1.2 GB torch CPU + CLIP ≈ 0.58 GB),
+RAM ≈ 1 GB with CLIP loaded. `worker.env` holds only host/port, model folder, CLIP/scraper tunables and
+`NOGRGR_WORKER_SECRET` — **never an AI provider key** (OpenAI / FreeLLMAPI keys live only in the admin UI).
+deploy.md says `chmod 600 worker.env`; here it is `640 nogrgr:www-data` because `scripts/run.sh` sources
+it as the service user `www-data` (a 600 file owned by another user makes the unit fail at start).
 
 ```bash
 cd /var/www/nogrgr/python
@@ -945,8 +946,8 @@ systemctl daemon-reload && systemctl enable --now nogrgr-ai-worker
 ```bash
 systemctl is-active nogrgr-ai-worker                                # active
 ss -ltnp | grep ':8017' | grep -c 127.0.0.1                          # 1
-sleep 20; curl -s http://127.0.0.1:8017/livez                        # {"status":"ok"...}
-curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8017/health        # 401/403 without the secret
+sleep 20; curl -s http://127.0.0.1:8017/livez                        # {"ok":true}
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8017/health        # 401 without the secret (and while worker.env has none)
 # after Phase 12 step 4 (secret set):
 ( S=$(grep '^NOGRGR_WORKER_SECRET=' /var/www/nogrgr/python/worker.env | cut -d= -f2-)
   curl -s -H "X-Worker-Secret: $S" http://127.0.0.1:8017/health | jq -c . )   # JSON health, CLIP loaded
@@ -1047,7 +1048,9 @@ Then the human signs in at `https://<DOMAIN>/admin/login` and configures (all st
    **Python AI worker**: base URL `http://127.0.0.1:8017` → *Generate new secret* → the human pastes it
    into `NOGRGR_WORKER_SECRET=` of `/var/www/nogrgr/python/worker.env` (`sudo -u nogrgr nano …`; you do not
    see it) → `systemctl restart nogrgr-ai-worker` → *Check connection*. The worker does the price scraper
-   and search-by-image (CLIP); choose a provider per action.
+   and search-by-image (CLIP): select "Python scraper" for Price data (search source) and / or
+   "Local embeddings (CLIP)" for Search by image. Until the secret in `worker.env` matches, Check connection
+   reports the mismatch and the worker actions show as paused. Rotating = same steps.
 5. **Integrations › Neozena** (optional base URL / token / daily sync time, UTC server time),
    **Cloudflare**, Google / Apple login, tracking.
 6. **Settings › Platform › Domains** — store edge IPv4 = `<SERVER_IP>`.
@@ -1203,7 +1206,7 @@ K=$(grep '^REVERB_APP_KEY=' /root/nogrgr-secrets.env | cut -d= -f2)
 curl -s -o /dev/null -w 'reverb %{http_code}\n' --http1.1 -H 'Connection: Upgrade' -H 'Upgrade: websocket' \
   -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' "https://ws.$DOMAIN/app/$K?protocol=7"   # reverb 101
 # Python worker
-curl -s http://127.0.0.1:8017/livez                                                            # ok
+curl -s http://127.0.0.1:8017/livez                                                            # {"ok":true}
 # FreeLLMAPI (if installed; key exported by the human without echo)
 # curl -s -H "Authorization: Bearer $FREELLMAPI_KEY" http://127.0.0.1:3001/v1/models | jq '.data|length'   # > 0
 # TLS
