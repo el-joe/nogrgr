@@ -12,6 +12,7 @@ use App\Modules\Commerce\Models\StockReservation;
 use App\Modules\Commerce\Services\Orders\OrderLifecycleService;
 use App\Shared\Money\Money;
 use Illuminate\Contracts\Filesystem\Filesystem;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 
@@ -120,7 +121,7 @@ it('leaves no return behind when its evidence cannot be stored', function (): vo
     $disk->shouldReceive('putFileAs')->andReturn(false);
     Storage::set('central', $disk);
 
-    ($this->api)('orders/'.$this->order->uuid.'/returns', ($this->payload)(['photos' => [Illuminate\Http\UploadedFile::fake()->image('a.jpg')]]))
+    ($this->api)('orders/'.$this->order->uuid.'/returns', ($this->payload)(['photos' => [UploadedFile::fake()->image('a.jpg')]]))
         ->assertUnprocessable()
         ->assertJsonPath('data.reason', 'upload_failed');
 
