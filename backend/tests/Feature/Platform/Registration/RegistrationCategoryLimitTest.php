@@ -12,8 +12,8 @@ require_once __DIR__.'/RegistrationParityHelpers.php';
 
 /*
 | B-REG (decision #160): the store step offers the active top-level categories that hold
-| published products, at most the plan's PlanLimit::Categories (null or 0 = unlimited,
-| the old rule), and accepts a default profit of 0–1000 %.
+| published products, at most the plan's PlanLimit::Categories; a plan with "All
+| categories" (null or 0, decision #201) shows no picker. Default profit 0–1000 %.
 */
 
 /**
@@ -57,36 +57,21 @@ it('caps the categories at the plan limit', function (): void {
     expect(Tenant::query()->findOrFail($registration->fresh()->tenant_id)->selling_category_ids)->toBe([$a->id, $b->id]);
 });
 
-it('has no cap on an unlimited plan', function (): void {
+it('asks no categories on an "All categories" plan (null or 0, decision #201)', function (?int $limit): void {
     Queue::fake();
     $categories = stockedCategories(3);
-    [, $token] = parityStoreStep(categoryPlan(null));
-
-    $this->get(parityLink($token))->assertOk()->assertDontSee('data-maximum-selection-length', false);
-
-    $this->post(route('central.register.complete.store'), parityStorePayload($token, ['category_ids' => array_map(fn (Category $category): int => $category->id, $categories)]))
-        ->assertRedirect()
-        ->assertSessionHasNoErrors();
-});
-
-it('treats a zero category quota as unlimited', function (): void {
-    Queue::fake();
-    $categories = stockedCategories(3);
-    [$registration, $token] = parityStoreStep(categoryPlan(0));
-    $ids = array_map(fn (Category $category): int => $category->id, $categories);
+    [$registration, $token] = parityStoreStep(categoryPlan($limit));
 
     $this->get(parityLink($token))
         ->assertOk()
-        ->assertSee('name="category_ids[]"', false)
-        ->assertDontSee('data-maximum-selection-length', false)
-        ->assertSee(__('platform::register.store.categories_hint'));
+        ->assertDontSee('name="category_ids[]"', false);
 
-    $this->post(route('central.register.complete.store'), parityStorePayload($token, ['category_ids' => $ids]))
+    $this->post(route('central.register.complete.store'), parityStorePayload($token, ['category_ids' => [$categories[0]->id]]))
         ->assertRedirect()
         ->assertSessionHasNoErrors();
 
-    expect(Tenant::query()->findOrFail($registration->fresh()->tenant_id)->selling_category_ids)->toBe($ids);
-});
+    expect(Tenant::query()->findOrFail($registration->fresh()->tenant_id)->selling_category_ids)->toBeNull();
+})->with([[null], [0]]);
 
 it('hides categories without published products', function (): void {
     [$stocked] = stockedCategories(1);
@@ -106,7 +91,7 @@ it('rejects an empty category the picker does not offer', function (): void {
     Queue::fake();
     [$stocked] = stockedCategories(1);
     $empty = Category::factory()->create();
-    [, $token] = parityStoreStep(categoryPlan(null));
+    [, $token] = parityStoreStep(categoryPlan(5));
 
     $this->post(route('central.register.complete.store'), parityStorePayload($token, ['category_ids' => [$stocked->id, $empty->id]]))
         ->assertSessionHasErrors('category_ids.1');

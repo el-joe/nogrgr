@@ -13,6 +13,7 @@ use App\Modules\Billing\Events\SubscriptionActivated;
 use App\Modules\Billing\Events\SubscriptionCancelled;
 use App\Modules\Billing\Events\SubscriptionExpired;
 use App\Modules\Billing\Events\SubscriptionPastDue;
+use App\Modules\Billing\Events\SubscriptionPlanChanging;
 use App\Modules\Billing\Events\SubscriptionRenewed;
 use App\Modules\Billing\Exceptions\BillingRuleException;
 use App\Modules\Billing\Models\Invoice;
@@ -51,6 +52,7 @@ class SubscriptionService extends BaseService
     ): Subscription {
         return $this->transaction(function () use ($tenantId, $plan, $term, $gateway, $withTrial, $adminId, $firstInvoiceDiscountMinor, $discountLabel): Subscription {
             $current = $this->subscriptions->currentFor($tenantId);
+            event(new SubscriptionPlanChanging($tenantId, $current?->plan, $plan));
 
             if ($current !== null) {
                 $this->expire($current);

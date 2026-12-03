@@ -10,6 +10,8 @@ use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Requests\TenantChangeRequest;
 use App\Modules\Catalog\Repositories\Contracts\CategoryRepositoryContract;
 use App\Modules\Catalog\Services\Requests\TenantChangeService;
+use App\Modules\Catalog\Services\StoreCategoryQuota;
+use App\Modules\Catalog\Support\StoreSellingCategories;
 use App\Modules\Platform\Models\Tenant;
 use App\Modules\Platform\Services\Auditor;
 use App\Shared\Services\BaseService;
@@ -27,6 +29,7 @@ class StoreCategoryChangeService extends BaseService
         private readonly TenantChangeService $changes,
         private readonly CategoryRepositoryContract $categories,
         private readonly Auditor $auditor,
+        private readonly StoreCategoryQuota $quota,
     ) {}
 
     /**
@@ -57,7 +60,7 @@ class StoreCategoryChangeService extends BaseService
     /**
      * Page block of the categories index: current names, addable options, pending request.
      *
-     * @return array{current: array<int, string>, options: array<int, string>, pending: array{id: int, add: list<string>, remove: list<string>, created_at: string|null}|null}
+     * @return array{current: array<int, string>, options: array<int, string>, pending: array{id: int, add: list<string>, remove: list<string>, created_at: string|null}|null, quota: array{all: bool, used: int, pending: int, projected: int, limit: int|null, remaining: int|null, at_limit: bool, over: bool}}
      */
     public function summary(): array
     {
@@ -78,11 +81,28 @@ class StoreCategoryChangeService extends BaseService
             'current' => $this->changes->names(TenantChangeType::Categories, $this->currentIds()),
             'options' => $pending === null ? $this->addOptions() : [],
             'pending' => $summary,
+            'quota' => $this->quota->status($this->tenant()),
         ];
     }
 
     /**
-     * @throws RequestRuleException a categories request is already pending, or nothing would change
+     * Plan quota message when adding `$add` would go beyond it (decision #201), else null.
+     *
+     * @param  list<int>  $add
+     */
+    public function quotaError(array $add): ?string
+    {
+        try {
+            $this->quota->assertCanRequest($this->tenant(), array_values(array_unique([...$this->currentIds(), ...$add])));
+        } catch (RequestRuleException $exception) {
+            return $exception->getMessage();
+        }
+
+        return null;
+    }
+
+    /**
+     * @throws RequestRuleException a categories request is already pending, nothing would change, or the plan quota is reached
      */
     public function request(CategoryChangeData $data): TenantChangeRequest
     {
@@ -105,7 +125,7 @@ class StoreCategoryChangeService extends BaseService
      */
     private function currentIds(): array
     {
-        $ids = array_values(array_unique(array_map('intval', (array) $this->tenant()->selling_category_ids)));
+        $ids = StoreSellingCategories::approved($this->tenant());
         sort($ids);
 
         return $ids;

@@ -9,9 +9,11 @@
     $canManage = (bool) auth('admin')->user()?->can('plans.manage');
     $featured = $plans->sortByDesc('open_subscriptions_count')->first();
     $bands = ['bg-linear-to-br from-primary-subtle to-primary/30', 'bg-linear-to-br from-primary/70 to-primary', 'bg-linear-to-br from-[var(--nog-highlight-from)] to-[var(--nog-highlight-to)]'];
-    $limitValue = fn ($plan, PlanLimit $limit) => $plan->limit($limit) === null
-        ? __('billing::plans.unlimited')
-        : \Illuminate\Support\Number::format($plan->limit($limit), locale: \App\Shared\Support\Locale::numberLocale());
+    $limitValue = fn ($plan, PlanLimit $limit) => match (true) {
+        $limit === PlanLimit::Categories && ($plan->limit($limit) ?? 0) <= 0 => __('billing::plans.category_access.all_chip'),
+        $plan->limit($limit) === null => __('billing::plans.unlimited'),
+        default => \Illuminate\Support\Number::format($plan->limit($limit), locale: \App\Shared\Support\Locale::numberLocale()),
+    };
 @endphp
 <x-layouts.panel surface="admin" :title="__('billing::plans.title')">
     <x-ui::page-header

@@ -6,6 +6,7 @@ use App\Modules\Catalog\DTOs\Vendor\StoreCategoryRow;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Services\Vendor\StoreTaxonomyReader;
 use App\Modules\Catalog\Support\StoreCategoryRef;
+use App\Modules\Catalog\Support\StoreSellingCategories;
 use App\Modules\Platform\Models\Tenant;
 use App\Modules\Storefront\Repositories\Contracts\StorefrontCatalogRepositoryContract;
 use App\Modules\Storefront\Services\StorefrontContext;
@@ -216,7 +217,7 @@ class CategoryCatalog
         }
 
         $tenant = tenancy()->initialized ? tenant() : null;
-        $selling = $tenant instanceof Tenant ? array_map('intval', $tenant->selling_category_ids ?? []) : [];
+        $selling = StoreSellingCategories::approved($tenant instanceof Tenant ? $tenant : null);
         $visible = [];
 
         foreach (array_keys($used) as $id) {

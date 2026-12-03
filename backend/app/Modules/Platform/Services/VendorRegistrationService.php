@@ -4,6 +4,7 @@ namespace App\Modules\Platform\Services;
 
 use App\Modules\Billing\Enums\PlanLimit;
 use App\Modules\Billing\Models\Plan;
+use App\Modules\Catalog\Services\StoreCategoryQuota;
 use App\Modules\Identity\Services\OwnerService;
 use App\Modules\Platform\Contracts\DnsResolver;
 use App\Modules\Platform\DTOs\PendingRegistrationData;
@@ -238,16 +239,23 @@ class VendorRegistrationService extends BaseService
 
     /**
      * Store categories the registration may pick (BA R6): the plan's
-     * PlanLimit::Categories quota. Null and 0 both mean unlimited (old rule:
-     * `categories_count = 0` = no cap), so the field is always asked, capped only by a
-     * positive quota.
+     * PlanLimit::Categories quota, same rule as after sign-up (StoreCategoryQuota,
+     * decision #201): null and 0 mean unlimited.
      */
     public function categoryLimit(VendorRegistration $registration): ?int
     {
         $plan = $registration->plan;
-        $limit = $plan instanceof Plan ? $plan->limit(PlanLimit::Categories) : null;
 
-        return $limit !== null && $limit > 0 ? $limit : null;
+        return StoreCategoryQuota::normalizeLimit($plan instanceof Plan ? $plan->limit(PlanLimit::Categories) : null);
+    }
+
+    /**
+     * Plan "All categories" (old "Category Access", decision #201): no picker at sign-up,
+     * the store sells every top-level category (StoreSellingCategories).
+     */
+    public function includesAllCategories(VendorRegistration $registration): bool
+    {
+        return $registration->plan instanceof Plan && $this->categoryLimit($registration) === null;
     }
 
     public function slugAvailable(string $slug, ?int $exceptRegistrationId = null): bool

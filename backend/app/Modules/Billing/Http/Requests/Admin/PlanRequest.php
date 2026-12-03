@@ -22,6 +22,26 @@ class PlanRequest extends FormRequest
     }
 
     /**
+     * Category Access (old "Category Access" card, decision #201): "All categories" stores
+     * the categories limit as null (every top-level category, no sign-up picker); off =
+     * "Max parent categories", at least 1.
+     */
+    protected function prepareForValidation(): void
+    {
+        if (! $this->has('category_access_all')) {
+            return;
+        }
+
+        $limits = (array) $this->input('limits', []);
+
+        if ($this->boolean('category_access_all')) {
+            $limits[PlanLimit::Categories->value] = null;
+        }
+
+        $this->merge(['limits' => $limits]);
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function rules(): array
@@ -38,6 +58,7 @@ class PlanRequest extends FormRequest
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:65535'],
             'limits' => ['nullable', 'array'],
             'features' => ['nullable', 'array'],
+            'category_access_all' => ['sometimes', 'boolean'],
         ];
 
         foreach (array_keys(Locale::enabled()) as $locale) {
@@ -48,6 +69,10 @@ class PlanRequest extends FormRequest
 
         foreach (PlanLimit::values() as $limit) {
             $rules['limits.'.$limit] = ['nullable', 'integer', 'min:0', 'max:100000000'];
+        }
+
+        if ($this->has('category_access_all') && ! $this->boolean('category_access_all')) {
+            $rules['limits.'.PlanLimit::Categories->value] = ['required', 'integer', 'min:1', 'max:100000'];
         }
 
         foreach (PlanFeature::values() as $feature) {
@@ -77,6 +102,8 @@ class PlanRequest extends FormRequest
         foreach (PlanLimit::cases() as $limit) {
             $attributes['limits.'.$limit->value] = $limit->label();
         }
+
+        $attributes['limits.'.PlanLimit::Categories->value] = __('billing::plans.category_access.max');
 
         return $attributes;
     }

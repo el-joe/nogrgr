@@ -37,6 +37,16 @@ return [
         'plan' => 'Plan',
         'stores' => 'Stores',
     ],
+    'category_access' => [
+        'title' => 'Category Access',
+        'hint' => 'Control which product categories subscribers of this plan can access. Choose between full access to all categories or a limited selection during registration.',
+        'all' => 'All Categories Included',
+        'all_hint' => 'Subscriber gets access to every category — no selection step at registration.',
+        'all_chip' => 'All',
+        'all_info' => 'All product categories are given to the subscriber\'s store automatically, including categories added later.',
+        'max' => 'Max Parent Categories',
+        'max_hint' => 'Number of root categories the subscriber can select during registration.',
+    ],
     'sections' => [
         'plan' => 'Plan',
         'limits' => 'Limits',

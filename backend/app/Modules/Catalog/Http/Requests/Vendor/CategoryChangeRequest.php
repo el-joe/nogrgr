@@ -7,10 +7,12 @@ use App\Modules\Catalog\Services\Vendor\StoreCategoryChangeService;
 use App\Modules\Identity\Models\VendorStaff;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 /**
  * "Request category change" (Vendor › Categories): central top-level categories the store
- * does not sell yet + an optional reason for the admin.
+ * does not sell yet + an optional reason for the admin. Refused beyond the plan's
+ * categories quota (decision #201, StoreCategoryQuota; pending additions count).
  */
 class CategoryChangeRequest extends FormRequest
 {
@@ -28,6 +30,26 @@ class CategoryChangeRequest extends FormRequest
             'category_ids' => ['required', 'array', 'min:1', 'max:50'],
             'category_ids.*' => ['integer', 'distinct', Rule::in(array_keys(app(StoreCategoryChangeService::class)->addOptions()))],
             'reason' => ['nullable', 'string', 'max:1000'],
+        ];
+    }
+
+    /**
+     * @return list<callable(Validator): void>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                if ($validator->errors()->isNotEmpty()) {
+                    return;
+                }
+
+                $error = app(StoreCategoryChangeService::class)->quotaError(array_values(array_map('intval', (array) $this->input('category_ids', []))));
+
+                if ($error !== null) {
+                    $validator->errors()->add('category_ids', $error);
+                }
+            },
         ];
     }
 

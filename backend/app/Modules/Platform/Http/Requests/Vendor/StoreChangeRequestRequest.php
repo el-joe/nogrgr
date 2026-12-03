@@ -13,7 +13,8 @@ use Illuminate\Validation\Validator;
 /**
  * VEN-071a / 071b change request modal: "add" from the countries / categories the store
  * does not sell yet, "remove" from the ones it sells, at least one of them, optional reason.
- * The type comes from the route ({type} = countries | categories).
+ * The type comes from the route ({type} = countries | categories). Categories added beyond
+ * the plan quota are refused (decision #201); removing is always allowed.
  */
 class StoreChangeRequestRequest extends FormRequest
 {
@@ -50,6 +51,14 @@ class StoreChangeRequestRequest extends FormRequest
             function (Validator $validator): void {
                 if ($validator->errors()->isEmpty() && $this->ids('add') === [] && $this->ids('remove') === []) {
                     $validator->errors()->add('add', __('platform::vendor_general.errors.nothing_selected'));
+                }
+
+                if ($validator->errors()->isEmpty() && $this->type() === TenantChangeType::Categories) {
+                    $error = app(StoreGeneralSettingsService::class)->categoryQuotaError($this->ids('add'), $this->ids('remove'));
+
+                    if ($error !== null) {
+                        $validator->errors()->add('add', $error);
+                    }
                 }
             },
         ];

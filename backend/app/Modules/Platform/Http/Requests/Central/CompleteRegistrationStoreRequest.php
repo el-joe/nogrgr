@@ -3,6 +3,7 @@
 namespace App\Modules\Platform\Http\Requests\Central;
 
 use App\Modules\Catalog\Services\CategoryService;
+use App\Modules\Catalog\Services\StoreCategoryQuota;
 use App\Modules\Platform\Rules\ValidTenantSlug;
 use App\Modules\Platform\Services\VendorRegistrationService;
 use Closure;
@@ -14,8 +15,9 @@ use Illuminate\Validation\Rule;
  * store also lives there while a custom domain is connected), optional custom domain
  * the default profit margin (0–1000 % with up to two decimals → basis points, decision
  * #160, as the old registration) and the store categories: active top-level catalog
- * categories that hold published products, at most the plan's PlanLimit::Categories
- * (null or 0 = unlimited, the old rule), required while any are offered.
+ * categories that hold published products, at most the plan's PlanLimit::Categories,
+ * required while any are offered. A plan with "All categories" (limit null / 0, decision
+ * #201) asks nothing: the store sells every top-level category.
  */
 class CompleteRegistrationStoreRequest extends FormRequest
 {
@@ -48,7 +50,7 @@ class CompleteRegistrationStoreRequest extends FormRequest
         $check = new StoreAddressCheck($service);
         $registration = $service->resolveToken((string) $this->input('token'));
         $registrationId = $registration?->id;
-        $options = $registration !== null ? array_keys(app(CategoryService::class)->registrationOptions()) : [];
+        $options = $registration !== null && ! $service->includesAllCategories($registration) ? array_keys(app(CategoryService::class)->registrationOptions()) : [];
         $limit = $registration !== null ? $service->categoryLimit($registration) : null;
         $this->categoryOptions = $options;
 
@@ -75,7 +77,11 @@ class CompleteRegistrationStoreRequest extends FormRequest
                 Rule::requiredIf($options !== []),
                 'nullable',
                 'array',
-                $limit !== null ? 'max:'.$limit : null,
+                $limit !== null ? function (string $attribute, mixed $value, Closure $fail) use ($limit): void {
+                    if (is_array($value) && StoreCategoryQuota::count($value) > $limit) {
+                        $fail(__('validation.max.array', ['max' => $limit]));
+                    }
+                } : null,
             ])),
             'category_ids.*' => $options === [] ? ['nullable'] : ['integer', 'distinct', Rule::in($options)],
         ];

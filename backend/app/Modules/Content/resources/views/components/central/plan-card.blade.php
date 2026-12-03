@@ -18,6 +18,9 @@
     $lines = collect($plan->highlightLines())->map(fn (string $text): array => ['text' => $text, 'ok' => true]);
     foreach (PlanLimit::cases() as $limit) {
         $value = $plan->limit($limit);
+        if ($limit === PlanLimit::Categories && $value !== null && $value <= 0) {
+            $value = null; // 0 = all categories (decision #201)
+        }
         if ($value === 0) {
             $lines->push(['text' => $limit->label(), 'ok' => false]);
             continue;

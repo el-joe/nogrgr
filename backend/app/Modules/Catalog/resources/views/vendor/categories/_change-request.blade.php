@@ -4,12 +4,17 @@
     "Request category change" → large modal with the addable central categories (Select2)
     and an optional reason; POST $changeRequestUrl {category_ids[], reason?} sends a tenant
     change request for admin approval (the page reloads with the pending state).
-    Data: $categoryChange {current, options, pending}, $changeRequestUrl (null without manage).
+    Plan quota (decision #201): counter / all-included / over-limit notice; at the limit the
+    button is disabled with the reason (the visible notice carries the upgrade link).
+    Data: $categoryChange {current, options, pending, quota}, $changeRequestUrl (null without manage).
 --}}
 @php
     $current = $categoryChange['current'] ?? [];
     $options = $categoryChange['options'] ?? [];
     $pending = $categoryChange['pending'] ?? null;
+    $quota = $categoryChange['quota'] ?? null;
+    $allIncluded = (bool) ($quota['all'] ?? false);
+    $atLimit = (bool) ($quota['at_limit'] ?? false);
 @endphp
 <section class="vnd-change-card" aria-labelledby="category-change-title" data-reveal="fade-up">
     <div class="grid min-w-0 gap-3">
@@ -26,6 +31,9 @@
                 @endforeach
             </ul>
         @endif
+        @if ($quota)
+            @include('catalog::vendor.categories._quota', ['quota' => $quota])
+        @endif
         @if ($pending)
             <div class="flex flex-wrap items-center gap-2 rounded-control bg-warning-bg px-3 py-2 text-sm text-warning" data-change-pending>
                 <x-ui::icon name="clock" :size="16" />
@@ -39,8 +47,11 @@
             </div>
         @endif
     </div>
-    @if ($changeRequestUrl && ! $pending)
-        @if ($options === [])
+    @if ($changeRequestUrl && ! $pending && ! $allIncluded)
+        @if ($atLimit && $options !== [])
+            <button type="button" class="vnd-cta vnd-cta-outline w-full shrink-0 cursor-not-allowed opacity-50 sm:w-[260px]" disabled aria-disabled="true" aria-describedby="category-quota-reason" title="{{ \App\Modules\Catalog\Services\StoreCategoryQuota::message((int) $quota['limit']) }}"><x-ui::icon name="layers" :size="22" />{{ __('catalog::taxonomy.change_request.open') }}</button>
+            <span id="category-quota-reason" class="sr-only">{{ \App\Modules\Catalog\Services\StoreCategoryQuota::message((int) $quota['limit']) }}</span>
+        @elseif ($options === [])
             <p class="text-sm text-ink-muted sm:max-w-[260px] sm:text-end">{{ __('catalog::taxonomy.change_request.all_added') }}</p>
         @else
             <button type="button" class="vnd-cta vnd-cta-outline w-full shrink-0 sm:w-[260px]" data-overlay-open="category-change-modal"><x-ui::icon name="layers" :size="22" />{{ __('catalog::taxonomy.change_request.open') }}</button>
@@ -48,7 +59,7 @@
     @endif
 </section>
 
-@if ($changeRequestUrl && ! $pending && $options !== [])
+@if ($changeRequestUrl && ! $pending && ! $allIncluded && ! $atLimit && $options !== [])
     <x-ui::modal id="category-change-modal" size="xl" :title="__('catalog::taxonomy.change_request.modal_title')" :subtitle="__('catalog::taxonomy.change_request.modal_subtitle')" close-on-success>
         <form id="category-change-form" method="POST" action="{{ $changeRequestUrl }}" class="grid gap-4" data-ajax novalidate>
             @csrf

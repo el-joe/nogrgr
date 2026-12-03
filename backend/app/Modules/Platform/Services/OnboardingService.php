@@ -3,6 +3,7 @@
 namespace App\Modules\Platform\Services;
 
 use App\Modules\Catalog\Repositories\Contracts\StoreProductRepositoryContract;
+use App\Modules\Catalog\Support\StoreSellingCategories;
 use App\Modules\Commerce\DTOs\Payments\GatewayOption;
 use App\Modules\Commerce\Services\Payments\StorefrontGatewayService;
 use App\Modules\Platform\DTOs\SetupProgressData;
@@ -250,7 +251,7 @@ class OnboardingService extends BaseService
         return [
             SetupStep::StoreDetails->value => $this->missingStoreDetails($tenant, $context) === [],
             SetupStep::CountriesLanguages->value => $this->wizard->sellingCountryIds($tenant) !== [] && ($context['languages'] ?? []) !== [],
-            SetupStep::Categories->value => array_filter((array) ($tenant->selling_category_ids ?? []), 'is_numeric') !== [],
+            SetupStep::Categories->value => StoreSellingCategories::approved($tenant) !== [],
             SetupStep::ImportProducts->value => $store(fn (): bool => $this->storeProducts->hasAny()),
             SetupStep::Theme->value => $store(fn (): bool => $this->wizard->themeFamily($tenant) !== null),
             SetupStep::Logo->value => $store(fn (): bool => $this->settings->logoIsConfigured()),
@@ -314,7 +315,7 @@ class OnboardingService extends BaseService
                     'count' => count($this->wizard->sellingCountryIds($tenant)),
                     'languages' => implode(', ', $context['languages'] ?? []),
                 ]),
-                SetupStep::Categories => (string) trans_choice('platform::onboarding.steps.categories.summary', count((array) $tenant->selling_category_ids), ['count' => count((array) $tenant->selling_category_ids)]),
+                SetupStep::Categories => (string) trans_choice('platform::onboarding.steps.categories.summary', count(StoreSellingCategories::approved($tenant)), ['count' => count(StoreSellingCategories::approved($tenant))]),
                 SetupStep::Theme => (string) $this->wizard->themeLabel($tenant),
                 SetupStep::PaymentReadiness => implode(', ', array_map(static fn (GatewayOption $option): string => $option->name, $context['gateways'] ?? [])),
                 default => (string) __('platform::onboarding.steps.'.$step->value.'.done'),

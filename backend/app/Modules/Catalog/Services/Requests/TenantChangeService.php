@@ -10,6 +10,7 @@ use App\Modules\Catalog\Exceptions\RequestRuleException;
 use App\Modules\Catalog\Models\Requests\TenantChangeRequest;
 use App\Modules\Catalog\Repositories\Contracts\CategoryRepositoryContract;
 use App\Modules\Catalog\Repositories\Contracts\TenantChangeRequestRepositoryContract;
+use App\Modules\Catalog\Services\StoreCategoryQuota;
 use App\Modules\Identity\Models\Admin;
 use App\Modules\Localization\Repositories\Contracts\CountryRepositoryContract;
 use App\Modules\Platform\Models\Tenant;
@@ -22,6 +23,8 @@ use Illuminate\Database\Eloquent\Model;
  * Store change requests (ADM-018i): the vendor asks to change its selling countries or
  * categories; approval writes the requested list to the tenant (selling_country_ids /
  * selling_category_ids), rejection keeps the store unchanged. Both carry an admin note.
+ * Categories requests that add beyond the plan quota are refused on submit and on approval
+ * (StoreCategoryQuota, decision #201).
  */
 class TenantChangeService extends BaseService
 {
@@ -30,6 +33,7 @@ class TenantChangeService extends BaseService
         private readonly TenantRepositoryContract $tenants,
         private readonly CountryRepositoryContract $countries,
         private readonly CategoryRepositoryContract $categories,
+        private readonly StoreCategoryQuota $categoryQuota,
     ) {}
 
     /**
@@ -96,6 +100,10 @@ class TenantChangeService extends BaseService
             throw RequestRuleException::noChanges();
         }
 
+        if ($data->type === TenantChangeType::Categories) {
+            $this->categoryQuota->assertCanRequest($tenant, $requested);
+        }
+
         /** @var TenantChangeRequest $request */
         $request = $this->changes->create([
             'tenant_id' => $tenant->id,
@@ -117,6 +125,11 @@ class TenantChangeService extends BaseService
         $this->transaction(function () use ($request, $admin, $note): void {
             /** @var Tenant $tenant */
             $tenant = $this->tenants->findOrFail($request->tenant_id);
+
+            if ($request->type === TenantChangeType::Categories) {
+                $this->categoryQuota->assertCanApprove($tenant, $request);
+            }
+
             $this->tenants->update($tenant, [$request->type->tenantAttribute() => array_values(array_map('intval', $request->requested_ids))]);
             $this->review($request, $admin, TenantChangeStatus::Approved, $note);
         }, $request->getConnectionName());

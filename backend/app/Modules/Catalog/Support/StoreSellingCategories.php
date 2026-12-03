@@ -2,8 +2,11 @@
 
 namespace App\Modules\Catalog\Support;
 
+use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Repositories\Contracts\CategoryRepositoryContract;
+use App\Modules\Catalog\Services\StoreCategoryQuota;
 use App\Modules\Platform\Models\Tenant;
+use WeakMap;
 
 /**
  * The central categories a store is approved to sell in (decision #181):
@@ -11,10 +14,18 @@ use App\Modules\Platform\Models\Tenant;
  * tenant change request) expanded with every sub-category. An empty list means the store
  * is offered NO central products (client rule, decision #197 amending #181 b): only the
  * products explicitly assigned to it still reach it. The storefront menu reads it the same
- * way (CategoryCatalog).
+ * way (CategoryCatalog). A store whose plan grants "All categories" (decision #201) sells in
+ * every active top-level category, new ones included, whatever its stored list holds.
  */
 final class StoreSellingCategories
 {
+    /**
+     * Per tenant instance: whether its plan grants all categories (a request / job sees one plan).
+     *
+     * @var WeakMap<Tenant, bool>|null
+     */
+    private static ?WeakMap $resolved = null;
+
     /**
      * @var array<int, int|null>|null
      */
@@ -36,6 +47,24 @@ final class StoreSellingCategories
      * @return list<int>
      */
     public static function approved(?Tenant $tenant): array
+    {
+        if (! $tenant instanceof Tenant) {
+            return [];
+        }
+
+        self::$resolved ??= new WeakMap;
+
+        return (self::$resolved[$tenant] ??= app(StoreCategoryQuota::class)->includesAll($tenant))
+            ? app(CategoryRepositoryContract::class)->activeTopLevel()->map(static fn (Category $category): int => (int) $category->id)->values()->all()
+            : self::stored($tenant);
+    }
+
+    /**
+     * The approved list as stored on the tenant (selling_category_ids).
+     *
+     * @return list<int>
+     */
+    public static function stored(?Tenant $tenant): array
     {
         $ids = array_filter(array_map('intval', (array) ($tenant?->selling_category_ids ?? [])), static fn (int $id): bool => $id > 0);
 

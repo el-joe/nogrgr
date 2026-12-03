@@ -34,6 +34,17 @@ class EffectivePlanLimits extends BaseService
     }
 
     /**
+     * Whether a plan or an admin override sets this quota for the store at all (false = no
+     * open subscription and no override: for() is null because nothing governs the store,
+     * not because a plan grants "unlimited").
+     */
+    public function governs(PlanLimit $limit, int $tenantId): bool
+    {
+        return array_key_exists($limit->value, $this->overrides->valuesFor($tenantId))
+            || $this->subscriptions->currentFor($tenantId)?->plan !== null;
+    }
+
+    /**
      * Same as for() when the caller already holds the store's current plan.
      */
     public function forPlan(PlanLimit $limit, int $tenantId, ?Plan $plan): ?int

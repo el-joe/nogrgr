@@ -2,6 +2,7 @@
     Store change review (ADM-018i): current vs requested countries / categories with the
     added and removed items highlighted, vendor note and the decision form (approve applies
     the list to the store; reject needs a note). requests.tenant-changes.manage only.
+    $approvalBlock: reason approve is disabled (categories beyond the store's plan quota, #201).
 --}}
 @php
     $locale = app()->getLocale();
@@ -55,10 +56,16 @@
                         @csrf
                         <input type="hidden" name="decision" value="approve" data-decision-input>
                         <p class="text-xs text-ink-secondary">{{ __('catalog::requests.tenant_changes.apply_hint', ['type' => mb_strtolower($request->type->label())]) }}</p>
+                        @if ($approvalBlock)
+                            <p id="change-approval-block" class="flex items-start gap-2 rounded-control bg-warning-bg px-3 py-2 text-sm text-warning" role="status">
+                                <x-ui::icon name="info" :size="16" class="mt-0.5 shrink-0" />
+                                <span>{{ $approvalBlock }}</span>
+                            </p>
+                        @endif
                         <x-ui::textarea name="note" :label="__('catalog::requests.tenant_changes.note')" :helper="__('catalog::requests.tenant_changes.note_helper')" maxlength="1000" rows="4" />
                         <div class="flex flex-wrap justify-end gap-2">
                             <x-ui::button type="submit" variant="secondary" icon="x" data-decision="reject">{{ __('catalog::requests.tenant_changes.reject') }}</x-ui::button>
-                            <x-ui::button type="submit" icon="check" data-decision="approve">{{ __('catalog::requests.tenant_changes.approve') }}</x-ui::button>
+                            <x-ui::button type="submit" icon="check" data-decision="approve" :disabled="(bool) $approvalBlock" :title="$approvalBlock" :aria-describedby="$approvalBlock ? 'change-approval-block' : null">{{ __('catalog::requests.tenant_changes.approve') }}</x-ui::button>
                         </div>
                     </form>
                 @elseif ($request->reviewed_at)

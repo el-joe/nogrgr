@@ -37,6 +37,7 @@ class GeneralSettingsController extends Controller
                 'addOptions' => $this->general->addOptions($type),
                 'pending' => $pending,
                 'pendingSummary' => $pending !== null ? $this->general->pendingSummary($pending) : null,
+                'quota' => $type === TenantChangeType::Categories ? $this->general->categoryQuota() : null,
             ];
         }
 

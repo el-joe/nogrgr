@@ -3,6 +3,7 @@
 namespace App\Modules\Catalog;
 
 use App\Modules\Billing\Events\InvoicePaid;
+use App\Modules\Billing\Events\SubscriptionPlanChanging;
 use App\Modules\Catalog\Console\ImportNeozenaCommand;
 use App\Modules\Catalog\Enums\ImportDriver;
 use App\Modules\Catalog\Enums\RequestKind;
@@ -11,6 +12,7 @@ use App\Modules\Catalog\Events\ProductOfferedToStores;
 use App\Modules\Catalog\Events\Store\StoreProductsChanged;
 use App\Modules\Catalog\Jobs\RefreshBadgeAutoFill;
 use App\Modules\Catalog\Listeners\ForgetNewProductsCount;
+use App\Modules\Catalog\Listeners\KeepCategoriesOnPlanChange;
 use App\Modules\Catalog\Listeners\NotifyCatalogImportFinished;
 use App\Modules\Catalog\Listeners\NotifyStoresOfOfferedProduct;
 use App\Modules\Catalog\Listeners\Requests\SendRequestNotifications;
@@ -130,6 +132,7 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
         Event::listen(CatalogImportFinished::class, NotifyCatalogImportFinished::class);
         Event::listen(ProductOfferedToStores::class, NotifyStoresOfOfferedProduct::class);
         Event::listen(StoreProductsChanged::class, ForgetNewProductsCount::class);
+        Event::listen(SubscriptionPlanChanging::class, KeepCategoriesOnPlanChange::class);
 
         $this->bootRequests();
 

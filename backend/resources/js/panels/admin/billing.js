@@ -4,6 +4,8 @@
  *  - [data-export-for="<table id>"]  export link that carries the table's current filters.
  *  - [data-print]  opens the print dialog; [data-autoprint] (print view) opens it on load.
  *  - Printing always uses the light theme (the .dark class is lifted while printing).
+ *  - [data-category-access]  plan form "Category Access": the "All categories" switch shows
+ *    [data-category-access-all] or the [data-category-access-limit] field (1 when emptied).
  */
 import { collectFilters } from '../ui/filters';
 
@@ -73,7 +75,34 @@ function bindPrinting(root) {
     }
 }
 
+function bindCategoryAccess(root) {
+    root.querySelectorAll('[data-category-access]').forEach((card) => {
+        const toggle = card.querySelector('[data-category-access-toggle]');
+        const max = card.querySelector('[data-category-access-max]');
+
+        if (!toggle) {
+            return;
+        }
+
+        const sync = () => {
+            card.querySelectorAll('[data-category-access-all]').forEach((node) => {
+                node.hidden = !toggle.checked;
+            });
+            card.querySelectorAll('[data-category-access-limit]').forEach((node) => {
+                node.hidden = toggle.checked;
+            });
+
+            if (!toggle.checked && max && max.value === '') {
+                max.value = '1';
+            }
+        };
+
+        toggle.addEventListener('change', sync);
+    });
+}
+
 export default function initBilling(element) {
+    bindCategoryAccess(element);
     bindUnsavedBar(element);
     bindExportLinks(element);
     bindPrinting(element);

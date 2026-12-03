@@ -9,6 +9,8 @@ use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Requests\TenantChangeRequest;
 use App\Modules\Catalog\Repositories\Contracts\CategoryRepositoryContract;
 use App\Modules\Catalog\Services\Requests\TenantChangeService;
+use App\Modules\Catalog\Services\StoreCategoryQuota;
+use App\Modules\Catalog\Support\StoreSellingCategories;
 use App\Modules\Localization\Models\Country;
 use App\Modules\Localization\Repositories\Contracts\CountryRepositoryContract;
 use App\Modules\Platform\DTOs\StoreChangeRequestData;
@@ -39,6 +41,7 @@ class StoreGeneralSettingsService extends BaseService
         private readonly CountryRepositoryContract $countries,
         private readonly CategoryRepositoryContract $categories,
         private readonly Auditor $auditor,
+        private readonly StoreCategoryQuota $categoryQuota,
     ) {}
 
     /**
@@ -127,7 +130,9 @@ class StoreGeneralSettingsService extends BaseService
      */
     public function currentIds(TenantChangeType $type): array
     {
-        $ids = array_values(array_unique(array_map('intval', (array) $this->tenant()->getAttribute($type->tenantAttribute()))));
+        $ids = $type === TenantChangeType::Categories
+            ? StoreSellingCategories::approved($this->tenant())
+            : array_values(array_unique(array_map('intval', (array) $this->tenant()->getAttribute($type->tenantAttribute()))));
         sort($ids);
 
         return $ids;
@@ -186,7 +191,37 @@ class StoreGeneralSettingsService extends BaseService
     }
 
     /**
-     * @throws RequestRuleException pending request of that type, or nothing would change
+     * Categories card counter (decision #201): plan "all categories", used / limit, over limit.
+     *
+     * @return array{all: bool, used: int, pending: int, projected: int, limit: int|null, remaining: int|null, at_limit: bool, over: bool}
+     */
+    public function categoryQuota(): array
+    {
+        return $this->categoryQuota->status($this->tenant());
+    }
+
+    /**
+     * Plan quota message when the categories request (add / remove) would go beyond it, else null.
+     *
+     * @param  list<int>  $add
+     * @param  list<int>  $remove
+     */
+    public function categoryQuotaError(array $add, array $remove): ?string
+    {
+        $tenant = $this->tenant();
+        $current = $this->currentIds(TenantChangeType::Categories);
+
+        try {
+            $this->categoryQuota->assertCanRequest($tenant, array_values(array_diff(array_unique([...$current, ...$add]), $remove)));
+        } catch (RequestRuleException $exception) {
+            return $exception->getMessage();
+        }
+
+        return null;
+    }
+
+    /**
+     * @throws RequestRuleException pending request of that type, nothing would change, or the categories quota is reached
      */
     public function requestChange(StoreChangeRequestData $data): TenantChangeRequest
     {
