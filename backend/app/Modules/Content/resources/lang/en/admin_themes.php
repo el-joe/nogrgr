@@ -1,8 +1,7 @@
 <?php
 
 /*
-| Admin › Storefront › Themes (ADM-086 / 086a), Home sections (ADM-087) and Template
-| parts (ADM-088 / 088a), decisions #119 / #120.
+| Admin › Storefront › Themes (ADM-086 / 086a) and Home sections (ADM-087), decision #119.
 */
 
 return [
@@ -14,7 +13,6 @@ return [
     'default' => 'Default',
     'all_countries' => 'All countries',
     'countries_count' => '{1} 1 country|[2,*] :count countries',
-    'parts_count' => '{0} No template parts|{1} 1 template part|[2,*] :count template parts',
     'no_preview' => 'No preview image',
     'actions' => 'Theme actions for :theme',
     'activate' => 'Activate',
@@ -23,7 +21,6 @@ return [
     'edit' => 'Edit',
     'countries' => 'Countries',
     'home_sections' => 'Home sections',
-    'template_parts' => 'Template parts',
     'save' => 'Save',
     'cancel' => 'Cancel',
     'confirm' => [
@@ -121,74 +118,9 @@ return [
     ],
     'sections_saved' => 'Home sections of :theme were saved.',
     'sections_reset' => 'Home sections of :theme are back to the design layout.',
-    'parts' => [
-        'title' => 'Template parts',
-        'subtitle' => 'Reusable parts of each theme: announcement bar, header, footer and product card. The default active part of a type is used on every store with that theme.',
-        'add' => 'Add template part',
-        'search' => 'Search parts',
-        'all_themes' => 'All themes',
-        'all_types' => 'All types',
-        'columns' => [
-            'part' => 'Part',
-            'theme' => 'Theme',
-            'status' => 'Status',
-        ],
-        'create_title' => 'Add template part',
-        'edit_title' => 'Edit template part',
-        'fields' => [
-            'name' => 'Name',
-            'theme' => 'Theme',
-            'type' => 'Part type',
-            'settings' => 'Settings',
-            'active' => 'Active',
-            'default' => 'Default part of this type',
-            'default_help' => 'Used on every store with this theme. Replaces the current default.',
-        ],
-        'type_help' => [
-            'announcement' => 'A slim bar above the store header with a short message and an optional link.',
-            'header' => 'How the store header behaves while shoppers scroll.',
-            'footer' => 'The copyright line in the footer, used when a store has not written its own. :year becomes the current year.',
-            'product_card' => 'What product cards show in product lists and rails.',
-        ],
-        'default_badge' => 'Default',
-        'active_named' => 'Active: :name',
-        'edit' => 'Edit',
-        'make_default' => 'Set as default',
-        'delete' => 'Delete',
-        'default_title' => 'Make “:name” the default :type?',
-        'default_message' => 'Every store with this theme uses it. The current default stays available as a non-default part.',
-        'delete_title' => 'Delete “:name”?',
-        'delete_message' => 'This part is removed from the theme. If it is the default, the theme goes back to its built-in design for this part.',
-        'created' => 'Template part “:name” was added.',
-        'updated' => 'Template part “:name” was saved.',
-        'activated' => '“:name” is active.',
-        'deactivated' => '“:name” is now inactive.',
-        'default_set' => '“:name” is now the default part.',
-        'deleted' => 'Template part “:name” was deleted.',
-        'empty' => [
-            'title' => 'No template parts yet',
-            'description' => 'Add a part to change the announcement bar, header, footer or product cards of a theme. Without parts the theme uses its built-in design.',
-        ],
-    ],
-    'part_fields' => [
-        'message' => 'Message',
-        'link' => 'Link',
-        'link_help' => 'A store path such as /offers or a full https:// address. Optional.',
-        'tone' => 'Colour',
-        'sticky' => 'Keep the header visible while scrolling',
-        'copyright' => 'Copyright line',
-        'show_rating' => 'Show the star rating',
-        'show_hover_image' => 'Show the second image on hover',
-    ],
-    'tones' => [
-        'dark' => 'Dark',
-        'brand' => 'Theme accent',
-        'light' => 'Light',
-    ],
     'errors' => [
         'default_inactive' => 'The platform default theme cannot be deactivated. Make another theme the default first.',
         'default_must_be_active' => 'Only an active theme can be the platform default.',
         'no_sections' => 'Keep at least one section switched on.',
-        'link' => 'Enter a store path starting with / or a full http(s) address.',
     ],
 ];

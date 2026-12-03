@@ -1,13 +1,12 @@
 {{--
     Admin › Content › Storefront › Themes (ADM-086, Figma Admin Panel 78:76835; decisions
     #119 / #120): the 13 catalogue themes as cards (preview object-contain, name, status
-    pill, default badge, countries, template parts) with actions — edit (ADM-086a modal),
-    countries modal, home sections (ADM-087), template parts (ADM-088), activate /
+    pill, default badge, countries) with actions — edit (ADM-086a modal),
+    countries modal, home sections (ADM-087), activate /
     deactivate and set default with confirmation — then the stores' approved custom themes.
 --}}
 @php
     $canManage = (bool) auth('admin')->user()?->can('storefront.themes.manage');
-    $canParts = (bool) auth('admin')->user()?->can('storefront.template-parts.view');
     $canReview = Route::has('admin.storefront.theme-reviews.index') && (bool) auth('admin')->user()?->can('storefront.theme-reviews.view');
 @endphp
 <x-layouts.panel surface="admin" :title="__('content::admin_themes.title')" data-page="admin-themes">
@@ -19,9 +18,6 @@
         >
             <x-slot:actions>
                 <x-ui::button variant="secondary" icon="layers" :href="route('admin.storefront.home-sections.index')">{{ __('content::admin_themes.home_sections') }}</x-ui::button>
-                @if ($canParts)
-                    <x-ui::button variant="secondary" icon="grid" :href="route('admin.storefront.template-parts.index')">{{ __('content::admin_themes.template_parts') }}</x-ui::button>
-                @endif
             </x-slot:actions>
         </x-ui::page-header>
 
@@ -33,7 +29,7 @@
             <p class="text-sm text-ink-secondary">{{ trans_choice('content::admin_themes.count', $themes->count(), ['count' => $themes->count()]) }}</p>
             <ul class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" role="list" data-theme-list>
                 @foreach ($themes as $theme)
-                    @include('storefront::admin.themes._card', ['theme' => $theme, 'canManage' => $canManage, 'canParts' => $canParts])
+                    @include('storefront::admin.themes._card', ['theme' => $theme, 'canManage' => $canManage])
                 @endforeach
             </ul>
         @endif

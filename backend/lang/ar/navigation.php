@@ -74,7 +74,6 @@ return [
         'storefront' => 'واجهة المتجر',
         'themes' => 'القوالب',
         'home_sections' => 'أقسام الرئيسية',
-        'template_parts' => 'أجزاء القوالب',
         'theme_review_queue' => 'مراجعة القوالب',
         'banners' => 'البانرات',
         'return_policy' => 'سياسة الإرجاع',

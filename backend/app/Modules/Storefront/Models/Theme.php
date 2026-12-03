@@ -7,7 +7,6 @@ use App\Modules\Storefront\Enums\ThemeFamily;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
@@ -19,7 +18,7 @@ use Stancl\Tenancy\Database\Concerns\CentralConnection;
  * Storefront theme (central catalogue, decision #119: 13 themes shown as separate
  * themes; family + variant stay internal). Platform default (`is_default`, one active
  * theme), allowed countries (`theme_country`, empty = all), home section defaults
- * (`home_sections`, ADM-087) and template parts (ADM-088). The preview image is an admin upload
+ * (`home_sections`, ADM-087). The preview image is an admin upload
  * (`preview_path` on the public disk, P7) or the bundled Figma export
  * resources/images/central/themes/{slug}.avif.
  *
@@ -35,7 +34,6 @@ use Stancl\Tenancy\Database\Concerns\CentralConnection;
  * @property list<array{key: string, enabled: bool}>|null $home_sections
  * @property int $sort_order
  * @property-read Collection<int, Country> $countries
- * @property-read Collection<int, ThemePart> $parts
  * @property-read string|null $preview_url
  * @property-read Collection<int, ThemeCategory> $categories
  * @property Carbon|null $created_at
@@ -89,14 +87,6 @@ class Theme extends Model
     public function countries(): BelongsToMany
     {
         return $this->belongsToMany(Country::class, 'theme_country');
-    }
-
-    /**
-     * @return HasMany<ThemePart, $this>
-     */
-    public function parts(): HasMany
-    {
-        return $this->hasMany(ThemePart::class)->orderBy('type')->orderBy('sort_order')->orderBy('id');
     }
 
     /**

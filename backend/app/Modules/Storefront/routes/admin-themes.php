@@ -1,7 +1,6 @@
 <?php
 
 use App\Modules\Storefront\Http\Controllers\Admin\ThemeController;
-use App\Modules\Storefront\Http\Controllers\Admin\ThemePartController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -9,8 +8,7 @@ use Illuminate\Support\Facades\Route;
 |   storefront.themes.*          ADM-086 / 086a themes catalogue, {theme} = theme id;
 |                                permissions storefront.themes.view | storefront.themes.manage
 |   storefront.home-sections.*   ADM-087 home sections per theme (storefront.themes.*)
-|   storefront.template-parts.*  ADM-088 / 088a, {part} = theme part id;
-|                                permissions storefront.template-parts.view | .manage
+| Template parts (ADM-088) were removed by the client (decision superseding #120).
 */
 
 Route::middleware('auth:admin')->controller(ThemeController::class)->group(function (): void {
@@ -30,21 +28,5 @@ Route::middleware('auth:admin')->controller(ThemeController::class)->group(funct
         });
         Route::put('storefront/home-sections/{theme}', 'updateSections')->whereNumber('theme')->name('storefront.home-sections.update');
         Route::delete('storefront/home-sections/{theme}', 'resetSections')->whereNumber('theme')->name('storefront.home-sections.reset');
-    });
-});
-
-Route::middleware('auth:admin')->prefix('storefront/template-parts')->name('storefront.template-parts.')->controller(ThemePartController::class)->group(function (): void {
-    Route::middleware('permission:storefront.template-parts.view,admin')->group(function (): void {
-        Route::get('/', 'index')->name('index');
-        Route::get('data', 'data')->name('data');
-    });
-    Route::middleware('permission:storefront.template-parts.manage,admin')->group(function (): void {
-        Route::get('create', 'create')->name('create');
-        Route::post('/', 'store')->name('store');
-        Route::get('{part}/edit', 'edit')->whereNumber('part')->name('edit');
-        Route::put('{part}', 'update')->whereNumber('part')->name('update');
-        Route::patch('{part}/active', 'toggle')->whereNumber('part')->name('toggle');
-        Route::post('{part}/default', 'makeDefault')->whereNumber('part')->name('default');
-        Route::delete('{part}', 'destroy')->whereNumber('part')->name('destroy');
     });
 });

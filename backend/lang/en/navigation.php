@@ -74,7 +74,6 @@ return [
         'storefront' => 'Storefront',
         'themes' => 'Themes',
         'home_sections' => 'Home sections',
-        'template_parts' => 'Template parts',
         'theme_review_queue' => 'Theme review queue',
         'banners' => 'Banners',
         'return_policy' => 'Return policy',

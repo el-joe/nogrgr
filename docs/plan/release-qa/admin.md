@@ -71,7 +71,7 @@ Legend: PASS = crawl (4 modes: no JS errors, no failed requests, no raw keys, no
 | Affiliates — accounts, conversions, payout requests, promo codes, settings | PASS | promo-code CRUD; payout requests: empty-state only (no requests in data) |
 | Reports (13 tabs incl. AI usage) | PASS | every CSV export 200 |
 | Content — blog posts / categories, pages, FAQs, newsletter | PASS | rich editor, cover upload |
-| Storefront — banners, themes (13, default, activate, countries), home sections, template parts, return policy, theme review queue | PASS | review queue: empty-state only |
+| Storefront — banners, themes (13, default, activate, countries), home sections, return policy, theme review queue (template parts removed by the client, decision #202) | PASS | review queue: empty-state only |
 | Localization — languages, translations (+ AI modal), key locks, currencies, countries, purchases | PASS (AI = ENV-1) | |
 | Settings & integrations — general, platform, gateways, gateway limits, email layout, email templates (preview / test / reset) | PASS after 005 | |
 | System — admins, roles matrix + limited-role enforcement, audit log (+ export), maintenance windows, cache tools, docs, UI kit | PASS after 002 | limited role: 0 unexpected pages, 4/4 write endpoints 403 |

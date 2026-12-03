@@ -84,9 +84,8 @@ final class PermissionCatalog
                 'storefront.return-policy.view', 'storefront.return-policy.manage',
                 // Storefront: default banners (P7, ADM-085)
                 'storefront.banners.view', 'storefront.banners.manage',
-                // Storefront: themes catalogue + home sections, template parts (ADM-086 / 087 / 088)
+                // Storefront: themes catalogue + home sections (ADM-086 / 087)
                 'storefront.themes.view', 'storefront.themes.manage',
-                'storefront.template-parts.view', 'storefront.template-parts.manage',
                 'storefront.theme-reviews.view', 'storefront.theme-reviews.manage',
                 // Billing: ledger, settlements, payouts, transactions (P5 batch 4)
                 'finance.ledger.view', 'finance.ledger.manage',

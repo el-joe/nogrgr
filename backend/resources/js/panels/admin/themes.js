@@ -1,6 +1,5 @@
 /**
- * Admin › Storefront › Themes (ADM-086), Home sections (ADM-087) and Template parts
- * (ADM-088): remote modals, the Countries modal helpers (search, select all / clear all),
+ * Admin › Storefront › Themes (ADM-086) and Home sections (ADM-087): remote modals, the Countries modal helpers (search, select all / clear all),
  * the theme picker of the home sections page and drag & drop ordering of the sections
  * (SortableJS; the hidden order[] inputs follow the list, saved with the form).
  *

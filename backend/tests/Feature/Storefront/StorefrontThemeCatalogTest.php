@@ -4,9 +4,7 @@ use App\Modules\Platform\Enums\StoreSettingKey;
 use App\Modules\Platform\Repositories\Contracts\StoreSettingRepositoryContract;
 use App\Modules\Storefront\Database\Seeders\ThemeCatalogSeeder;
 use App\Modules\Storefront\Enums\ThemeFamily;
-use App\Modules\Storefront\Enums\ThemePartType;
 use App\Modules\Storefront\Models\Theme;
-use App\Modules\Storefront\Models\ThemePart;
 use App\Modules\Storefront\Services\StoreThemeService;
 use App\Modules\Storefront\Support\ThemeSectionLibrary;
 use Illuminate\Support\Facades\Notification;
@@ -19,7 +17,7 @@ require_once __DIR__.'/../Commerce/FulfilmentHelpers.php';
 | Storefront side of the theme catalogue (decisions #119 / #120): the store setting holds
 | theme ids (slug values migrated), resolution falls back to the platform default for an
 | inactive theme or a country the theme is not allowed in, the home renders the theme's
-| admin section layout and the default template parts are applied.
+| admin section layout (template parts were removed by the client).
 */
 
 beforeEach(function (): void {
@@ -96,33 +94,17 @@ it('migrates slug values of the store theme setting to theme ids', function (): 
     });
 });
 
-it('renders the home in the admin section order and applies the default template parts', function (): void {
+it('renders the home in the admin section order', function (): void {
     $theme = ($this->theme)('ecommet');
     $theme->update(['home_sections' => [['key' => 'hero', 'enabled' => true], ['key' => 'best-grid', 'enabled' => false]]]);
-    $part = fn (ThemePartType $type, array $settings, bool $default = true): ThemePart => ThemePart::query()->create(['theme_id' => $theme->id, 'type' => $type, 'name' => $type->value, 'settings' => $settings, 'is_active' => true, 'is_default' => $default]);
-    $part(ThemePartType::Announcement, ['message' => ['en' => 'Free delivery this week'], 'link' => '/new-in', 'tone' => 'brand']);
-    $part(ThemePartType::Announcement, ['message' => ['en' => 'Not the default'], 'tone' => 'dark'], false);
-    $part(ThemePartType::Header, ['sticky' => true]);
-    $part(ThemePartType::ProductCard, ['show_rating' => false, 'show_hover_image' => true]);
-    $part(ThemePartType::Footer, ['copyright' => ['en' => '© :year Catalogue shop']]);
 
     $this->withSession($this->sa)->get(($this->url)('/'))
         ->assertOk()
-        ->assertSee('data-sf-announcement="brand"', false)
-        ->assertSee('Free delivery this week')
-        ->assertDontSee('Not the default')
-        ->assertSee('data-sf-sticky-header', false)
-        ->assertSee('data-card-rating="off"', false)
-        ->assertDontSee('data-card-hover="off"', false)
-        ->assertSee('© '.now()->year.' Catalogue shop')
+        ->assertDontSee('data-sf-announcement', false)
+        ->assertDontSee('data-sf-sticky-header', false)
         ->assertDontSee('id="sf-best-grid"', false);
 
     $this->getJson(($this->url)('/store-api/v1/home'))->assertOk()
         ->assertJsonPath('data.layout.0', 'hero')
         ->assertJsonCount(count(ThemeSectionLibrary::keys(ThemeFamily::Ecommet, 1)) - 1, 'data.layout');
-
-    // An inactive default part is not applied.
-    ThemePart::query()->where('type', 'announcement')->where('is_default', true)->update(['is_active' => false]);
-    $this->app->forgetScopedInstances(); // a new request (parts are memoised per request)
-    $this->withSession($this->sa)->get(($this->url)('/'))->assertOk()->assertDontSee('data-sf-announcement', false);
 });

@@ -34,7 +34,7 @@ Client item 6 / 7 ("search if there are missed configurations that should be tak
 | Maintenance mode (message, active, start, end) | Admin › System › Maintenance windows (platform and per store) | carried over |
 | Return policy (window, fee, non-returnable, conditions, video-required reasons) | Admin › Returns › Policy (defaults + reasons list) | carried over |
 | Default banners (per country) | Admin › Storefront › Banners | carried over (central + store banners merge, decision #65) |
-| Home variants / Templates / Template parts / Blade theme queue | Admin › Storefront › Themes catalogue, Theme review queue | carried over (decision #120) |
+| Home variants / Templates / Template parts / Blade theme queue | Admin › Storefront › Themes catalogue, Theme review queue | carried over (decision #120); template parts removed by the client (decision #202) |
 | Badge product lists **per country** (old admin "badge products") | Admin › Catalog › Product badges · Country selector | **added (decision #182)**: the hub wrote only the "All countries" list |
 | Affiliate default commission type | Admin › Settings › Platform › Affiliates | carried over (decision #177) |
 | — (new client decision) Custom AI translation price per language run | Admin › Settings › Platform › Billing (`custom_translation_price_minor`, USD, 0 = free) | **added (decision #199)** |

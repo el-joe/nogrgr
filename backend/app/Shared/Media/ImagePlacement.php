@@ -39,7 +39,7 @@ enum ImagePlacement: string
     /** Free image placed in a page-builder section. */
     case PageBuilder = 'page_builder';
 
-    /** Theme / template-part preview (full-page screenshot, can be tall). */
+    /** Theme preview (full-page screenshot, can be tall). */
     case ThemePreview = 'theme_preview';
 
     /** Blog post cover. */

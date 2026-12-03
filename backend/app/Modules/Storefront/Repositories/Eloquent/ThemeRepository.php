@@ -64,7 +64,7 @@ class ThemeRepository extends BaseRepository implements ThemeRepositoryContract
 
     public function catalogue(): Collection
     {
-        return Theme::query()->with('countries:id,name,iso2')->withCount('parts')->orderBy('sort_order')->orderBy('id')->get();
+        return Theme::query()->with('countries:id,name,iso2')->orderBy('sort_order')->orderBy('id')->get();
     }
 
     public function activeWithCountries(): Collection

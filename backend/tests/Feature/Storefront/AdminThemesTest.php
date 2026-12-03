@@ -3,9 +3,7 @@
 use App\Modules\Localization\Models\Country;
 use App\Modules\Storefront\Database\Seeders\ThemeCatalogSeeder;
 use App\Modules\Storefront\Enums\ThemeFamily;
-use App\Modules\Storefront\Enums\ThemePartType;
 use App\Modules\Storefront\Models\Theme;
-use App\Modules\Storefront\Models\ThemePart;
 use App\Modules\Storefront\Support\ThemeSectionLibrary;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -15,8 +13,8 @@ require_once dirname(__DIR__).'/Commerce/CommerceHelpers.php';
 /*
 | Admin theme catalogue (decisions #119 / #120): ADM-086 / 086a themes (13 seeded, activate /
 | deactivate, platform default must be active, edit + preview image, allowed countries),
-| ADM-087 home sections (order + on / off, reset) and ADM-088 / 088a template parts
-| (declared fields, one default per theme + type, switch, delete) with their permissions.
+| ADM-087 home sections (order + on / off, reset) with their permissions. ADM-088 template
+| parts were removed by the client: their old URL is gone.
 */
 
 beforeEach(function (): void {
@@ -25,18 +23,6 @@ beforeEach(function (): void {
     $this->url = fn (string $path = ''): string => $this->centralUrl('/admin/storefront/'.$path);
     $this->ajax = ['X-Requested-With' => 'XMLHttpRequest'];
 });
-
-function themePartPayload(int $themeId, array $overrides = []): array
-{
-    return array_merge([
-        'theme_id' => $themeId,
-        'type' => 'announcement',
-        'name' => 'Ramadan bar',
-        'settings' => ['message' => ['en' => 'Free delivery this week', 'ar' => 'توصيل مجاني هذا الأسبوع'], 'link' => '/offers', 'tone' => 'brand'],
-        'is_active' => '1',
-        'is_default' => '1',
-    ], $overrides);
-}
 
 it('seeds the 13 themes with Ecommet as the platform default, idempotently', function (): void {
     $this->seed(ThemeCatalogSeeder::class);
@@ -51,20 +37,17 @@ it('guards the theme pages and actions with the storefront theme permissions', f
     $theme = ($this->theme)('elora-2');
 
     $this->get(($this->url)('themes'))->assertRedirect($this->centralUrl('/admin/login'));
-    $this->get(($this->url)('template-parts'))->assertRedirect($this->centralUrl('/admin/login'));
 
     $this->actingAs(commerceAdmin([]), 'admin');
     $this->getJson(($this->url)('themes'))->assertForbidden();
     $this->getJson(($this->url)('home-sections'))->assertForbidden();
-    $this->getJson(($this->url)('template-parts/data'))->assertForbidden();
 
-    $this->actingAs(commerceAdmin(['storefront.themes.view', 'storefront.template-parts.view']), 'admin');
+    $this->actingAs(commerceAdmin(['storefront.themes.view']), 'admin');
     $this->get(($this->url)('themes'))->assertOk()->assertSee('Elora Bloom')->assertDontSee(route('admin.storefront.themes.edit', $theme), false);
-    $this->get(($this->url)('template-parts'))->assertOk();
+    $this->get(($this->url)('template-parts'))->assertNotFound();
     $this->postJson(($this->url)("themes/{$theme->id}/deactivate"))->assertForbidden();
     $this->postJson(($this->url)("themes/{$theme->id}/default"))->assertForbidden();
     $this->putJson(($this->url)("home-sections/{$theme->id}"), ['order' => ['hero']])->assertForbidden();
-    $this->postJson(($this->url)('template-parts'), themePartPayload($theme->id))->assertForbidden();
 });
 
 it('lists every theme with status, default badge and the confirm actions', function (): void {
@@ -178,53 +161,4 @@ it('orders and switches the home sections of a theme and resets them', function 
 
     $this->deleteJson(($this->url)("home-sections/{$theme->id}"))->assertOk();
     expect($theme->fresh()->home_sections)->toBeNull();
-});
-
-it('creates template parts with the fields of their type and keeps one default per theme and type', function (): void {
-    Storage::fake('public');
-    $this->actingAs(commerceAdmin(), 'admin');
-    $theme = ($this->theme)('ecommet');
-
-    $this->get(($this->url)('template-parts/create?theme='.$theme->id), $this->ajax)->assertOk()->assertSee('data-part-fields="product_card"', false);
-
-    $this->postJson(($this->url)('template-parts'), themePartPayload($theme->id, ['settings' => ['tone' => 'dark']]))
-        ->assertUnprocessable()->assertJsonValidationErrors('settings.message.en');
-    $this->postJson(($this->url)('template-parts'), themePartPayload($theme->id, ['settings' => ['message' => ['en' => 'Hi'], 'tone' => 'neon']]))
-        ->assertUnprocessable()->assertJsonValidationErrors('settings.tone');
-
-    $this->postJson(($this->url)('template-parts'), themePartPayload($theme->id))->assertCreated();
-    $first = ThemePart::query()->sole();
-    expect($first->type)->toBe(ThemePartType::Announcement)
-        ->and($first->is_default)->toBeTrue()
-        ->and($first->settings['message'])->toEqual(['en' => 'Free delivery this week', 'ar' => 'توصيل مجاني هذا الأسبوع']);
-
-    $this->postJson(($this->url)('template-parts'), themePartPayload($theme->id, ['name' => 'Eid bar']))->assertCreated();
-    expect(ThemePart::query()->where('is_default', true)->pluck('name')->all())->toBe(['Eid bar']);
-
-    $this->postJson(($this->url)("template-parts/{$first->id}/default"))->assertOk();
-    expect(ThemePart::query()->where('is_default', true)->pluck('name')->all())->toBe(['Ramadan bar']);
-
-    $this->postJson(($this->url)('template-parts'), themePartPayload($theme->id, ['type' => 'product_card', 'name' => 'Clean cards', 'settings' => ['show_rating' => '0', 'show_hover_image' => '1']]))->assertCreated();
-    $card = ThemePart::query()->where('type', 'product_card')->sole();
-    expect($card->settings)->toBe(['show_rating' => false, 'show_hover_image' => true])
-        ->and(ThemePart::query()->where('is_default', true)->count())->toBe(2);
-
-    $this->getJson(($this->url)('template-parts/data?type=product_card&draw=1'), $this->ajax)->assertOk()->assertJsonPath('recordsFiltered', 1);
-});
-
-it('edits, switches and deletes a template part', function (): void {
-    $this->actingAs(commerceAdmin(), 'admin');
-    $theme = ($this->theme)('souqify-3');
-    $this->postJson(($this->url)('template-parts'), themePartPayload($theme->id, ['type' => 'footer', 'name' => 'Footer', 'settings' => ['copyright' => ['en' => '© :year Souq', 'ar' => '© :year سوق']]]))->assertCreated();
-    $part = ThemePart::query()->sole();
-
-    $this->get(($this->url)("template-parts/{$part->id}/edit"), $this->ajax)->assertOk()->assertSee('© :year Souq', false);
-    $this->putJson(($this->url)("template-parts/{$part->id}"), themePartPayload($theme->id, ['type' => 'header', 'name' => 'Sticky header', 'settings' => ['sticky' => '1'], 'is_default' => '0']))->assertOk();
-    expect($part->fresh()->type)->toBe(ThemePartType::Header)->and($part->fresh()->settings)->toBe(['sticky' => true])->and($part->fresh()->is_default)->toBeFalse();
-
-    $this->patchJson(($this->url)("template-parts/{$part->id}/active"), ['is_active' => 0])->assertOk();
-    expect($part->fresh()->is_active)->toBeFalse();
-
-    $this->deleteJson(($this->url)("template-parts/{$part->id}"))->assertOk();
-    expect(ThemePart::query()->count())->toBe(0);
 });

@@ -444,7 +444,6 @@ class OptimizeImagesCommand extends Command
             ['table' => 'blog_posts', 'column' => 'cover_path', 'placement' => ImagePlacement::BlogCover, 'previous' => ['cover_webp_path', 'cover_avif_path'],
                 'companions' => static fn (string $path): array => ['cover_avif_path' => $path, 'cover_webp_path' => null]],
             ['table' => 'themes', 'column' => 'preview_path', 'placement' => ImagePlacement::ThemePreview],
-            ['table' => 'theme_parts', 'column' => 'preview_path', 'placement' => ImagePlacement::ThemePreview],
             ['table' => 'shipping_companies', 'column' => 'logo_path', 'placement' => ImagePlacement::SmallLogo],
             ['table' => 'admins', 'column' => 'avatar_path', 'placement' => ImagePlacement::Avatar],
         ];

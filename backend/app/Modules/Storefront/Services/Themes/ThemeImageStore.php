@@ -7,7 +7,7 @@ use App\Shared\Media\ImagePlacement;
 use Illuminate\Http\UploadedFile;
 
 /**
- * Theme and template-part preview images on the platform `public` disk (central context;
+ * Theme preview images on the platform `public` disk (central context;
  * shown with object-contain everywhere), stored as AVIF (ImagePlacement::ThemePreview).
  */
 class ThemeImageStore

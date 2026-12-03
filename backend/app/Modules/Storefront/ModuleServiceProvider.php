@@ -50,7 +50,6 @@ use App\Modules\Storefront\Services\CustomThemes\CustomThemePackageStore;
 use App\Modules\Storefront\Services\CustomThemes\CustomTwigThemeRenderer;
 use App\Modules\Storefront\Services\StorefrontContext;
 use App\Modules\Storefront\Services\Themes\ThemePageService;
-use App\Modules\Storefront\Services\Themes\ThemePartService;
 use App\Modules\Storefront\Support\CustomThemes\CustomThemeCsp;
 use App\Shared\Modules\ModuleServiceProvider as BaseModuleServiceProvider;
 use App\Shared\Routing\ModuleRouteRegistry;
@@ -97,7 +96,6 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
 
         // Vendor themes page model (memoises catalogue + store setting) once per request.
         $this->app->scoped(ThemePageService::class);
-        $this->app->scoped(ThemePartService::class);
 
         // Custom Twig themes (decision #121): one CSP nonce, one compiled environment and
         // one live-version lookup per request.

@@ -64,7 +64,7 @@
 | # | Work item | Rows | Size | Depends on | Notes |
 |---|---|---|---|---|---|
 | 21 | Admin › Storefront › Themes (list of 13, edit metadata / preview image / countries) | ADM-086, ADM-086a | M | — | No admin route yet. Stores already pick themes (VEN-030). |
-| 22 | Admin home variants and sections config + template parts CRUD | ADM-087, ADM-088, ADM-088a | M | 21 | The vendor side (VEN-031) reads the variant config. |
+| 22 | Admin home variants and sections config + template parts CRUD | ADM-087, ADM-088, ADM-088a | M | 21 | The vendor side (VEN-031) reads the variant config. Template parts (ADM-088 / 088a) later removed by the client (decision #202). |
 | 23 | Vendor page builder (section order / visibility, preview) | VEN-032 | M–L | 22 | Figma 200:33486. |
 | 24 | ~~Custom Twig themes~~ **done** (decision #121): vendor upload / validation report / versions / preview / submit / publish / roll back / on-off, starter kit, settings form from theme.json; admin review queue + detail with diff; reviewed / submitted / render-failed notifications; sandboxed render engine with CSP and fallback; docs (docs/themes/README.md + in-panel guide) | VEN-036, 036a, 036b, ADM-089, 089a, MAIL-034, SF-ALL-006 | — | — | Done 2026-11-27 (tests/Feature/Storefront/CustomThemes). Tracking pixels on custom theme pages + the custom theme entry on Vendor › Themes coded 2026-11-27 (#125, untested). |
 | 25 | Central theme preview `/preview/{slug}` (country switch, exit) | WEB-004 | M | demo store data | Fix QA-FINAL-007 (demo banner category links) at the same time. Figma 127:11426 / 127:11559. |

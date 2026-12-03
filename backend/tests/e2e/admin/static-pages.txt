@@ -96,8 +96,6 @@ admin/storefront/banners/create
 admin/storefront/home-sections
 admin/storefront/return-policy
 admin/storefront/return-policy/reasons/create
-admin/storefront/template-parts
-admin/storefront/template-parts/create
 admin/storefront/theme-reviews
 admin/storefront/themes
 admin/support/tickets
