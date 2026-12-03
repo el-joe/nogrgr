@@ -2,6 +2,7 @@
 
 return [
     'see_more' => 'عرض المزيد',
+    'see_more_products' => 'من المنتجات',
     'loading' => 'جارٍ التحميل…',
     'load_error' => 'تعذّر تحميل المزيد. حاول مرة أخرى',
     'rail' => [

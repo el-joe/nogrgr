@@ -83,6 +83,7 @@ return [
 
     'common' => [
         'see_more' => 'عرض المزيد',
+        'see_more_templates' => 'من قوالب المتاجر',
         'read_more' => 'اقرأ المزيد',
         'min_read' => 'قراءة :count دقائق',
         'previous' => 'السابق',

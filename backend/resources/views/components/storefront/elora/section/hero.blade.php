@@ -18,7 +18,7 @@
                         <{{ $tag }} @if ($href) href="{{ $href }}" @endif class="elo-hero-slide">
                             <picture class="block size-full">
                                 @if ($banner->mobileImageUrl)<source media="(max-width: 767px)" srcset="{{ $banner->mobileImageUrl }}">@endif
-                                <img src="{{ $banner->imageUrl }}" alt="{{ $banner->alt ?? $banner->title ?? '' }}" width="{{ $banner->width ?? 1440 }}" height="{{ $banner->height ?? 543 }}" class="size-full object-fill" @if ($index === 0) fetchpriority="high" loading="eager" @else loading="lazy" @endif decoding="async">
+                                <img src="{{ $banner->imageUrl }}" alt="{{ $banner->title && ($banner->alt === null || $banner->alt === $banner->title) ? '' : ($banner->alt ?? $banner->title ?? '') }}" width="{{ $banner->width ?? 1440 }}" height="{{ $banner->height ?? 543 }}" class="size-full object-fill" @if ($index === 0) fetchpriority="high" loading="eager" @else loading="lazy" @endif decoding="async">
                             </picture>
                             @if ($split)
                                 <span class="elo-hero-copy">

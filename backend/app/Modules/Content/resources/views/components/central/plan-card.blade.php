@@ -46,7 +46,7 @@
                 <span @class(['grid size-12 shrink-0 place-items-center rounded-[40px]', 'bg-white' => $inverse, 'bg-site-tint' => ! $inverse])>
                     <x-ui::icon :name="$plan->icon ?: 'zap'" :size="28" class="text-primary" />
                 </span>
-                <h3 id="plan-{{ $plan->id }}-name" @class(['text-xl font-medium', 'text-white' => $inverse, 'text-site-ink' => ! $inverse])>{{ $plan->name }}</h3>
+                <h3 aria-level="2" id="plan-{{ $plan->id }}-name" @class(['text-xl font-medium', 'text-white' => $inverse, 'text-site-ink' => ! $inverse])>{{ $plan->name }}</h3>
             </div>
             @foreach (['monthly' => BillingTerm::Monthly, 'yearly' => BillingTerm::Yearly] as $key => $billingTerm)
                 <p class="flex flex-wrap items-baseline gap-x-3 tracking-[0.5px]" x-show="term === '{{ $key }}'" @if ($term !== $key) x-cloak @endif>

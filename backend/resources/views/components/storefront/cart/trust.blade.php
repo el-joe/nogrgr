@@ -37,7 +37,7 @@
             <h3 class="flex items-center gap-2 text-lg font-medium text-eco-black"><x-ui::icon name="lock" :size="21" class="text-eco-green" />{{ __st('cart.trust.secure_privacy') }}</h3>
             <p class="text-sm tracking-[0.5px] text-eco-gray">{{ __st('cart.trust.privacy_body') }}</p>
             @if ($privacy)
-                <a href="{{ $privacy }}" class="inline-flex w-fit items-center gap-2 text-sm tracking-[0.5px] text-eco-gray hover:text-eco-black">{{ __st('cart.trust.learn_more') }}<x-ui::icon name="chevron-right" :size="16" class="rtl:-scale-x-100" /></a>
+                <a href="{{ $privacy }}" class="inline-flex w-fit items-center gap-2 text-sm tracking-[0.5px] text-eco-gray hover:text-eco-black">{{ __st('cart.trust.learn_more') }}<span class="sr-only"> {{ __st('cart.trust.learn_more_privacy') }}</span><x-ui::icon name="chevron-right" :size="16" class="rtl:-scale-x-100" /></a>
             @endif
         </section>
         <section class="grid gap-3">

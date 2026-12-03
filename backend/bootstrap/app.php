@@ -14,6 +14,7 @@ use App\Modules\Storefront\Http\Middleware\GuardDemoStore;
 use App\Modules\Storefront\Services\Tracking\TrackingPixelService;
 use App\Shared\Http\GuardRedirector;
 use App\Shared\Http\JsonResponder;
+use App\Shared\Http\Middleware\MinifyHtml;
 use App\Shared\Http\Middleware\SetLocale;
 use App\Shared\Routing\SurfaceRouter;
 use Illuminate\Auth\AuthenticationException;
@@ -67,7 +68,8 @@ return Application::configure(basePath: dirname(__DIR__))
         /* `theme` (dark/light) and `locale` are written by JS / ?lang= and read on render. */
         $middleware->encryptCookies(except: ['theme', SetLocale::COOKIE, TrackingPixelService::CONSENT_COOKIE]);
         /* GuardDemoStore: the platform demo store (WEB-004) is read-only; a no-op everywhere else. */
-        $middleware->web(append: [SetLocale::class, GuardDemoStore::class]);
+        /* MinifyHtml: storefront / central pages without the Blade indentation (decision #191). */
+        $middleware->web(append: [SetLocale::class, GuardDemoStore::class, MinifyHtml::class]);
 
         $middleware->alias([
             'audit.requests' => AuditRequests::class,

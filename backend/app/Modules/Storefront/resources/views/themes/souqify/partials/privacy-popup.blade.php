@@ -47,7 +47,7 @@
                 <p class="flex items-center gap-3 text-base font-medium"><span class="grid size-6 place-items-center rounded-full bg-sq-green text-xs text-white">2</span>{{ __st('cart.trust.secure_privacy') }}</p>
                 <p class="text-[#5e5e5e]">{{ __st('cart.trust.privacy_body') }}</p>
                 @if ($privacy)
-                    <a href="{{ $privacy }}" class="inline-flex w-fit items-center gap-1 text-sf-muted hover:text-sq-ink">{{ __st('cart.trust.learn_more') }}<x-ui::icon name="chevron-right" :size="14" class="rtl:-scale-x-100" /></a>
+                    <a href="{{ $privacy }}" class="inline-flex w-fit items-center gap-1 text-sf-muted hover:text-sq-ink">{{ __st('cart.trust.learn_more') }}<span class="sr-only"> {{ __st('cart.trust.learn_more_privacy') }}</span><x-ui::icon name="chevron-right" :size="14" class="rtl:-scale-x-100" /></a>
                 @endif
             </div>
         </section>

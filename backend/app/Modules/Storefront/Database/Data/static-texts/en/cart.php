@@ -58,6 +58,7 @@ return [
         'secure_privacy' => 'Secure privacy',
         'privacy_body' => 'Protecting your privacy is important to us! Please be assured that your information will be kept secured and uncompromised. We will only use your information in accordance with our privacy policy to provide and improve our services to you.',
         'learn_more' => 'Learn more',
+        'learn_more_privacy' => 'about our privacy policy',
         'delivery' => 'Delivery guarantee',
         'guarantee' => [
             'credit' => 'Credit for delay',

@@ -104,7 +104,7 @@
             </ul>
             @if ($has('central.templates'))
                 <div class="mt-6 text-center lg:mt-10">
-                    <a href="{{ route('central.templates') }}" class="site-link-underline text-base text-primary lg:text-xl">{{ __('content::site.common.see_more') }}</a>
+                    <a href="{{ route('central.templates') }}" class="site-link-underline text-base text-primary lg:text-xl">{{ __('content::site.common.see_more') }}<span class="sr-only"> {{ __('content::site.common.see_more_templates') }}</span></a>
                 </div>
             @endif
         @else

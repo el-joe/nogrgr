@@ -20,7 +20,7 @@
                             <{{ $tag }} @if ($banner->url) href="{{ $banner->url }}" @endif class="v1-hero-link">
                                 <picture class="block size-full">
                                     @if ($banner->mobileImageUrl)<source media="(max-width: 767px)" srcset="{{ $banner->mobileImageUrl }}">@endif
-                                    <img src="{{ $banner->imageUrl }}" alt="{{ $banner->alt ?? $banner->title ?? '' }}" width="{{ $banner->width ?? 2408 }}" height="{{ $banner->height ?? 774 }}" class="h-full w-full object-fill" @if ($index === 0) fetchpriority="high" loading="eager" @else loading="lazy" @endif decoding="async">
+                                    <img src="{{ $banner->imageUrl }}" alt="{{ $banner->title && ($banner->alt === null || $banner->alt === $banner->title) ? '' : ($banner->alt ?? $banner->title ?? '') }}" width="{{ $banner->width ?? 2408 }}" height="{{ $banner->height ?? 774 }}" class="h-full w-full object-fill" @if ($index === 0) fetchpriority="high" loading="eager" @else loading="lazy" @endif decoding="async">
                                 </picture>
                                 @if ($banner->title || $banner->ctaLabel)<span class="sr-only">{{ $banner->title }} {{ $banner->subtitle }} {{ $banner->ctaLabel }}</span>@endif
                             </{{ $tag }}>

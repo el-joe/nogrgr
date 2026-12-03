@@ -83,6 +83,7 @@ return [
 
     'common' => [
         'see_more' => 'See More',
+        'see_more_templates' => 'store templates',
         'read_more' => 'Read More',
         'min_read' => ':count min read',
         'previous' => 'Previous',

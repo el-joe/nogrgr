@@ -2,6 +2,7 @@
 
 return [
     'see_more' => 'See More',
+    'see_more_products' => 'products',
     'loading' => 'Loading…',
     'load_error' => 'Could not load more. Try again',
     'rail' => [

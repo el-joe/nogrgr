@@ -11,7 +11,7 @@
 <div {{ $attributes->class(['grid gap-3', 'sm:grid-cols-2' => $layout === 'grid']) }} data-reveal-stagger>
     @if ($badges)
         <section class="elo-trust elo-trust-pay" data-reveal="fade-up">
-            <h3 class="!text-elo-ink !font-normal">{{ __st('elora_pages.product.payment_methods') }}</h3>
+            <h3 aria-level="2" class="!text-elo-ink !font-normal">{{ __st('elora_pages.product.payment_methods') }}</h3>
             <ul class="flex flex-wrap gap-2" role="list">
                 @foreach ($badges as $badge)
                     @if ($images && file_exists(resource_path('images/payments/'.$badge.'.avif')))
@@ -24,21 +24,21 @@
         </section>
     @endif
     <button type="button" class="elo-trust elo-trust-privacy text-start transition-shadow hover:shadow-md" data-sheet-open="elo-privacy" data-reveal="fade-up">
-        <h3 class="w-full"><x-ui::icon name="elo-secured" :size="24" />{{ __st('elora_pages.product.privacy_secure') }}<x-ui::icon name="elo-chevron-right" :size="20" class="ms-auto" /></h3>
+        <h3 aria-level="2" class="w-full"><x-ui::icon name="elo-secured" :size="24" />{{ __st('elora_pages.product.privacy_secure') }}<x-ui::icon name="elo-chevron-right" :size="20" class="ms-auto" /></h3>
         <ul class="grid gap-1.5" role="list">
             <li><x-ui::icon name="elo-check-sm" :size="14" />{{ __st('elora_pages.product.secure_payment') }}</li>
             <li><x-ui::icon name="elo-check-sm" :size="14" />{{ __st('elora_pages.product.privacy_protection') }}</li>
         </ul>
     </button>
     <section class="elo-trust elo-trust-delivery" data-reveal="fade-up">
-        <h3><x-ui::icon name="elo-delivery-truck" :size="24" />{{ __st('cart.trust.delivery') }}</h3>
+        <h3 aria-level="2"><x-ui::icon name="elo-delivery-truck" :size="24" />{{ __st('cart.trust.delivery') }}</h3>
         <ul class="grid gap-1.5" role="list">
             <li><x-ui::icon name="elo-check-sm" :size="14" />{{ __st('cart.trust.guarantee.credit') }}</li>
             <li><x-ui::icon name="elo-check-sm" :size="14" />{{ __st('cart.trust.guarantee.no_delivery') }}</li>
         </ul>
     </section>
     <section class="elo-trust elo-trust-returns" data-reveal="fade-up">
-        <h3><x-ui::icon name="elo-delivery-return" :size="24" />{{ __st('elora_pages.product.returns') }}</h3>
+        <h3 aria-level="2"><x-ui::icon name="elo-delivery-return" :size="24" />{{ __st('elora_pages.product.returns') }}</h3>
         <ul class="grid gap-1.5" role="list">
             <li><x-ui::icon name="elo-check-sm" :size="14" />{{ __st('cart.trust.guarantee.damaged') }}</li>
             @if ($returns)
