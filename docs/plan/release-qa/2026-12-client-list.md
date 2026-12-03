@@ -146,9 +146,15 @@ JSON-LD WebSite + Organization (home), Product + Offer + AggregateRating + Bread
 (listing); robots disallows admin, account, cart, checkout, orders, returns, support, favorites;
 sitemap 44 URLs each with ar / en / x-default; pending products not in the sitemap.
 
+## Fix round (2026-12-03)
+
+All 14 defects were fixed and browser-verified by the fixing agents (storefront: 001–004, 006, 012–014; panels: 005, 007–011); decisions #193, #194. Items marked PARTIAL above are PARTIAL only because of these defects. Known remainder: with a ready but empty card form, Pay still shows the existing "Payment failed" toast next to Stripe's own field message (left as it was). A fresh independent re-test of the fixed screens has not been run.
+
 ## Defects
 
 ### QA-DEC-001 — major — Label chip covers the favourite / quick-cart button on Elora 2–6 cards
+
+**Status: FIXED** in `a8fea766` (verified in Chrome by the fixing agent).
 - URL: `http://elora.localhost:8000/category` (and `/`) with theme preview elora-2 … elora-6; 390 and 820; en and ar.
 - Steps: open the listing in any Elora variant 2–6 below 1024 px; look at a card with a label.
 - Expected: chip at the bottom-start corner of the photo without covering any control (spec section 6).
@@ -160,6 +166,8 @@ sitemap 44 URLs each with ar / en / x-default; pending products not in the sitem
 - Screenshot: `docs/plan/release-qa/2026-12/qa-dec-label-over-heart-elora6-390.png`.
 
 ### QA-DEC-002 — major — Language and notifications missing from some phone / tablet top bars (item 13)
+
+**Status: FIXED** in `70e33900` (verified in Chrome by the fixing agent).
 - URLs: `http://elora.localhost:8000/category`, `/search` (all 6 Elora variants); `http://souqify.localhost:8000/category`
   and `/checkout` (all 6 Souqify variants); 390 and 820, en and ar, signed in and guest.
 - Steps: open the page below 1024 px and look for the globe and the bell.
@@ -171,6 +179,8 @@ sitemap 44 URLs each with ar / en / x-default; pending products not in the sitem
   language (decision #189 b) — acceptable only if the client agrees.
 
 ### QA-DEC-003 — major — Elora cart: the per-line trash button does nothing
+
+**Status: FIXED** in `d58ba881` (verified in Chrome by the fixing agent).
 - URL: `http://elora.localhost:8000/cart` (store theme Elora 1), 500 px window, en.
 - Steps: one line with quantity 1 → tap the trash icon next to the quantity ("Remove Digital Air Fryer 5.5 L").
 - Expected: the line is removed (or a confirm opens).
@@ -178,6 +188,8 @@ sitemap 44 URLs each with ar / en / x-default; pending products not in the sitem
   confirm) works. Dead control.
 
 ### QA-DEC-004 — major — Elora order details: unit price excludes fixed shipping and does not add up
+
+**Status: FIXED** in `fa61b843` (verified in Chrome by the fixing agent).
 - URL: `http://elora.localhost:8000/orders/ba6c6513-2907-49a7-bb03-c570bdbce7a0` (ORD-10001, KWD display).
 - Steps: open the order → Items Ordered.
 - Expected (ORDER_FORMULAS §1 display rule): unit = (sub_total + fixed_shipping) / qty = (778 + 64) / 2 = 421 USD
@@ -187,6 +199,8 @@ sitemap 44 URLs each with ar / en / x-default; pending products not in the sitem
   Ecommet order page shows no unit price and reconciles.
 
 ### QA-DEC-005 — major — Vendor badges: "read-only" platform rows can be removed and then show a false state
+
+**Status: FIXED** in `2b0e52ee` (verified in Chrome by the fixing agent).
 - URL: `http://vendor.localhost:8000/admin/catalog/badges/3` (Featured).
 - Steps: click the trash on "Mirrorless Camera with Lens — admin badge · read-only" → Confirm.
 - Expected: either no remove on read-only rows, or a clear "hidden in my store" state.
@@ -196,6 +210,8 @@ sitemap 44 URLs each with ar / en / x-default; pending products not in the sitem
   (QA left the camera as "your badge" `[3]` and the oven as `[]`, both equivalent on the storefront to before.)
 
 ### QA-DEC-006 — minor — "#Best-Selling Item" shown on products that never sold
+
+**Status: FIXED** in `fc5721bc` (verified in Chrome by the fixing agent).
 - URL: e.g. `http://souqify.localhost:8000/products/1/demo-oven`, `/products/2/demo-microwave` (also Elora, Ecommet).
 - Expected: the computed best-seller tag only for real best sellers.
 - Actual: every product without a badge gets it (oven and microwave have `sold_count 0`), because
@@ -203,6 +219,8 @@ sitemap 44 URLs each with ar / en / x-default; pending products not in the sitem
   small store.
 
 ### QA-DEC-007 — minor — Pay-platform copy contradicts the order's money flow
+
+**Status: FIXED** in `39a1812d` (verified in Chrome by the fixing agent).
 - URL: `http://elora.localhost:8000/admin/finance/settle/ba6c6513-2907-49a7-bb03-c570bdbce7a0`.
 - Actual: heading text "You collected this order's payment; settle the platform's share (product cost and
   shipping)" and "Product cost $84.20", while the same card says "Money collected by: Platform" and the
@@ -211,17 +229,23 @@ sitemap 44 URLs each with ar / en / x-default; pending products not in the sitem
   profit; pay the difference").
 
 ### QA-DEC-008 — minor — Payment readiness counts the optional wallet check
+
+**Status: FIXED** in `25382777` (verified in Chrome by the fixing agent).
 - URL: `http://vendor.localhost:8000/admin/settings/payment-readiness`.
 - Expected (decision #183): Apple Pay / Google Pay is optional and never counted → "3 of 8 done".
 - Actual: "4 of 9 done" (5 need attention).
 
 ### QA-DEC-009 — minor — Admin "Add language" fails for every ISO code
+
+**Status: FIXED** in `140044e1` (verified in Chrome by the fixing agent).
 - URL: `http://localhost:8000/admin/localization/languages/create`.
 - Steps: code `fr`, names, Save.
 - Actual: "The Language code has already been taken." — all 184 ISO rows already exist (All ISO tab); the
   form never points to editing the existing row. Expected: pick from the existing ISO rows or a link to them.
 
 ### QA-DEC-010 — minor — Admin language edit: price required when only deactivating; Active state lost on error
+
+**Status: FIXED** in `f69606d6` (verified in Chrome by the fixing agent).
 - URL: `http://localhost:8000/admin/localization/languages/48/edit`.
 - Steps: switch "Free for stores" off and "Active" off → Save.
 - Actual: "The Price (USD) field is required." although the language is being switched off; after the error the
@@ -229,20 +253,28 @@ sitemap 44 URLs each with ar / en / x-default; pending products not in the sitem
   without inventing a price. (QA left French inactive with `is_free = 1`, before `0`.)
 
 ### QA-DEC-011 — minor — Vendor product edit summary shows "Markup % 0%"
+
+**Status: FIXED** in `3662a243` (verified in Chrome by the fixing agent).
 - URL: `http://vendor.localhost:8000/admin/catalog/products/13/edit`.
 - Actual: Summary "Markup % 0%" while every country row has a 25 % markup (`store_products.markup` 25 %) and the
   prices 86.25 / 87.33 / 88.14 include it. Expected 25 %.
 
 ### QA-DEC-012 — minor — 404 page rail prices ignore the shopper's country
+
+**Status: FIXED** in `7863d722` (verified in Chrome by the fixing agent).
 - URL: `http://vendor.localhost:8000/account` (404) vs `/cart`, shopper country AE, currency SAR.
 - Actual: speaker "Was SAR 327.49" (SA price incl. SA fixed shipping) on the 404 page, "SAR 323.44" (AE price)
   on the cart page in the same session. Expected: the same country everywhere.
 
 ### QA-DEC-013 — cosmetic — Pay before the card form is ready shows "Payment failed / Card error"
+
+**Status: FIXED** in `33f7bc45` (verified in Chrome by the fixing agent).
 - URL: `http://elora.localhost:8000/checkout`. Select Stripe and press Pay immediately.
 - Actual: red toast "Payment failed — Card error". Expected: a field message such as "Enter your card details".
 
 ### QA-DEC-014 — cosmetic — Elora cart "Remove selected" confirm uses SweetAlert default purple
+
+**Status: FIXED** in `ec8036b5` (verified in Chrome by the fixing agent).
 - URL: `http://elora.localhost:8000/cart` → Remove selected. Confirm button is the library's purple, not the
   Elora accent.
 
