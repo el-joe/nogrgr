@@ -19,6 +19,11 @@ use Illuminate\Http\Request;
  * priced for the shipping address country, payment methods, block reason) through the
  * same CheckoutService the Store API uses, plus what the canonical address modal needs
  * and the shipping info box state of spec 06 §2.
+ *
+ * Delivery country (decision #198): without an explicit choice the address picked by the
+ * header switcher (else the default) is selected; an address in another country than the
+ * shopper's delivery country becomes the delivery country (pages, cart and checkout price
+ * for it) and `delivery_notice` says "Prices updated for delivery to <country>".
  */
 class CheckoutPage
 {
@@ -37,8 +42,19 @@ class CheckoutPage
     {
         // Applies the context country to a cart that has none (and stores the token).
         $this->cart->data($request);
+
+        if ($selection->shippingAddressId === null && ($remembered = $this->context->deliveryAddressId()) !== null) {
+            $selection = new CheckoutSelectionData($remembered, $selection->billingAddressId, $selection->billingSameAsShipping);
+        }
+
         $options = $this->checkout->options($this->cart->context($request), $selection);
         $payload = (new CheckoutOptionsResource($options))->toArray($request);
+        $address = $options->addresses->shipping;
+        $notice = null;
+
+        if ($address !== null && $this->context->deliverTo((int) $address->country_id, (int) $address->id)) {
+            $notice = __st('checkout.prices_updated', ['country' => (string) ($this->countries->find((int) $address->country_id)->name ?? '')]);
+        }
 
         return [
             'options' => $payload,
@@ -49,6 +65,7 @@ class CheckoutPage
             'phoneCountry' => $this->context->phoneCountry(),
             'shipping' => $this->shippingState($payload['cart']),
             'block' => $payload['block'],
+            'deliveryNotice' => $notice,
         ];
     }
 

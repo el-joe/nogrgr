@@ -14,10 +14,12 @@
     'shipping' => ['state' => 'ok', 'label' => null, 'products' => []],
     'gatewayAvailable' => true,
     'id' => 'sf-checkout-address',
+    'selectedId' => null,
 ])
 @php
     $default = collect($addresses)->firstWhere('is_default', true) ?? ($addresses[0] ?? null);
-    $selected = $default['id'] ?? null;
+    // The delivery address chosen by the switcher / earlier at checkout (#196), else the default.
+    $selected = collect($addresses)->firstWhere('id', $selectedId)['id'] ?? $default['id'] ?? null;
     $template = ['id' => '__ID__', 'label' => '', 'full_name' => '', 'phone' => '', 'one_line' => '', 'is_default' => false];
     $config = [
         'addresses' => $addresses,

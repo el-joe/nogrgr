@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Auth;
  * Server-side first paint of the theme cart (cart page, mini cart, checkout): the same
  * Store API cart (CartService + CartResource, never re-priced here), the theme session
  * cart token, the signed-in customer, and the StorefrontContext display currency and
- * country (lines priced for it; shipping per CartService::shippingCountry).
+ * delivery country (lines priced and shipped for it, CartService::deliveryCountry, #198).
  */
 class StorefrontCart
 {

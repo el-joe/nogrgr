@@ -29,6 +29,7 @@
         'cart' => route('storefront.cart'),
         'currency' => app(\App\Modules\Storefront\Services\StorefrontContext::class)->currencyCode(),
         'block' => $block,
+        'delivery_notice' => $deliveryNotice ?? null,
         'messages' => [
             'pay' => __st('checkout.pay_total', ['total' => '__TOTAL__']),
             'processing' => __st('checkout.processing'),
@@ -44,6 +45,7 @@
             'failed' => __st('checkout.toasts.failed'),
         ],
     ];
+    $selectedAddressId = $options['shipping_address_id'] ?? null;
 @endphp
 <x-sf::layout :seo="$seo" :title="__st('checkout.title')" :mobile-title="__st('checkout.title')" :back="route('storefront.cart')" page="checkout">
     <div class="eco-container pb-16 pt-4 lg:pt-8" data-checkout-page>
@@ -52,7 +54,7 @@
 
         <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,740px)_420px] lg:justify-between lg:gap-10">
             <form class="min-w-0" data-checkout-form novalidate>
-                <x-sf::checkout.address-step :addresses="$addresses" :countries="$countries" :phone-country="$phoneCountry" :urls="$urls"
+                <x-sf::checkout.address-step :addresses="$addresses" :selected-id="$selectedAddressId" :countries="$countries" :phone-country="$phoneCountry" :urls="$urls"
                     :shipping="$shipping" :gateway-available="$gateways !== []" :pay-label="__st('checkout.pay_total', ['total' => $payTotal])">
                     <x-slot:payment>
                         <div class="lg:hidden" data-checkout-summary-region>

@@ -78,6 +78,8 @@ class CheckoutController extends Controller
             'usd_charge' => StorefrontCart::usdCharge($data['cart']['totals']['grand_total']),
             'empty' => $data['cart']['lines'] === [],
             'gateways' => count($data['gateways']),
+            // "Prices updated for delivery to <country>" when the address changed the delivery country (#198).
+            'delivery_notice' => $data['deliveryNotice'],
         ]);
     }
 

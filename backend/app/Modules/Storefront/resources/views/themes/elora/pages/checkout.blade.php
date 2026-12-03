@@ -30,6 +30,7 @@
         'cart' => route('storefront.cart'),
         'currency' => app(\App\Modules\Storefront\Services\StorefrontContext::class)->currencyCode(),
         'block' => $block,
+        'delivery_notice' => $deliveryNotice ?? null,
         'messages' => [
             'pay' => __st('checkout.pay_total', ['total' => '__TOTAL__']),
             'processing' => __st('checkout.processing'),
@@ -45,6 +46,7 @@
             'failed' => __st('checkout.toasts.failed'),
         ],
     ];
+    $selectedAddressId = $options['shipping_address_id'] ?? null;
 @endphp
 <x-sf::layout :seo="$seo" :title="__st('checkout.title')" :mobile-title="__st('elora_pages.cart.check_out')" :back="route('storefront.cart')" page="checkout">
     <div class="elo-narrow pb-16 pt-4 lg:pt-6" data-checkout-page>
@@ -59,7 +61,7 @@
         <h1 class="sr-only">{{ __st('checkout.title') }}</h1>
 
         <form data-checkout-form novalidate>
-            <x-sf::elora.inner.checkout.address-step :addresses="$addresses" :countries="$countries" :phone-country="$phoneCountry" :urls="$urls"
+            <x-sf::elora.inner.checkout.address-step :addresses="$addresses" :selected-id="$selectedAddressId" :countries="$countries" :phone-country="$phoneCountry" :urls="$urls"
                 :shipping="$shipping" :gateway-available="$gateways !== []">
                 <x-slot:payment>
                     <div class="elc-payment">

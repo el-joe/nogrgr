@@ -28,6 +28,7 @@ return [
         'select' => 'Please select a payment method.',
     ],
     'charged_usd' => 'You will be charged :amount USD. Prices in other currencies are shown for reference only.',
+    'prices_updated' => 'Prices updated for delivery to :country',
     'charged_usd_plain' => 'You will be charged :amount USD. Prices in other currencies are shown for reference only.',
     'methods' => [
         'card' => 'Card',

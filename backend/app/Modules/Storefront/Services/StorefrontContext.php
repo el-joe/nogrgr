@@ -26,9 +26,14 @@ use Illuminate\Http\Request;
  * Country (drives sellable products and prices, as the old storefront): the switcher
  * choice in the session → the `?country=XX` test override kept in the session → the visitor
  * country (CDN header / Accept-Language region) → the store default → the first selling
- * country. A saved address only picks the shipping zone (Commerce CartService). Currency is
- * display-only: the session choice, else the country's currency when active, else the platform's
- * default display currency, else the base (USD).
+ * country. Currency is display-only: the session choice, else the country's currency when active,
+ * else the platform's default display currency, else the base (USD).
+ *
+ * Delivery country (decision #198): `country()` is the country the shopper delivers to. The
+ * switcher sets it once (and a signed-in shopper's saved address in that country, see
+ * StorefrontPreferencesService); a checkout address in another country then overrides it
+ * (`deliverTo()`), so pages, cart and checkout price for one country. Currency, language and
+ * theme keep following the switcher / detected country (`switcherCountry()`).
  *
  * Manual vs automatic (decision #179): only a choice the shopper made is stored (country and
  * currency in the session, language in the `locale` cookie) and it always wins; without one
@@ -46,9 +51,19 @@ class StorefrontContext
 
     public const COUNTRY_OVERRIDE_PARAMETER = 'country';
 
+    /** Country of the delivery address chosen at checkout when it differs from the switcher's (#198). */
+    public const DELIVERY_COUNTRY_SESSION_KEY = 'storefront.delivery_country_id';
+
+    /** Saved address the shopper delivers to (switcher pick or checkout choice, #198). */
+    public const DELIVERY_ADDRESS_SESSION_KEY = 'storefront.delivery_address_id';
+
     private ?Country $country = null;
 
     private bool $countryResolved = false;
+
+    private ?Country $switcherCountry = null;
+
+    private bool $switcherCountryResolved = false;
 
     private ?Currency $currency = null;
 
@@ -86,6 +101,78 @@ class StorefrontContext
     }
 
     /**
+     * The switcher pick / detected country, without a checkout address override: currency,
+     * language and theme follow it.
+     */
+    public function switcherCountry(): ?Country
+    {
+        if ($this->switcherCountryResolved) {
+            return $this->switcherCountry;
+        }
+
+        $this->switcherCountryResolved = true;
+
+        return $this->switcherCountry = $this->resolveSwitcherCountry();
+    }
+
+    /**
+     * The shopper delivers to this country (a checkout address): pages, cart and checkout
+     * price for it from now on, until the switcher is used again. Returns true when the
+     * delivery country changed.
+     */
+    public function deliverTo(int $countryId, ?int $addressId = null): bool
+    {
+        if (! request()->hasSession() || ! $this->countries->isAvailable($countryId)) {
+            return false;
+        }
+
+        $changed = $this->countryId() !== $countryId;
+        $session = request()->session();
+
+        if ($this->switcherCountry()?->id === $countryId) {
+            $session->forget(self::DELIVERY_COUNTRY_SESSION_KEY);
+        } else {
+            $session->put(self::DELIVERY_COUNTRY_SESSION_KEY, $countryId);
+        }
+
+        if ($addressId !== null) {
+            $session->put(self::DELIVERY_ADDRESS_SESSION_KEY, $addressId);
+        }
+
+        $this->countryResolved = false;
+
+        return $changed;
+    }
+
+    /**
+     * The saved address picked for delivery (switcher or checkout), if any.
+     */
+    public function deliveryAddressId(): ?int
+    {
+        $id = request()->hasSession() ? request()->session()->get(self::DELIVERY_ADDRESS_SESSION_KEY) : null;
+
+        return is_numeric($id) ? (int) $id : null;
+    }
+
+    /**
+     * The switcher picked a saved address of its country (or none: forget the earlier one).
+     */
+    public function rememberDeliveryAddress(?int $addressId): void
+    {
+        if (! request()->hasSession()) {
+            return;
+        }
+
+        if ($addressId === null) {
+            request()->session()->forget(self::DELIVERY_ADDRESS_SESSION_KEY);
+
+            return;
+        }
+
+        request()->session()->put(self::DELIVERY_ADDRESS_SESSION_KEY, $addressId);
+    }
+
+    /**
      * "Sold in countries" visibility uses the detected country, never a manual pick
      * (ORDER_FORMULAS.md §1).
      */
@@ -108,8 +195,9 @@ class StorefrontContext
         }
 
         $request->session()->put(self::COUNTRY_OVERRIDE_SESSION_KEY, strtoupper($iso2));
-        $request->session()->forget(self::COUNTRY_SESSION_KEY);
+        $request->session()->forget([self::COUNTRY_SESSION_KEY, self::DELIVERY_COUNTRY_SESSION_KEY, self::DELIVERY_ADDRESS_SESSION_KEY]);
         $this->countryResolved = false;
+        $this->switcherCountryResolved = false;
         $this->currencyResolved = false;
     }
 
@@ -158,7 +246,7 @@ class StorefrontContext
 
             // A custom Twig theme version preview (decision #121) renders over the store's built-in theme.
             if ($this->preview === null && ($custom = $this->customPreviews->current(request())) !== null) {
-                $this->preview = $this->themes->resolveBuiltIn($this->countryId())->withCustom($custom->id, $custom->name.' '.$custom->version);
+                $this->preview = $this->themes->resolveBuiltIn($this->switcherCountry()?->id)->withCustom($custom->id, $custom->name.' '.$custom->version);
             }
 
             // Page-builder draft preview (VEN-032): the home renders the theme the layout was built for, in its country.
@@ -170,16 +258,18 @@ class StorefrontContext
                 if ($layout->country_id !== null && request()->hasSession()) {
                     request()->session()->put(self::COUNTRY_SESSION_KEY, $layout->country_id);
                     $this->countryResolved = false;
+                    $this->switcherCountryResolved = false;
                 }
             }
 
             // A preview link may carry the shopping country (decision #85).
             if ($this->preview !== null && request()->query('tp_country') !== null) {
                 $this->countryResolved = false;
+                $this->switcherCountryResolved = false;
             }
         }
 
-        return $this->preview ?? $this->themes->resolve($this->countryId());
+        return $this->preview ?? $this->themes->resolve($this->switcherCountry()?->id);
     }
 
     /**
@@ -215,7 +305,7 @@ class StorefrontContext
         $currency = $currency !== null && $this->storeCurrencies->isAvailable($currency) ? $currency : null;
 
         if ($currency === null) {
-            $code = $this->country()?->currency_code;
+            $code = $this->switcherCountry()?->currency_code;
             $currency = is_string($code) && $code !== '' ? $this->currencies->findByCode(strtoupper($code)) : null;
             $currency = $currency !== null && $this->storeCurrencies->isCountryDefault($currency) ? $currency : null;
             $currency ??= $this->storeCurrencies->fallback();
@@ -250,7 +340,9 @@ class StorefrontContext
         }
 
         if ($countryId !== null) {
+            // The switcher sets the delivery country once: an earlier checkout address override goes.
             request()->session()->put(self::COUNTRY_SESSION_KEY, $countryId);
+            request()->session()->forget(self::DELIVERY_COUNTRY_SESSION_KEY);
         }
 
         if ($currency !== null) {
@@ -258,6 +350,7 @@ class StorefrontContext
         }
 
         $this->countryResolved = false;
+        $this->switcherCountryResolved = false;
         $this->currencyResolved = false;
     }
 
@@ -270,11 +363,14 @@ class StorefrontContext
     public function useApiPreferences(?string $countryIso2, ?string $currencyCode): void
     {
         $this->countryResolved = false;
+        $this->switcherCountryResolved = false;
         $this->currencyResolved = false;
 
         if (is_string($countryIso2) && preg_match('/^[A-Za-z]{2}$/', $countryIso2) === 1 && ($country = $this->countries->findByIso2(strtoupper($countryIso2))) !== null) {
             $this->country = $country;
             $this->countryResolved = true;
+            $this->switcherCountry = $country;
+            $this->switcherCountryResolved = true;
         }
 
         if (is_string($currencyCode) && preg_match('/^[A-Za-z]{3}$/', $currencyCode) === 1) {
@@ -308,6 +404,17 @@ class StorefrontContext
     }
 
     private function resolveCountry(): ?Country
+    {
+        $delivery = request()->hasSession() ? request()->session()->get(self::DELIVERY_COUNTRY_SESSION_KEY) : null;
+
+        if (is_numeric($delivery) && ($country = $this->countries->find((int) $delivery)) !== null) {
+            return $country;
+        }
+
+        return $this->switcherCountry();
+    }
+
+    private function resolveSwitcherCountry(): ?Country
     {
         $session = request()->hasSession() ? request()->session()->get(self::COUNTRY_SESSION_KEY) : null;
 

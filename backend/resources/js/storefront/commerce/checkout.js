@@ -4,6 +4,8 @@
  * reasons; this module:
  *  - re-prices on every address change through `storefront.checkout.fragment` (summary
  *    for the shipping country, shipping info box state, block reason, "Pay {total}");
+ *  - toasts "Prices updated for delivery to <country>" when the address moved the delivery
+ *    country (decision #198: the delivery address country prices the lines);
  *  - applies / removes coupons (lines.js → Store API → fragment);
  *  - places the order (POST /store-api/v1/checkout/place with an Idempotency-Key that
  *    stays the same while the request body does) and starts the payment (payment.js),
@@ -12,6 +14,7 @@
 import { bindCartLines, enhanceLines } from './lines';
 import { fragmentLoader, readJson, storeApi } from './api';
 import { CardDeclined, initPaymentSection, paymentFailed, startPayment } from './payment';
+import { toast } from '../../core/notify';
 
 const EXTRA_BLOCKS = ['unavailable_items', 'coupon_invalid', 'empty_cart', 'store_order_limit'];
 
@@ -109,6 +112,10 @@ export function initCheckout(page) {
                 charge.querySelector('[data-usd-charge-text]').textContent = data.usd_charge ?? '';
             }
 
+            if (data.delivery_notice) {
+                toast('info', data.delivery_notice);
+            }
+
             step?.dispatchEvent(new CustomEvent('checkout:shipping', { detail: data.shipping }));
             step?.dispatchEvent(new CustomEvent('checkout:gateway', { detail: { available: data.gateways > 0 } }));
             applyExtraBlock();
@@ -122,6 +129,10 @@ export function initCheckout(page) {
     bindCartLines(page, refresh);
     enhanceLines(page);
     applyExtraBlock();
+
+    if (config.delivery_notice) {
+        toast('info', config.delivery_notice);
+    }
 
     let timer = null;
     page.addEventListener('checkout:address-change', (event) => {
