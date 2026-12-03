@@ -6,6 +6,8 @@ use App\Modules\Billing\Events\PaymentCaptured;
 use App\Modules\Billing\Events\PaymentFailed;
 use App\Modules\Commerce\Events\StorePaymentRequirementChecked;
 use App\Modules\Identity\Models\Owner;
+use App\Modules\Platform\Console\SeedDemoCommand;
+use App\Modules\Platform\Console\SeedLiveCommand;
 use App\Modules\Platform\Contracts\CertificateInspector;
 use App\Modules\Platform\Contracts\DnsResolver;
 use App\Modules\Platform\Events\ComplianceReviewed;
@@ -95,7 +97,7 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
         Blade::anonymousComponentPath(__DIR__.'/resources/views/components/vendor', 'vendor');
 
         if ($this->app->runningInConsole()) {
-            $this->commands([LegacyMigrateCommand::class, LegacyReconcileCommand::class]);
+            $this->commands([LegacyMigrateCommand::class, LegacyReconcileCommand::class, SeedLiveCommand::class, SeedDemoCommand::class]);
         }
 
         Event::listen(MigrationStarted::class, [PartialMigrationCleaner::class, 'started']);
