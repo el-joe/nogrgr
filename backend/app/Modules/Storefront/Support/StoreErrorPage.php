@@ -27,8 +27,15 @@ final class StoreErrorPage
         404 => 'pages.errors.404',
         419 => 'pages.errors.419',
         500 => 'pages.errors.500',
+        502 => 'pages.errors.500',
         503 => 'pages.errors.maintenance',
     ];
+
+    /**
+     * Every other 4xx (400, 401, 405, 410, 413, 429 …): the store page with the store header,
+     * footer and bottom menu (decision #201).
+     */
+    private const CLIENT_ERROR_VIEW = 'pages.errors.status';
 
     /**
      * The resolved theme view for a status code on a store host, else null.
@@ -37,7 +44,9 @@ final class StoreErrorPage
     {
         $request ??= request();
 
-        if (! isset(self::VIEWS[(int) $code]) || in_array($request->getHost(), CentralDomains::all(), true) || ! self::storefrontRequest($request) || ! self::storeIdentified($request)) {
+        $view = self::VIEWS[(int) $code] ?? ((int) $code >= 400 && (int) $code < 500 ? self::CLIENT_ERROR_VIEW : null);
+
+        if ($view === null || in_array($request->getHost(), CentralDomains::all(), true) || ! self::storefrontRequest($request) || ! self::storeIdentified($request)) {
             return null;
         }
 
@@ -50,7 +59,7 @@ final class StoreErrorPage
                 return 'storefront::custom-themes.error-'.(int) $code;
             }
 
-            return StorefrontView::resolve(self::VIEWS[(int) $code]);
+            return StorefrontView::resolve($view);
         } catch (Throwable) {
             return null;
         }

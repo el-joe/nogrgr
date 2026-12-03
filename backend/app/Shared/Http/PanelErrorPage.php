@@ -29,7 +29,7 @@ final class PanelErrorPage
     public const VIEW = 'errors.panel';
 
     /** @var list<string> */
-    public const CODES = ['403', '404', '419', '500', '503'];
+    public const CODES = ['400', '401', '403', '404', '405', '410', '413', '419', '429', '500', '502', '503'];
 
     /**
      * admin | owner | vendor, or null when the request is not a panel page.
@@ -66,7 +66,7 @@ final class PanelErrorPage
 
         return [
             'surface' => $surface,
-            'code' => in_array($code, self::CODES, true) ? $code : '500',
+            'code' => in_array($code, self::CODES, true) ? $code : ((int) $code >= 500 ? '500' : '400'),
             'message' => $message,
             'dashboardUrl' => $dashboard,
             'loginUrl' => $login,

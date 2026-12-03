@@ -11,10 +11,14 @@
     $code = $error['code'];
     $title = __('ui.http.errors.'.$code.'_title');
     $text = filled($error['message']) ? $error['message'] : __('ui.http.errors.'.$code.'_text');
-    $icons = ['403' => 'lock', '404' => 'alert-triangle', '419' => 'timer', '500' => 'server', '503' => 'settings'];
+    $icons = ['401' => 'lock', '403' => 'lock', '404' => 'alert-triangle', '419' => 'timer', '429' => 'clock', '500' => 'server', '502' => 'server', '503' => 'settings'];
+    $retrySeconds = \App\Shared\Http\ErrorPages::retrySeconds($exception ?? null);
+    if ($code === '429' && blank($error['message'])) {
+        $text = $retrySeconds ? __('ui.http.errors.429_wait', ['seconds' => $retrySeconds]) : $text;
+    }
     $actions = match ($code) {
-        '419' => [[$error['loginUrl'], __('ui.http.errors.sign_in'), 'lock'], [$error['retryUrl'], __('ui.http.errors.reload'), null]],
-        '500', '503' => [[$error['retryUrl'], __('ui.http.errors.retry'), 'refresh'], [$error['dashboardUrl'], __('ui.http.errors.dashboard'), null]],
+        '401', '419' => [[$error['loginUrl'], __('ui.http.errors.sign_in'), 'lock'], [$error['retryUrl'], __('ui.http.errors.reload'), null]],
+        '429', '500', '502', '503' => [[$error['retryUrl'], __('ui.http.errors.retry'), 'refresh'], [$error['dashboardUrl'], __('ui.http.errors.dashboard'), null]],
         default => array_values(array_filter([
             [$error['dashboardUrl'], __('ui.http.errors.dashboard'), 'dashboard'],
             $error['backUrl'] ? [$error['backUrl'], __('ui.http.errors.back'), null] : null,

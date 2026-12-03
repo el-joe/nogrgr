@@ -7,6 +7,37 @@ return [
     'try_again' => 'Try again',
     'refresh' => 'Refresh page',
     'sign_in' => 'Sign in',
+    'go_back' => 'Go back',
+    'code' => 'Error :code',
+    '400' => [
+        'title' => 'Something was wrong with that request',
+        'body' => 'We could not understand it. Go back, check what you entered and try again.',
+    ],
+    '401' => [
+        'title' => 'Please sign in',
+        'body' => 'Sign in to your account to open this page.',
+    ],
+    '405' => [
+        'title' => 'That action is not allowed here',
+        'body' => 'This address cannot be opened that way. Go back and use the buttons on the page.',
+    ],
+    '410' => [
+        'title' => 'This page is gone',
+        'body' => 'It was removed on purpose and will not come back. Browse the store for something similar.',
+    ],
+    '413' => [
+        'title' => 'That upload is too large',
+        'body' => 'The file or form you sent is bigger than we accept. Use a smaller file and try again.',
+    ],
+    '429' => [
+        'title' => 'Too many tries',
+        'body' => 'You did this too many times in a short time. Wait a moment, then try again.',
+        'wait' => 'You did this too many times in a short time. Try again in :seconds seconds.',
+    ],
+    'generic' => [
+        'title' => 'We could not open this page',
+        'body' => 'Something about this request did not work. Go back and try again.',
+    ],
     '404' => [
         'title' => 'This page doesn’t exist',
         'body' => 'The link may be broken or the page may have moved. Try searching or go back to the home page.',
