@@ -12,6 +12,7 @@
  */
 import { http } from '../core/http.js';
 import initSignup from './signup.js';
+import { initHeader } from './site/header.js';
 
 const DEBOUNCE_MS = 400;
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -430,6 +431,8 @@ function bindAccountType(root) {
 }
 
 export default function initRegister(root = document) {
+    // Shared site navbar (sticky shrink / hide on scroll), same as every central page.
+    initHeader(root);
     root.querySelectorAll('[data-register-form]').forEach(bindSubmit);
 
     // Payment step: inline Stripe card (decision #78 b), Stripe.js only loaded when chosen.

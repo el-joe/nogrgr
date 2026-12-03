@@ -52,14 +52,14 @@
                     </div>
                 </div>
 
-                <fieldset class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                <fieldset class="flex flex-wrap justify-center gap-4">
                     <legend class="sr-only">{{ __('platform::signup.plan.plan_attribute') }}</legend>
                     @foreach ($plans as $index => $plan)
                         @php
                             $monthly = $quotes[$plan->id]['monthly'];
                             $yearly = $quotes[$plan->id]['yearly'];
                         @endphp
-                        <label class="reg-plan reg-enter relative flex cursor-pointer flex-col gap-4 rounded-[20px] border-2 bg-white p-6 shadow-(--reg-card-shadow) transition"
+                        <label class="reg-plan reg-enter relative flex w-full cursor-pointer md:w-[calc((100%-16px)/2)] xl:w-[calc((100%-32px)/3)] flex-col gap-4 rounded-[20px] border-2 bg-white p-6 shadow-(--reg-card-shadow) transition"
                             :class="plan === {{ $plan->id }} ? 'border-primary' : 'border-transparent hover:border-(--reg-ring)'">
                             <input type="radio" name="plan_id" value="{{ $plan->id }}" class="sr-only" x-model.number="plan" @checked($initialPlan === $plan->id)
                                 @change="if (! trialPlans.includes({{ $plan->id }})) choice = 'paid'">

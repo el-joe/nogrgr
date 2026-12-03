@@ -6,6 +6,10 @@
 --}}
 @php
     $contacts = collect($channels['contacts'] ?? []);
+    // Same fallback as the footer: the Figma frame always shows contact rows.
+    if ($contacts->isEmpty() && filled(config('mail.from.address'))) {
+        $contacts = collect([['key' => 'email', 'value' => (string) config('mail.from.address'), 'href' => 'mailto:'.config('mail.from.address')]]);
+    }
     $socials = collect($channels['socials'] ?? [])->filter(fn (array $social): bool => filled($social['url'] ?? null));
     $iconFor = fn (string $key): string => match ($key) { 'address' => 'location', 'phone', 'whatsapp' => 'call', default => 'sms' };
     $field = 'site-input w-full rounded-lg border border-[#d9d9d9] bg-white px-4 pb-2 text-sm text-site-ink placeholder:text-transparent';

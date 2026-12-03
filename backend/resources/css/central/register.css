@@ -12,10 +12,7 @@
         --reg-rail: #ede4e2;
         --reg-ring: #ffdcd4;
         --reg-gray: #717171;
-        --reg-footer: #f4e7e5;
-        --reg-footer-bar: #5b5453;
         --reg-card-shadow: 0 8px 40px 0 rgba(65, 37, 30, 0.08);
-        --reg-nav-shadow: 0 2px 4px 2px rgba(69, 69, 69, 0.1);
     }
 
     /* Soft brand glow behind the card (Figma "Glow (radial, as client pages)"). */
