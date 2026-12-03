@@ -78,7 +78,10 @@ export function frame(handler) {
  */
 export function autoPause(element, { play, pause }) {
     const reasons = new Set();
-    const button = element.querySelector('[data-motion-pause]');
+    /* The control may sit beside the moving element (hero dots / frame), not only inside it. */
+    const button =
+        element.querySelector('[data-motion-pause]') ??
+        element.parentElement?.querySelector(':scope > [data-motion-pause], :scope > * > [data-motion-pause]');
     const sync = () => (reasons.size ? pause() : play());
     const set = (reason, on) => {
         on ? reasons.add(reason) : reasons.delete(reason);

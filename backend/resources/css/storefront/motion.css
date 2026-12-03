@@ -166,6 +166,27 @@
         display: inline;
     }
 
+    /* Visually hidden until keyboard focus (client decision: heroes draw no pause icon). Stays in the DOM,
+       focusable and labelled; not display:none. !important beats the per-button size / position utilities. */
+    [data-motion-pause]:not(:focus-visible) {
+        position: absolute !important;
+        width: 1px !important;
+        height: 1px !important;
+        margin: -1px !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        clip-path: inset(50%) !important;
+        white-space: nowrap;
+        pointer-events: none;
+    }
+
+    [data-motion-pause]:focus-visible {
+        z-index: 30;
+        outline: 2px solid var(--sf-focus, var(--sf-accent, var(--nog-primary, #fff)));
+        outline-offset: 2px;
+        box-shadow: 0 0 0 4px rgb(0 0 0 / 0.55);
+    }
+
     /* ---------- Product card ---------- */
     .mo-card {
         position: relative;

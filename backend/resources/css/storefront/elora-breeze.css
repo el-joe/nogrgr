@@ -1338,7 +1338,6 @@
     .breeze-home .elo-hero-dots .swiper-pagination { gap: 6px; }
     .breeze-home .elo-hero-dots .swiper-pagination-bullet { width: 6px; height: 6px; }
     .breeze-home .elo-hero-dots .swiper-pagination-bullet-active { width: 6px; height: 18px; }
-    .breeze-home .elo-hero-dots [data-motion-pause] { display: none; }
 
     .brz-features { margin-top: 16px; }
     .brz-features-track { gap: 19px; height: 39.17px; padding-inline: 18px 19px; }

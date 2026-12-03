@@ -51,7 +51,7 @@
             @endif
             <div class="elo-hero-dots">
                 <div class="swiper-pagination !static !w-auto" data-motion-pagination></div>
-                <button type="button" class="grid size-6 place-items-center rounded-full text-sf-muted" data-motion-pause aria-label="{{ __st('catalog.home.pause') }}" data-label-play="{{ __st('catalog.home.play') }}" data-label-pause="{{ __st('catalog.home.pause') }}"><x-ui::icon name="minus" :size="12" class="rotate-90" /></button>
+                <button type="button" class="grid size-6 place-items-center rounded-full bg-black/50 text-white" data-motion-pause aria-label="{{ __st('catalog.home.pause') }}" data-label-play="{{ __st('catalog.home.play') }}" data-label-pause="{{ __st('catalog.home.pause') }}"><x-ui::icon name="minus" :size="12" class="rotate-90" /></button>
             </div>
         @endif
     </section>

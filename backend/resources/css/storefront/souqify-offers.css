@@ -441,18 +441,10 @@
             background: var(--sf-accent);
         }
 
-        /* Pause sits beside the centred controls; it shows on hover / focus or once paused. */
+        /* Pause sits beside the centred controls; visually hidden until keyboard focus (motion.css). */
         .sqo-pause {
             position: absolute;
             inset-inline-start: calc(50% + 90px);
-            opacity: 0;
-            transition: opacity var(--motion-base) ease;
-        }
-
-        .sqo-carousel:hover .sqo-pause,
-        .sqo-pause:focus-visible,
-        .sqo-pause[data-state='paused'] {
-            opacity: 1;
         }
 
         .sqo-promo,

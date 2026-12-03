@@ -243,10 +243,6 @@
     background: var(--nog-primary);
 }
 
-.velvet-home .elo-hero-dots [data-motion-pause] {
-    display: none;
-}
-
 /* ---------- Trust strip 1:29015 (74 tall; phone 39) ---------- */
 .vlv-features {
     background: var(--elo-features-bg);

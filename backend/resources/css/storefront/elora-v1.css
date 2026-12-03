@@ -190,12 +190,6 @@
         border-radius: 999px;
         background: rgb(0 0 0 / 0.45);
         color: #fff;
-        opacity: 0;
-    }
-
-    .v1-pause:focus-visible,
-    .v1-hero-frame:hover .v1-pause {
-        opacity: 1;
     }
 
     @media (max-width: 1023px) {
@@ -215,10 +209,6 @@
         .v1-hero-link,
         .v1-hero-swiper .v1-hero-link {
             border-radius: 8px;
-        }
-
-        .v1-pause {
-            display: none;
         }
     }
 
