@@ -15,7 +15,7 @@ use RuntimeException;
 
 /**
  * Demo banners of the Souqify home (Figma 1:72835) for one store: two beside the hero
- * (`home.side`, 932 × 576) and the promo pair (`home.promo`, 1340 × 618). Store (tenant) banners
+ * (`home.side`, 932 × 576); no promo pair (client, decision #214: the demo `home.promo` banners were removed). Store (tenant) banners
  * only; a placement is only topped up to two (central + store banners count), so existing
  * banners are never changed or duplicated. A store on a Souqify theme also gets one hero shaped
  * for its 813 × 600 slider (1626 × 1200 + phone crop), sorted before the other slides; stores on
@@ -34,10 +34,6 @@ class SouqifyHomeDemoSeeder extends Seeder
         'home.side' => [
             'souqify-side-1' => ['Best 2024 LED Watch', 'أفضل ساعة LED لعام 2024', 'Starting at $199', 'تبدأ من 199 $', '/new-in'],
             'souqify-side-2' => ['Find the Best iPhone Deals', 'اكتشف أفضل عروض آيفون', 'Trade-in & Save', 'استبدل ووفّر', '/offers'],
-        ],
-        'home.promo' => [
-            'souqify-promo-1' => ['New technology', 'تقنيات جديدة', 'Just landed', 'وصل حديثًا', '/new-in'],
-            'souqify-promo-2' => ['Deals of the week', 'عروض الأسبوع', 'Save more today', 'وفّر أكثر اليوم', '/offers'],
         ],
     ];
 

@@ -77,6 +77,9 @@ class RefreshBannerArtCommand extends Command
         'nights of light' => ['subtitle' => ['en' => 'Warm offers for every evening', 'ar' => 'عروض دافئة لكل أمسية'], 'cta_label' => ['en' => 'Shop offers', 'ar' => 'تسوق العروض']],
     ];
 
+    /** Demo banners the client removed (decision #214): never given new art. */
+    private const SKIP_TITLES = ['New technology', 'Deals of the week'];
+
     /** @var array<string, string> generated file per scene + shape */
     private array $generated = [];
 
@@ -160,6 +163,10 @@ class RefreshBannerArtCommand extends Command
         $prefix = 'tenant'.tenant()?->getTenantKey().': ';
 
         foreach (StoreBanner::query()->orderBy('id')->get() as $banner) {
+            if (in_array($banner->getTranslation('title', 'en', false), self::SKIP_TITLES, true)) {
+                continue;
+            }
+
             [$desktop, $phone] = $this->art($this->about($banner->getTranslation('title', 'en', false), $banner->link_url), $banner->placement->size());
             $this->oldFiles = [...$this->oldFiles, ...array_map(fn (string $path): string => $prefix.$path, array_filter([$banner->image_path, $banner->mobile_image_path]))];
             $banners->replaceImages($banner, $desktop, $phone, keepOldFiles: true, texts: $this->texts($banner->getTranslation('title', 'en', false)));
