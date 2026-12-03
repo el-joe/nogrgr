@@ -64,7 +64,9 @@ class OrderResource extends JsonResource
                 'sku' => $item->sku,
                 'image_url' => $item->image_url,
                 'quantity' => $item->quantity,
-                'unit_price' => $money->present($item->price),
+                // Shopper-facing unit price includes the line's fixed shipping (ORDER_FORMULAS §1,
+                // decisions #63 / #174), so quantity × unit_price equals the line subtotal.
+                'unit_price' => $money->present((int) round(($item->sub_total + $item->fixed_shipping) / max(1, $item->quantity))),
                 'subtotal' => $money->present($item->sub_total + $item->fixed_shipping),
                 'discount' => $money->present($item->discount),
                 'total' => $money->present($item->grand_total),
