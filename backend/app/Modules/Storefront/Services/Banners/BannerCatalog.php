@@ -13,6 +13,8 @@ use App\Modules\Storefront\Repositories\Contracts\HiddenBannerRepositoryContract
 use App\Modules\Storefront\Repositories\Contracts\StoreBannerRepositoryContract;
 use App\Modules\Storefront\Services\Catalog\CategoryCatalog;
 use App\Modules\Storefront\Services\StorefrontContext;
+use App\Modules\Storefront\Support\StoreAssetOrigin;
+use App\Shared\Media\AssetUrl;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -126,6 +128,8 @@ class BannerCatalog
     private function toData(Banner|StoreBanner $banner, ContentSource $source, string $locale, bool $hidden): BannerData
     {
         $title = self::text($banner, 'title', $locale);
+        // Platform and store art on the host the page was asked on (decision #192), never the APP_URL / sub-domain of another host.
+        $origin = StoreAssetOrigin::current();
 
         return new BannerData(
             id: $banner->id,
@@ -133,8 +137,8 @@ class BannerCatalog
             placement: $banner->placement->value,
             title: $title,
             subtitle: self::text($banner, 'subtitle', $locale),
-            imageUrl: $banner->imageUrl(),
-            mobileImageUrl: $banner->mobileImageUrl(),
+            imageUrl: (string) AssetUrl::rebase($banner->imageUrl(), $origin),
+            mobileImageUrl: AssetUrl::rebase($banner->mobileImageUrl(), $origin),
             url: $banner->link_url,
             ctaLabel: self::text($banner, 'cta_label', $locale),
             alt: $title,

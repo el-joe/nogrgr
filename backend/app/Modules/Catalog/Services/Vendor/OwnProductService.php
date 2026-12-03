@@ -195,7 +195,7 @@ class OwnProductService extends BaseService
         $tenant = tenant();
 
         return $tenant instanceof Tenant
-            ? StoreSettingsService::storeUrl($tenant).'/tenancy/assets/'.$media->path
+            ? StoreSettingsService::assetOrigin($tenant).'/tenancy/assets/'.$media->path
             : $media->url();
     }
 
@@ -218,7 +218,7 @@ class OwnProductService extends BaseService
         $tenant = tenant();
 
         return $tenant instanceof Tenant
-            ? StoreSettingsService::storeUrl($tenant).'/tenancy/assets/'.$media->poster_path
+            ? StoreSettingsService::assetOrigin($tenant).'/tenancy/assets/'.$media->poster_path
             : $media->posterUrl();
     }
 

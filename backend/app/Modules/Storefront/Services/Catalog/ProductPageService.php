@@ -22,6 +22,8 @@ use App\Modules\Storefront\Enums\ListingKind;
 use App\Modules\Storefront\Enums\ThemeFamily;
 use App\Modules\Storefront\Repositories\Contracts\StorefrontCatalogRepositoryContract;
 use App\Modules\Storefront\Services\StorefrontContext;
+use App\Modules\Storefront\Support\StoreAssetOrigin;
+use App\Shared\Media\AssetUrl;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 
@@ -85,6 +87,11 @@ class ProductPageService
                 $media[] = ['type' => 'image', 'url' => $variantView->imageUrl, 'poster' => null];
             }
         }
+
+        // Store uploads on the host the shopper asked (custom domain / sub-domain, port, scheme), like the cached cards (decision #192).
+        $origin = StoreAssetOrigin::current();
+        $images = array_map(static fn (string $url): string => (string) AssetUrl::rebase($url, $origin), $images);
+        $media = array_map(static fn (array $item): array => ['url' => (string) AssetUrl::rebase((string) $item['url'], $origin), 'poster' => AssetUrl::rebase($item['poster'] ?? null, $origin)] + $item, $media);
 
         $stock = $selected !== null ? ($priced['variants'][$selected['id']]['stock'] ?? null) : null;
         $perPage = $this->relatedPerPage();
@@ -192,7 +199,7 @@ class ProductPageService
             'compare_minor' => $compare,
             'stock' => $price['stock'],
             'in_stock' => $price['stock'] === null || $price['stock'] > 0,
-            'image' => $image,
+            'image' => AssetUrl::rebase($image, StoreAssetOrigin::current()),
         ];
     }
 

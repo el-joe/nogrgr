@@ -28,6 +28,7 @@ use App\Modules\Localization\Services\StoreCountries;
 use App\Modules\Storefront\DTOs\Catalog\IndexEntry;
 use App\Modules\Storefront\Repositories\Contracts\StorefrontCatalogRepositoryContract;
 use App\Modules\Storefront\Services\StorefrontContext;
+use App\Modules\Storefront\Support\StoreAssetOrigin;
 use App\Modules\Storefront\Support\StoreOwnCategory;
 use App\Shared\Money\Money;
 use Carbon\CarbonImmutable;
@@ -238,7 +239,9 @@ class ProductIndex
             $cached = is_array($cached) ? $cached : [];
         }
 
-        return $this->memo[$key]['chunks'][$chunk] = array_map(static fn (array $entry): IndexEntry => IndexEntry::fromArray($entry), $cached);
+        $origin = StoreAssetOrigin::current();
+
+        return $this->memo[$key]['chunks'][$chunk] = array_map(static fn (array $entry): IndexEntry => IndexEntry::fromCache($entry, $origin), $cached);
     }
 
     /**
@@ -255,6 +258,8 @@ class ProductIndex
         $ids = [];
         $categories = [];
         $slices = array_chunk($built['entries'], self::CHUNK_ENTRIES, true);
+        $origin = StoreAssetOrigin::current();
+        $entries = [];
 
         foreach ($slices as $number => $slice) {
             foreach ($slice as $id => $entry) {
@@ -265,14 +270,16 @@ class ProductIndex
                 }
             }
 
-            $store->put($key.':c'.$number, array_map(static fn (IndexEntry $entry): array => $entry->toArray(), $slice), $ttl);
-            $this->memo[$key]['chunks'][$number] = $slice;
+            // Host-independent in the cache (decision #192); this request reads the same form as every other one.
+            $cached = array_map(static fn (IndexEntry $entry): array => $entry->toCache(), $slice);
+            $store->put($key.':c'.$number, $cached, $ttl);
+            $entries += $this->memo[$key]['chunks'][$number] = array_map(static fn (array $entry): IndexEntry => IndexEntry::fromCache($entry, $origin), $cached);
         }
 
         $meta = ['ids' => $ids, 'chunks' => count($slices), 'attributes' => $built['attributes'], 'categories' => array_keys($categories)];
         // The head is written last: a reader that finds it finds every slice.
         $store->put($key.':meta', $meta, $ttl);
-        $this->memo[$key]['entries'] = $built['entries'];
+        $this->memo[$key]['entries'] = $entries;
 
         return $meta;
     }
@@ -601,7 +608,7 @@ class ProductIndex
     {
         $tenant = tenancy()->initialized ? (string) tenant()?->getTenantKey() : 'central';
 
-        return 'sf:index:v6:'.self::version($tenant).':'.$tenant.':'.($this->context->countryId() ?? 0).':'.($this->context->visibilityCountryId() ?? 0).':'.app()->getLocale();
+        return 'sf:index:v7:'.self::version($tenant).':'.$tenant.':'.($this->context->countryId() ?? 0).':'.($this->context->visibilityCountryId() ?? 0).':'.app()->getLocale();
     }
 
     /**

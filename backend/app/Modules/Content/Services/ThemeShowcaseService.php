@@ -47,7 +47,7 @@ class ThemeShowcaseService extends BaseService
      */
     public function preview(string $slug, string $locale, Request $request): ?array
     {
-        $key = 'central:theme-preview:'.$slug.':'.$locale.':'.$request->getHttpHost();
+        $key = 'central:theme-preview:'.$slug.':'.$locale.':'.$request->getSchemeAndHttpHost(); // host-specific URLs (frame, links): scheme + host + port in the key (decision #192)
 
         $data = Cache::remember($key, self::CACHE_SECONDS, function () use ($slug, $locale, $request): array {
             $theme = $this->themes->findActiveBySlug($slug);

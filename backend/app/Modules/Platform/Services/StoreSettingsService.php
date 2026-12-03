@@ -43,7 +43,7 @@ class StoreSettingsService extends BaseService
             return null;
         }
 
-        return self::storeUrl($tenant).'/tenancy/assets/'.$path;
+        return self::assetOrigin($tenant).'/tenancy/assets/'.$path;
     }
 
     public function logoSettings(): LogoSettingsData
@@ -158,6 +158,29 @@ class StoreSettingsService extends BaseService
     public function clear(StoreSettingKey $key): void
     {
         $this->settings->forget($key);
+    }
+
+    /**
+     * Origin to serve a store's uploads (`/tenancy/assets/…`) from (decision #192): the host,
+     * port and scheme of the current request when it is answered by that store (sub-domain or
+     * custom domain), so a page never mixes hosts; otherwise (console, queued mail, a central
+     * host with the X-Tenant header, another store) the store's sub-domain, like storeUrl().
+     */
+    public static function assetOrigin(Tenant $tenant): string
+    {
+        if (app()->runningInConsole() && ! app()->runningUnitTests()) {
+            return self::storeUrl($tenant);
+        }
+
+        $request = request();
+        $current = tenancy()->initialized ? tenant() : null;
+
+        if ($current instanceof Tenant && (string) $current->getTenantKey() === (string) $tenant->getTenantKey()
+            && ! in_array($request->getHost(), (array) config('tenancy.central_domains', []), true)) {
+            return $request->getSchemeAndHttpHost();
+        }
+
+        return self::storeUrl($tenant);
     }
 
     /**

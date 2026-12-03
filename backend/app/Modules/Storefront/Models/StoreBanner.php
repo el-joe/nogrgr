@@ -118,7 +118,7 @@ class StoreBanner extends Model implements AiTranslatable
         $tenant = tenant();
 
         return $tenant instanceof Tenant
-            ? StoreSettingsService::storeUrl($tenant).'/tenancy/assets/'.$path
+            ? StoreSettingsService::assetOrigin($tenant).'/tenancy/assets/'.$path
             : Storage::disk('public')->url($path);
     }
 }

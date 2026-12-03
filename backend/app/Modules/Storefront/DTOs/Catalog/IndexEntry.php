@@ -2,6 +2,8 @@
 
 namespace App\Modules\Storefront\DTOs\Catalog;
 
+use App\Shared\Media\AssetUrl;
+
 /**
  * One sellable store product in the storefront index of a (store, country, locale):
  * everything the cards, listings, filters, search and sitemap need, already priced for
@@ -81,6 +83,31 @@ final readonly class IndexEntry
     public static function fromArray(array $data): self
     {
         return new self(...$data);
+    }
+
+    /**
+     * Host-independent array for the shared cache (decision #192): store asset URLs are kept
+     * root-relative, so the request that warmed the cache never decides the host others see.
+     *
+     * @return array<string, mixed>
+     */
+    public function toCache(): array
+    {
+        return ['image' => AssetUrl::portable($this->image), 'image2' => AssetUrl::portable($this->image2)] + $this->toArray();
+    }
+
+    /**
+     * Entry read from the shared cache, image URLs made absolute for `$origin` (the current
+     * request's scheme + host + port).
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public static function fromCache(array $data, string $origin): self
+    {
+        $data['image'] = AssetUrl::absolute(isset($data['image']) ? (string) $data['image'] : null, $origin);
+        $data['image2'] = AssetUrl::absolute(isset($data['image2']) ? (string) $data['image2'] : null, $origin);
+
+        return self::fromArray($data);
     }
 
     public function searchText(): string

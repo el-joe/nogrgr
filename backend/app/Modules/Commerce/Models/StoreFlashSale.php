@@ -102,7 +102,7 @@ class StoreFlashSale extends Model implements AiTranslatable
         $tenant = tenant();
 
         return $tenant instanceof Tenant
-            ? StoreSettingsService::storeUrl($tenant).'/tenancy/assets/'.$this->banner_path
+            ? StoreSettingsService::assetOrigin($tenant).'/tenancy/assets/'.$this->banner_path
             : Storage::disk('public')->url($this->banner_path);
     }
 }

@@ -11,6 +11,7 @@ use App\Modules\Storefront\DTOs\SeoData;
 use App\Modules\Storefront\Services\StorefrontContext;
 use App\Modules\Storefront\Support\StoreCanonicalUrl;
 use App\Modules\Storefront\Support\StorefrontTheme;
+use App\Shared\Media\AssetUrl;
 use App\Shared\Media\ImageVariant;
 use App\Shared\Support\Locale;
 use Illuminate\Support\Facades\Route;
@@ -62,7 +63,7 @@ class StorefrontSeo
             alternates: $this->alternates($canonical),
             siteName: $store,
             locale: str_replace('-', '_', Locale::htmlLang()),
-            image: $image !== null ? ImageVariant::shareable($image) : ImageVariant::shareable(StorefrontTheme::logoUrl(), logo: true),
+            image: self::canonicalAsset($image !== null ? ImageVariant::shareable($image) : ImageVariant::shareable(StorefrontTheme::logoUrl(), logo: true)),
             type: $type,
             index: $index,
             jsonLd: $jsonLd,
@@ -137,6 +138,16 @@ class StorefrontSeo
         return $this->page($title, $description, $graph, $canonicalQuery, index: $index);
     }
 
+    /**
+     * A store asset URL (`/tenancy/assets/…`) on the store's canonical origin, like the
+     * canonical / og:url (decision #192): JSON-LD and og:image never carry the host, port or
+     * scheme the page happened to be requested on. Other URLs are returned unchanged.
+     */
+    public static function canonicalAsset(?string $url): ?string
+    {
+        return AssetUrl::rebase($url, StoreCanonicalUrl::origin() ?? request()->getSchemeAndHttpHost());
+    }
+
     public function product(ProductPageData $page): SeoData
     {
         $amount = $this->amount($page->priceMinor);
@@ -152,7 +163,7 @@ class StorefrontSeo
             '@context' => 'https://schema.org',
             '@type' => 'Product',
             'name' => $page->name,
-            'image' => array_slice($page->images, 0, 6),
+            'image' => array_map(static fn (string $url): string => (string) self::canonicalAsset($url), array_slice($page->images, 0, 6)),
             'description' => $this->clean($this->firstFilled($page->summary, $page->description) ?? $page->name),
             'sku' => $page->view->sku,
             'url' => StoreCanonicalUrl::to($page->url),
