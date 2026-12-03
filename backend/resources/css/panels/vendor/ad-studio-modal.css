@@ -1,0 +1,1831 @@
+/*
+ * "Create your Ad" Ad Studio modal (approved design 345:11453 on "Vendor product AI
+ * actions — additions", decision #219). Large panel modal (#207) — header strip (6-step
+ * stepper 28 dots + 48 connectors / phone "Step n of 6" + 6 px bar / Studio · My ads r38
+ * pills), steps beside the 320 "Your ad" summary (r16 subtle), sticky footer.
+ * Admin variables: color/bg/field #ECECEC → field, bg/subtle #F5F5F5 → subtle, border/row
+ * #F0F0F0 → line, border/outline #C1C1C1 → line-strong, brand/soft #FFF1E6 → primary-subtle,
+ * bg/inverse #0B0B0B → inverse; dark via the same tokens. Scoped to #ad-studio-modal so the
+ * Advertising Library / dashboard widget .ads-* classes stay untouched.
+ */
+#ad-studio-modal {
+    --ads-chip: var(--color-muted);
+    --ads-field: var(--vnd-field, var(--color-field));
+    --ads-radius: 16px;
+    --ads-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@layer components {
+    /* ---------- Header strip ---------- */
+    #ad-studio-modal .ui-modal-filters {
+        overflow: visible;
+        border-bottom: 1px solid var(--color-line);
+        padding-bottom: 16px;
+    }
+
+    #ad-studio-modal .ui-modal-header {
+        border-bottom: 0;
+        padding-bottom: 16px;
+    }
+
+    #ad-studio-modal .ads-head {
+        width: 100%;
+    }
+
+    #ad-studio-modal .ads-head[data-mode='steps'] .ads-tabs,
+    #ad-studio-modal .ads-head[data-mode='tabs'] .ads-head-steps {
+        display: none;
+    }
+
+    #ad-studio-modal .ads-head-steps {
+        display: flex;
+        width: 100%;
+        align-items: center;
+        gap: 16px;
+    }
+
+    #ad-studio-modal .ads-stepper {
+        display: flex;
+        min-width: 0;
+        max-width: none;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+
+    #ad-studio-modal .ads-step-line {
+        width: 48px;
+        height: 2px;
+        border-radius: 2px;
+        background: var(--color-line-strong);
+        transition: background-color 240ms var(--ads-ease);
+    }
+
+    #ad-studio-modal .ads-step-line[data-done='true'] {
+        background: var(--color-primary);
+    }
+
+    #ad-studio-modal .ads-step-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border-radius: 38px;
+        color: var(--color-ink-secondary);
+        font-size: 13px;
+        line-height: 18px;
+    }
+
+    #ad-studio-modal .ads-step-btn:disabled {
+        cursor: default;
+    }
+
+    #ad-studio-modal .ads-step-btn:focus-visible {
+        outline: 2px solid var(--color-focus);
+        outline-offset: 2px;
+    }
+
+    #ad-studio-modal .ads-step-dot {
+        display: grid;
+        width: 28px;
+        height: 28px;
+        flex: none;
+        place-items: center;
+        border-radius: 38px;
+        background: var(--ads-chip);
+        color: var(--color-ink-secondary);
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 16px;
+        transition: background-color 240ms var(--ads-ease), color 240ms var(--ads-ease), transform 240ms var(--ads-ease);
+    }
+
+    #ad-studio-modal .ads-step-check {
+        display: none;
+    }
+
+    #ad-studio-modal .ads-step[data-state='current'] .ads-step-dot,
+    #ad-studio-modal .ads-step[data-state='done'] .ads-step-dot {
+        background: var(--color-primary);
+        color: var(--color-on-primary);
+    }
+
+    #ad-studio-modal .ads-step[data-state='current'] .ads-step-btn {
+        color: var(--color-ink);
+        font-weight: 500;
+    }
+
+    #ad-studio-modal .ads-step[data-state='done'] .ads-step-btn {
+        color: var(--color-ink-secondary);
+    }
+
+    #ad-studio-modal .ads-step[data-state='done'] .ads-step-num {
+        display: none;
+    }
+
+    #ad-studio-modal .ads-step[data-state='done'] .ads-step-check {
+        display: block;
+    }
+
+    #ad-studio-modal .ads-step[data-state='done'] .ads-step-btn:hover .ads-step-dot {
+        transform: scale(1.08);
+    }
+
+    #ad-studio-modal .ads-myads-link {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        gap: 6px;
+        margin-inline-start: auto;
+        color: var(--color-ink-secondary);
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    #ad-studio-modal .ads-myads-link:hover {
+        color: var(--color-primary);
+    }
+
+    #ad-studio-modal .ads-myads-link[hidden] {
+        display: none;
+    }
+
+    #ad-studio-modal .ads-phone-progress {
+        display: none;
+        width: 100%;
+        gap: 8px;
+    }
+
+    #ad-studio-modal .ads-phone-step {
+        color: var(--color-ink);
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 18px;
+    }
+
+    #ad-studio-modal .ads-phone-bar,
+    #ad-studio-modal .ads-bar {
+        display: block;
+        overflow: hidden;
+        height: 8px;
+        border-radius: 4px;
+        background: var(--ads-chip);
+    }
+
+    #ad-studio-modal .ads-phone-bar {
+        height: 6px;
+    }
+
+    #ad-studio-modal .ads-phone-bar > span,
+    #ad-studio-modal .ads-bar > span {
+        display: block;
+        height: 100%;
+        width: 0;
+        border-radius: inherit;
+        background: var(--color-primary);
+        transition: width 480ms var(--ads-ease);
+    }
+
+    #ad-studio-modal .ads-tabs {
+        display: flex;
+        gap: 8px;
+    }
+
+    #ad-studio-modal .ads-tab {
+        min-height: 44px;
+        border-radius: 38px;
+        background: var(--ads-chip);
+        padding: 10px 16px;
+        color: var(--color-ink-secondary);
+        font-size: 16px;
+        line-height: 24px;
+        transition: background-color 200ms var(--ads-ease), color 200ms var(--ads-ease);
+    }
+
+    #ad-studio-modal .ads-tab[aria-selected='true'] {
+        background: var(--color-primary);
+        color: var(--color-on-primary);
+        font-weight: 500;
+    }
+
+    /* ---------- Footer ---------- */
+    #ad-studio-modal .ads-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 12px;
+    }
+
+    #ad-studio-modal .ui-modal-footer {
+        background: var(--color-surface);
+    }
+
+    #ad-studio-modal .ui-modal-note {
+        font-size: 12px;
+        line-height: 16px;
+        color: var(--color-ink-secondary);
+    }
+
+    /* ---------- Layout ---------- */
+    #ad-studio-modal .ads-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 320px;
+        align-items: start;
+        gap: 24px;
+    }
+
+    #ad-studio-modal .ads-layout[data-full='true'] {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #ad-studio-modal .ads-main,
+    #ad-studio-modal .ads-step-panel {
+        display: grid;
+        min-width: 0;
+        gap: 20px;
+    }
+
+    #ad-studio-modal .ads-step-panel[hidden],
+    #ad-studio-modal .ads-view[hidden],
+    #ad-studio-modal [data-ads-summary][hidden] {
+        display: none;
+    }
+
+    #ad-studio-modal .ads-step-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    #ad-studio-modal .ads-step-title {
+        color: var(--color-ink);
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 24px;
+    }
+
+    #ad-studio-modal .ads-sub {
+        color: var(--color-ink);
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 18px;
+    }
+
+    #ad-studio-modal .ads-label {
+        margin-bottom: 8px;
+        color: var(--color-ink);
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 18px;
+    }
+
+    #ad-studio-modal .ads-muted {
+        color: var(--color-ink-secondary);
+        font-size: 12px;
+        line-height: 16px;
+    }
+
+    #ad-studio-modal .ads-muted[data-tone='warning'] {
+        color: var(--color-warning);
+    }
+
+    #ad-studio-modal .ads-error {
+        color: var(--color-danger);
+        font-size: 12px;
+        line-height: 16px;
+    }
+
+    #ad-studio-modal .ads-link {
+        color: var(--color-primary);
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    #ad-studio-modal .ads-link:hover {
+        text-decoration: underline;
+    }
+
+    #ad-studio-modal .ads-note {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border-radius: 8px;
+        background: var(--color-subtle);
+        padding: 8px 12px;
+        color: var(--color-ink-secondary);
+        font-size: 12px;
+        line-height: 16px;
+    }
+
+    #ad-studio-modal .ads-note[data-tone='warning'] {
+        background: var(--color-warning-bg);
+        color: var(--color-ink);
+    }
+
+    #ad-studio-modal .ads-note[data-tone='info'] {
+        background: var(--color-info-bg);
+        color: var(--color-ink);
+    }
+
+    #ad-studio-modal .ads-note[hidden] {
+        display: none;
+    }
+
+    /* Banners: warning (disabled), info (review / long job), success (ready), danger (failed). */
+    #ad-studio-modal .ads-banner {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        border-radius: var(--ads-radius);
+        background: var(--color-info-bg);
+        padding: 16px;
+    }
+
+    #ad-studio-modal .ads-banner[hidden] {
+        display: none;
+    }
+
+    #ad-studio-modal .ads-banner[data-tone='warning'] {
+        background: var(--color-warning-bg);
+    }
+
+    #ad-studio-modal .ads-banner[data-tone='success'] {
+        background: var(--color-success-bg);
+    }
+
+    #ad-studio-modal .ads-banner[data-tone='danger'] {
+        background: var(--color-danger-bg);
+    }
+
+    #ad-studio-modal .ads-banner-icon {
+        flex: none;
+        color: var(--color-info);
+    }
+
+    #ad-studio-modal .ads-banner[data-tone='warning'] .ads-banner-icon {
+        color: var(--color-warning);
+    }
+
+    #ad-studio-modal .ads-banner[data-tone='success'] .ads-banner-icon {
+        color: var(--color-success);
+    }
+
+    #ad-studio-modal .ads-banner[data-tone='danger'] .ads-banner-icon {
+        color: var(--color-danger);
+    }
+
+    #ad-studio-modal .ads-banner-copy {
+        display: grid;
+        min-width: 0;
+        flex: 1;
+        gap: 2px;
+    }
+
+    #ad-studio-modal .ads-banner-title {
+        color: var(--color-ink);
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 18px;
+    }
+
+    #ad-studio-modal .ads-banner-text {
+        color: var(--color-ink-secondary);
+        font-size: 13px;
+        line-height: 18px;
+    }
+
+    #ad-studio-modal .ads-banner-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    /* ---------- Step 1 · format ---------- */
+    #ad-studio-modal .ads-picker {
+        max-width: 480px;
+    }
+
+    #ad-studio-modal .ads-formats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    #ad-studio-modal .ads-format {
+        display: flex;
+        min-width: 0;
+        cursor: pointer;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        border: 1px solid var(--color-line);
+        border-radius: var(--ads-radius);
+        background: var(--color-surface);
+        padding: 16px;
+        text-align: center;
+        transition: border-color 180ms var(--ads-ease), background-color 180ms var(--ads-ease), transform 180ms var(--ads-ease), box-shadow 180ms var(--ads-ease);
+    }
+
+    #ad-studio-modal .ads-format:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-card);
+    }
+
+    #ad-studio-modal .ads-format:has(input:checked) {
+        border: 2px solid var(--color-primary);
+        background: var(--color-primary-subtle);
+        padding: 15px;
+    }
+
+    #ad-studio-modal .ads-format:has(input:focus-visible) {
+        outline: 2px solid var(--color-focus);
+        outline-offset: 2px;
+    }
+
+    #ad-studio-modal fieldset:disabled .ads-format,
+    #ad-studio-modal fieldset:disabled .ads-chip,
+    #ad-studio-modal fieldset:disabled .ads-segment {
+        cursor: not-allowed;
+        opacity: 0.55;
+        transform: none;
+    }
+
+    #ad-studio-modal .ads-format-preview {
+        display: grid;
+        width: 160px;
+        max-width: 100%;
+        height: 130px;
+        place-items: center;
+    }
+
+    #ad-studio-modal .ads-format-frame,
+    #ad-studio-modal .ads-mini {
+        display: grid;
+        overflow: hidden;
+        place-items: center;
+        border-radius: 10px;
+        background: var(--color-inverse);
+    }
+
+    #ad-studio-modal fieldset:disabled .ads-format-frame {
+        background: var(--color-ink-secondary);
+    }
+
+    #ad-studio-modal .ads-format-frame.ads-aspect-9x16 {
+        width: 72px;
+        height: 128px;
+    }
+
+    #ad-studio-modal .ads-format-frame.ads-aspect-1x1 {
+        width: 110px;
+        height: 110px;
+    }
+
+    #ad-studio-modal .ads-format-frame.ads-aspect-16x9 {
+        width: 150px;
+        height: 84px;
+    }
+
+    #ad-studio-modal .ads-format-frame.ads-aspect-4x5 {
+        width: 96px;
+        height: 120px;
+    }
+
+    #ad-studio-modal .ads-product-tile {
+        display: grid;
+        overflow: hidden;
+        aspect-ratio: 1;
+        width: 70%;
+        place-items: center;
+        border-radius: 6px;
+        background: var(--color-surface);
+    }
+
+    #ad-studio-modal .ads-aspect-16x9 > .ads-product-tile {
+        width: auto;
+        height: 70%;
+    }
+
+    #ad-studio-modal .ads-format-name {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--color-ink);
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 20px;
+    }
+
+    #ad-studio-modal .ads-format-icon {
+        color: var(--color-ink-secondary);
+    }
+
+    #ad-studio-modal .ads-format:has(input:checked) .ads-format-icon {
+        color: var(--color-primary);
+    }
+
+    #ad-studio-modal .ads-format-hint {
+        color: var(--color-ink-secondary);
+        font-size: 12px;
+        line-height: 16px;
+    }
+
+    #ad-studio-modal .ads-options {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: start;
+        gap: 16px;
+    }
+
+    #ad-studio-modal .ads-options-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #ad-studio-modal .ads-field {
+        min-width: 0;
+    }
+
+    #ad-studio-modal .ads-segmented {
+        display: flex;
+        gap: 4px;
+        border-radius: 12px;
+        background: var(--ads-field);
+        padding: 4px;
+    }
+
+    #ad-studio-modal .ads-segment {
+        display: grid;
+        min-width: 0;
+        flex: 1;
+        cursor: pointer;
+        place-items: center;
+        border-radius: 8px;
+        padding: 10px 16px;
+        color: var(--color-ink-secondary);
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 18px;
+        transition: background-color 180ms var(--ads-ease), color 180ms var(--ads-ease);
+    }
+
+    #ad-studio-modal .ads-segment:has(input:checked) {
+        background: var(--color-surface);
+        color: var(--color-ink);
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+    }
+
+    #ad-studio-modal .ads-segment:has(input:focus-visible) {
+        outline: 2px solid var(--color-focus);
+    }
+
+    /* Chips (placements, moods, exports). */
+    #ad-studio-modal .ads-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    #ad-studio-modal .ads-chip {
+        display: inline-flex;
+        min-height: 40px;
+        cursor: pointer;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid var(--color-line-strong);
+        border-radius: 38px;
+        background: var(--color-surface);
+        padding: 8px 14px;
+        color: var(--color-ink-secondary);
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 18px;
+        transition: border-color 160ms var(--ads-ease), background-color 160ms var(--ads-ease), color 160ms var(--ads-ease);
+    }
+
+    #ad-studio-modal .ads-net-chip {
+        padding-inline-start: 8px;
+    }
+
+    #ad-studio-modal .ads-chip:hover {
+        border-color: var(--color-primary);
+    }
+
+    #ad-studio-modal .ads-chip:has(input:checked) {
+        border-color: var(--color-primary);
+        background: var(--color-primary-subtle);
+        color: var(--color-primary);
+    }
+
+    #ad-studio-modal .ads-chip:has(input:focus-visible) {
+        outline: 2px solid var(--color-focus);
+        outline-offset: 2px;
+    }
+
+    #ad-studio-modal .ads-chip-check {
+        display: none;
+    }
+
+    #ad-studio-modal .ads-chip:has(input:checked) .ads-chip-check {
+        display: block;
+    }
+
+    #ad-studio-modal .ads-net-icon {
+        display: grid;
+        width: 24px;
+        height: 24px;
+        flex: none;
+        place-items: center;
+        border-radius: 12px;
+        color: #fff;
+    }
+
+    #ad-studio-modal .ads-net-icon[data-network='instagram'] {
+        background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
+    }
+
+    #ad-studio-modal .ads-net-icon[data-network='tiktok'] {
+        background: #000;
+    }
+
+    #ad-studio-modal .ads-net-icon[data-network='youtube'] {
+        background: #f00;
+    }
+
+    #ad-studio-modal .ads-net-icon[data-network='facebook'] {
+        background: #1877f2;
+    }
+
+    #ad-studio-modal .ads-net-icon[data-network='snapchat'] {
+        background: #fffc00;
+        color: #000;
+    }
+
+    #ad-studio-modal .ads-export[data-loading] {
+        cursor: progress;
+        opacity: 0.6;
+    }
+
+    #ad-studio-modal .ads-export[data-state='ready'] {
+        border-color: var(--color-primary);
+        color: var(--color-primary);
+    }
+
+    /* ---------- Summary ---------- */
+    #ad-studio-modal .ads-summary {
+        position: sticky;
+        top: 0;
+        display: grid;
+        gap: 12px;
+        border-radius: var(--ads-radius);
+        background: var(--color-subtle);
+        padding: 16px;
+    }
+
+    #ad-studio-modal .ads-summary-title {
+        color: var(--color-ink);
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 24px;
+    }
+
+    #ad-studio-modal .ads-summary-rows {
+        display: grid;
+        gap: 12px;
+        border-bottom: 1px solid var(--color-line);
+        padding-bottom: 12px;
+    }
+
+    #ad-studio-modal .ads-summary-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 13px;
+        line-height: 18px;
+    }
+
+    #ad-studio-modal .ads-summary-row dt {
+        color: var(--color-ink-secondary);
+    }
+
+    #ad-studio-modal .ads-summary-row dd {
+        min-width: 0;
+        color: var(--color-ink);
+        font-weight: 500;
+        text-align: end;
+    }
+
+    #ad-studio-modal .ads-cost {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        color: var(--color-ink-secondary);
+        font-size: 12px;
+        line-height: 16px;
+    }
+
+    #ad-studio-modal .ads-cost-icon {
+        flex: none;
+        color: var(--color-primary);
+    }
+
+    #ad-studio-modal .ads-mini {
+        width: 120px;
+        height: 213px;
+        border-radius: 12px;
+        padding: 12px;
+        transition: width 260ms var(--ads-ease), height 260ms var(--ads-ease);
+    }
+
+    #ad-studio-modal .ads-mini.ads-aspect-1x1 {
+        width: 170px;
+        height: 170px;
+    }
+
+    #ad-studio-modal .ads-mini.ads-aspect-16x9 {
+        width: 240px;
+        height: 135px;
+    }
+
+    #ad-studio-modal .ads-mini.ads-aspect-4x5 {
+        width: 150px;
+        height: 188px;
+    }
+
+    #ad-studio-modal .ads-mini .ads-product-tile {
+        width: 96px;
+        max-width: 100%;
+        border-radius: 8px;
+    }
+
+    #ad-studio-modal .ads-mini.ads-aspect-16x9 .ads-product-tile {
+        width: auto;
+        height: 96px;
+    }
+
+    /* ---------- Step 2 · script ---------- */
+    #ad-studio-modal .ads-scenes {
+        display: grid;
+        gap: 20px;
+    }
+
+    #ad-studio-modal .ads-scenes[hidden],
+    #ad-studio-modal .ads-writing[hidden] {
+        display: none;
+    }
+
+    #ad-studio-modal .ads-writing {
+        display: grid;
+        gap: 12px;
+    }
+
+    #ad-studio-modal .ads-scene {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        border: 1px solid var(--color-line);
+        border-radius: 12px;
+        background: var(--color-surface);
+        padding: 16px;
+        transition: box-shadow 180ms var(--ads-ease), border-color 180ms var(--ads-ease);
+    }
+
+    #ad-studio-modal .ads-scene:focus-within {
+        border-color: var(--color-line-strong);
+    }
+
+    #ad-studio-modal .ads-ghost {
+        opacity: 0.45;
+        box-shadow: var(--shadow-raised);
+    }
+
+    #ad-studio-modal .ads-grip {
+        flex: none;
+        cursor: grab;
+        touch-action: none;
+        color: var(--color-line-strong);
+    }
+
+    #ad-studio-modal .ads-grip:active {
+        cursor: grabbing;
+    }
+
+    #ad-studio-modal .ads-scene-meta {
+        display: grid;
+        width: 110px;
+        flex: none;
+        align-content: start;
+        gap: 4px;
+    }
+
+    #ad-studio-modal .ads-scene-role {
+        color: var(--color-ink);
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 18px;
+    }
+
+    /* ↑ / ↓ keyboard alternative to dragging: visible on keyboard focus and touch screens. */
+    #ad-studio-modal .ads-scene-move {
+        display: flex;
+        gap: 4px;
+        clip-path: inset(50%);
+        height: 1px;
+        overflow: hidden;
+    }
+
+    #ad-studio-modal .ads-scene-move:focus-within {
+        clip-path: none;
+        height: auto;
+        overflow: visible;
+    }
+
+    #ad-studio-modal .ads-icon-btn {
+        display: grid;
+        width: 28px;
+        height: 28px;
+        place-items: center;
+        border-radius: 8px;
+        background: var(--color-subtle);
+        color: var(--color-ink-secondary);
+    }
+
+    #ad-studio-modal .ads-icon-btn:disabled {
+        opacity: 0.4;
+    }
+
+    #ad-studio-modal .ads-scene-fields {
+        display: grid;
+        min-width: 0;
+        flex: 1;
+        gap: 8px;
+    }
+
+    #ad-studio-modal .ads-field-label {
+        display: grid;
+        gap: 4px;
+    }
+
+    #ad-studio-modal .ads-label-muted {
+        color: var(--color-ink-secondary);
+        font-size: 14px;
+    }
+
+    #ad-studio-modal .ads-input {
+        width: 100%;
+        height: 48px;
+        border: 1px solid transparent;
+        border-radius: 12px;
+        background: var(--ads-field);
+        padding: 12px;
+        color: var(--color-ink);
+        font-size: 14px;
+        transition: border-color 160ms var(--ads-ease), background-color 160ms var(--ads-ease);
+    }
+
+    #ad-studio-modal .ads-textarea {
+        height: 120px;
+        resize: vertical;
+    }
+
+    #ad-studio-modal .ads-input:focus {
+        border-color: var(--color-primary);
+        background: var(--color-surface);
+        outline: none;
+    }
+
+    /* ---------- Step 3 · voice ---------- */
+    #ad-studio-modal .ads-voices {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 250px));
+        gap: 12px;
+    }
+
+    #ad-studio-modal .ads-voice,
+    #ad-studio-modal .ads-track {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border: 1px solid var(--color-line);
+        border-radius: 12px;
+        background: var(--color-surface);
+        padding: 15px 16px;
+        transition: border-color 160ms var(--ads-ease), background-color 160ms var(--ads-ease);
+    }
+
+    #ad-studio-modal .ads-voice:has(input:checked) {
+        border: 2px solid var(--color-primary);
+        background: var(--color-primary-subtle);
+        padding: 14px 15px;
+    }
+
+    #ad-studio-modal .ads-voice:has(input:focus-visible),
+    #ad-studio-modal .ads-track:has(input:focus-visible) {
+        outline: 2px solid var(--color-focus);
+        outline-offset: 2px;
+    }
+
+    #ad-studio-modal .ads-voice-copy,
+    #ad-studio-modal .ads-track-copy {
+        display: grid;
+        min-width: 0;
+        flex: 1;
+        cursor: pointer;
+        gap: 2px;
+    }
+
+    #ad-studio-modal .ads-voice-name {
+        color: var(--color-ink);
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 20px;
+    }
+
+    #ad-studio-modal .ads-voice-hint {
+        color: var(--color-ink-secondary);
+        font-size: 12px;
+        line-height: 16px;
+    }
+
+    #ad-studio-modal .ads-play {
+        position: relative;
+        display: grid;
+        width: 36px;
+        height: 36px;
+        flex: none;
+        place-items: center;
+        border-radius: 38px;
+        background: var(--color-subtle);
+        color: var(--color-ink);
+        transition: background-color 160ms var(--ads-ease), color 160ms var(--ads-ease), transform 160ms var(--ads-ease);
+    }
+
+    #ad-studio-modal .ads-play:not(:disabled):hover {
+        transform: scale(1.06);
+    }
+
+    #ad-studio-modal .ads-play:disabled,
+    #ad-studio-modal span.ads-play {
+        opacity: 0.6;
+    }
+
+    #ad-studio-modal .ads-pause-icon,
+    #ad-studio-modal .ads-play-spin,
+    #ad-studio-modal .ads-play[data-playing] .ads-play-icon,
+    #ad-studio-modal .ads-play[data-loading] .ads-play-icon {
+        display: none;
+    }
+
+    #ad-studio-modal .ads-play[data-playing] {
+        background: var(--color-primary);
+        color: var(--color-on-primary);
+    }
+
+    #ad-studio-modal .ads-play[data-playing] .ads-pause-icon,
+    #ad-studio-modal .ads-play[data-loading] .ads-play-spin {
+        display: block;
+    }
+
+    #ad-studio-modal .ads-engine {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border-radius: 8px;
+        background: var(--color-subtle);
+        padding: 8px 12px;
+        color: var(--color-ink-secondary);
+        font-size: 12px;
+        line-height: 16px;
+    }
+
+    /* ---------- Step 4 · images ---------- */
+    #ad-studio-modal .ads-upload {
+        cursor: pointer;
+    }
+
+    #ad-studio-modal .ads-upload[aria-disabled='true'] {
+        cursor: not-allowed;
+        opacity: 0.55;
+    }
+
+    #ad-studio-modal .ads-upload:has(input:focus-visible) {
+        outline: 2px solid var(--color-focus);
+        outline-offset: 2px;
+    }
+
+    #ad-studio-modal .ads-gallery,
+    #ad-studio-modal .ads-ai-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(120px, 136px));
+        gap: 12px;
+    }
+
+    #ad-studio-modal .ads-ai-grid {
+        grid-template-columns: repeat(auto-fill, minmax(180px, 216px));
+    }
+
+    #ad-studio-modal .ads-tile {
+        display: grid;
+        align-content: start;
+        gap: 6px;
+        border: 1px solid var(--color-line);
+        border-radius: 12px;
+        background: var(--color-surface);
+        padding: 8px;
+        transition: border-color 160ms var(--ads-ease), transform 200ms var(--ads-ease);
+    }
+
+    #ad-studio-modal .ads-tile[data-selected='true'] {
+        border: 2px solid var(--color-primary);
+        padding: 7px;
+    }
+
+    #ad-studio-modal .ads-tile[data-state='loading'] .ads-tile-empty {
+        display: grid;
+        place-items: center;
+        color: var(--color-line-strong);
+        animation: ads-pulse 1.4s ease-in-out infinite;
+    }
+
+    #ad-studio-modal .ads-tile-box {
+        position: relative;
+        display: grid;
+        cursor: pointer;
+        place-items: center;
+        padding: 22px 8px 4px;
+    }
+
+    #ad-studio-modal .ads-tile-check {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-start: 0;
+        width: 20px;
+        height: 20px;
+        accent-color: var(--color-primary);
+        cursor: pointer;
+    }
+
+    #ad-studio-modal .ads-tile-order {
+        position: absolute;
+        inset-block-start: 2px;
+        inset-inline-end: 2px;
+        color: var(--color-primary);
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    #ad-studio-modal .ads-tile-image {
+        display: grid;
+        overflow: hidden;
+        width: 100%;
+        aspect-ratio: 98 / 122;
+        cursor: grab;
+        place-items: center;
+        border-radius: 4px;
+        background: var(--color-media);
+    }
+
+    #ad-studio-modal .ads-ai-grid .ads-tile-box {
+        padding: 0;
+    }
+
+    #ad-studio-modal .ads-ai-grid .ads-tile-check {
+        inset-block-start: 6px;
+        inset-inline-start: 6px;
+        z-index: 1;
+    }
+
+    #ad-studio-modal .ads-ai-grid .ads-tile-order {
+        inset-block-start: 6px;
+        inset-inline-end: 8px;
+        z-index: 1;
+    }
+
+    #ad-studio-modal .ads-ai-grid .ads-tile-image {
+        aspect-ratio: 4 / 3;
+        background: var(--color-primary-subtle);
+    }
+
+    #ad-studio-modal .ads-tile-label {
+        overflow: hidden;
+        color: var(--color-ink-secondary);
+        font-size: 12px;
+        line-height: 16px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    #ad-studio-modal .ads-tile-label[hidden] {
+        display: none;
+    }
+
+    /* ---------- Step 5 · music ---------- */
+    #ad-studio-modal .ads-tracks {
+        overflow: hidden;
+        border: 1px solid var(--color-line);
+        border-radius: 12px;
+    }
+
+    #ad-studio-modal .ads-track {
+        border: 0;
+        border-bottom: 1px solid var(--color-line);
+        border-radius: 0;
+        padding: 12px 16px;
+    }
+
+    #ad-studio-modal .ads-track:last-child {
+        border-bottom: 0;
+    }
+
+    #ad-studio-modal .ads-track:has(input:checked) {
+        background: var(--color-primary-subtle);
+    }
+
+    #ad-studio-modal .ads-track .ads-play {
+        width: 32px;
+        height: 32px;
+    }
+
+    #ad-studio-modal .ads-track-check {
+        display: none;
+        color: var(--color-primary);
+    }
+
+    #ad-studio-modal .ads-track:has(input:checked) .ads-track-check {
+        display: block;
+    }
+
+    #ad-studio-modal .ads-volume {
+        display: grid;
+        max-width: 560px;
+        gap: 0;
+    }
+
+    #ad-studio-modal .ads-range {
+        --ads-range: 30%;
+        width: 100%;
+        height: 8px;
+        appearance: none;
+        cursor: pointer;
+        border-radius: 4px;
+        background: linear-gradient(to right, var(--color-primary) var(--ads-range), var(--ads-chip) var(--ads-range));
+    }
+
+    [dir='rtl'] #ad-studio-modal .ads-range {
+        background: linear-gradient(to left, var(--color-primary) var(--ads-range), var(--ads-chip) var(--ads-range));
+    }
+
+    #ad-studio-modal .ads-range::-webkit-slider-thumb {
+        width: 18px;
+        height: 18px;
+        appearance: none;
+        border: 3px solid var(--color-surface);
+        border-radius: 50%;
+        background: var(--color-primary);
+        box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+    }
+
+    #ad-studio-modal .ads-range::-moz-range-thumb {
+        width: 14px;
+        height: 14px;
+        border: 3px solid var(--color-surface);
+        border-radius: 50%;
+        background: var(--color-primary);
+    }
+
+    #ad-studio-modal .ads-range:focus-visible {
+        outline: 2px solid var(--color-focus);
+        outline-offset: 4px;
+    }
+
+    /* ---------- Step 6 · review ---------- */
+    #ad-studio-modal .ads-review {
+        display: grid;
+        gap: 24px;
+    }
+
+    #ad-studio-modal .ads-review-row {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        border-radius: 12px;
+        background: var(--color-subtle);
+        padding: 12px 16px;
+    }
+
+    #ad-studio-modal .ads-review-row dt {
+        width: 140px;
+        flex: none;
+        color: var(--color-ink-secondary);
+        font-size: 13px;
+    }
+
+    #ad-studio-modal .ads-review-row dd {
+        min-width: 0;
+        flex: 1;
+        color: var(--color-ink);
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    /* ---------- Generating ---------- */
+    #ad-studio-modal .ads-view[data-ads-view='progress'] {
+        display: grid;
+        gap: 16px;
+    }
+
+    #ad-studio-modal .ads-progress-card {
+        display: grid;
+        gap: 14px;
+        border-radius: var(--ads-radius);
+        background: var(--color-subtle);
+        padding: 20px;
+    }
+
+    #ad-studio-modal .ads-progress-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    #ad-studio-modal .ads-progress-eta {
+        color: var(--color-primary);
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    #ad-studio-modal .ads-stages {
+        display: grid;
+        gap: 14px;
+    }
+
+    #ad-studio-modal .ads-stage {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border-radius: 12px;
+        background: var(--color-surface);
+        padding: 12px 14px;
+    }
+
+    #ad-studio-modal .ads-stage-icon {
+        flex: none;
+        color: var(--color-ink-secondary);
+    }
+
+    #ad-studio-modal .ads-stage-copy {
+        display: grid;
+        min-width: 0;
+        flex: 1;
+        gap: 6px;
+    }
+
+    #ad-studio-modal .ads-stage-name {
+        color: var(--color-ink);
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 18px;
+    }
+
+    #ad-studio-modal .ads-bar-sm {
+        max-width: 900px;
+        height: 6px;
+    }
+
+    #ad-studio-modal .ads-stage[data-state='done'] .ads-bar-sm > span {
+        background: var(--color-success);
+    }
+
+    #ad-studio-modal .ads-stage[data-state='skipped'] .ads-bar-sm > span {
+        background: var(--color-line-strong);
+    }
+
+    #ad-studio-modal .ads-stage[data-state='running'] .ads-bar-sm > span {
+        background-image: linear-gradient(90deg, var(--color-primary) 0%, color-mix(in srgb, var(--color-primary) 70%, #fff) 50%, var(--color-primary) 100%);
+        background-size: 200% 100%;
+        animation: ads-flow 1.6s linear infinite;
+    }
+
+    /* State chips (stages, My ads, versions). */
+    #ad-studio-modal .ads-state {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        gap: 6px;
+        border-radius: 38px;
+        background: var(--color-warning-bg);
+        padding: 2px 8px;
+        color: var(--color-warning);
+        font-size: 12px;
+        line-height: 16px;
+        white-space: nowrap;
+    }
+
+    #ad-studio-modal .ads-state::before {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: currentColor;
+        content: '';
+    }
+
+    #ad-studio-modal .ads-state[hidden] {
+        display: none;
+    }
+
+    #ad-studio-modal [data-state='done'] > .ads-state,
+    #ad-studio-modal .ads-state[data-state='done'] {
+        background: var(--color-success-bg);
+        color: var(--color-success);
+    }
+
+    #ad-studio-modal [data-state='running'] > .ads-state,
+    #ad-studio-modal .ads-state[data-state='running'] {
+        background: var(--color-primary-subtle);
+        color: var(--color-primary);
+    }
+
+    #ad-studio-modal [data-state='skipped'] > .ads-state {
+        background: var(--color-subtle);
+        color: var(--color-ink-secondary);
+    }
+
+    #ad-studio-modal .ads-state[data-state='failed'] {
+        background: var(--color-danger-bg);
+        color: var(--color-danger);
+    }
+
+    #ad-studio-modal .ads-state[data-state='current'] {
+        background: var(--color-info-bg);
+        color: var(--color-info);
+    }
+
+    /* ---------- Result ---------- */
+    #ad-studio-modal .ads-result {
+        display: grid;
+        grid-template-columns: 300px minmax(0, 1fr);
+        align-items: start;
+        gap: 24px;
+    }
+
+    #ad-studio-modal .ads-player-wrap {
+        display: grid;
+        place-items: center;
+        border-radius: var(--ads-radius);
+        background: var(--color-inverse);
+    }
+
+    #ad-studio-modal .ads-player {
+        position: relative;
+        width: 100%;
+        overflow: hidden;
+        border-radius: var(--ads-radius);
+        background: var(--color-inverse);
+        aspect-ratio: 9 / 16;
+    }
+
+    #ad-studio-modal .ads-player.ads-aspect-1x1 {
+        aspect-ratio: 1;
+    }
+
+    #ad-studio-modal .ads-player.ads-aspect-16x9 {
+        aspect-ratio: 16 / 9;
+    }
+
+    #ad-studio-modal .ads-player.ads-aspect-4x5 {
+        aspect-ratio: 4 / 5;
+    }
+
+    #ad-studio-modal .ads-player:focus-visible {
+        outline: 2px solid var(--color-focus);
+        outline-offset: 3px;
+    }
+
+    #ad-studio-modal .ads-video {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    #ad-studio-modal .ads-video[hidden],
+    #ad-studio-modal .ads-slides[hidden],
+    #ad-studio-modal .ads-controls[hidden] {
+        display: none;
+    }
+
+    #ad-studio-modal .ads-slides {
+        position: absolute;
+        inset: 0;
+    }
+
+    #ad-studio-modal .ads-slides .ads-slide {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        transition: opacity 600ms ease;
+    }
+
+    #ad-studio-modal .ads-slides .ads-slide[data-active] {
+        opacity: 1;
+    }
+
+    #ad-studio-modal .ads-strip {
+        display: flex;
+        overflow-x: auto;
+        cursor: grab;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        overscroll-behavior-x: contain;
+    }
+
+    #ad-studio-modal .ads-strip[data-dragging] {
+        cursor: grabbing;
+        scroll-snap-type: none;
+    }
+
+    #ad-studio-modal .ads-strip-item {
+        width: 100%;
+        height: 100%;
+        flex: none;
+        scroll-snap-align: center;
+    }
+
+    #ad-studio-modal .ads-controls {
+        position: absolute;
+        inset-inline: 0;
+        bottom: 0;
+        padding: 28px 16px 16px;
+        background: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.45));
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #fff;
+    }
+
+    #ad-studio-modal .ads-ctl-play {
+        display: grid;
+        width: 32px;
+        height: 32px;
+        flex: none;
+        place-items: center;
+        border-radius: 50%;
+        background: var(--color-primary);
+        color: #fff;
+        transition: transform 160ms var(--ads-ease);
+    }
+
+    #ad-studio-modal .ads-ctl-play:hover {
+        transform: scale(1.08);
+    }
+
+    #ad-studio-modal .ads-player[data-playing='true'] .ads-ctl-play .ads-play-icon {
+        display: none;
+    }
+
+    #ad-studio-modal .ads-player[data-playing='true'] .ads-ctl-play .ads-pause-icon {
+        display: block;
+    }
+
+    #ad-studio-modal .ads-ctl-mute {
+        display: grid;
+        width: 28px;
+        height: 28px;
+        flex: none;
+        place-items: center;
+        color: #fff;
+    }
+
+    #ad-studio-modal .ads-ctl-mute[data-muted='true'] {
+        opacity: 0.5;
+    }
+
+    #ad-studio-modal .ads-seek {
+        --ads-seek: 0%;
+        height: 6px;
+        min-width: 0;
+        flex: 1;
+        appearance: none;
+        cursor: pointer;
+        border-radius: 3px;
+        background: linear-gradient(to right, var(--color-primary) var(--ads-seek), #e6e6e6 var(--ads-seek));
+    }
+
+    #ad-studio-modal .ads-seek::-webkit-slider-thumb {
+        width: 12px;
+        height: 12px;
+        appearance: none;
+        border-radius: 50%;
+        background: #fff;
+    }
+
+    #ad-studio-modal .ads-seek::-moz-range-thumb {
+        width: 12px;
+        height: 12px;
+        border: 0;
+        border-radius: 50%;
+        background: #fff;
+    }
+
+    #ad-studio-modal .ads-time {
+        flex: none;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    #ad-studio-modal .ads-result-side {
+        display: grid;
+        min-width: 0;
+        gap: 16px;
+    }
+
+    #ad-studio-modal .ads-result-side [hidden] {
+        display: none;
+    }
+
+    #ad-studio-modal .ads-result-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    #ad-studio-modal .ads-share {
+        position: relative;
+    }
+
+    #ad-studio-modal .ads-share-pop {
+        position: absolute;
+        inset-inline-start: 0;
+        top: calc(100% + 6px);
+        z-index: 5;
+        display: grid;
+        min-width: 200px;
+        border: 1px solid var(--color-line);
+        border-radius: 12px;
+        background: var(--color-surface);
+        padding: 6px;
+        box-shadow: var(--shadow-pop);
+    }
+
+    #ad-studio-modal .ads-share-pop[hidden] {
+        display: none;
+    }
+
+    #ad-studio-modal .ads-share-pop a,
+    #ad-studio-modal .ads-share-pop button {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-radius: 8px;
+        padding: 8px 10px;
+        color: var(--color-ink);
+        font-size: 14px;
+        text-align: start;
+    }
+
+    #ad-studio-modal .ads-share-pop a:hover,
+    #ad-studio-modal .ads-share-pop button:hover,
+    #ad-studio-modal .ads-share-pop :focus-visible {
+        background: var(--color-subtle);
+        outline: none;
+    }
+
+    #ad-studio-modal .ads-versions {
+        overflow: hidden;
+        border: 1px solid var(--color-line);
+        border-radius: 12px;
+    }
+
+    #ad-studio-modal .ads-version {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border-bottom: 1px solid var(--color-line);
+        padding: 12px 16px;
+    }
+
+    #ad-studio-modal .ads-version:last-child {
+        border-bottom: 0;
+    }
+
+    #ad-studio-modal .ads-version-num {
+        color: var(--color-ink);
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    #ad-studio-modal .ads-version-label {
+        min-width: 0;
+        flex: 1;
+        color: var(--color-ink-secondary);
+        font-size: 13px;
+    }
+
+    /* ---------- My ads ---------- */
+    #ad-studio-modal .ads-history {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(170px, 206px));
+        gap: 16px;
+    }
+
+    #ad-studio-modal .ads-ad-btn {
+        display: grid;
+        width: 100%;
+        gap: 6px;
+        border: 1px solid var(--color-line);
+        border-radius: var(--ads-radius);
+        background: var(--color-surface);
+        padding: 10px 10px 12px;
+        text-align: start;
+        transition: transform 200ms var(--ads-ease), box-shadow 200ms var(--ads-ease);
+    }
+
+    #ad-studio-modal .ads-ad-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-card);
+    }
+
+    #ad-studio-modal .ads-ad-btn:focus-visible {
+        outline: 2px solid var(--color-focus);
+        outline-offset: 2px;
+    }
+
+    #ad-studio-modal .ads-ad-thumb {
+        display: grid;
+        margin-bottom: 4px;
+        aspect-ratio: 184 / 180;
+        place-items: center;
+        border-radius: 12px;
+        background: var(--color-inverse);
+    }
+
+    #ad-studio-modal .ads-ad-thumb {
+        overflow: hidden;
+        padding: 8px;
+    }
+
+    #ad-studio-modal .ads-ad-thumb .ads-product-tile {
+        width: 100%;
+        height: 100%;
+        aspect-ratio: auto;
+        border-radius: 8px;
+        background: transparent;
+    }
+
+    #ad-studio-modal .ads-ad-name {
+        color: var(--color-ink);
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    #ad-studio-modal .ads-ad-btn .ads-state {
+        justify-self: start;
+    }
+
+    @keyframes ads-pulse {
+        50% {
+            opacity: 0.45;
+        }
+    }
+
+    @keyframes ads-flow {
+        to {
+            background-position: -200% 0;
+        }
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1023.98px) {
+        #ad-studio-modal .ads-layout {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        #ad-studio-modal .ads-summary {
+            display: none;
+        }
+
+        #ad-studio-modal .ads-voices {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 639.98px) {
+        #ad-studio-modal .ads-stepper,
+        #ad-studio-modal .ads-myads-link {
+            display: none;
+        }
+
+        #ad-studio-modal .ads-phone-progress {
+            display: grid;
+        }
+
+        #ad-studio-modal .ui-modal-header,
+        #ad-studio-modal .ui-modal-filters {
+            padding-inline: 16px;
+        }
+
+
+        #ad-studio-modal .ads-formats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        #ad-studio-modal .ads-format {
+            padding: 12px 8px;
+        }
+
+        #ad-studio-modal .ads-format:has(input:checked) {
+            padding: 11px 7px;
+        }
+
+        #ad-studio-modal .ads-options,
+        #ad-studio-modal .ads-options-2,
+        #ad-studio-modal .ads-voices,
+        #ad-studio-modal .ads-result {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        #ad-studio-modal .ads-scene {
+            flex-wrap: wrap;
+        }
+
+        #ad-studio-modal .ads-scene-meta {
+            width: auto;
+            flex: 1;
+        }
+
+        #ad-studio-modal .ads-scene-move {
+            clip-path: none;
+            height: auto;
+            overflow: visible;
+        }
+
+        #ad-studio-modal .ads-scene-fields {
+            flex-basis: 100%;
+        }
+
+        #ad-studio-modal .ads-review-row {
+            flex-wrap: wrap;
+            gap: 4px 12px;
+        }
+
+        #ad-studio-modal .ads-review-row dt {
+            width: 100%;
+        }
+
+        #ad-studio-modal .ads-player-wrap {
+            justify-self: center;
+            width: min(300px, 100%);
+        }
+
+        #ad-studio-modal .ads-history {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        #ad-studio-modal .ads-footer {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+        #ad-studio-modal .ads-footer > .ui-btn {
+            width: 100%;
+        }
+
+        #ad-studio-modal .ads-result-actions > *,
+        #ad-studio-modal .ads-result-actions .ads-share > .ui-btn {
+            flex: 1 1 auto;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        #ad-studio-modal *,
+        #ad-studio-modal *::before {
+            animation: none !important;
+            transition: none !important;
+        }
+
+        #ad-studio-modal .ads-format:hover,
+        #ad-studio-modal .ads-ad-btn:hover {
+            transform: none;
+        }
+    }
+}
+
+/* Unlayered: the vendor skin pads large modal bodies 0 24 24 (kit.css, unlayered); the
+   studio body follows the design (24 all round, 16 on phones). */
+#ad-studio-modal .ui-modal-large .ui-modal-body {
+    padding: 24px;
+}
+
+@media (max-width: 639.98px) {
+    #ad-studio-modal .ui-modal-large .ui-modal-body {
+        padding: 16px;
+    }
+}
+
+[dir='rtl'] #ad-studio-modal .ads-next .ui-btn-icon {
+    transform: scaleX(-1);
+}

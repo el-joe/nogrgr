@@ -1,10 +1,10 @@
 {{--
     Vendor › Ads & Marketing › AI Advertising Studio (VEN-010c): header with "Create a
-    video ad" (opens the client 4-step wizard 12:15119), monthly AI ads quota KPIs, and the
+    video ad" (opens the "Create your Ad" modal 345:11453, decision #219), monthly AI ads quota KPIs, and the
     Advertising Library (Yajra server-side: poster, product + headline, platform / size /
     length, status with live progress, created, Preview / Download / Try again / Delete).
     Rows being generated refresh live (Reverb tenant.<id>.video-ads + poll).
-    ?product=<store product id> opens the wizard for that product, ?ad=<id> its preview.
+    ?product=<store product id> opens the studio for that product, ?ad=<id> its preview.
 --}}
 @php
     $resets = $quota->resetsAt->translatedFormat('j M Y');
@@ -15,11 +15,8 @@
         <x-ui::page-header :title="__('ai::ad_studio.title')" :subtitle="__('ai::ad_studio.page_subtitle')" :breadcrumbs="[__('navigation.vendor.marketing') => null, __('ai::ad_studio.title') => null]">
             @if ($canManage)
                 <x-slot:actions>
-                    @if ($configured)
-                        <x-ui::button icon="sparkles" class="max-sm:w-full" data-ad-studio-open>{{ __('ai::ad_studio.create') }}</x-ui::button>
-                    @else
-                        <x-ui::button icon="sparkles" class="max-sm:w-full" disabled :title="$unavailableReason" data-ai-unavailable>{{ __('ai::ad_studio.create') }}</x-ui::button>
-                    @endif
+                    {{-- One implementation: the "Create your Ad" modal (decision #219); it shows the disabled reason itself. --}}
+                    <x-ui::button icon="sparkles" class="max-sm:w-full" data-ad-studio-open>{{ __('ai::ad_studio.create') }}</x-ui::button>
                 </x-slot:actions>
             @endif
         </x-ui::page-header>
