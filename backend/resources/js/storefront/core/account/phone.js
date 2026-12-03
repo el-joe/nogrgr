@@ -10,6 +10,9 @@
  * never shows "+9665…" next to the separate dial code.
  */
 import intlTelInput from 'intl-tel-input';
+// The widget's own stylesheet must travel with it: before, it only arrived through
+// preferences.js (pages with a currency picker), so Register showed a raw country list.
+import 'intl-tel-input/styles';
 
 function countryInput(input) {
     const form = input.form ?? input.closest('form');
