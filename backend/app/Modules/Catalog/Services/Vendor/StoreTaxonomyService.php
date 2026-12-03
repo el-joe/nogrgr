@@ -321,19 +321,90 @@ class StoreTaxonomyService extends BaseService
     }
 
     /**
-     * Takes a product off the badge (an inherited one gets its other central badges written).
+     * Takes a store-placed product off the badge. A product the platform put on the badge and
+     * the store still inherits is never "removed": the store may only hide it (QA-DEC-005).
+     * A store pick the platform also lists ends up hidden in the store, shown as such.
      */
     public function removeFromBadge(ProductBadge $badge, int $storeProductId): void
     {
-        $product = $this->products->findManyKeyed([$storeProductId])->first();
+        $product = $this->badgeProduct($storeProductId);
 
-        if (! $product instanceof StoreProduct || ! in_array($badge->id, $this->reader->badgeIds($product), true)) {
+        if (! in_array($badge->id, $this->reader->badgeIds($product), true)) {
             throw new DomainException(__('catalog::taxonomy.products.missing'));
         }
 
-        $this->transaction(function () use ($badge, $product): void {
-            $this->products->update($product, ['badge_ids' => array_values(array_diff($this->reader->badgeIds($product), [$badge->id]))]);
+        if ($product->badge_ids === null) {
+            throw new DomainException(__('catalog::taxonomy.badges.platform_only_hide'));
+        }
+
+        $this->placeOnBadges($badge, $product, array_values(array_diff($this->reader->badgeIds($product), [$badge->id])));
+    }
+
+    /**
+     * "Hide in my store" (decision #74 store override, QA-DEC-005): a product the platform put on
+     * the badge stops showing under it in this store. The platform's assignment is untouched.
+     */
+    public function hideInStore(ProductBadge $badge, int $storeProductId): void
+    {
+        $product = $this->badgeProduct($storeProductId);
+
+        if (! in_array($badge->id, $this->reader->centralBadgeIds($product), true)) {
+            throw new DomainException(__('catalog::taxonomy.badges.not_platform'));
+        }
+
+        if (! in_array($badge->id, $this->reader->badgeIds($product), true)) {
+            throw new DomainException(__('catalog::taxonomy.badges.already_hidden'));
+        }
+
+        $this->placeOnBadges($badge, $product, array_values(array_diff($this->reader->badgeIds($product), [$badge->id])));
+    }
+
+    /**
+     * "Show again": undoes a hide. When the store's placement equals the platform's again the
+     * product goes back to inheriting it (`badge_ids` null), so later platform changes apply.
+     */
+    public function showInStore(ProductBadge $badge, int $storeProductId): void
+    {
+        $product = $this->badgeProduct($storeProductId);
+
+        if (! in_array($badge->id, $this->reader->centralBadgeIds($product), true)
+            || in_array($badge->id, $this->reader->badgeIds($product), true)) {
+            throw new DomainException(__('catalog::taxonomy.badges.not_hidden'));
+        }
+
+        $this->placeOnBadges($badge, $product, array_values(array_unique([...$this->reader->badgeIds($product), $badge->id])));
+    }
+
+    private function badgeProduct(int $storeProductId): StoreProduct
+    {
+        $product = $this->products->findManyKeyed([$storeProductId])->first();
+
+        if (! $product instanceof StoreProduct) {
+            throw new DomainException(__('catalog::taxonomy.products.missing'));
+        }
+
+        return $product;
+    }
+
+    /**
+     * Writes a product's badge placement (null when it equals the platform's) and keeps the
+     * store order of the badge in step.
+     *
+     * @param  list<int>  $ids
+     */
+    private function placeOnBadges(ProductBadge $badge, StoreProduct $product, array $ids): void
+    {
+        $central = $this->reader->centralBadgeIds($product);
+        $inherits = $central !== [] && array_values(array_diff($ids, $central)) === [] && array_values(array_diff($central, $ids)) === [];
+        $onBadge = in_array($badge->id, $ids, true);
+
+        $this->transaction(function () use ($badge, $product, $ids, $inherits, $onBadge): void {
+            $this->products->update($product, ['badge_ids' => $inherits ? null : $ids]);
             $this->badgePositions->forget($badge->id, $product->id);
+
+            if ($onBadge && ! $inherits) {
+                $this->badgePositions->append($badge->id, [$product->id]);
+            }
         });
 
         $this->reader->flush();

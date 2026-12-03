@@ -109,6 +109,8 @@ Route::middleware('auth:vendor')->prefix('catalog')->name('catalog.')->group(fun
             Route::post('{badge}/products', 'add')->whereNumber('badge')->name('products.add');
             Route::post('{badge}/add-category', 'add')->whereNumber('badge')->name('add-category');
             Route::delete('{badge}/products/{product}', 'remove')->whereNumber('badge')->whereNumber('product')->name('products.remove');
+            Route::post('{badge}/products/{product}/hide', 'visibility')->whereNumber('badge')->whereNumber('product')->name('products.hide');
+            Route::post('{badge}/products/{product}/show', 'visibility')->whereNumber('badge')->whereNumber('product')->name('products.show');
             Route::post('{badge}/sort', 'sort')->whereNumber('badge')->name('sort');
         });
     });

@@ -19,7 +19,8 @@ use Illuminate\Http\Request;
 /**
  * Vendor › Products › Badges (VEN-018 / 018a / 018b, Vendor Panel (new screens) 83:103600,
  * decision #74): one tab per active central badge; the platform's products on it are
- * read-only, the store adds products (or a whole category), removes and orders its own.
+ * not removable — the store may hide them in its storefront and show them again (QA-DEC-005) —
+ * the store adds products (or a whole category), removes and orders its own.
  */
 class StoreBadgeController extends Controller
 {
@@ -68,7 +69,24 @@ class StoreBadgeController extends Controller
     {
         $current = $this->badge($badge);
 
-        return $this->attempt(fn () => $this->taxonomy->removeFromBadge($current, $product), (string) __('catalog::taxonomy.badges.removed', ['badge' => $current->name]));
+        return $this->attempt(fn () => $this->taxonomy->removeFromBadge($current, $product), (string) __('catalog::taxonomy.badges.removed', ['badge' => $current->name]), $this->back($current));
+    }
+
+    /** "Hide in my store" / "Show again" on a platform row (QA-DEC-005, decision #74 store override). */
+    public function visibility(Request $request, int $badge, int $product): JsonResponse
+    {
+        $current = $this->badge($badge);
+
+        if ($request->routeIs('*.products.hide')) {
+            return $this->attempt(fn () => $this->taxonomy->hideInStore($current, $product), (string) __('catalog::taxonomy.badges.hidden_done', ['badge' => $current->name]), $this->back($current));
+        }
+
+        return $this->attempt(fn () => $this->taxonomy->showInStore($current, $product), (string) __('catalog::taxonomy.badges.shown_done', ['badge' => $current->name]), $this->back($current));
+    }
+
+    private function back(ProductBadge $badge): string
+    {
+        return vendor_route('catalog.badges.show', ['badge' => $badge->id]);
     }
 
     public function sort(SortRequest $request, int $badge): JsonResponse
@@ -92,11 +110,13 @@ class StoreBadgeController extends Controller
     private function page(?ProductBadge $badge, StoreTaxonomyReader $reader): View
     {
         $members = $badge !== null ? $reader->badgeMembers($badge) : ['admin' => [], 'store' => []];
+        $hidden = $badge !== null ? $reader->badgeHidden($badge) : [];
 
         return view('catalog::vendor.badges.index', [
             'badge' => $badge,
             'tabs' => $this->pages->badgeTabs(),
             'adminRows' => $this->pages->sortRows($members['admin']),
+            'hiddenRows' => $this->pages->sortRows($hidden),
             'storeRows' => $this->pages->sortRows($members['store']),
             'categoryOptions' => $badge !== null ? $this->pages->categoryOptions() : [],
         ]);

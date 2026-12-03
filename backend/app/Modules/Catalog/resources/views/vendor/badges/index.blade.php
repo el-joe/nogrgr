@@ -1,9 +1,10 @@
 {{--
     Vendor › Products › Badges (VEN-018 / 018a / 018b, Vendor Panel (new screens) 83:103600):
     Add category / Add products, one tab per active platform badge with its product count,
-    then "<badge> — your order": the platform's products on the badge (read-only, "Admin")
-    above the store's own picks (drag to sort, remove). Saved with Save order.
-    Data: $badge (ProductBadge|null), $tabs, $adminRows, $storeRows, $categoryOptions.
+    then "<badge> — your order": the platform's products on the badge ("Admin", platform order; the
+    store can only "Hide in my store" / "Show again" them, QA-DEC-005) above the store's own picks
+    (drag to sort, remove). Saved with Save order.
+    Data: $badge (ProductBadge|null), $tabs, $adminRows, $hiddenRows, $storeRows, $categoryOptions.
 --}}
 @php
     $staff = auth('vendor')->user();
@@ -13,6 +14,13 @@
         $tabItems[(string) $tab['badge']->id] = ['label' => $tab['badge']->name, 'count' => $tab['count'], 'href' => vendor_route('catalog.badges.show', ['badge' => $tab['badge']->id])];
     }
     $badgeName = $badge?->name ?? '';
+    $platformRows = [];
+    foreach ($adminRows as $row) {
+        $platformRows[] = $row + ['hidden' => false];
+    }
+    foreach ($hiddenRows as $row) {
+        $platformRows[] = $row + ['hidden' => true];
+    }
 @endphp
 <x-vendor::layout :title="__('catalog::taxonomy.badges.title')" page="vendor-catalog">
     <x-ui::page-header
@@ -40,7 +48,7 @@
         <x-ui::card>
             <x-ui::empty-state icon="star" :title="__('catalog::taxonomy.badges.no_badges_title')" :description="__('catalog::taxonomy.badges.no_badges_description')" />
         </x-ui::card>
-    @elseif ($adminRows === [] && $storeRows === [])
+    @elseif ($platformRows === [] && $storeRows === [])
         <x-ui::card>
             <x-ui::empty-state icon="star" :title="__('catalog::taxonomy.badges.empty_title')" :description="__('catalog::taxonomy.badges.empty_description')">
                 @if ($canManage)
@@ -54,26 +62,36 @@
                 <h2 class="text-base font-semibold text-ink">{{ __('catalog::taxonomy.badges.list_title', ['badge' => $badgeName]) }}</h2>
                 <p class="text-xs text-ink-secondary">{{ __('catalog::taxonomy.badges.list_hint') }}</p>
             </div>
-            @if ($adminRows !== [])
-                <ol class="grid gap-2" aria-label="{{ __('catalog::taxonomy.badges.admin_row') }}">
-                    @foreach ($adminRows as $index => $row)
+            @if ($platformRows !== [])
+                <ol class="grid gap-2" aria-label="{{ __('catalog::taxonomy.badges.platform_group') }}">
+                    @foreach ($platformRows as $index => $row)
                         @php($view = $row['view'])
-                        <li class="flex items-center gap-3 rounded-control border border-line bg-subtle px-3 py-2">
+                        <li @class(['flex flex-wrap items-center gap-3 rounded-control border border-line px-3 py-2', 'bg-subtle' => ! $row['hidden'], 'bg-surface border-dashed' => $row['hidden']]) data-badge-row="{{ $row['hidden'] ? 'hidden' : 'platform' }}">
                             <x-ui::icon name="shield" :size="18" class="text-ink-muted" />
-                            <span class="w-6 text-xs text-ink-muted" dir="ltr">{{ $index + 1 }}</span>
+                            <span class="w-6 text-xs text-ink-muted" dir="ltr">{{ $row['hidden'] ? '—' : $index + 1 }}</span>
                             @if ($view->thumbImageUrl())
-                                <img src="{{ $view->thumbImageUrl() }}" alt="" class="size-9 rounded-chip object-contain bg-media" loading="lazy">
+                                <img src="{{ $view->thumbImageUrl() }}" alt="" @class(['size-9 rounded-chip object-contain bg-media', 'opacity-50' => $row['hidden']]) loading="lazy">
                             @else
                                 <span class="grid size-9 place-items-center rounded-chip bg-primary-subtle text-ink-brand"><x-ui::icon name="box" :size="16" /></span>
                             @endif
                             <span class="grid min-w-0 flex-1">
-                                <span class="truncate text-sm font-medium text-ink">{{ $view->name }}</span>
-                                <span class="text-xs text-ink-secondary">{{ __('catalog::taxonomy.badges.admin_row') }}</span>
+                                <span @class(['truncate text-sm font-medium', 'text-ink' => ! $row['hidden'], 'text-ink-secondary' => $row['hidden']])>{{ $view->name }}</span>
+                                <span class="text-xs text-ink-secondary">{{ $row['hidden'] ? __('catalog::taxonomy.badges.hidden_row') : __('catalog::taxonomy.badges.admin_row') }}</span>
                             </span>
-                            <x-ui::badge tone="neutral" dot>{{ __('catalog::taxonomy.badges.admin') }}</x-ui::badge>
-                            @if ($canManage)
-                                <x-ui::icon-button icon="trash" size="sm" :label="__('catalog::taxonomy.badges.remove')" :data-confirm="__('catalog::taxonomy.badges.remove_text')" :data-confirm-title="__('catalog::taxonomy.badges.remove_title', ['name' => $view->name, 'badge' => $badgeName])" data-confirm-method="DELETE" :data-confirm-url="vendor_route('catalog.badges.products.remove', ['badge' => $badge->id, 'product' => $row['id']])" />
+                            <span class="flex w-full items-center justify-end gap-2 sm:w-auto">
+                            @if ($row['hidden'])
+                                <x-ui::badge tone="warning">{{ __('catalog::taxonomy.badges.hidden') }}</x-ui::badge>
+                            @else
+                                <x-ui::badge tone="neutral" dot>{{ __('catalog::taxonomy.badges.admin') }}</x-ui::badge>
                             @endif
+                            @if ($canManage)
+                                @if ($row['hidden'])
+                                    <x-ui::button variant="secondary" size="sm" icon="eye" :data-confirm="__('catalog::taxonomy.badges.show_text')" :data-confirm-title="__('catalog::taxonomy.badges.show_title', ['name' => $view->name, 'badge' => $badgeName])" :data-confirm-label="__('catalog::taxonomy.badges.show')" data-confirm-tone="brand" data-confirm-method="POST" :data-confirm-url="vendor_route('catalog.badges.products.show', ['badge' => $badge->id, 'product' => $row['id']])">{{ __('catalog::taxonomy.badges.show') }}</x-ui::button>
+                                @else
+                                    <x-ui::button variant="secondary" size="sm" icon="cancel-circle" :data-confirm="__('catalog::taxonomy.badges.hide_text')" :data-confirm-title="__('catalog::taxonomy.badges.hide_title', ['name' => $view->name, 'badge' => $badgeName])" :data-confirm-label="__('catalog::taxonomy.badges.hide')" data-confirm-tone="brand" data-confirm-method="POST" :data-confirm-url="vendor_route('catalog.badges.products.hide', ['badge' => $badge->id, 'product' => $row['id']])">{{ __('catalog::taxonomy.badges.hide') }}</x-ui::button>
+                                @endif
+                            @endif
+                            </span>
                         </li>
                     @endforeach
                 </ol>

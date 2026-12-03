@@ -178,6 +178,37 @@ class StoreTaxonomyReader
     }
 
     /**
+     * The platform's badge ids of a store product (what it inherits while `badge_ids` is null).
+     *
+     * @return list<int>
+     */
+    public function centralBadgeIds(StoreProduct $product): array
+    {
+        return $product->source === StoreProductSource::Central ? ($this->snapshot()['badges'][(int) $product->central_product_id] ?? []) : [];
+    }
+
+    /**
+     * Products the platform put on the badge that the store hides in its storefront
+     * (QA-DEC-005): the store owns their placement (`badge_ids`) and left this badge out.
+     *
+     * @return list<int>
+     */
+    public function badgeHidden(ProductBadge $badge): array
+    {
+        $hidden = [];
+
+        foreach ($this->snapshot()['rows'] as $product) {
+            if ($product->badge_ids !== null
+                && in_array($badge->id, $this->centralBadgeIds($product), true)
+                && ! in_array($badge->id, $this->badgeIds($product), true)) {
+                $hidden[] = $product->id;
+            }
+        }
+
+        return $hidden;
+    }
+
+    /**
      * Products on a badge: "admin" = inherited from the platform's badge list (read-only,
      * platform order), "store" = placed by the store (store order).
      *

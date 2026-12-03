@@ -197,6 +197,37 @@ it('keeps platform badge products read-only and lets the store add, order and re
     expect(ProductBadgeAssignment::query()->count())->toBe(1);
 });
 
+it('lets the store hide a platform badge product in its storefront and show it again, never remove it (QA-DEC-005)', function (): void {
+    ($this->as)();
+    $featured = ProductBadge::factory()->create();
+    ProductBadgeAssignment::query()->create(['product_badge_id' => $featured->id, 'product_id' => $this->watch->id, 'country_id' => 0, 'sort_order' => 1]);
+    $reader = fn (): StoreTaxonomyReader => app(StoreTaxonomyReader::class);
+
+    $this->get(($this->url)("/badges/{$featured->id}"))->assertOk()->assertSee(__('catalog::taxonomy.badges.hide'))->assertDontSee(__('catalog::taxonomy.badges.hidden_row'));
+
+    // A platform row is never "removed", and the viewer role may not hide.
+    $this->deleteJson(($this->url)("/badges/{$featured->id}/products/{$this->watchRow->id}"))->assertUnprocessable()->assertJsonPath('message', __('catalog::taxonomy.badges.platform_only_hide'));
+    $this->postJson(($this->url)("/badges/{$featured->id}/products/{$this->dressRow->id}/hide"))->assertUnprocessable();
+
+    $this->postJson(($this->url)("/badges/{$featured->id}/products/{$this->watchRow->id}/hide"))->assertOk()->assertJsonPath('redirect', ($this->url)("/badges/{$featured->id}"));
+    expect($this->tenant->run(fn (): array => $reader()->badgeMembers($featured)))->toBe(['admin' => [], 'store' => []])
+        ->and($this->tenant->run(fn (): array => $reader()->badgeHidden($featured)))->toBe([$this->watchRow->id])
+        ->and($this->tenant->run(fn (): array => $reader()->badgeIds(StoreProduct::query()->findOrFail($this->watchRow->id))))->toBe([]);
+    $this->get(($this->url)("/badges/{$featured->id}"))->assertOk()->assertSee(__('catalog::taxonomy.badges.hidden'))->assertSee(__('catalog::taxonomy.badges.show'));
+    $this->postJson(($this->url)("/badges/{$featured->id}/products/{$this->watchRow->id}/hide"))->assertUnprocessable();
+
+    // Show again: back to inheriting the platform placement.
+    $this->postJson(($this->url)("/badges/{$featured->id}/products/{$this->watchRow->id}/show"))->assertOk();
+    expect($this->tenant->run(fn (): ?array => StoreProduct::query()->findOrFail($this->watchRow->id)->badge_ids))->toBeNull()
+        ->and($this->tenant->run(fn (): array => $reader()->badgeMembers($featured)))->toBe(['admin' => [$this->watchRow->id], 'store' => []]);
+    $this->postJson(($this->url)("/badges/{$featured->id}/products/{$this->watchRow->id}/show"))->assertUnprocessable();
+
+    $viewer = catalogStaff($this->tenant, ['catalog.badges.view']);
+    $this->actingAsVendor($viewer, $this->tenant);
+    $this->postJson(($this->url)("/badges/{$featured->id}/products/{$this->watchRow->id}/hide"))->assertForbidden();
+    expect(ProductBadgeAssignment::query()->count())->toBe(1);
+});
+
 it('isolates one store\'s taxonomy from another store', function (): void {
     [$other, $otherOwner] = catalogStore('taxo-two');
     $gifts = $this->tenant->run(fn (): StoreCategory => StoreCategory::factory()->create(['name' => ['en' => 'Secret Gifts', 'ar' => 'هدايا']]));
