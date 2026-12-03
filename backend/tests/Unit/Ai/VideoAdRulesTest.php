@@ -16,7 +16,7 @@ it('offers only the sizes a platform accepts, default first', function (): void 
     expect(VideoAdPlatform::TikTok->aspects())->toBe([VideoAdAspect::Vertical])
         ->and(VideoAdPlatform::InstagramFeed->aspects()[0])->toBe(VideoAdAspect::Portrait)
         ->and(VideoAdPlatform::X->supports(VideoAdAspect::Vertical))->toBeFalse()
-        ->and(VideoAdAspect::Vertical->dimensions())->toBe([720, 1280])
+        ->and(VideoAdAspect::Vertical->dimensions())->toBe([1080, 1920])
         ->and(VideoAdAspect::Landscape->imageSize())->toBe('1536x1024');
 });
 

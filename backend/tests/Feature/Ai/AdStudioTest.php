@@ -26,8 +26,8 @@ use Illuminate\Support\Str;
 require_once __DIR__.'/../Catalog/Vendor/VendorCatalogHelpers.php';
 
 /*
-| VEN-010c AI Advertising Studio + VEN-009e dashboard widget (OpenAI only, Http::fake,
-| ffmpeg through Process::fake): queued generation, live status, monthly `ai_ads` quota
+| VEN-010c AI Advertising Studio ("Create your Ad", decision #219) + VEN-009e dashboard widget
+| (OpenAI, Http::fake, ffmpeg through Process::fake): queued generation, live status, monthly `ai_ads` quota
 | (incl. ads still generating), one usage row per ad, MP4 / slideshow output, download,
 | retry, delete, permissions and tenant isolation.
 */
@@ -50,14 +50,11 @@ beforeEach(function (): void {
             : Http::response([
                 'choices' => [['message' => ['content' => json_encode([
                     'headline' => 'Train harder, track smarter',
-                    'hook' => 'Your workout deserves a coach on your wrist.',
                     'scenes' => [
-                        ['caption' => 'Stop guessing', 'visual' => 'Runner checks a watch at dawn'],
-                        ['caption' => 'Heart rate live', 'visual' => 'Close-up of the watch face'],
-                        ['caption' => 'Waterproof', 'visual' => 'Watch splashed with water'],
-                        ['caption' => 'Shop now', 'visual' => 'Watch on a podium'],
+                        ['role' => 'hook', 'voice' => 'Your workout deserves a coach on your wrist.', 'text' => 'Stop guessing', 'visual' => 'Runner checks a watch at dawn'],
+                        ['role' => 'product', 'voice' => 'Heart rate, live, on every run.', 'text' => 'Heart rate live', 'visual' => 'Close-up of the watch face'],
+                        ['role' => 'cta', 'voice' => 'Shop now.', 'text' => 'Shop now', 'visual' => 'Watch on a podium'],
                     ],
-                    'voiceover' => 'Meet the smartwatch that trains with you.',
                     'caption' => 'Level up every workout.',
                     'hashtags' => ['fitness', '#smartwatch', 'fitness'],
                 ])]]],
@@ -77,18 +74,33 @@ beforeEach(function (): void {
     $this->tenant->run(fn () => app(TenantLanguageService::class)->enableCoreLanguages());
     $this->product = storeProduct($this->tenant, Product::factory()->create(['name' => ['en' => 'Sports Smartwatch']])->id);
     $this->url = fn (string $path = '') => $this->tenantUrl($this->tenant, 'admin/marketing/ads'.$path);
+    // Three uploaded scene images (drafts on the store's public disk).
+    $this->images = $this->tenant->run(fn (): array => array_map(function (int $index): string {
+        $name = Str::uuid()->toString().'.png';
+        Storage::disk('public')->put('ai-ads/drafts/'.$name, UploadedFile::fake()->image('scene-'.$index.'.png', 60, 80)->getContent());
+
+        return 'draft:'.$name;
+    }, [1, 2, 3]));
     $this->payload = fn (array $overrides = []) => array_merge([
         'product_id' => $this->product->id,
-        'type' => 'product_only',
-        'presenter' => 'none',
-        'voice' => 'female',
-        'tone' => 'energetic',
-        'locale' => 'en',
-        'platform' => 'tiktok',
+        'format' => 'video',
         'aspect' => '9:16',
         'duration' => 15,
-        'country_id' => $this->sa->id,
-        'notes' => 'Mention the waterproof design',
+        'locale' => 'en',
+        'goal' => 'sales',
+        'placements' => ['instagram', 'tiktok'],
+        'scenes' => [
+            ['role' => 'hook', 'voice' => 'Meet the watch that trains with you.', 'text' => 'Train smarter'],
+            ['role' => 'product', 'voice' => 'Heart rate and GPS on your wrist.', 'text' => 'Heart rate live'],
+            ['role' => 'cta', 'voice' => 'Shop now.', 'text' => 'Shop now'],
+        ],
+        'script_edited' => true,
+        'voice' => 'marin',
+        'voice_locale' => 'en',
+        'voice_speed' => '1.1',
+        'images' => $this->images,
+        'music' => 'city-lights',
+        'music_volume' => 40,
     ], $overrides);
 });
 
@@ -109,7 +121,7 @@ function adStudioAd(object $test, array $attributes = []): VideoAd
     ], $attributes)));
 }
 
-it('queues an ad from the four wizard steps', function (): void {
+it('queues an ad from the six studio steps', function (): void {
     Queue::fake();
 
     $response = $this->actingAsVendor($this->owner, $this->tenant)
@@ -122,22 +134,35 @@ it('queues an ad from the four wizard steps', function (): void {
     Queue::assertPushed(GenerateVideoAd::class, fn (GenerateVideoAd $job): bool => $job->adId === $response->json('data.ad.id'));
     $this->tenant->run(function (): void {
         $ad = VideoAd::query()->sole();
-        expect($ad->country_id)->toBe($this->sa->id)->and($ad->notes)->toBe('Mention the waterproof design');
+        expect($ad->scenes)->toHaveCount(3)
+            ->and($ad->images)->toBe($this->images)
+            ->and($ad->voice_id)->toBe('marin')
+            ->and($ad->voice_speed)->toBe(1.1)
+            ->and($ad->music_track)->toBe('city-lights')
+            ->and($ad->music_volume)->toBe(40)
+            ->and($ad->platform->value)->toBe('instagram_reels')
+            ->and($ad->version)->toBe(1);
     });
     Http::assertNothingSent();
 });
 
-it('validates the steps and the size of the platform', function (): void {
+it('validates the steps: format, script, images, voice and music', function (): void {
     Queue::fake();
     $this->actingAsVendor($this->owner, $this->tenant);
 
-    $this->postJson(($this->url)(), ($this->payload)(['aspect' => '16:9']))->assertUnprocessable()->assertJsonValidationErrors(['aspect']);
-    $this->postJson(($this->url)(), ($this->payload)(['type' => 'weird', 'locale' => 'zz', 'duration' => 20]))->assertUnprocessable()->assertJsonValidationErrors(['type', 'locale', 'duration']);
+    $this->postJson(($this->url)(), ($this->payload)(['aspect' => '4:5']))->assertUnprocessable()->assertJsonValidationErrors(['aspect']);
+    $this->postJson(($this->url)(), ($this->payload)(['format' => 'gif', 'locale' => 'zz', 'duration' => 20]))->assertUnprocessable()->assertJsonValidationErrors(['format', 'locale', 'duration']);
+    $this->postJson(($this->url)(), ($this->payload)(['images' => array_slice($this->images, 0, 2)]))->assertUnprocessable()->assertJsonValidationErrors(['images']);
+    $this->postJson(($this->url)(), ($this->payload)(['images' => ['../../.env', 'draft:x.png', 'gallery:1']]))->assertUnprocessable()->assertJsonValidationErrors(['images.0', 'images.1']);
+    $this->postJson(($this->url)(), ($this->payload)(['scenes' => [['role' => 'hook', 'voice' => '', 'text' => str_repeat('a', 33)]]]))->assertUnprocessable()->assertJsonValidationErrors(['scenes.0.text']);
+    $this->postJson(($this->url)(), ($this->payload)(['scenes' => [['role' => 'hook', 'voice' => ' ', 'text' => '']]]))->assertUnprocessable()->assertJsonValidationErrors(['scenes']);
+    $this->postJson(($this->url)(), ($this->payload)(['voice' => 'robot', 'music' => 'pirated-hit', 'voice_speed' => 2]))->assertUnprocessable()->assertJsonValidationErrors(['voice', 'music', 'voice_speed']);
+    $this->postJson(($this->url)(), ($this->payload)(['format' => 'image', 'aspect' => null, 'images' => [$this->images[0]]]))->assertOk()->assertJsonPath('data.ad.format', 'image');
     $this->postJson(($this->url)(), ($this->payload)(['product_id' => $this->product->id + 999]))->assertUnprocessable();
     Queue::assertNothingPushed();
 });
 
-it('generates the script, scenes, voice-over and MP4 in one metered OpenAI run', function (): void {
+it('writes the script and scenes of an ad without them, with voice-over and MP4, in one metered OpenAI run', function (): void {
     Notification::fake();
     $ad = adStudioAd($this, ['created_by' => $this->owner->id, 'country_id' => $this->sa->id]);
 
@@ -150,20 +175,20 @@ it('generates the script, scenes, voice-over and MP4 in one metered OpenAI run',
             ->and($fresh->output)->toBe(VideoAdOutput::Video)
             ->and($fresh->headline)->toBe('Train harder, track smarter')
             ->and($fresh->hashtags)->toBe(['#fitness', '#smartwatch'])
-            ->and($fresh->scenes)->toHaveCount(4)
+            ->and($fresh->scenes)->toHaveCount(3)
             ->and(Storage::disk('public')->exists($fresh->video_path))->toBeTrue()
             ->and(Storage::disk('public')->exists($fresh->poster_path))->toBeTrue()
             ->and(Storage::disk('public')->exists($fresh->audio_path))->toBeTrue();
     });
 
-    Http::assertSentCount(6);
-    Http::assertSent(fn (HttpRequest $request): bool => str_ends_with($request->url(), '/chat/completions') && str_contains(json_encode($request->data()), 'Sports Smartwatch') && str_contains(json_encode($request->data()), 'Exactly 4 scenes'));
+    Http::assertSentCount(5);
+    Http::assertSent(fn (HttpRequest $request): bool => str_ends_with($request->url(), '/chat/completions') && str_contains(json_encode($request->data()), 'Sports Smartwatch') && str_contains(json_encode($request->data()), 'Exactly 3 scenes'));
     Http::assertSent(fn (HttpRequest $request): bool => str_ends_with($request->url(), '/images/generations') && $request['size'] === '1024x1536');
     Http::assertSent(fn (HttpRequest $request): bool => str_ends_with($request->url(), '/audio/speech') && $request['voice'] === 'marin');
     Process::assertRan(fn (PendingProcess $process): bool => in_array('libx264', (array) $process->command, true));
 
     $log = AiUsageLog::query()->withoutGlobalScopes()->where('tenant_id', $this->tenant->id)->sole();
-    expect($log->feature)->toBe(AiFeature::VideoAd)->and($log->subject)->toBe('video_ad:'.$ad->id)->and($log->prompt_tokens)->toBe(160);
+    expect($log->feature)->toBe(AiFeature::VideoAd)->and($log->subject)->toBe('video_ad:'.$ad->id)->and($log->prompt_tokens)->toBe(150);
     Notification::assertSentTo($this->owner, VideoAdNotification::class, fn (VideoAdNotification $notification): bool => $notification->eventName === 'ready');
 
     $this->actingAsVendor($this->owner, $this->tenant)
@@ -185,7 +210,7 @@ it('falls back to an animated slideshow without ffmpeg and downloads it as a ZIP
         $fresh = $ad->fresh();
         expect($fresh->status)->toBe(VideoAdStatus::Ready)
             ->and($fresh->output)->toBe(VideoAdOutput::Slideshow)
-            ->and($fresh->frames)->toHaveCount(4)
+            ->and($fresh->frames)->toHaveCount(3)
             ->and($fresh->audio_path)->toBeNull();
     });
     Http::assertNotSent(fn (HttpRequest $request): bool => str_ends_with($request->url(), '/audio/speech'));
@@ -234,9 +259,8 @@ it('renders the studio page, library data and the dashboard widget', function ()
 
     $this->get(($this->url)())->assertOk()
         ->assertSee(__('ai::ad_studio.library.title'))
-        ->assertSee('data-ad-studio-config', false)
-        ->assertSee('id="ad-studio-modal"', false)
-        ->assertSee(__('ai::ad_studio.steps.people'));
+        ->assertSee('data-studio-url', false)
+        ->assertSee('id="ad-studio-modal"', false);
 
     $this->getJson(($this->url)('/data?draw=1&start=0&length=10'))->assertOk()->assertJsonPath('recordsTotal', 2);
     $this->getJson(($this->url)('/data?draw=1&start=0&length=10&status=queued'))->assertOk()->assertJsonPath('recordsFiltered', 1);
@@ -269,7 +293,9 @@ it('refuses guests and staff without the studio permissions', function (): void 
     $this->actingAsVendor($outsider, $this->tenant)->get(($this->url)())->assertForbidden();
 
     $viewer = catalogStaff($this->tenant, ['marketing.ads.view']);
-    $this->actingAsVendor($viewer, $this->tenant)->get(($this->url)())->assertOk()->assertDontSee('id="ad-studio-modal"', false);
+    // Viewers open the studio on My ads / results only; every studio action stays manage-only.
+    $this->actingAsVendor($viewer, $this->tenant)->get(($this->url)())->assertOk()->assertSee('id="ad-studio-modal"', false);
+    $this->postJson(($this->url)('/studio/script'), ['product_id' => $this->product->id])->assertForbidden();
     $this->postJson(($this->url)(), ($this->payload)())->assertForbidden();
     $this->getJson(($this->url)('/products'))->assertForbidden();
     Queue::assertNothingPushed();
