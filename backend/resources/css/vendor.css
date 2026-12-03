@@ -17,5 +17,6 @@
 @import './panels/vendor/requests.css';
 @import './panels/vendor/sales.css';
 @import './panels/vendor-catalog.css';
+@import './panels/vendor/price-sheet.css';
 @import './panels/vendor-ad-studio.css';
 @import './panels/print.css';

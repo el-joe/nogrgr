@@ -3,7 +3,8 @@
 namespace App\Modules\Catalog\Services\Vendor;
 
 use App\Modules\Catalog\DTOs\Vendor\MarkupData;
-use App\Modules\Catalog\DTOs\Vendor\StorePriceRow;
+use App\Modules\Catalog\DTOs\Vendor\PriceListData;
+use App\Modules\Catalog\DTOs\Vendor\PriceListSection;
 use App\Modules\Catalog\Enums\PriceListRunStatus;
 use App\Modules\Catalog\Enums\StoreProductChange;
 use App\Modules\Catalog\Events\Store\StoreProductsChanged;
@@ -16,8 +17,9 @@ use App\Shared\Services\BaseService;
 use Throwable;
 
 /**
- * Price list modal (VEN-010a): preview a markup on one product, then apply it to one or
- * many imported products through a queued run with progress (ApplyStorePriceList).
+ * Price list modal (VEN-010a, decision #206): the product + per-variant tables of one
+ * imported product (selling countries + the default fallback row), saved row by row; and
+ * the bulk markup of many products through a queued run with progress (ApplyStorePriceList).
  */
 class StorePriceListService extends BaseService
 {
@@ -28,11 +30,25 @@ class StorePriceListService extends BaseService
     ) {}
 
     /**
-     * @return list<StorePriceRow>
+     * @param  array<string, array<string, array{profit_type: string, profit_value: float|int|string}>>  $pricing  unsaved rows (live preview)
+     * @return list<PriceListSection>
      */
-    public function preview(StoreProduct $product, ?MarkupData $markup = null): array
+    public function sections(StoreProduct $product, array $pricing = []): array
     {
-        return $this->pricing->table($product, $markup);
+        return $this->pricing->priceList($product, $pricing);
+    }
+
+    /**
+     * Saves the changed rows of the modal; storefront prices follow on the next read.
+     */
+    public function save(StoreProduct $product, PriceListData $data): void
+    {
+        if ($data->pricing === []) {
+            return;
+        }
+
+        $this->transaction(fn () => $this->pricing->savePriceList($product, $data->pricing), $product->getConnectionName());
+        $this->dispatchAfterCommit(new StoreProductsChanged(StoreCatalogService::tenantId(), StoreProductChange::Prices, [$product->id]));
     }
 
     /**

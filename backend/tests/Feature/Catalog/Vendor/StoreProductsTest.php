@@ -131,16 +131,10 @@ it('previews unsaved pricing rows without writing them', function (): void {
     expect($this->tenant->run(fn () => StoreProduct::query()->find($this->product->id)->markup))->toBeNull();
 });
 
-it('previews the price list and applies a markup through a queued run with progress', function (): void {
+it('renders the price list sheet and applies a bulk markup through a queued run with progress', function (): void {
     $this->actingAsVendor($this->owner, $this->tenant)->get(($this->url)("/{$this->product->id}/price-list"))
         ->assertOk()
-        ->assertSee('price-list-form', false);
-
-    $this->actingAsVendor($this->owner, $this->tenant)
-        ->postJson(($this->url)("/{$this->product->id}/price-list/preview"), ['profit_type' => 'percentage', 'profit_value' => 45, 'country_id' => $this->ae->id])
-        ->assertOk()
-        ->assertJsonFragment(['iso2' => 'AE', 'price' => '$34.80'])
-        ->assertJsonFragment(['iso2' => 'SA', 'price' => '$30.00']);
+        ->assertSee('data-price-sheet', false);
 
     $this->actingAsVendor($this->owner, $this->tenant)->postJson(($this->url)('/price-list'), ['profit_type' => 'percentage', 'profit_value' => 'abc', 'product_ids' => [$this->product->id]])
         ->assertUnprocessable()

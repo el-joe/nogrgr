@@ -1,6 +1,6 @@
 {{--
     Modal (Figma 32:10353) → Bottom sheet under 640px (32:10414).
-    size: sm 400 | md 560 | lg 720 | xl 960 | 2xl 1140 | full (whole viewport).
+    size: sm 400 | md 560 | lg 720 | xl 960 | 2xl 1140 | max min(1200, 92vw) | full (whole viewport).
     Header with close, body padding 24, footer with actions on the inline-end. Esc / scrim
     close it (a dirty form asks first), focus is trapped, page scroll is locked
     (resources/js/panels/ui/overlays.js). Open with data-overlay-open="<id>".
@@ -19,9 +19,10 @@
         'lg' => 'max-w-[720px]',
         'xl' => 'max-w-[960px]',
         '2xl' => 'max-w-[1140px]',
+        'max' => 'max-w-[min(1200px,92vw)]',
         'full' => 'max-w-none',
     ][$size] ?? 'max-w-[560px]';
-    $large = in_array($size, ['xl', '2xl', 'full'], true);
+    $large = in_array($size, ['xl', '2xl', 'max', 'full'], true);
 @endphp
 <div
     id="{{ $id }}"

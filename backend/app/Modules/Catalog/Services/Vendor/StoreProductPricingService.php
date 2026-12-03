@@ -3,6 +3,8 @@
 namespace App\Modules\Catalog\Services\Vendor;
 
 use App\Modules\Catalog\DTOs\Vendor\MarkupData;
+use App\Modules\Catalog\DTOs\Vendor\PriceListRow;
+use App\Modules\Catalog\DTOs\Vendor\PriceListSection;
 use App\Modules\Catalog\DTOs\Vendor\StorePriceRow;
 use App\Modules\Catalog\DTOs\Vendor\StoreProductView;
 use App\Modules\Catalog\DTOs\Vendor\StoreVariantView;
@@ -27,9 +29,10 @@ use Illuminate\Support\Collection;
  * Commerce\Pricing (CountryPriceTable / UnitPricing / FixedShipping); this class only
  * resolves which profit row applies and which fixed shipping a country gets:
  *
- *   rule(variant, country) = variant_markup[variant][country] → markup[country]
- *                          → variant_markup[variant][default] → markup[default]
+ *   rule(variant, country) = variant_markup[variant][country] → variant_markup[variant][default]
+ *                          → markup[country] → markup[default]
  *                          → tenant default % (tenants.profit_percent_bps / 100)
+ *                          (CountryPriceTable::resolveRule, decision #206)
  *   price = cost basis (variant price, else sale price > 0, else base) + profit_amount
  *           + fixed shipping of that country (central precomputed map; recomputed with
  *             FixedShipping when an approved edit request overrides the weight).
@@ -122,6 +125,104 @@ class StoreProductPricingService
         }
 
         return $rows;
+    }
+
+    /**
+     * Price list modal (VEN-010a, decision #206): the product table and one table per central
+     * variant, each with the store's selling countries and the "default" fallback row, priced
+     * one unit at a time by Commerce\Pricing\UnitPricing. Optional unsaved rows (same shape as
+     * the pricing tab: variantKey => key => rule) are applied first (live preview).
+     *
+     * @param  array<string, array<string, array{profit_type: string, profit_value: float|int|string}>>  $pricing
+     * @return list<PriceListSection>
+     */
+    public function priceList(StoreProduct $product, array $pricing = []): array
+    {
+        $view = $this->reader->view($product);
+        $central = $view->central;
+
+        if ($central === null || $view->isOwn()) {
+            return [];
+        }
+
+        $draft = $product;
+
+        if ($pricing !== []) {
+            $draft = clone $product;
+            $draft->forceFill($this->mergeRows($product, $this->allowedRows($view, $pricing)));
+        }
+
+        $countries = $this->countriesFor($central);
+        $sections = [];
+
+        foreach ([null, ...$view->variants] as $variant) {
+            /** @var StoreVariantView|null $variant */
+            $profit = $this->profitMap($draft, $variant?->id(), $countries, null);
+            $shipping = $this->shippingMap($view, $variant, $countries);
+            $cost = $variant?->costBasis() ?? $central->costBasis();
+            $rows = [];
+
+            foreach ($countries as $country) {
+                $key = (string) $country->id;
+                $rows[] = new PriceListRow($key, $country->id, (string) $country->name, $country->iso2, $profit[$key], UnitPricing::unitPrice($cost, $profit[$key], $shipping[$key]));
+            }
+
+            $default = $profit[CountryPriceTable::DEFAULT_KEY];
+            $rows[] = new PriceListRow(CountryPriceTable::DEFAULT_KEY, null, (string) __('catalog::vendor.price_list.default_row'), null, $default, UnitPricing::unitPrice($cost, $default));
+
+            $sections[] = new PriceListSection(
+                key: $variant === null ? 'product' : (string) $variant->id(),
+                isVariant: $variant !== null,
+                label: $variant?->label ?? $view->name,
+                sku: $variant !== null ? $variant->central->sku : $view->sku,
+                imageUrl: $variant !== null ? $variant->imageUrl : ($view->thumbImageUrls[0] ?? $view->imageUrls[0] ?? null),
+                cost: $cost,
+                weightGrams: $variant?->weightGrams ?? $view->weightGrams,
+                rows: $rows,
+            );
+        }
+
+        return $sections;
+    }
+
+    /**
+     * Saves the price list modal rows (only the rows the vendor changed are sent; the rest
+     * keep inheriting by the #206 precedence). Unknown variants / countries are ignored.
+     *
+     * @param  array<string, array<string, array{profit_type: string, profit_value: float|int|string}>>  $pricing
+     */
+    public function savePriceList(StoreProduct $product, array $pricing): void
+    {
+        $view = $this->reader->view($product);
+        $product->forceFill($this->mergeRows($product, $this->allowedRows($view, $pricing)))->save();
+    }
+
+    /**
+     * Keeps the rows whose variant key is "product" or a variant of this product and whose
+     * country key is "default" or one of the store's selling countries.
+     *
+     * @param  array<string, array<string, array{profit_type: string, profit_value: float|int|string}>>  $pricing
+     * @return array<string, array<string, array{profit_type: string, profit_value: float|int|string}>>
+     */
+    private function allowedRows(StoreProductView $view, array $pricing): array
+    {
+        $variantKeys = ['product', ...array_map(static fn (StoreVariantView $variant): string => (string) $variant->id(), $view->variants)];
+        $countryKeys = [CountryPriceTable::DEFAULT_KEY, ...$this->countriesFor($view->central)->pluck('id')->map(static fn (int $id): string => (string) $id)->all()];
+        $allowed = [];
+
+        foreach ($pricing as $variantKey => $rows) {
+            if (! in_array((string) $variantKey, $variantKeys, true)) {
+                continue;
+            }
+
+            $rows = array_intersect_key($rows, array_flip($countryKeys));
+
+            if ($rows !== []) {
+                $allowed[(string) $variantKey] = $rows;
+            }
+        }
+
+        return $allowed;
     }
 
     /**
@@ -402,11 +503,7 @@ class StoreProductPricingService
         $productRows = $product->markup ?? [];
         $variantRows = $variantId !== null ? ($product->variant_markup[(string) $variantId] ?? []) : [];
         $fallback = ProfitRule::percentage($this->defaultPercentage());
-        $resolve = static function (string $key) use ($productRows, $variantRows, $fallback): ProfitRule {
-            $row = $variantRows[$key] ?? $productRows[$key] ?? $variantRows[CountryPriceTable::DEFAULT_KEY] ?? $productRows[CountryPriceTable::DEFAULT_KEY] ?? null;
-
-            return is_array($row) ? ProfitRule::fromArray($row) : $fallback;
-        };
+        $resolve = static fn (string $key): ProfitRule => CountryPriceTable::resolveRule($variantRows, $productRows, $key, $fallback);
 
         $map = [CountryPriceTable::DEFAULT_KEY => $resolve(CountryPriceTable::DEFAULT_KEY)];
 

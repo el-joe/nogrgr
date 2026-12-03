@@ -55,7 +55,7 @@ Route::middleware('auth:vendor')->prefix('catalog')->name('catalog.')->group(fun
             });
 
             Route::controller(PriceListController::class)->group(function (): void {
-                Route::post('{product}/price-list/preview', 'preview')->whereNumber('product')->name('price-list.preview');
+                Route::put('{product}/price-list', 'update')->whereNumber('product')->name('price-list.update');
                 Route::post('price-list', 'store')->name('price-list.store');
                 Route::get('price-list/runs/{run}', 'run')->whereUuid('run')->name('price-list.run');
             });

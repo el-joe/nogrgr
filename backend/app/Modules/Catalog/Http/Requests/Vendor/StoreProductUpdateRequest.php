@@ -3,8 +3,8 @@
 namespace App\Modules\Catalog\Http\Requests\Vendor;
 
 use App\Modules\Catalog\DTOs\Vendor\StoreProductUpdateData;
+use App\Modules\Catalog\Http\Requests\Vendor\Concerns\ValidatesMarkupRows;
 use App\Modules\Catalog\Models\StoreCategory;
-use App\Modules\Commerce\Enums\ProfitType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -16,6 +16,8 @@ use Illuminate\Validation\Rule;
  */
 class StoreProductUpdateRequest extends FormRequest
 {
+    use ValidatesMarkupRows;
+
     /**
      * Central product fields a vendor can only change through an edit request.
      *
@@ -39,11 +41,7 @@ class StoreProductUpdateRequest extends FormRequest
     public function rules(): array
     {
         $rules = [
-            'pricing' => ['nullable', 'array'],
-            'pricing.*' => ['array'],
-            'pricing.*.*' => ['array'],
-            'pricing.*.*.profit_type' => ['required', Rule::enum(ProfitType::class)],
-            'pricing.*.*.profit_value' => ['required', 'numeric', 'min:0', 'max:1000000'],
+            ...$this->markupRowRules(),
             'placement' => ['sometimes', 'boolean'],
             'category_ids' => ['nullable', 'array', 'max:50'],
             'category_ids.*' => ['integer', 'min:1'],
@@ -63,6 +61,14 @@ class StoreProductUpdateRequest extends FormRequest
         }
 
         return $rules;
+    }
+
+    /**
+     * @return list<callable>
+     */
+    public function after(): array
+    {
+        return $this->markupRowChecks();
     }
 
     /**

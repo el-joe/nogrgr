@@ -107,6 +107,25 @@ final class CountryPriceTable
     }
 
     /**
+     * Store markup precedence of an imported product / variant for one key (country id or
+     * "default"), decision #206:
+     *
+     *   variant[country] → variant[default] → product[country] → product[default] → fallback
+     *
+     * A variant row set is complete on its own (old "Variant Sell Prices"): its default row
+     * covers every country it has no row for before the product rows are read.
+     *
+     * @param  array<string, mixed>  $variantRows  stored rows of the variant ([] for the product itself)
+     * @param  array<string, mixed>  $productRows  stored rows of the product
+     */
+    public static function resolveRule(array $variantRows, array $productRows, string $key, ProfitRule $fallback): ProfitRule
+    {
+        $row = $variantRows[$key] ?? $variantRows[self::DEFAULT_KEY] ?? $productRows[$key] ?? $productRows[self::DEFAULT_KEY] ?? null;
+
+        return is_array($row) ? ProfitRule::fromArray($row) : $fallback;
+    }
+
+    /**
      * The profit row that applies to a country: its own key, else "default", else the fallback %.
      *
      * @param  array<string, mixed>|null  $profit

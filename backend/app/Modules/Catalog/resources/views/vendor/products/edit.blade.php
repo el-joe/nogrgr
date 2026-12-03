@@ -66,7 +66,7 @@
                         <header class="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
                             <h2 class="text-lg font-medium text-ink">{{ __('catalog::vendor.edit.price_per_country') }}</h2>
                             @if ($canManage && $rows !== [])
-                                <x-ui::button size="sm" variant="secondary" icon="percent" data-remote-modal="price-list-modal" :data-url="vendor_route('catalog.products.price-list', ['product' => $product->id])">{{ __('catalog::vendor.edit.apply_all') }}</x-ui::button>
+                                <x-ui::button size="sm" variant="secondary" icon="percent" data-remote-modal="price-list-modal" :data-url="vendor_route('catalog.products.price-list', ['product' => $product->id])">{{ __('catalog::vendor.price_list.open') }}</x-ui::button>
                             @endif
                         </header>
                         @if ($rows === [])

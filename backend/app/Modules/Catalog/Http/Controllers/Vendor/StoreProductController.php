@@ -5,6 +5,7 @@ namespace App\Modules\Catalog\Http\Controllers\Vendor;
 use App\Modules\Ai\Exceptions\AiQuotaExceededException;
 use App\Modules\Ai\Exceptions\AiRequestException;
 use App\Modules\Catalog\DataTables\Vendor\StoreProductsDataTable;
+use App\Modules\Catalog\DTOs\Vendor\PriceListSection;
 use App\Modules\Catalog\DTOs\Vendor\StorePriceRow;
 use App\Modules\Catalog\DTOs\Vendor\StoreProductView;
 use App\Modules\Catalog\Enums\StoreProductFilter;
@@ -164,7 +165,16 @@ class StoreProductController extends Controller
     public function pricingPreview(StoreProductUpdateRequest $request, int $product, StoreCatalogReader $reader): JsonResponse
     {
         $storeProduct = $this->catalog->find($product);
-        $table = $this->pricing->previewRows($storeProduct, $request->toData()->pricing);
+        $pricing = $request->toData()->pricing;
+
+        // Price list modal (decision #206): product + per-variant tables with the default row.
+        if ($request->boolean('sheet')) {
+            return JsonResponder::success(data: [
+                'sections' => array_map(static fn (PriceListSection $section): array => $section->toArray(), $this->pricing->priceList($storeProduct, $pricing)),
+            ]);
+        }
+
+        $table = $this->pricing->previewRows($storeProduct, $pricing);
 
         return JsonResponder::success(data: [
             'rows' => array_map(static fn (StorePriceRow $row): array => $row->toArray(), $table),

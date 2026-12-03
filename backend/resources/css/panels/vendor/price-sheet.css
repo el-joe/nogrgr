@@ -1,0 +1,291 @@
+/*
+ * Vendor price list modal (VEN-010a, decision #206): one table style for the product and
+ * every variant (vendor table tokens, light / dark), sticky header on desktop, per-row
+ * recalculation state, stacked label / value cards under 768 px (no horizontal scroll).
+ */
+@layer components {
+    .vnd-price-legend {
+        background-color: var(--vnd-box);
+        color: var(--vnd-text-side);
+    }
+
+    .vnd-price-legend-dot {
+        background-color: var(--vnd-text-faint);
+    }
+
+    .vnd-price-legend-dot[data-term='customer'] {
+        background-color: var(--color-primary);
+    }
+
+    .vnd-price-heading {
+        color: var(--vnd-title);
+    }
+
+    .vnd-price-variant {
+        border: 1px solid var(--vnd-table-line);
+        background-color: var(--color-surface);
+        transition: border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .vnd-price-variant[open] {
+        border-color: color-mix(in srgb, var(--color-primary) 35%, var(--vnd-table-line));
+    }
+
+    .vnd-price-variant > summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .vnd-price-variant > summary {
+        border-radius: 12px;
+        transition: background-color 150ms ease;
+    }
+
+    .vnd-price-variant > summary:hover {
+        background-color: var(--color-primary-subtle);
+    }
+
+    .vnd-price-variant > summary:focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: 2px;
+    }
+
+    .vnd-price-variant[open] > summary + div {
+        animation: vnd-price-open 220ms var(--ease-out-soft, ease-out);
+    }
+
+    @keyframes vnd-price-open {
+        from {
+            opacity: 0;
+            transform: translateY(-4px);
+        }
+    }
+
+    .vnd-price-thumb {
+        background-color: var(--vnd-box);
+        color: var(--vnd-text-faint);
+    }
+
+    .vnd-price-cost-chip {
+        background-color: var(--vnd-box);
+        color: var(--vnd-title);
+    }
+
+    .vnd-price-table {
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .vnd-price-table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        height: 44px;
+        padding: 10px 12px;
+        background-color: var(--vnd-table-head);
+        color: var(--vnd-text-faint);
+        font-size: 13px;
+        font-weight: 500;
+        white-space: nowrap;
+    }
+
+    .vnd-price-table thead th:first-child {
+        border-start-start-radius: 10px;
+        border-end-start-radius: 10px;
+    }
+
+    .vnd-price-table thead th:last-child {
+        border-start-end-radius: 10px;
+        border-end-end-radius: 10px;
+    }
+
+    .vnd-price-table tbody :is(td, th) {
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--vnd-table-line);
+        color: var(--vnd-text-side);
+        font-weight: 400;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    .vnd-price-table tbody tr:last-child :is(td, th) {
+        border-bottom: 0;
+    }
+
+    .vnd-price-table tbody tr[data-default] :is(td, th) {
+        background-color: var(--vnd-zebra);
+    }
+
+    .vnd-price-table tbody tr:hover :is(td, th) {
+        background-color: var(--color-primary-subtle);
+    }
+
+    .vnd-price-table tbody tr[data-dirty] > th {
+        box-shadow: inset 3px 0 0 var(--color-primary);
+    }
+
+    [dir='rtl'] .vnd-price-table tbody tr[data-dirty] > th {
+        box-shadow: inset -3px 0 0 var(--color-primary);
+    }
+
+    .vnd-price-country {
+        color: var(--vnd-title);
+        font-weight: 500;
+        white-space: normal;
+    }
+
+    .vnd-price-iso {
+        display: inline-grid;
+        min-width: 28px;
+        place-items: center;
+        border-radius: 6px;
+        background-color: var(--vnd-box);
+        padding: 2px 6px;
+        color: var(--vnd-text-side);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+    }
+
+    .vnd-price-table .vnd-price-profit {
+        width: 220px;
+    }
+
+    .vnd-price-table td.vnd-price-customer {
+        color: var(--color-primary);
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .vnd-price-table [data-cell] {
+        unicode-bidi: isolate;
+        transition: opacity 160ms ease, color 160ms ease;
+    }
+
+    .vnd-price-table [data-cell].is-updated {
+        animation: vnd-price-flash 600ms ease-out;
+    }
+
+    @keyframes vnd-price-flash {
+        from {
+            color: var(--color-primary);
+        }
+    }
+
+    .vnd-price-spinner {
+        display: none;
+        width: 14px;
+        height: 14px;
+        border: 2px solid var(--vnd-table-line);
+        border-top-color: var(--color-primary);
+        border-radius: 9999px;
+        animation: vnd-price-spin 700ms linear infinite;
+    }
+
+    @keyframes vnd-price-spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    .vnd-price-table tr[data-loading] [data-cell] {
+        opacity: 0.45;
+    }
+
+    .vnd-price-table tr[data-loading] .vnd-price-spinner {
+        display: inline-block;
+    }
+
+    /* Phone / small tablet: every row is a card of label / value pairs. */
+    @media (max-width: 767.98px) {
+        .vnd-price-table,
+        .vnd-price-table tbody {
+            display: grid;
+            gap: 10px;
+        }
+
+        .vnd-price-table thead {
+            display: none;
+        }
+
+        .vnd-price-table tbody tr {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            border: 1px solid var(--vnd-table-line);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .vnd-price-table tbody :is(td, th) {
+            display: flex;
+            min-width: 0;
+            flex-direction: column;
+            gap: 2px;
+            padding: 8px 12px;
+            border-bottom: 0;
+            white-space: normal;
+            text-align: start;
+        }
+
+        .vnd-price-table tbody :is(td, th)::before {
+            content: attr(data-label);
+            color: var(--vnd-text-faint);
+            font-size: 12px;
+            font-weight: 400;
+        }
+
+        /* Country, then the editable profit, then cost / sale / shipping side by side, then the customer price. */
+        .vnd-price-table tbody > tr > th,
+        .vnd-price-table tbody > tr > td:nth-child(3),
+        .vnd-price-table tbody > tr > td.vnd-price-customer {
+            grid-column: 1 / -1;
+        }
+
+        .vnd-price-table tbody > tr > td:nth-child(3) {
+            order: 1;
+        }
+
+        .vnd-price-table tbody > tr > td:is(:nth-child(2), :nth-child(4), :nth-child(5)) {
+            order: 2;
+        }
+
+        .vnd-price-table tbody > tr > td.vnd-price-customer {
+            order: 3;
+        }
+
+        .vnd-price-table tbody > tr > th {
+            border-bottom: 1px solid var(--vnd-table-line);
+        }
+
+        .vnd-price-table tbody > tr > th::before {
+            display: none;
+        }
+
+        .vnd-price-table .vnd-price-profit {
+            width: 100%;
+        }
+
+        .vnd-price-table tbody > tr > td.vnd-price-customer {
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            border-top: 1px solid var(--vnd-table-line);
+            background-color: var(--color-primary-subtle);
+        }
+
+        .vnd-price-table tbody tr[data-dirty] > th,
+        [dir='rtl'] .vnd-price-table tbody tr[data-dirty] > th {
+            box-shadow: inset 0 3px 0 var(--color-primary);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .vnd-price-variant[open] > summary + div,
+        .vnd-price-table [data-cell].is-updated {
+            animation: none;
+        }
+
+        .vnd-price-spinner {
+            animation-duration: 1.6s;
+        }
+    }
+}

@@ -15,8 +15,8 @@ require_once __DIR__.'/VendorCatalogHelpers.php';
 /*
 | Store prices of imported products (VEN-010a / 012a) — golden values, all maths through
 | Commerce\Pricing (ORDER_FORMULAS §1): price = cost + profit_amount (+ fixed shipping of
-| the country, charged once per line). Rule precedence: variant[country] → product[country]
-| → variant[default] → product[default] → store default %.
+| the country, charged once per line). Rule precedence (decision #206): variant[country]
+| → variant[default] → product[country] → product[default] → store default %.
 */
 
 beforeEach(function (): void {
@@ -85,6 +85,20 @@ it('prices variants with their own cost and variant markup over the product mark
         'AE/Black' => ['36.00', '10.00', '0.00'],
         'SA/White' => ['37.20', '12.00', '1.20'],
         'AE/White' => ['36.00', '12.00', '0.00'],
+    ]);
+});
+
+it('lets a variant default row win over the product country rows (decision #206)', function (): void {
+    $black = ProductVariant::factory()->create(['product_id' => $this->central->id, 'title' => ['en' => 'Black'], 'price' => Money::of('26.00'), 'position' => 0]);
+    $product = storeProduct($this->tenant, $this->central->id, [
+        'markup' => [(string) $this->sa->id => ['profit_type' => 'percentage', 'profit_value' => 50]],
+        'variant_markup' => [(string) $black->id => ['default' => ['profit_type' => 'fixed', 'profit_value' => 2]]],
+    ]);
+
+    // Black: 26.00 + 2.00 (its own default) in every country, SA adds 1.20 fixed shipping.
+    expect(priceTable($this, $product))->toEqual([
+        'SA/Black' => ['29.20', '2.00', '1.20'],
+        'AE/Black' => ['28.00', '2.00', '0.00'],
     ]);
 });
 

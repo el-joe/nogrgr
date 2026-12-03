@@ -2,8 +2,8 @@
 
 namespace App\Modules\Catalog\Http\Controllers\Vendor;
 
-use App\Modules\Catalog\DTOs\Vendor\StorePriceRow;
 use App\Modules\Catalog\Http\Requests\Vendor\MarkupRequest;
+use App\Modules\Catalog\Http\Requests\Vendor\PriceListUpdateRequest;
 use App\Modules\Catalog\Models\StorePriceListRun;
 use App\Modules\Catalog\Services\Vendor\StoreCatalogReader;
 use App\Modules\Catalog\Services\Vendor\StoreCatalogService;
@@ -15,8 +15,10 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Price list modal (VEN-010a): markup mode / value / scope, live preview, queued apply
- * with progress polling.
+ * Price list modal (VEN-010a, decision #206): product + per-variant tables (selling
+ * countries + default fallback), live preview through the pricing preview route
+ * (StoreProductController::pricingPreview, POST), row save; bulk markup of selected
+ * products as a queued run with progress polling.
  */
 class PriceListController extends Controller
 {
@@ -33,17 +35,17 @@ class PriceListController extends Controller
         return view('catalog::vendor.products._price-list', [
             'product' => $storeProduct,
             'view' => $reader->view($storeProduct),
-            'rows' => $this->prices->preview($storeProduct),
+            'sections' => $this->prices->sections($storeProduct),
         ]);
     }
 
-    public function preview(MarkupRequest $request, int $product): JsonResponse
+    public function update(PriceListUpdateRequest $request, int $product): JsonResponse
     {
         $storeProduct = $this->catalog->find($product);
+        $this->authorizeForUser($request->user('vendor'), 'update', $storeProduct);
+        $this->prices->save($storeProduct, $request->toData());
 
-        return JsonResponder::success(data: [
-            'rows' => array_map(static fn (StorePriceRow $row): array => $row->toArray(), $this->prices->preview($storeProduct, $request->toData())),
-        ]);
+        return JsonResponder::success((string) __('catalog::vendor.price_list.saved'));
     }
 
     public function store(MarkupRequest $request): JsonResponse

@@ -3,8 +3,8 @@
  *
  *  - remote modals: price list (VEN-010a), shipping details (010e), edit request (013a),
  *    new product preview (011a), select markets (015a / 015b), request detail (013)
- *  - price list: live preview (server-priced, Commerce\Pricing) + queued apply with
- *    progress polling; bulk markup for selected product cards
+ *  - price list: product + per-variant sheet (price-sheet.js, decision #206); bulk markup
+ *    for selected product cards as a queued apply with progress polling
  *  - product edit pricing tab: live row preview + summary; Content tab "Translate with AI"
  *    (VEN-012b, product-ai-translate.js)
  *  - new products: add one / selected / all
@@ -24,6 +24,7 @@ import { notifyChanged } from '../ui/live.js';
 import initProductAiTranslate from './product-ai-translate.js';
 import initAiTools from './ai-tools.js';
 import initCatalogLists from './catalog-lists.js';
+import initPriceSheet from './price-sheet.js';
 
 const debounce = (callback, wait = 300) => {
     let timer;
@@ -104,52 +105,7 @@ function selectedIds(tableId) {
     return card ? [...card.querySelectorAll('input[data-dt-select]:checked')].map((input) => input.value) : [];
 }
 
-function escapeHtml(value) {
-    const element = document.createElement('span');
-    element.textContent = value ?? '';
-
-    return element.innerHTML;
-}
-
-/* ---------- Price list (VEN-010a) ---------- */
-
-function renderPreviewRows(form, rows) {
-    const body = form.querySelector('[data-preview-rows]');
-
-    if (!body) {
-        return;
-    }
-
-    body.innerHTML = rows
-        .map(
-            (row) => `<tr>
-                <td class="px-4 py-4 text-ink">${escapeHtml(row.country)}</td>
-                <td class="px-4 py-4 text-ink">${escapeHtml(row.variant ?? t('catalog.all'))}</td>
-                <td class="px-4 py-4 text-end font-semibold text-ink" dir="ltr">${escapeHtml(row.cost)}</td>
-                <td class="px-4 py-4 text-end font-semibold text-ink" dir="ltr">${escapeHtml(row.price)}</td>
-            </tr>`,
-        )
-        .join('');
-}
-
-const previewPriceList = debounce(async (form) => {
-    if (!form.dataset.previewUrl) {
-        return;
-    }
-
-    const data = new FormData(form);
-
-    if (!data.get('profit_value')) {
-        return;
-    }
-
-    try {
-        const payload = await http.post(form.dataset.previewUrl, data, { silent: true, toast: false });
-        renderPreviewRows(form, payload?.data?.rows ?? []);
-    } catch {
-        /* Validation messages are shown on submit. */
-    }
-}, 350);
+/* ---------- Bulk markup (VEN-010a) ---------- */
 
 async function pollRun(form, run) {
     const box = form.querySelector('[data-run-progress]');
@@ -469,6 +425,7 @@ function initOwnForm(form) {
 export default function initCatalog(page) {
     initProductAiTranslate();
     initCatalogLists(page);
+    initPriceSheet();
     initAiTools();
     if (document.querySelector('[data-remote-body]')) {
         bindRemoteModals(page);
@@ -492,10 +449,6 @@ export default function initCatalog(page) {
 
         scheduleFlashSaleShareCheck(target);
 
-        if (target.closest('[data-price-list-form]') && target.matches('[data-preview-field]')) {
-            previewPriceList(target.closest('[data-price-list-form]'));
-        }
-
         if (target.matches('[data-markup-input]')) {
             previewPricing(target.closest('[data-product-edit]'));
         }
@@ -513,10 +466,6 @@ export default function initCatalog(page) {
         const target = event.target;
 
         scheduleFlashSaleShareCheck(target);
-
-        if (target.closest('[data-price-list-form]') && target.matches('[data-preview-field]')) {
-            previewPriceList(target.closest('[data-price-list-form]'));
-        }
 
         if (target.matches('[data-markup-input]')) {
             previewPricing(target.closest('[data-product-edit]'));
