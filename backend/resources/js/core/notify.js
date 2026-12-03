@@ -219,7 +219,12 @@ export async function confirmAction({ title, text = '', confirmText = t('ui.conf
     }
 
     const [{ default: Swal }] = await Promise.all([import('sweetalert2/dist/sweetalert2.esm.js'), import('sweetalert2/dist/sweetalert2.css')]);
+    /* The confirm button takes the page's own accent (storefront family token, else the brand
+       primary) instead of the library's default purple. */
+    const styles = getComputedStyle(document.querySelector('[data-theme-variant]') ?? document.body ?? document.documentElement);
+    const accent = (styles.getPropertyValue('--sf-accent') || styles.getPropertyValue('--nog-primary')).trim();
     const result = await Swal.fire({
+        ...(accent ? { confirmButtonColor: accent } : {}),
         title,
         text,
         icon: danger ? 'warning' : 'question',
