@@ -191,8 +191,36 @@ it('sets up an inactive ISO row when its code is added, and refuses an active on
         ->assertJsonValidationErrors(['code' => __('localization::admin.languages.code_taken')]);
 });
 
+it('asks for a price only while a paid language is active (QA-DEC-010)', function (): void {
+    $language = Language::factory()->create(['code' => 'fr', 'is_active' => true, 'price_minor' => 0]);
+    $admin = languagesAdmin();
+
+    $this->actingAs($admin, 'admin')
+        ->putJson($this->centralUrl("/admin/localization/languages/{$language->id}"), languagePayload(['code' => null, 'price' => null, 'is_free' => '0', 'is_active' => '0']))
+        ->assertOk();
+    expect($language->refresh()->is_active)->toBeFalse()->and($language->is_free)->toBeFalse();
+
+    $this->actingAs($admin, 'admin')
+        ->putJson($this->centralUrl("/admin/localization/languages/{$language->id}"), languagePayload(['code' => null, 'price' => null, 'is_free' => '0', 'is_active' => '1']))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['price']);
+
+    // The list switch cannot put an unpriced paid language on sale either.
+    $this->actingAs($admin, 'admin')
+        ->patchJson($this->centralUrl("/admin/localization/languages/{$language->id}/active"), ['is_active' => 1])
+        ->assertUnprocessable();
+    expect($language->refresh()->is_active)->toBeFalse();
+
+    // A failed non-AJAX save repopulates the switches from old(), not from the record.
+    $this->actingAs($admin, 'admin')
+        ->withSession(['_old_input' => ['is_active' => '0', 'is_free' => '1']])
+        ->get($this->centralUrl("/admin/localization/languages/{$language->refresh()->id}/edit"))
+        ->assertOk()
+        ->assertSee('free: true, active: false', false);
+});
+
 it('toggles a language and deletes it', function (): void {
-    $language = Language::factory()->create(['code' => 'fr', 'is_active' => false]);
+    $language = Language::factory()->create(['code' => 'fr', 'is_active' => false, 'price_minor' => 4900]);
     $admin = languagesAdmin();
 
     $this->actingAs($admin, 'admin')

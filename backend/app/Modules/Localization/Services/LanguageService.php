@@ -55,6 +55,10 @@ class LanguageService
     {
         $language = $this->findOrFail($code);
 
+        // A paid language needs its price before stores see it (decision #184, QA-DEC-010).
+        if (! $language->isFree() && $language->price_minor <= 0) {
+            throw new DomainException(__('localization::admin.languages.price_before_active', ['name' => $language->name]));
+        }
 
         return $this->languages->update($language, ['is_active' => true]);
     }

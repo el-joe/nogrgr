@@ -9,6 +9,10 @@
     /** @var \App\Modules\Localization\Models\Language|null $language */
     $editing = $language !== null;
     $core = $editing && $language->isCore();
+    // QA-DEC-010: the Alpine state starts from old() after a validation error, else the record.
+    $oldSwitch = static fn (string $key, bool $stored): bool => ($old = \App\Shared\Support\Ui::old($key)) !== null ? in_array('1', array_map('strval', (array) $old), true) : $stored;
+    $freeState = $oldSwitch('is_free', (bool) ($language?->is_free ?? false));
+    $activeState = $oldSwitch('is_active', (bool) ($language?->is_active ?? true));
     $title = $editing
         ? __('localization::admin.languages.edit_title', ['name' => $language->name])
         : __('localization::admin.languages.create_title');
@@ -20,7 +24,7 @@
         :breadcrumbs="[__('navigation.sections.system') => null, __('navigation.admin.localization') => null, __('localization::admin.languages.title') => route('admin.localization.languages.index'), $title => null]"
     />
 
-    <form method="POST" action="{{ $editing ? route('admin.localization.languages.update', $language) : route('admin.localization.languages.store') }}" data-ajax novalidate class="grid gap-6" x-data="{ free: {{ ($language?->is_free ?? false) ? 'true' : 'false' }} }">
+    <form method="POST" action="{{ $editing ? route('admin.localization.languages.update', $language) : route('admin.localization.languages.store') }}" data-ajax novalidate class="grid gap-6" x-data="{ free: {{ $freeState ? 'true' : 'false' }}, active: {{ $activeState ? 'true' : 'false' }} }">
         @csrf
         @if ($editing)
             @method('PUT')
@@ -48,10 +52,11 @@
                     <x-ui::input name="price_display" :label="__('localization::admin.languages.fields.price')" :value="__('localization::admin.languages.free')" disabled :helper="__('localization::admin.languages.locked_hint')" />
                 @else
                     <div class="md:col-span-2">
-                        <x-ui::switch name="is_free" :label="__('localization::admin.languages.fields.is_free')" :description="__('localization::admin.languages.free_helper')" :checked="$language?->is_free ?? false" x-model="free" data-language-free-switch />
+                        <x-ui::switch name="is_free" :label="__('localization::admin.languages.fields.is_free')" :description="__('localization::admin.languages.free_helper')" :checked="$freeState" x-model="free" data-language-free-switch />
                     </div>
-                    <div x-show="! free" data-language-price>
-                        <x-ui::input name="price" type="number" step="0.01" min="0.01" :label="__('localization::admin.languages.fields.price')" :value="$editing && $language->price_minor > 0 ? \App\Shared\Money\Money::ofMinor($language->price_minor)->toDecimal() : null" :helper="__('localization::admin.languages.price_helper')" required dir="ltr" x-bind:disabled="free" />
+                    {{-- Price required only for a paid language that is active (decision #184, QA-DEC-010). --}}
+                    <div x-show="! free" data-language-price x-bind:class="{ '[&_.ui-required]:hidden': ! active }">
+                        <x-ui::input name="price" type="number" step="0.01" min="0.01" :label="__('localization::admin.languages.fields.price')" :value="$editing && $language->price_minor > 0 ? \App\Shared\Money\Money::ofMinor($language->price_minor)->toDecimal() : null" :helper="__('localization::admin.languages.price_helper')" required dir="ltr" x-bind:disabled="free" x-bind:required="active && ! free" />
                     </div>
                 @endif
                 <x-ui::select name="country_ids" :label="__('localization::admin.languages.fields.countries')" :options="$countries" :selected="$language?->country_ids ?? []" multiple :placeholder="__('localization::admin.languages.all_countries')" :helper="__('localization::admin.languages.countries_helper')" :class="$core ? 'md:col-span-2' : ''" />
@@ -61,7 +66,7 @@
                     <input type="hidden" name="is_active" value="1">
                     <x-ui::switch name="is_active_locked" :label="__('localization::admin.fields.active')" :description="__('localization::admin.languages.locked_hint')" checked disabled :unchecked-value="null" />
                 @else
-                    <x-ui::switch name="is_active" :label="__('localization::admin.fields.active')" :description="__('localization::admin.languages.active_helper')" :checked="$language?->is_active ?? true" />
+                    <x-ui::switch name="is_active" :label="__('localization::admin.fields.active')" :description="__('localization::admin.languages.active_helper')" :checked="$activeState" x-model="active" />
                 @endif
             </div>
         </x-ui::card>

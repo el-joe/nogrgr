@@ -14,7 +14,8 @@ use Illuminate\Validation\Validator;
 /**
  * Create (code required; unique among active languages — an inactive ISO row with the code is
  * set up in place, QA-DEC-009) and edit (code fixed) of a central language.
- * One USD price per language (decision #45), required except for ar / en (always free).
+ * One USD price per language (decision #45), required only for an active paid language
+ * (ar / en and free languages have none, decision #184).
  */
 class LanguageRequest extends FormRequest
 {
@@ -44,10 +45,11 @@ class LanguageRequest extends FormRequest
             'flag' => ['nullable', 'string', 'size:2', 'alpha'],
             'is_active' => ['required', 'boolean'],
             'is_free' => $core ? ['prohibited'] : ['sometimes', 'boolean'],
-            // A free language has no price; a paid one needs one (decision #184).
+            // A free language has no price; a paid one needs one while it is active (decision #184,
+            // QA-DEC-010: switching a language off never asks for a price).
             'price' => match (true) {
                 $core => ['prohibited'],
-                $this->boolean('is_free') => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:99999'],
+                $this->boolean('is_free') || ! $this->boolean('is_active') => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:99999'],
                 default => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:99999'],
             },
             'generate' => ['sometimes', 'boolean'],

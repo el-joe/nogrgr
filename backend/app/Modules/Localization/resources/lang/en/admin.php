@@ -72,6 +72,7 @@ return [
         'section_identity' => 'Language',
         'section_pricing' => 'Price & availability',
         'code_helper' => 'ISO 639-1 code in lowercase, optionally with a region (e.g. pt-BR). Every ISO language is already listed as inactive (All ISO tab): entering its code sets that row up.',
+        'price_before_active' => 'Set a price for :name or mark it free for stores before switching it on.',
         'code_taken' => 'This language is already active. Open it from the languages list to edit it.',
         'code_active' => ':name is already active. Open it from the languages list to edit it.',
         'code_fixed' => 'The code cannot be changed after the language is created.',
