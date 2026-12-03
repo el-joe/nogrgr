@@ -23,6 +23,7 @@ Client item 6 / 7 ("search if there are missed configurations that should be tak
 | Payment gateway limits | Admin › Integrations › Payment gateways › Limits | carried over |
 | Currencies (list, add / edit, active, default, rates) | Admin › Localization › Currencies | carried over; default flag added (#182) |
 | Countries | Admin › Localization › Countries | carried over |
+| — (new) Store setup quick-pick countries + order (were hard-coded) | Admin › Localization › Countries › Edit · "Show as quick pick in store setup" | **added (decision #203)** |
 | Languages (list, add / edit) | Admin › Localization › Languages | carried over |
 | Language `is_free` + auto-translate on create | Admin › Localization › Languages · "Free for stores" + "Generate with AI" | client item 15 (own decision) |
 | Language purchases | Admin › Localization › Languages › Purchases | carried over |

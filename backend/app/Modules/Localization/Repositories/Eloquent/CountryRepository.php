@@ -54,6 +54,11 @@ class CountryRepository extends BaseRepository implements CountryRepositoryContr
             ->get();
     }
 
+    public function maxQuickPickOrder(): int
+    {
+        return (int) $this->query()->where('is_quick_pick', true)->max('quick_pick_order');
+    }
+
     public function idsByIso2(): array
     {
         /** @var array<string, int> $ids */

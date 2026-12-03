@@ -63,4 +63,12 @@ class CountryFactory extends Factory
     {
         return $this->state(['is_active' => false]);
     }
+
+    /**
+     * Store setup quick pick at the given position (decision #203).
+     */
+    public function quickPick(?int $order = null): static
+    {
+        return $this->state(['is_quick_pick' => true, 'quick_pick_order' => $order]);
+    }
 }

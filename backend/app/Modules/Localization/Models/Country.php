@@ -27,6 +27,8 @@ use Stancl\Tenancy\Database\Concerns\CentralConnection;
  * @property string $flag
  * @property Continent|null $continent
  * @property bool $is_active
+ * @property bool $is_quick_pick
+ * @property int|null $quick_pick_order
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -39,6 +41,13 @@ class Country extends Model
 
     use HasTranslations;
 
+    /**
+     * Store setup quick picks a fresh install starts with, in order (decision #203).
+     *
+     * @var list<string>
+     */
+    public const DEFAULT_QUICK_PICKS = ['SA', 'AE', 'KW', 'BH', 'QA', 'OM', 'EG', 'JO'];
+
     protected $table = 'countries';
 
     /**
@@ -49,7 +58,7 @@ class Country extends Model
     /**
      * @var list<string>
      */
-    protected $fillable = ['iso2', 'iso3', 'numeric_code', 'name', 'phone_code', 'currency_code', 'language_code', 'flag', 'continent', 'is_active'];
+    protected $fillable = ['iso2', 'iso3', 'numeric_code', 'name', 'phone_code', 'currency_code', 'language_code', 'flag', 'continent', 'is_active', 'is_quick_pick', 'quick_pick_order'];
 
     /**
      * @return array<string, string>
@@ -59,6 +68,8 @@ class Country extends Model
         return [
             'continent' => Continent::class,
             'is_active' => 'boolean',
+            'is_quick_pick' => 'boolean',
+            'quick_pick_order' => 'integer',
         ];
     }
 

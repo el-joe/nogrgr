@@ -36,6 +36,11 @@ interface CountryRepositoryContract extends RepositoryContract
     public function active(?array $ids = null): Collection;
 
     /**
+     * Highest store setup quick-pick position in use (0 when none).
+     */
+    public function maxQuickPickOrder(): int;
+
+    /**
      * @return array<string, int> iso2 => id
      */
     public function idsByIso2(): array;

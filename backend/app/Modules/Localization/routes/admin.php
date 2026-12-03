@@ -58,6 +58,7 @@ Route::middleware('auth:admin')->prefix('localization')->name('localization.')->
             Route::get('{country}/edit', 'edit')->whereNumber('country')->name('edit');
             Route::put('{country}', 'update')->whereNumber('country')->name('update');
             Route::patch('{country}/active', 'toggle')->whereNumber('country')->name('toggle');
+            Route::patch('{country}/quick-pick', 'toggleQuickPick')->whereNumber('country')->name('quick-pick');
         });
     });
 

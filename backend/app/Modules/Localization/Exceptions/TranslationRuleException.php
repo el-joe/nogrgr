@@ -108,4 +108,12 @@ final class TranslationRuleException extends DomainException
     {
         return new self(__('localization::vendor_translations.errors.unknown_content'));
     }
+
+    /**
+     * A store setup quick pick must be an active country (decision #203).
+     */
+    public static function quickPickInactive(): self
+    {
+        return new self(__('localization::admin.countries.quick_pick_inactive'));
+    }
 }

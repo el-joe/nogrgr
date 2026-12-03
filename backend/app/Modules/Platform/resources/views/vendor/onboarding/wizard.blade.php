@@ -7,9 +7,13 @@
 @use('App\Modules\Localization\Enums\TranslationRunStatus')
 @use('App\Modules\Platform\Enums\SetupWizardStep')
 @php
-    $featuredIso = ['SA', 'AE', 'KW', 'BH', 'QA', 'OM', 'EG', 'JO'];
-    $featured = $countries->filter(fn ($country) => in_array($country->iso2, $featuredIso, true) || in_array($country->id, $selected, true))
-        ->sortBy(fn ($country) => array_search($country->iso2, $featuredIso, true) === false ? 100 : array_search($country->iso2, $featuredIso, true));
+    // Decision #203: chips = the admin's quick-pick countries (Admin › Localization › Countries) by
+    // quick_pick_order then name, followed by any other country the store already sells in.
+    $featured = $countries->filter(fn ($country) => $country->is_quick_pick || in_array($country->id, $selected, true))
+        ->sortBy([
+            fn ($a, $b) => [! $a->is_quick_pick, $a->quick_pick_order ?? PHP_INT_MAX] <=> [! $b->is_quick_pick, $b->quick_pick_order ?? PHP_INT_MAX],
+            fn ($a, $b) => strnatcasecmp((string) $a->name, (string) $b->name),
+        ]);
     $others = $countries->reject(fn ($country) => $featured->contains('id', $country->id))->mapWithKeys(fn ($country) => [$country->id => trim($country->flag.' '.$country->name)])->all();
     // QA-P5-012: the default country is one of the countries picked above (the JS keeps it in sync).
     $pickedIds = array_map('intval', (array) old('country_ids', $selected));

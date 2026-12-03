@@ -1,7 +1,7 @@
 {{--
     Admin › Localization › Countries (ADM-096, Figma 79:85682): every ISO country with
     flag, default currency and phone code. Enabled / All tabs, server-side table with
-    search + region / status filters, active switch and edit.
+    search + region / quick pick (decision #203) / status filters, active switch and edit.
 --}}
 @php
     $tableUrl = route('admin.localization.countries.data', $tab === 'all' ? [] : ['status' => 'active']);
@@ -28,6 +28,7 @@
             ['data' => 'currency_code', 'title' => __('localization::admin.countries.columns.currency')],
             ['data' => 'phone_code', 'title' => __('localization::admin.countries.columns.phone')],
             ['data' => 'continent', 'title' => __('localization::admin.countries.columns.region')],
+            ['data' => 'is_quick_pick', 'title' => __('localization::admin.countries.columns.quick_pick')],
             ['data' => 'is_active', 'title' => __('localization::admin.columns.status')],
             ['data' => 'actions', 'title' => '', 'orderable' => false, 'searchable' => false],
         ]"
@@ -38,6 +39,7 @@
         <x-slot:filters>
             <x-ui::filters-bar target="countries" :search-placeholder="__('localization::admin.countries.search')">
                 <x-ui::select name="continent" :label="__('localization::admin.countries.columns.region')" label-hidden :options="\App\Modules\Localization\Enums\Continent::options()" :placeholder="__('localization::admin.countries.columns.region')" :search="false" allow-clear data-filter :data-filter-label="__('localization::admin.countries.columns.region')" class="w-44" />
+                <x-ui::select name="quick_pick" :label="__('localization::admin.countries.columns.quick_pick')" label-hidden :options="\App\Modules\Localization\Enums\QuickPickState::options()" :placeholder="__('localization::admin.countries.columns.quick_pick')" :search="false" allow-clear data-filter :data-filter-label="__('localization::admin.countries.columns.quick_pick')" class="w-44" />
                 @if ($tab === 'all')
                     <x-ui::select name="status" :label="__('localization::admin.columns.status')" label-hidden :options="\App\Modules\Localization\Enums\ActiveState::options()" :placeholder="__('localization::admin.columns.status')" :search="false" allow-clear data-filter :data-filter-label="__('localization::admin.columns.status')" class="w-40" />
                 @endif

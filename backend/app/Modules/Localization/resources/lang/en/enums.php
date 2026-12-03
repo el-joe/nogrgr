@@ -18,6 +18,10 @@ return [
         'nominatim' => 'OpenStreetMap Nominatim',
         'ipwhois' => 'ipwho.is',
     ],
+    'quick_pick_state' => [
+        'quick_pick' => 'Quick pick',
+        'regular' => 'Not a quick pick',
+    ],
     'active_state' => [
         'active' => 'Active',
         'inactive' => 'Inactive',

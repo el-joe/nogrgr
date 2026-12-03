@@ -20,5 +20,7 @@ final class CountryData extends BaseDTO
         public readonly ?string $languageCode,
         public readonly ?Continent $continent,
         public readonly bool $isActive,
+        public readonly bool $isQuickPick = false,
+        public readonly ?int $quickPickOrder = null,
     ) {}
 }

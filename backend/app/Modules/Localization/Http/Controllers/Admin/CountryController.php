@@ -8,6 +8,7 @@ use App\Modules\Localization\Enums\ActiveState;
 use App\Modules\Localization\Http\Concerns\AnswersDomainErrors;
 use App\Modules\Localization\Http\Requests\Admin\CountryRequest;
 use App\Modules\Localization\Http\Requests\Admin\ToggleActiveRequest;
+use App\Modules\Localization\Http\Requests\Admin\ToggleQuickPickRequest;
 use App\Modules\Localization\Models\Country;
 use App\Modules\Localization\Services\CountryService;
 use App\Modules\Localization\Services\CurrencyService;
@@ -18,7 +19,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Admin › Localization › Countries (ADM-096): ISO list, edit and active switch.
+ * Admin › Localization › Countries (ADM-096): ISO list, edit, active switch and store setup
+ * quick-pick switch (decision #203).
  */
 class CountryController extends Controller
 {
@@ -66,6 +68,14 @@ class CountryController extends Controller
         return $this->attempt(
             fn () => $this->countries->setActive($country, $request->active()),
             __($request->active() ? 'localization::admin.countries.activated' : 'localization::admin.countries.deactivated', ['name' => $country->name]),
+        );
+    }
+
+    public function toggleQuickPick(ToggleQuickPickRequest $request, Country $country): JsonResponse
+    {
+        return $this->attempt(
+            fn () => $this->countries->setQuickPick($country, $request->quickPick()),
+            __($request->quickPick() ? 'localization::admin.countries.quick_pick_on' : 'localization::admin.countries.quick_pick_off', ['name' => $country->name]),
         );
     }
 }

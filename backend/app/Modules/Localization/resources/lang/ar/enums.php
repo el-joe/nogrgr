@@ -18,6 +18,10 @@ return [
         'nominatim' => 'OpenStreetMap Nominatim',
         'ipwhois' => 'ipwho.is',
     ],
+    'quick_pick_state' => [
+        'quick_pick' => 'اختيار سريع',
+        'regular' => 'ليست اختيارًا سريعًا',
+    ],
     'active_state' => [
         'active' => 'مفعّل',
         'inactive' => 'غير مفعّل',
