@@ -1,4 +1,3 @@
-/* Elora theme elora-1: the shared Elora layers + only this variant's pixel layer (elora-v1.css, scoped to [data-theme-variant='1']). */
+/* Elora theme elora-1: the shared Elora layers + elora-v1.css, which every Elora bundle carries in elora-base.css. */
 @import './elora-base.css';
-@import '../elora-v1.css';
 @import './elora-tail.css';

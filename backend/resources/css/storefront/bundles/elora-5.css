@@ -1,4 +1,6 @@
-/* Elora theme elora-5: the shared Elora layers + only this variant's pixel layer (elora-breeze.css, scoped to [data-theme-variant='5']). */
+/* Elora theme elora-5: the shared Elora layers (elora-base.css, incl. the v1 card / header layer) + this variant's pixel layer (elora-breeze.css) + the layers of the components its home borrows (elora/bloom/*, elora/noir/*), in the family's original cascade order (QA-DEC-001). */
 @import './elora-base.css';
+@import '../elora-bloom.css';
+@import '../elora-noir.css';
 @import '../elora-breeze.css';
 @import './elora-tail.css';

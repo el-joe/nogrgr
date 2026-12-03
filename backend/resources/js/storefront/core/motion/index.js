@@ -19,6 +19,7 @@ import { initCountdowns } from './countdown';
 import { initStickyHeader } from './header';
 import { initParallax } from './parallax';
 import { initImages, initCounters } from './images';
+import { initLabelFit } from '../label-fit';
 import { prefersReducedMotion, watchVisibility } from './utils';
 import { numberLocale } from '../../../core/i18n';
 
@@ -63,4 +64,6 @@ export function initMotion(root = document) {
     initParallax(root);
     initCounters(root, { prefersReducedMotion, watchVisibility, numberLocale });
     initTransitions(root);
+    /* Not motion, but run wherever cards are rendered or swapped in: label chips never cover a card control. */
+    initLabelFit(root);
 }

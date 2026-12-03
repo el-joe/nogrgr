@@ -1099,8 +1099,10 @@
 
 /* Product label chip (decision #175): over the bottom start corner of a card photo / the
    product gallery, in the family's accent tokens. Never wider than the photo minus the
-   cart button at the bottom end; long texts are cut with an ellipsis. */
+   cart button at the bottom end; long texts are cut with an ellipsis. On cards the exact room
+   beside the bottom controls is measured by storefront/core/label-fit.js (QA-DEC-001). */
 .sf-plabel {
+    box-sizing: border-box;
     position: absolute;
     inset-block-end: 8px;
     inset-inline-start: 8px;
