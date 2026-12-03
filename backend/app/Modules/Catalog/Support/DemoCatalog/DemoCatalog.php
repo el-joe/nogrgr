@@ -198,4 +198,67 @@ final class DemoCatalog
             }
         }
     }
+
+    /**
+     * Seeder products: one product per archetype x brand x series, every look x model of the
+     * archetype a variant of it (never a separate product per colour or size). Deterministic;
+     * image keys stay `archetype-look`, so the generated image pack is reused as is.
+     *
+     * @return Generator<int, array<string, mixed>> keys: slug, sku, category, archetype, brand, series, name_en, name_ar,
+     *                                              looks (list of look rows + image + gallery), models, variants (list: sku, look, model, titles, price_minor, stock)
+     */
+    public function groupedProducts(): Generator
+    {
+        $series = $this->data['expansion']['grouped']['series'];
+        $byGroup = [];
+
+        foreach ($this->data['brands'] as $b) {
+            $byGroup[$b['group']][] = $b;
+        }
+
+        foreach ($this->data['archetypes'] as $ai => $a) {
+            $looks = $this->data['look_sets'][$a['looks']];
+            $models = $this->data['model_sets'][$a['models']];
+
+            foreach ($byGroup[$a['brand_group']] as $bi => $brand) {
+                foreach ($series as $si => $serie) {
+                    $slug = "{$brand['slug']}-{$a['key']}-{$serie['key']}";
+                    $frac = (crc32($a['key'].$brand['slug'].$serie['key']) % 1000) / 1000;
+                    $base = ($a['price_min'] + ($a['price_max'] - $a['price_min']) * (0.12 + 0.7 * $frac)) * $brand['tier'] * $serie['mult'];
+                    $variants = [];
+
+                    foreach ($looks as $li => $look) {
+                        foreach ($models as $mi => $model) {
+                            $usd = $base * $model['mult'];
+                            $minor = $usd < 10 ? (int) (round($usd * 4) * 25) : (int) ((round($usd) - 0.01) * 100);
+                            $variants[] = [
+                                'sku' => sprintf('DM-%03d-%d%d-%d%d', $ai + 1, $bi + 1, $si + 1, $li + 1, $mi + 1),
+                                'look' => $look['key'], 'look_en' => $look['en'], 'look_ar' => $look['ar'],
+                                'model' => $model['key'], 'model_en' => $model['en'], 'model_ar' => $model['ar'],
+                                'price_minor' => max(100, $minor),
+                                'stock' => crc32($slug.$look['key'].$model['key']) % 90 + 3,
+                                'image' => $a['key'].'-'.$look['key'],
+                            ];
+                        }
+                    }
+
+                    $first = $a['key'].'-'.$looks[0]['key'];
+
+                    yield [
+                        'slug' => $slug,
+                        'sku' => sprintf('DM-%03d-%d%d', $ai + 1, $bi + 1, $si + 1),
+                        'category' => $a['category'],
+                        'archetype' => $a['key'],
+                        'brand' => $brand['slug'],
+                        'series' => $serie['key'],
+                        'name_en' => "{$brand['en']} {$a['en']} {$serie['en']}",
+                        'name_ar' => "{$a['ar']} {$brand['ar']} {$serie['ar']}",
+                        'image' => $first,
+                        'gallery' => $this->galleryKeys($first),
+                        'variants' => $variants,
+                    ];
+                }
+            }
+        }
+    }
 }

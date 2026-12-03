@@ -27,7 +27,7 @@ business settings defaults, payment gateway registry. Create the first admin wit
 |---|---|
 | Categories | 100 (24 parents) |
 | Brands (logos + product manufacturer) | 60 |
-| Products | 5,390 (994 with 3 variants), prices, stock, SEO, ar / en copy |
+| Products | 5,700 (archetype x brand x series), each with every colour x size as variants (92,225 variants, 14-21 per product), prices, stock, SEO, ar / en copy |
 | Central banners / flash sales / coupons | 24 / 4 / 7 |
 | Per store | selection of the catalogue (#65), 40 customers, 120 orders, ~110 reviews, favourites, banners, coupon, flash sale |
 

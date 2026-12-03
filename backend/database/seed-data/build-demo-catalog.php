@@ -127,6 +127,16 @@ $blueprint = [
     ],
     'expansion' => [
         'brands_per_archetype' => 2,
+        'grouped' => [
+            'note' => 'Seeder products (DemoCatalog::groupedProducts()): product = archetype x brand (every brand of the archetype brand group) x series; ALL looks x models of the archetype are variants of that one product. Image keys stay archetype-look.',
+            'series' => [
+                ['key' => 'classic', 'en' => 'Classic', 'ar' => 'كلاسيك', 'mult' => 1],
+                ['key' => 'lite', 'en' => 'Lite', 'ar' => 'لايت', 'mult' => 0.82],
+                ['key' => 'pro', 'en' => 'Pro', 'ar' => 'برو', 'mult' => 1.18],
+                ['key' => 'max', 'en' => 'Max', 'ar' => 'ماكس', 'mult' => 1.38],
+                ['key' => 'elite', 'en' => 'Elite', 'ar' => 'إليت', 'mult' => 1.6],
+            ],
+        ],
         'note' => 'product = archetype x brand (2 of the 5 in the archetype brand group, offset crc32(key) % 5 and +2) x look x model. Implemented by App\\Modules\\Catalog\\Support\\DemoCatalog\\DemoCatalog::products().',
     ],
     'brand_groups' => $groups,

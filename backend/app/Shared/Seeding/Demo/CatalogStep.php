@@ -26,7 +26,7 @@ final class CatalogStep
 {
     public const SOURCE = 'demo';
 
-    private const CHUNK = 400;
+    private const CHUNK = 150;
 
     /** Model set => [attribute en, ar]. */
     private const MODEL_ATTRIBUTES = [
@@ -34,6 +34,12 @@ final class CatalogStep
         'laptop' => ['Configuration', 'التهيئة'], 'vol' => ['Volume', 'الحجم'], 'pack' => ['Pack', 'العبوة'], 'screen' => ['Screen size', 'حجم الشاشة'],
         'bed' => ['Bed size', 'مقاس السرير'], 'age' => ['Age group', 'الفئة العمرية'], 'weight' => ['Weight', 'الوزن'], 'dim' => ['Dimensions', 'الأبعاد'],
     ];
+
+    /** Look set => variant attribute. */
+    private const LOOK_ATTRIBUTES = ['fashion' => 'color', 'bright' => 'color', 'tech' => 'color', 'pastel' => 'color', 'wood' => 'finish', 'metal' => 'finish', 'shade' => 'shade', 'scent' => 'scent', 'sweet' => 'flavour', 'snack' => 'flavour', 'fruit' => 'flavour', 'coffee' => 'flavour', 'pattern' => 'pattern'];
+
+    /** Variant attribute => [en, ar]. */
+    private const LOOK_NAMES = ['color' => ['Color', 'اللون'], 'finish' => ['Finish', 'التشطيب'], 'shade' => ['Shade', 'الدرجة'], 'scent' => ['Scent', 'الرائحة'], 'flavour' => ['Flavour', 'النكهة'], 'pattern' => ['Pattern', 'النقشة']];
 
     /** Brand group => typical shipping weight range in grams. */
     private const WEIGHTS = ['tech' => [150, 2500], 'gaming' => [200, 4000], 'appliance' => [1500, 9000], 'fashion' => [150, 900], 'family' => [200, 2500], 'beauty' => [80, 600], 'furniture' => [5000, 28000], 'kitchen' => [300, 4500], 'sport' => [300, 6000], 'food' => [200, 2000], 'stationery' => [80, 1200], 'luxury' => [50, 600]];
@@ -135,66 +141,54 @@ final class CatalogStep
     private function attributes(): void
     {
         $models = $this->ctx->catalog->raw()['model_sets'];
+        $looks = $this->ctx->catalog->raw()['look_sets'];
         $now = now();
         $index = 0;
+        $names = [];
 
         foreach (self::MODEL_ATTRIBUTES as $set => [$en, $ar]) {
+            $names['model:'.$set] = [$en, $ar, array_map(static fn (array $model): array => [$model['key'], $model['en'], $model['ar']], $models[$set] ?? [])];
+        }
+
+        $lookOptions = [];
+
+        foreach ($looks as $set => $rows) {
+            $attribute = self::LOOK_ATTRIBUTES[$set] ?? 'color';
+
+            foreach ($rows as $row) {
+                $lookOptions[$attribute][$row['en']] ??= [$row['key'], $row['en'], $row['ar']];
+            }
+        }
+
+        foreach (self::LOOK_NAMES as $attribute => [$en, $ar]) {
+            $names['look:'.$attribute] = [$en, $ar, array_values($lookOptions[$attribute] ?? [])];
+        }
+
+        $optionSequence = 5000;
+
+        foreach ($names as $key => [$en, $ar, $options]) {
             $index++;
             $existing = DB::table('attributes')->where('external_source', self::SOURCE)->where('external_id', $index)->value('id');
             $attributeId = $existing ?? DB::table('attributes')->insertGetId([
                 'name' => json_encode(['en' => $en, 'ar' => $ar], JSON_UNESCAPED_UNICODE), 'display_type' => AttributeDisplayType::Text->value, 'status' => 'active',
                 'sort_order' => $index, 'external_source' => self::SOURCE, 'external_id' => $index, 'created_at' => $now, 'updated_at' => $now,
             ]);
-            $this->attributeIds[$set] = (int) $attributeId;
+            $this->attributeIds[$key] = (int) $attributeId;
 
-            foreach ($models[$set] ?? [] as $position => $model) {
-                $externalId = $index * 100 + $position + 1;
+            foreach ($options as $position => [$optionKey, $optionEn, $optionAr]) {
+                $externalId = $optionSequence++;
                 $optionId = DB::table('attribute_options')->where('external_source', self::SOURCE)->where('external_id', $externalId)->value('id')
                     ?? DB::table('attribute_options')->insertGetId([
-                        'attribute_id' => $attributeId, 'name' => json_encode(['en' => $model['en'], 'ar' => $model['ar']], JSON_UNESCAPED_UNICODE), 'is_active' => true,
+                        'attribute_id' => $attributeId, 'name' => json_encode(['en' => $optionEn, 'ar' => $optionAr], JSON_UNESCAPED_UNICODE), 'is_active' => true,
                         'sort_order' => $position, 'external_source' => self::SOURCE, 'external_id' => $externalId, 'created_at' => $now, 'updated_at' => $now,
                     ]);
-                $this->optionIds[$set.':'.$model['key']] = (int) $optionId;
+                $this->optionIds[$key.':'.($key[0] === 'm' ? $optionKey : $optionEn)] = (int) $optionId;
             }
         }
     }
 
-    /**
-     * Listings (brand x look x model) grouped into products: sets with 3+ models become one
-     * product with a variant per model, the rest stay one product per listing.
-     *
-     * @return list<array{slug: string, listings: list<array<string, mixed>>, set: string, grouped: bool}>
-     */
-    private function groups(): array
-    {
-        $archetypes = [];
-
-        foreach ($this->ctx->catalog->archetypes() as $archetype) {
-            $archetypes[$archetype['key']] = $archetype;
-        }
-
-        $modelSets = $this->ctx->catalog->raw()['model_sets'];
-        $groups = [];
-
-        foreach ($this->ctx->catalog->products() as $listing) {
-            $set = $archetypes[$listing['archetype']]['models'];
-            $grouped = count($modelSets[$set]) >= 3;
-            $key = $grouped ? $listing['brand'].'-'.$listing['archetype'].'-'.$listing['look'] : $listing['slug'];
-            $groups[$key] ??= ['slug' => $key, 'listings' => [], 'set' => $set, 'grouped' => $grouped];
-            $groups[$key]['listings'][] = $listing;
-        }
-
-        return array_values($groups);
-    }
-
     private function products(): void
     {
-        $groups = $this->groups();
-
-        if ($this->ctx->productLimit !== null) {
-            $groups = array_slice($groups, 0, $this->ctx->productLimit);
-        }
-
         $archetypes = [];
 
         foreach ($this->ctx->catalog->archetypes() as $archetype) {
@@ -205,6 +199,16 @@ final class CatalogStep
 
         foreach ($this->ctx->catalog->brands() as $brand) {
             $brands[$brand['slug']] = $brand;
+        }
+
+        $groups = [];
+
+        foreach ($this->ctx->catalog->groupedProducts() as $group) {
+            $groups[] = $group;
+
+            if ($this->ctx->productLimit !== null && count($groups) >= $this->ctx->productLimit) {
+                break;
+            }
         }
 
         $branchId = (int) (Branch::query()->orderBy('id')->value('id') ?? 0);
@@ -230,7 +234,7 @@ final class CatalogStep
                 $new[$group['slug']] = $group;
             }
 
-            DB::transaction(function () use ($rows, $new, $branchId, $now, &$existing, &$created, &$variantsCreated): void {
+            DB::transaction(function () use ($rows, $new, $branchId, $now, $archetypes, &$existing, &$created, &$variantsCreated): void {
                 if ($rows === []) {
                     return;
                 }
@@ -240,40 +244,58 @@ final class CatalogStep
                 $existing += $ids;
                 $created += count($ids);
                 $categoryRows = [];
-                $stockRows = [];
                 $attributeRows = [];
+                $variantRows = [];
+                $variantMeta = [];
 
                 foreach ($new as $slug => $group) {
                     $productId = (int) $ids[$slug];
-                    $first = $group['listings'][0];
-                    $categoryRows[] = ['category_id' => $this->categoryIds[$first['category']] ?? null, 'product_id' => $productId, 'sort_order' => 0];
+                    $archetype = $archetypes[$group['archetype']];
+                    $categoryRows[] = ['category_id' => $this->categoryIds[$group['category']] ?? null, 'product_id' => $productId, 'sort_order' => 0];
+                    $lookAttribute = 'look:'.(self::LOOK_ATTRIBUTES[$archetype['looks']] ?? 'color');
+                    $attributeRows[] = ['product_id' => $productId, 'attribute_id' => $this->attributeIds['model:'.$archetype['models']]];
+                    $attributeRows[] = ['product_id' => $productId, 'attribute_id' => $this->attributeIds[$lookAttribute]];
 
-                    if (! $group['grouped']) {
-                        $stockRows[] = ['branch_id' => $branchId, 'product_id' => $productId, 'product_variant_id' => null, 'variant_key' => 0, 'on_hand' => (int) $first['stock'], 'reserved' => 0, 'created_at' => $now, 'updated_at' => $now];
-
-                        continue;
-                    }
-
-                    $attributeRows[] = ['product_id' => $productId, 'attribute_id' => $this->attributeIds[$group['set']]];
-
-                    foreach ($group['listings'] as $position => $listing) {
-                        $variantsCreated++;
-                        $variantId = DB::table('product_variants')->insertGetId([
-                            'product_id' => $productId, 'sku' => $listing['sku'],
-                            'title' => json_encode(['en' => $listing['model_en'], 'ar' => $listing['model_ar']], JSON_UNESCAPED_UNICODE),
-                            'price' => Money::ofMinor((int) $listing['price_minor'])->minor, 'weight_grams' => null, 'stock' => (int) $listing['stock'],
-                            'position' => $position, 'status' => 'active', 'created_at' => $now, 'updated_at' => $now,
-                        ]);
-                        DB::table('product_variant_option')->insert(['product_variant_id' => $variantId, 'attribute_option_id' => $this->optionIds[$group['set'].':'.$listing['model']]]);
-                        $stockRows[] = ['branch_id' => $branchId, 'product_id' => $productId, 'product_variant_id' => $variantId, 'variant_key' => $variantId, 'on_hand' => (int) $listing['stock'], 'reserved' => 0, 'created_at' => $now, 'updated_at' => $now];
+                    foreach ($group['variants'] as $position => $variant) {
+                        $image = $this->ctx->media->import('products/'.$variant['image'].'.avif', 'catalog/demo/products', ImagePlacement::Product);
+                        $variantRows[] = [
+                            'product_id' => $productId, 'sku' => $variant['sku'],
+                            'title' => json_encode(['en' => $variant['look_en'].' / '.$variant['model_en'], 'ar' => $variant['look_ar'].' / '.$variant['model_ar']], JSON_UNESCAPED_UNICODE),
+                            'price' => Money::ofMinor((int) $variant['price_minor'])->minor, 'weight_grams' => null, 'stock' => (int) $variant['stock'],
+                            'position' => $position, 'status' => 'active', 'image_path' => $image?->path, 'created_at' => $now, 'updated_at' => $now,
+                        ];
+                        $variantMeta[$variant['sku']] = [$productId, $lookAttribute, $archetype['models'], $variant];
                     }
                 }
+
+                $optionRows = [];
+                $stockRows = [];
+
+                foreach (array_chunk($variantRows, 1500) as $batch) {
+                    DB::table('product_variants')->insert($batch);
+                    $variantIds = DB::table('product_variants')->whereIn('sku', array_column($batch, 'sku'))->pluck('id', 'sku')->all();
+
+                    foreach ($variantIds as $sku => $variantId) {
+                        [$productId, $lookAttribute, $set, $variant] = $variantMeta[$sku];
+                        $optionRows[] = ['product_variant_id' => $variantId, 'attribute_option_id' => $this->optionIds['model:'.$set.':'.$variant['model']]];
+                        $optionRows[] = ['product_variant_id' => $variantId, 'attribute_option_id' => $this->optionIds[$lookAttribute.':'.$variant['look_en']]];
+                        $stockRows[] = ['branch_id' => $branchId, 'product_id' => $productId, 'product_variant_id' => $variantId, 'variant_key' => $variantId, 'on_hand' => (int) $variant['stock'], 'reserved' => 0, 'created_at' => $now, 'updated_at' => $now];
+                    }
+                }
+
+                $variantsCreated += count($variantRows);
 
                 DB::table('category_product')->insert(array_values(array_filter($categoryRows, static fn (array $row): bool => $row['category_id'] !== null)));
                 DB::table('product_attribute')->insertOrIgnore($attributeRows);
 
+                foreach (array_chunk($optionRows, 3000) as $batch) {
+                    DB::table('product_variant_option')->insert($batch);
+                }
+
                 if ($branchId > 0) {
-                    DB::table('branch_stock')->insert($stockRows);
+                    foreach (array_chunk($stockRows, 3000) as $batch) {
+                        DB::table('branch_stock')->insert($batch);
+                    }
                 }
             });
 
@@ -286,49 +308,41 @@ final class CatalogStep
         $this->ctx->stat('variants added', $variantsCreated);
         $this->ctx->stat('product images linked', $mediaCreated);
         $this->ctx->stat('products total (demo)', DB::table('products')->where('external_source', self::SOURCE)->count());
+        $this->ctx->stat('variants total (demo)', DB::table('product_variants')->join('products', 'products.id', '=', 'product_variants.product_id')->where('products.external_source', self::SOURCE)->count());
     }
 
     /**
-     * @param  array{slug: string, listings: list<array<string, mixed>>, set: string, grouped: bool}  $group
+     * @param  array<string, mixed>  $group
      * @param  array<string, array<string, mixed>>  $archetypes
      * @param  array<string, array<string, mixed>>  $brands
      * @return array<string, mixed>
      */
     private function productRow(array $group, array $archetypes, array $brands, Carbon $now, int $index): array
     {
-        $first = $group['listings'][0];
-        $archetype = $archetypes[$first['archetype']];
-        $brand = $brands[$first['brand']];
+        $archetype = $archetypes[$group['archetype']];
+        $brand = $brands[$group['brand']];
         $hash = crc32($group['slug']);
-        $category = $this->categoryNames[$first['category']] ?? ['en' => $first['category'], 'ar' => $first['category'], 'parent' => null];
-        $nameEn = $group['grouped'] ? "{$brand['en']} {$archetype['en']} - {$first['look_en']}" : $first['name_en'];
-        $nameAr = $group['grouped'] ? "{$archetype['ar']} {$brand['ar']} - {$first['look_ar']}" : $first['name_ar'];
-        $text = DemoText::product($archetype['brand_group'], $brand['en'], $brand['ar'], $nameEn, $nameAr, $archetype['en'], $archetype['ar'], $category['en'], $category['ar'], $hash);
+        $category = $this->categoryNames[$group['category']] ?? ['en' => $group['category'], 'ar' => $group['category'], 'parent' => null];
+        $text = DemoText::product($archetype['brand_group'], $brand['en'], $brand['ar'], $group['name_en'], $group['name_ar'], $archetype['en'], $archetype['ar'], $category['en'], $category['ar'], $hash);
         [$minWeight, $maxWeight] = self::WEIGHTS[$archetype['brand_group']] ?? [200, 2000];
-        $prices = array_map(static fn (array $listing): int => (int) $listing['price_minor'], $group['listings']);
-        $price = Money::ofMinor(min($prices));
-        $compareAt = $group['grouped'] ? null : $first['compare_at_minor'];
-        $effective = $price;
-        $base = $compareAt !== null ? Money::ofMinor((int) $compareAt) : $price;
-        $stock = array_sum(array_map(static fn (array $listing): int => (int) $listing['stock'], $group['listings']));
-        $popular = $hash % 100 < 8;
-        $sold = $popular ? 400 + $hash % 2600 : $hash % 160;
+        $price = Money::ofMinor(min(array_map(static fn (array $variant): int => (int) $variant['price_minor'], $group['variants'])));
+        $stock = array_sum(array_map(static fn (array $variant): int => (int) $variant['stock'], $group['variants']));
+        $sold = $hash % 100 < 8 ? 400 + $hash % 2600 : $hash % 160;
 
         return [
-            'slug' => $group['slug'],
-            'sku' => $group['grouped'] ? 'DM-'.strtoupper(substr(md5($group['slug']), 0, 10)) : $first['sku'],
-            'name' => $this->json(['en' => $nameEn, 'ar' => $nameAr]),
+            'slug' => $group['slug'], 'sku' => $group['sku'],
+            'name' => $this->json(['en' => $group['name_en'], 'ar' => $group['name_ar']]),
             'summary' => $this->json($text['summary']),
             'description' => $this->json($text['description']),
-            'meta_title' => $this->json(['en' => $nameEn.' | '.$category['en'], 'ar' => $nameAr.' | '.$category['ar']]),
+            'meta_title' => $this->json(['en' => $group['name_en'].' | '.$category['en'], 'ar' => $group['name_ar'].' | '.$category['ar']]),
             'meta_keywords' => $this->json($text['keywords']),
             'meta_description' => $this->json($text['summary']),
             'status' => ProductStatus::Published->value,
             'delivery_scope' => 'all_zones',
             'assignment_scope' => 'all',
-            'base_price' => $base->minor,
-            'sale_price' => $compareAt !== null ? $effective->minor : null,
-            'cost_price' => $effective->percentage(62)->minor,
+            'base_price' => $price->minor,
+            'sale_price' => null,
+            'cost_price' => $price->percentage(62)->minor,
             'stock' => $stock,
             'min_stock' => 5,
             'manage_stock' => 1,
@@ -347,9 +361,10 @@ final class CatalogStep
     }
 
     /**
-     * Gallery rows for the chunk's products that have none yet (also repairs a partial earlier run).
+     * Gallery rows (first look's image + its extra angles) for the chunk's products that have
+     * none yet (also repairs a partial earlier run).
      *
-     * @param  array<string, array{slug: string, listings: list<array<string, mixed>>, set: string, grouped: bool}>  $chunk
+     * @param  array<int|string, array<string, mixed>>  $chunk
      * @param  array<string, int|string>  $ids
      */
     private function media(array $chunk, array $ids, string $morph): int
@@ -366,10 +381,7 @@ final class CatalogStep
                 continue;
             }
 
-            $first = $group['listings'][0];
-            $keys = array_merge([$first['image']], $first['gallery']);
-
-            foreach ($keys as $position => $key) {
+            foreach (array_merge([$group['image']], $group['gallery']) as $position => $key) {
                 $stored = $this->ctx->media->import('products/'.$key.'.avif', 'catalog/demo/products', ImagePlacement::Product);
 
                 if ($stored === null) {

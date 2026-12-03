@@ -306,6 +306,12 @@ final class TenantStep
             return;
         }
 
+        $variants = [];
+
+        foreach (DB::connection((new Product)->getConnectionName())->table('product_variants')->whereIn('product_id', array_map(static fn (Product $product): int => $product->id, $pool))->orderBy('position')->get(['id', 'product_id', 'sku', 'title', 'price']) as $variant) {
+            $variants[$variant->product_id][] = $variant;
+        }
+
         $bps = (int) $tenant->profit_percent_bps;
         $this->ctx->start("  {$tenant->slug}: orders and reviews", self::ORDERS);
         $reviews = 0;
@@ -323,13 +329,15 @@ final class TenantStep
             for ($l = 0; $l < 1 + $hash % 4; $l++) {
                 $product = $pool[abs($hash >> ($l * 3)) % count($pool)];
                 $quantity = 1 + (($hash >> ($l + 5)) % 3 === 0 ? 1 : 0);
-                $cost = $product->costBasis();
+                $options = $variants[$product->id] ?? [];
+                $variant = $options !== [] ? $options[abs($hash >> ($l + 2)) % count($options)] : null;
+                $cost = $variant !== null ? Money::ofMinor((int) $variant->price) : $product->costBasis();
                 $price = $cost->add($cost->percentage($bps / 100));
                 $lineTotal = $price->multiply($quantity);
                 $lineProfit = $price->subtract($cost)->multiply($quantity);
                 $subtotal += $lineTotal->minor;
                 $profit += $lineProfit->minor;
-                $lines[] = [$product, $quantity, $cost, $price, $lineTotal, $lineProfit];
+                $lines[] = [$product, $quantity, $cost, $price, $lineTotal, $lineProfit, $variant];
             }
 
             $shipping = $subtotal >= Money::of(100)->minor ? 0 : Money::of(5)->minor;
@@ -351,10 +359,10 @@ final class TenantStep
                 'created_at' => $placed, 'updated_at' => $placed,
             ]);
 
-            foreach ($lines as $position => [$product, $quantity, $cost, $price, $lineTotal, $lineProfit]) {
+            foreach ($lines as $position => [$product, $quantity, $cost, $price, $lineTotal, $lineProfit, $variant]) {
                 $itemId = DB::table('order_items')->insertGetId([
-                    'order_id' => $orderId, 'line_key' => 'central:'.$product->id.':0', 'store_product_id' => $storeIds[$product->id], 'product_source' => 'central', 'product_id' => $product->id,
-                    'variant_key' => 0, 'name' => (string) $product->name, 'sku' => $product->sku, 'quantity' => $quantity, 'cost' => $cost->minor, 'profit_amount' => $lineProfit->minor,
+                    'order_id' => $orderId, 'line_key' => 'central:'.$product->id.':'.($variant->id ?? 0), 'store_product_id' => $storeIds[$product->id], 'product_source' => 'central', 'product_id' => $product->id,
+                    'variant_key' => $variant->id ?? 0, 'variant_label' => $variant !== null ? (json_decode((string) $variant->title, true)['en'] ?? null) : null, 'name' => (string) $product->name, 'sku' => $variant->sku ?? $product->sku, 'quantity' => $quantity, 'cost' => $cost->minor, 'profit_amount' => $lineProfit->minor,
                     'price' => $price->minor, 'sub_total' => $lineTotal->minor, 'fixed_shipping' => 0, 'discount' => 0, 'tax' => 0, 'shipping_fee' => 0, 'grand_total' => $lineTotal->minor,
                     'weight_grams' => (int) $product->weight_grams, 'created_at' => $placed, 'updated_at' => $placed,
                 ]);
