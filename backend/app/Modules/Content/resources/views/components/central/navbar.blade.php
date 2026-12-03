@@ -65,9 +65,9 @@
         </nav>
     </div>
 
-    {{-- Mobile bar (Figma 12:43747) --}}
+    {{-- Mobile bar (Figma 12:43747: 48px bar; menu 12:43752 = 14px links, gap 16, padding 8 / 24 / 16) --}}
     <div class="relative lg:hidden" x-data="{ open: false }" @keydown.escape.window="open = false" @click.outside="open = false">
-        <div class="site-mobile-bar flex h-14 items-center gap-3 bg-white px-4">
+        <div class="site-mobile-bar flex h-12 items-center gap-3 bg-white px-4 shadow-[0_4px_4px_rgba(140,140,140,0.09)]">
             <a href="{{ $homeUrl }}" aria-label="{{ config('app.name') }}"><x-ui::logo variant="light" /></a>
             <div class="ms-auto flex items-center gap-4">
                 <x-central::lang-switch compact />
@@ -78,13 +78,13 @@
                 </button>
             </div>
         </div>
-        <nav id="site-mobile-menu" class="absolute end-0 top-14 w-[min(15rem,100vw)] bg-white px-6 py-4 shadow-[0_12px_32px_rgba(65,37,30,0.12)]" aria-label="{{ __('content::site.nav.main') }}" x-show="open" x-cloak
+        <nav id="site-mobile-menu" class="absolute end-0 top-12 w-[min(15rem,100vw)] bg-white px-6 pt-2 pb-4 shadow-[0_12px_32px_rgba(65,37,30,0.12)]" aria-label="{{ __('content::site.nav.main') }}" x-show="open" x-cloak
             x-transition:enter="transition duration-200 ease-out" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0"
             x-transition:leave="transition duration-150 ease-in" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
-            <ul class="grid gap-1 text-base">
+            <ul class="grid gap-4 text-sm tracking-[0.5px]">
                 @foreach ($primary->concat($more) as [$route, $key, $patterns])
                     @php $active = $is(...$patterns); @endphp
-                    <li><a href="{{ route($route) }}" @class(['block py-2 transition-colors hover:text-primary', 'font-medium text-primary' => $active, 'text-site-ink' => ! $active]) @if ($active) aria-current="page" @endif>{{ __('content::site.nav.'.$key) }}</a></li>
+                    <li><a href="{{ route($route) }}" @class(['block transition-colors hover:text-primary', 'font-medium text-primary' => $active, 'text-site-ink' => ! $active]) @if ($active) aria-current="page" @endif>{{ __('content::site.nav.'.$key) }}</a></li>
                 @endforeach
             </ul>
             @if ($loginUrl)
