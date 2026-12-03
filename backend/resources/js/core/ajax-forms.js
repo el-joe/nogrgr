@@ -1,6 +1,9 @@
 /**
  * <form data-ajax> submits through the http client (JSON contract, 422 field errors).
  * Inside [data-success-url] a successful submit without a server redirect goes there.
+ * A 422 carrying `confirm` {field, title, message, items, confirm_label, cancel_label} is a
+ * question, not an error: the form fires `ajax:confirm` (the panels open their confirm
+ * dialog, panels/ui/confirm.js) and `detail.accept()` re-submits with `<field>=1`.
  */
 import { http } from './http';
 
@@ -22,7 +25,10 @@ export function bindAjaxForms(root = document) {
             // getAttribute: a field named "action" shadows form.action (e.g. refund action modals).
             const url = new URL(form.getAttribute('action') || window.location.href, window.location.href).href;
             // The clicked submit button's name / value is sent too (e.g. approve / reject on one form).
-            const payload = await http.request(method, url, { data: new FormData(form, event.submitter?.form === form ? event.submitter : undefined), form });
+            const data = new FormData(form, event.submitter?.form === form ? event.submitter : undefined);
+            // A confirmation flag is good for this one request only.
+            form.querySelectorAll('input[data-confirm-flag]').forEach((input) => input.remove());
+            const payload = await http.request(method, url, { data, form });
             form.dispatchEvent(new CustomEvent('ajax:success', { detail: payload, bubbles: true }));
 
             // A modal form opened as a full page (panels/remote-modal-page) returns to its list.
@@ -33,10 +39,30 @@ export function bindAjaxForms(root = document) {
                 window.location.assign(successUrl);
             }
         } catch (error) {
+            const confirm = error?.status === 422 ? error.payload?.confirm : null;
+
+            if (confirm?.field) {
+                form.dispatchEvent(new CustomEvent('ajax:confirm', { detail: { ...confirm, accept: () => resubmitConfirmed(form, confirm.field) }, bubbles: true }));
+                return;
+            }
+
             form.dispatchEvent(new CustomEvent('ajax:error', { detail: error, bubbles: true }));
         } finally {
             submit?.removeAttribute('data-loading');
             submit?.removeAttribute('aria-busy');
         }
     });
+}
+
+/**
+ * Re-sends the form once with `<field>=1` (the user confirmed); later submits ask again.
+ */
+function resubmitConfirmed(form, field) {
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = field;
+    input.value = '1';
+    input.dataset.confirmFlag = '';
+    form.append(input);
+    form.requestSubmit();
 }

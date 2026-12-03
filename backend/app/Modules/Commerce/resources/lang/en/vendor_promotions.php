@@ -62,4 +62,12 @@ return [
             'already' => ':product is already in :sale.',
         ],
     ],
+    'negative_share' => [
+        'title' => 'Your store share would turn negative',
+        'message_one' => 'This promotion is higher than your profit on 1 product. Worst case: :worst per sale. You would pay the difference on every such sale.',
+        'message_many' => 'This promotion is higher than your profit on :count products. Worst case: :worst per sale. You would pay the difference on every such sale.',
+        'more' => 'and :count more',
+        'save_anyway' => 'Save anyway',
+        'go_back' => 'Go back',
+    ],
 ];

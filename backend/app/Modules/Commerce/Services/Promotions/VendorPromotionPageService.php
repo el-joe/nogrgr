@@ -337,6 +337,23 @@ class VendorPromotionPageService
     }
 
     /**
+     * Every active catalog (central) product the store sells — what a store coupon applies
+     * to (own products are left out: their whole price is the store's profit).
+     *
+     * @return array<string, StoreProduct> keyed by ProductRef::key()
+     */
+    public function catalogProducts(): array
+    {
+        return $this->products->query()
+            ->with('centralProduct')
+            ->where('source', StoreProductSource::Central)
+            ->where('is_active', true)
+            ->get()
+            ->mapWithKeys(fn (StoreProduct $product): array => [$this->ref($product)->key() => $product])
+            ->all();
+    }
+
+    /**
      * @param  list<ProductRef>  $refs
      * @return array<string, StoreProduct> keyed by ProductRef::key()
      */

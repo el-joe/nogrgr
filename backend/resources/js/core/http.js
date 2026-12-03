@@ -7,6 +7,7 @@
  *   403 → toast "forbidden"
  *   419 → toast "page expired" + reload (CSRF/session)
  *   422 → render field errors when a form is given; rejects with HttpError
+ *         (422 with a `confirm` block: no toast, the caller asks the user — ajax-forms.js)
  *   429 → toast with Retry-After seconds
  *   5xx / network → generic toast
  *
@@ -88,7 +89,9 @@ async function parse(response) {
 }
 
 function handleFailure(status, payload, response, options) {
-    if (options.silent) {
+    // 422 + `confirm`: the server asks the user to confirm (e.g. a promotion that turns the
+    // store's share negative); ajax-forms opens the dialog, so no toast / field errors here.
+    if (options.silent || (status === 422 && payload?.confirm)) {
         return;
     }
 

@@ -4,6 +4,8 @@ namespace App\Modules\Commerce\Http\Requests\Vendor;
 
 use App\Modules\Commerce\DTOs\CouponData;
 use App\Modules\Commerce\Enums\CouponType;
+use App\Modules\Commerce\Http\Requests\Vendor\Concerns\ConfirmsNegativeShare;
+use App\Modules\Commerce\Services\Promotions\CouponShareCheck;
 use App\Modules\Commerce\Services\Promotions\StoreCouponService;
 use App\Modules\Commerce\Services\Promotions\VendorPromotionPageService;
 use Carbon\CarbonImmutable;
@@ -16,9 +18,13 @@ use Illuminate\Validation\Rule;
  * against deleted coupons), type, value (% or USD), max discount (%), min spend, usage
  * limits, first order only, dates, countries (the store's selling countries; none = all),
  * active. Amounts arrive as USD decimals ("$30.00" accepted) and leave as minor units.
+ * A % / fixed value that turns the store's share negative on any of its catalog products
+ * needs `confirm_negative_share` (ConfirmsNegativeShare).
  */
 class StoreCouponRequest extends FormRequest
 {
+    use ConfirmsNegativeShare;
+
     public function authorize(): bool
     {
         return true;
@@ -67,7 +73,13 @@ class StoreCouponRequest extends FormRequest
             'country_ids' => ['nullable', 'array'],
             'country_ids.*' => ['integer', 'distinct', Rule::in(array_keys(app(VendorPromotionPageService::class)->countries()))],
             'is_active' => ['boolean'],
+            self::CONFIRM_FIELD => ['nullable', 'boolean'],
         ];
+    }
+
+    protected function passedValidation(): void
+    {
+        $this->requireNegativeShareConfirmation(app(CouponShareCheck::class)->warnings($this->toData()));
     }
 
     /**

@@ -4,7 +4,10 @@ namespace App\Modules\Commerce\Http\Requests\Vendor;
 
 use App\Modules\Catalog\Support\CatalogLocales;
 use App\Modules\Commerce\DTOs\FlashSaleData;
+use App\Modules\Commerce\DTOs\Promotions\FlashSaleShareCheckData;
 use App\Modules\Commerce\DTOs\Promotions\ProductRef;
+use App\Modules\Commerce\Http\Requests\Vendor\Concerns\ConfirmsNegativeShare;
+use App\Modules\Commerce\Services\Promotions\FlashSaleShareCheck;
 use App\Modules\Commerce\Services\Promotions\VendorPromotionPageService;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -16,10 +19,13 @@ use Illuminate\Validation\Rule;
  * Store flash sale create / edit (VEN-041a, Figma 87:111915): title per language,
  * discount % (1–99), dates, countries (the store's selling countries), products the
  * store sells (typed keys "central:<central id>" / "own:<store product id>", ≥ 1),
- * banner image, active.
+ * banner image, active. A percent that turns the store's share negative on a picked
+ * product needs `confirm_negative_share` (ConfirmsNegativeShare).
  */
 class StoreFlashSaleRequest extends FormRequest
 {
+    use ConfirmsNegativeShare;
+
     /**
      * @var list<ProductRef>|null
      */
@@ -65,7 +71,17 @@ class StoreFlashSaleRequest extends FormRequest
             'banner.*' => ['image', 'mimes:jpg,jpeg,png,webp,avif', 'max:4096'],
             'banner_keep' => ['nullable', 'array'],
             'is_active' => ['boolean'],
+            self::CONFIRM_FIELD => ['nullable', 'boolean'],
         ];
+    }
+
+    protected function passedValidation(): void
+    {
+        $this->requireNegativeShareConfirmation(app(FlashSaleShareCheck::class)->warnings(new FlashSaleShareCheckData(
+            (float) $this->validated('discount_percentage'),
+            $this->refs ?? [],
+            array_values(array_map('intval', (array) $this->validated('country_ids', []))),
+        )));
     }
 
     /**

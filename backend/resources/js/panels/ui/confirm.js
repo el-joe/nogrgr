@@ -9,7 +9,12 @@
  *      closest datatable (or follows the JSON redirect).
  *   <form data-confirm="…">                                    → asks on submit.
  * data-confirm-require="<name>" makes the user type the item's name (irreversible actions).
- * Focus starts on Cancel.
+ * Focus starts on Cancel. `items` lists lines under the message (e.g. the products of a
+ * promotion that turns the store's share negative).
+ *
+ * Server questions: a data-ajax form answered 422 + `confirm` fires `ajax:confirm`
+ * (core/ajax-forms.js); the dialog asks with the server's texts and "accept" re-sends the
+ * form with the confirmation flag; cancel keeps the form as it is.
  */
 import { openOverlay, closeOverlay } from './overlays';
 import { http } from '../../core/http';
@@ -17,7 +22,7 @@ import { t } from '../../core/i18n';
 
 let pending = null;
 
-export function confirmDialog({ title, message = '', confirmLabel = t('ui.confirm'), cancelLabel = t('ui.cancel'), tone = 'danger', requireText = '' } = {}) {
+export function confirmDialog({ title, message = '', items = [], confirmLabel = t('ui.confirm'), cancelLabel = t('ui.cancel'), tone = 'danger', requireText = '' } = {}) {
     const dialog = document.getElementById('ui-confirm');
 
     if (!dialog) {
@@ -35,6 +40,18 @@ export function confirmDialog({ title, message = '', confirmLabel = t('ui.confir
     dialog.querySelector('[data-confirm-title]').textContent = title || t('ui.confirm_title');
     dialog.querySelector('[data-confirm-message]').textContent = message;
     dialog.querySelector('[data-confirm-message]').hidden = !message;
+    const list = dialog.querySelector('[data-confirm-items]');
+
+    if (list) {
+        list.replaceChildren(
+            ...items.map((text) => {
+                const item = document.createElement('li');
+                item.textContent = text;
+                return item;
+            }),
+        );
+        list.hidden = items.length === 0;
+    }
     accept.querySelector('.ui-btn-label').textContent = confirmLabel;
     cancel.querySelector('.ui-btn-label').textContent = cancelLabel;
     accept.classList.toggle('ui-btn-danger', tone === 'danger');
@@ -133,6 +150,14 @@ export function initConfirm() {
         },
         true,
     );
+
+    document.addEventListener('ajax:confirm', async (event) => {
+        const { title, message, items, confirm_label: confirmLabel, cancel_label: cancelLabel, accept } = event.detail ?? {};
+
+        if (await confirmDialog({ title, message, items: items ?? [], confirmLabel, cancelLabel, tone: 'brand' })) {
+            accept?.();
+        }
+    });
 
     document.addEventListener(
         'submit',

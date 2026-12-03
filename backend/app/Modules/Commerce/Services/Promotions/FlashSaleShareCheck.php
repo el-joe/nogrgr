@@ -2,12 +2,16 @@
 
 namespace App\Modules\Commerce\Services\Promotions;
 
+use App\Modules\Catalog\DTOs\Vendor\StorePriceRow;
+use App\Modules\Catalog\Models\StoreProduct;
 use App\Modules\Catalog\Services\Vendor\StoreProductPricingService;
 use App\Modules\Commerce\DTOs\Promotions\FlashSaleShareCheckData;
 use App\Modules\Commerce\DTOs\Promotions\FlashSaleShareWarning;
 use App\Modules\Commerce\Enums\DiscountSource;
 use App\Modules\Commerce\Pricing\OrderLineInput;
 use App\Modules\Commerce\Pricing\OrderPricing;
+use App\Shared\Money\Money;
+use Closure;
 
 /**
  * Tells a vendor, before saving a flash sale, which picked products the discount would
@@ -37,9 +41,33 @@ class FlashSaleShareCheck
             return [];
         }
 
+        return $this->scan(
+            $this->pages->productsFor($data->products),
+            $data->countryIds,
+            static function (string $key, StorePriceRow $row) use ($data): array {
+                $line = OrderPricing::item(new OrderLineInput($key, $row->cost, $row->profit, 1, $row->shipping, $data->percentage, DiscountSource::Vendor));
+
+                return ['share' => $line->vendorShare(), 'discount' => $line->discount];
+            },
+        );
+    }
+
+    /**
+     * The worst row per product whose store share turns negative. $price prices one row
+     * through the order engine (a one-unit flash-sale line here, the smallest order a store
+     * coupon applies to in CouponShareCheck) and returns the store share and the discount,
+     * or null when the promotion does not apply to that row.
+     *
+     * @param  array<string, StoreProduct>  $products  keyed by ProductRef::key()
+     * @param  list<int>  $countryIds  none = every selling country
+     * @param  Closure(string, StorePriceRow): (array{share: Money, discount: Money}|null)  $price
+     * @return list<FlashSaleShareWarning>
+     */
+    public function scan(array $products, array $countryIds, Closure $price): array
+    {
         $warnings = [];
 
-        foreach ($this->pages->productsFor($data->products) as $key => $product) {
+        foreach ($products as $key => $product) {
             if ($product->isOwn()) {
                 continue;
             }
@@ -48,12 +76,17 @@ class FlashSaleShareCheck
             $countries = [];
 
             foreach ($this->pricing->table($product) as $row) {
-                if ($data->countryIds !== [] && ! in_array($row->countryId, $data->countryIds, true)) {
+                if ($countryIds !== [] && ! in_array($row->countryId, $countryIds, true)) {
                     continue;
                 }
 
-                $line = OrderPricing::item(new OrderLineInput($key, $row->cost, $row->profit, 1, $row->shipping, $data->percentage, DiscountSource::Vendor));
-                $share = $line->vendorShare();
+                $priced = $price((string) $key, $row);
+
+                if ($priced === null) {
+                    continue;
+                }
+
+                ['share' => $share, 'discount' => $discount] = $priced;
 
                 if (! $share->isNegative()) {
                     continue;
@@ -62,13 +95,13 @@ class FlashSaleShareCheck
                 $countries[$row->countryId] = true;
 
                 if ($worst === null || $share->lessThan($worst['share'])) {
-                    $worst = ['row' => $row, 'share' => $share, 'discount' => $line->discount];
+                    $worst = ['row' => $row, 'share' => $share, 'discount' => $discount];
                 }
             }
 
             if ($worst !== null) {
                 $warnings[] = new FlashSaleShareWarning(
-                    key: $key,
+                    key: (string) $key,
                     product: $this->pages->label($product),
                     variant: $worst['row']->variantLabel,
                     country: $worst['row']->countryName,
@@ -79,6 +112,8 @@ class FlashSaleShareCheck
                 );
             }
         }
+
+        usort($warnings, static fn (FlashSaleShareWarning $a, FlashSaleShareWarning $b): int => $a->share->minor <=> $b->share->minor);
 
         return $warnings;
     }

@@ -49,6 +49,8 @@ function vendorCouponPayload(array $overrides = []): array
         'dates_from' => now()->toDateString(),
         'dates_to' => now()->addMonth()->toDateString(),
         'is_active' => '1',
+        // The CRUD tests confirm up front; the negative-share alert has its own tests.
+        'confirm_negative_share' => '1',
     ], $overrides);
 }
 
@@ -61,6 +63,7 @@ function vendorSalePayload(array $products, array $overrides = []): array
         'dates_to' => now()->addDays(3)->toDateString(),
         'products' => $products,
         'is_active' => '1',
+        'confirm_negative_share' => '1',
     ], $overrides);
 }
 
@@ -272,8 +275,8 @@ it('adds a product to a running store flash sale from the product (VEN-041b)', f
         ->assertOk()->assertSee('Wireless Earbuds Pro')->assertSee('Tote bags week')->assertDontSee('Old sale');
 
     $this->postJson(($this->url)("/flash-sales/for-product/{$this->catalog->id}"), ['flash_sale_id' => $ended->id])->assertUnprocessable()->assertJsonValidationErrors('flash_sale_id');
-    $this->postJson(($this->url)("/flash-sales/for-product/{$this->catalog->id}"), ['flash_sale_id' => $live->id])->assertOk()->assertJsonFragment(['message' => __('commerce::vendor_promotions.flash_sales.attach.done', ['product' => 'Wireless Earbuds Pro · EAR-1', 'sale' => 'Tote bags week'])]);
-    $this->postJson(($this->url)("/flash-sales/for-product/{$this->catalog->id}"), ['flash_sale_id' => $live->id])->assertOk();
+    $this->postJson(($this->url)("/flash-sales/for-product/{$this->catalog->id}"), ['flash_sale_id' => $live->id, 'confirm_negative_share' => '1'])->assertOk()->assertJsonFragment(['message' => __('commerce::vendor_promotions.flash_sales.attach.done', ['product' => 'Wireless Earbuds Pro · EAR-1', 'sale' => 'Tote bags week'])]);
+    $this->postJson(($this->url)("/flash-sales/for-product/{$this->catalog->id}"), ['flash_sale_id' => $live->id, 'confirm_negative_share' => '1'])->assertOk();
     $this->getJson(($this->url)('/flash-sales/for-product/999999'))->assertNotFound();
 
     $this->tenant->run(fn () => expect(app(FlashSaleCatalog::class)->discountsFor([ProductRef::central($this->central->id)], $this->sa->id))->toHaveKey('central:'.$this->central->id));
@@ -339,7 +342,7 @@ it('warns, without blocking, when a flash sale percent is above the store profit
     $this->postJson(($this->url)('/flash-sales/share-check'), ['discount_percentage' => '20', 'products' => $keys])->assertOk()->assertJsonPath('data.warnings', []);
     $this->postJson(($this->url)('/flash-sales/share-check'), ['discount_percentage' => '', 'products' => []])->assertOk()->assertJsonPath('data.warnings', []);
 
-    // Advice only: the losing sale still saves, and its edit form opens with the warning.
+    // Warn, never block: the losing sale saves once confirmed, and its edit form opens with the warning.
     $this->post(($this->url)('/flash-sales'), vendorSalePayload([$keys[0]], ['discount_percentage' => '30']), $this->ajax)->assertCreated();
     $sale = $this->tenant->run(fn () => StoreFlashSale::query()->latest('id')->firstOrFail());
     $this->get(($this->url)("/flash-sales/{$sale->id}/edit"), $this->ajax)->assertOk()->assertSee(__('commerce::vendor_promotions.flash_sales.share_warning.title_one'));
@@ -356,4 +359,67 @@ it('forbids the flash sale share check without the manage permission', function 
     $this->actingAsVendor($viewer, $this->tenant);
 
     $this->postJson(($this->url)('/flash-sales/share-check'), ['discount_percentage' => '30', 'products' => []])->assertForbidden();
+});
+
+it('asks to confirm a flash sale that turns the store share negative and saves once confirmed', function (): void {
+    $this->central->forceFill(['base_price' => 10000])->save();
+    $this->tenant->run(fn () => $this->catalog->forceFill(['markup' => ['default' => ['profit_type' => 'percentage', 'profit_value' => 25]]])->save());
+    ($this->as)();
+    $payload = vendorSalePayload(['central:'.$this->central->id, 'own:'.$this->own->id], ['discount_percentage' => '30']);
+    unset($payload['confirm_negative_share']);
+
+    // A forced POST without the flag cannot skip the alert: 422 with the products and the worst share.
+    $this->postJson(($this->url)('/flash-sales'), $payload)
+        ->assertUnprocessable()
+        ->assertJsonPath('confirm.field', 'confirm_negative_share')
+        ->assertJsonPath('confirm.confirm_label', __('commerce::vendor_promotions.negative_share.save_anyway'))
+        ->assertJsonPath('confirm.cancel_label', __('commerce::vendor_promotions.negative_share.go_back'))
+        ->assertJsonCount(1, 'data.warnings')
+        ->assertJsonPath('data.warnings.0.key', 'central:'.$this->central->id)
+        ->assertJsonPath('data.worst_share', fn (string $share): bool => str_contains($share, '12.50'));
+    expect($this->tenant->run(fn () => StoreFlashSale::query()->count()))->toBe(0);
+
+    $this->postJson(($this->url)('/flash-sales'), [...$payload, 'confirm_negative_share' => '1'])->assertCreated();
+    $sale = $this->tenant->run(fn () => StoreFlashSale::query()->firstOrFail());
+
+    // Editing to a percent within the profit saves straight away (no question).
+    $this->putJson(($this->url)("/flash-sales/{$sale->id}"), [...$payload, 'discount_percentage' => '20'])->assertOk();
+    $this->putJson(($this->url)("/flash-sales/{$sale->id}"), $payload)->assertUnprocessable()->assertJsonPath('confirm.field', 'confirm_negative_share');
+});
+
+it('asks to confirm adding a product to a sale that turns its store share negative (VEN-041b)', function (): void {
+    $this->central->forceFill(['base_price' => 10000])->save();
+    $this->tenant->run(fn () => $this->catalog->forceFill(['markup' => ['default' => ['profit_type' => 'percentage', 'profit_value' => 25]]])->save());
+    [$deep, $mild] = $this->tenant->run(fn (): array => [
+        StoreFlashSale::factory()->create(['discount_percentage' => 30, 'starts_at' => now()->subDay(), 'ends_at' => now()->addDays(3)]),
+        StoreFlashSale::factory()->create(['discount_percentage' => 10, 'starts_at' => now()->subDay(), 'ends_at' => now()->addDays(3)]),
+    ]);
+    ($this->as)();
+    $url = ($this->url)("/flash-sales/for-product/{$this->catalog->id}");
+
+    $this->postJson($url, ['flash_sale_id' => $deep->id])->assertUnprocessable()->assertJsonPath('data.warnings.0.key', 'central:'.$this->central->id);
+    $this->postJson($url, ['flash_sale_id' => $mild->id])->assertOk();
+    $this->postJson($url, ['flash_sale_id' => $deep->id, 'confirm_negative_share' => '1'])->assertOk();
+});
+
+it('asks to confirm a percentage or fixed store coupon that turns the store share negative', function (): void {
+    $this->central->forceFill(['base_price' => 10000])->save();
+    $this->tenant->run(fn () => $this->catalog->forceFill(['markup' => ['default' => ['profit_type' => 'percentage', 'profit_value' => 25]]])->save());
+    ($this->as)();
+    $payload = vendorCouponPayload(['value' => '30%', 'min_spend' => '']);
+    unset($payload['confirm_negative_share']);
+
+    // 30 % of one 125.00 unit = 37.50 against a 25.00 profit → the store pays 12.50.
+    $this->postJson(($this->url)('/coupons'), $payload)
+        ->assertUnprocessable()
+        ->assertJsonPath('confirm.field', 'confirm_negative_share')
+        ->assertJsonPath('data.warnings.0.key', 'central:'.$this->central->id)
+        ->assertJsonPath('data.worst_share', fn (string $share): bool => str_contains($share, '12.50'));
+    $this->postJson(($this->url)('/coupons'), [...$payload, 'type' => 'fixed', 'value' => '40'])->assertUnprocessable();
+    expect($this->tenant->run(fn () => StoreCoupon::query()->count()))->toBe(0);
+
+    // Within the profit, or free shipping (platform's charge): saved straight away.
+    $this->postJson(($this->url)('/coupons'), [...$payload, 'value' => '20%'])->assertCreated();
+    $this->postJson(($this->url)('/coupons'), [...$payload, 'code' => 'SHIPFREE', 'type' => 'free_shipping', 'value' => ''])->assertCreated();
+    $this->postJson(($this->url)('/coupons'), [...$payload, 'code' => 'LOSS30', 'confirm_negative_share' => '1'])->assertCreated();
 });

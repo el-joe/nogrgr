@@ -2,7 +2,8 @@
     Confirm dialog (Figma 32:10454), rendered once by the panel layout (#ui-confirm) and
     driven by resources/js/panels/ui/confirm.js (data-confirm="…" or confirmDialog()).
     400 wide, 48px tone disc, H2, message, full-width Cancel + Danger. Focus starts on
-    Cancel; irreversible actions can require typing the item's name.
+    Cancel; irreversible actions can require typing the item's name; data-confirm-items lists
+    lines under the message (server questions, e.g. a negative store share).
 --}}
 <div id="ui-confirm" class="ui-overlay group/confirm" data-overlay data-sheet data-tone="danger" role="alertdialog" aria-modal="true" aria-labelledby="ui-confirm-title" aria-describedby="ui-confirm-message" aria-hidden="true" inert>
     <div class="ui-overlay-scrim"></div>
@@ -14,6 +15,7 @@
         </span>
         <h2 id="ui-confirm-title" class="text-xl font-semibold leading-7 text-ink" data-confirm-title>{{ __('ui.confirm_title') }}</h2>
         <p id="ui-confirm-message" class="mt-2 text-sm text-ink-secondary" data-confirm-message></p>
+        <ul class="mt-3 grid max-h-48 list-disc gap-1 overflow-y-auto ps-5 text-sm text-ink" data-confirm-items hidden></ul>
         <div class="mt-4 grid gap-1.5" data-confirm-require hidden>
             <label for="ui-confirm-require" class="text-sm text-ink-secondary">
                 {{ __('ui.confirm_type') }} <strong class="font-medium text-ink" data-confirm-require-name></strong>
