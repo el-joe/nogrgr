@@ -7,11 +7,13 @@ use App\Modules\Storefront\Services\Catalog\CategoryCatalog;
 use App\Modules\Storefront\Services\Catalog\ProductCards;
 use App\Modules\Storefront\Services\Catalog\ProductIndex;
 use App\Modules\Storefront\Services\Pages\StorePageReader;
+use App\Modules\Storefront\Support\StoreCanonicalUrl;
 use Carbon\CarbonInterface;
 
 /**
- * Store sitemap: one <url> per page with xhtml:link hreflang alternates (?lang=). Products =
- * the index of the shopping country (the default / visitor country for crawlers).
+ * Store sitemap: one <url> per page with xhtml:link hreflang alternates (?lang=, plus
+ * x-default = the clean URL), every URL on the store's primary domain (StoreCanonicalUrl).
+ * Products = the index of the shopping country (the default / visitor country for crawlers).
  */
 class SitemapService
 {
@@ -53,6 +55,7 @@ class SitemapService
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'."\n";
 
         foreach (array_slice($urls, 0, self::MAX_URLS) as $url) {
+            $url['loc'] = StoreCanonicalUrl::to($url['loc']);
             $xml .= '  <url><loc>'.e($url['loc']).'</loc>';
 
             if ($url['lastmod'] !== null) {
@@ -65,6 +68,8 @@ class SitemapService
             foreach ($locales as $locale) {
                 $xml .= '<xhtml:link rel="alternate" hreflang="'.e($locale).'" href="'.e($url['loc'].$glue.'lang='.$locale).'"/>';
             }
+
+            $xml .= '<xhtml:link rel="alternate" hreflang="x-default" href="'.e($url['loc']).'"/>';
 
             $xml .= "</url>\n";
         }

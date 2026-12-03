@@ -12,6 +12,8 @@
     $family ??= \App\Modules\Storefront\Support\StorefrontTheme::family();
     $context = app(\App\Modules\Storefront\Services\StorefrontContext::class);
     $store = \App\Modules\Storefront\Support\StorefrontTheme::storeName();
+    /* Every page gets description + canonical + hreflang (+ noindex when private) even when its controller passes none. */
+    $seo ??= app(\App\Modules\Storefront\Services\Seo\StorefrontSeo::class)->fallback($title);
     $fullTitle = $seo?->title ?? ($title ? $title.' | '.$store : $store);
     $appearance = app(\App\Modules\Storefront\Services\Appearance\StorefrontAppearance::class);
     $appearanceCss = $appearance->stylesheetUrl($family);

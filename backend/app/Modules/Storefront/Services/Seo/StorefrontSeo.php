@@ -9,19 +9,36 @@ use App\Modules\Storefront\DTOs\Catalog\ProductCardData;
 use App\Modules\Storefront\DTOs\Catalog\ProductPageData;
 use App\Modules\Storefront\DTOs\SeoData;
 use App\Modules\Storefront\Services\StorefrontContext;
+use App\Modules\Storefront\Support\StoreCanonicalUrl;
 use App\Modules\Storefront\Support\StorefrontTheme;
 use App\Shared\Media\ImageVariant;
 use App\Shared\Support\Locale;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 
 /**
  * Builds the SeoData of every storefront page: "{page} | {store}" titles, descriptions
- * capped at 160 chars, canonical = this store domain + path (+ page > 1), hreflang for each
- * enabled locale (?lang=), OG / Twitter and JSON-LD (Organization + WebSite on home,
- * Product + Offer + BreadcrumbList on products, BreadcrumbList + ItemList on listings).
+ * capped at 160 chars, canonical = the store's primary domain + path (+ page > 1,
+ * StoreCanonicalUrl), hreflang for each enabled locale (?lang=), OG / Twitter and JSON-LD
+ * (Organization + WebSite on home, Product + Offer + BreadcrumbList on products,
+ * BreadcrumbList + ItemList on listings). Pages that pass no SeoData get fallback():
+ * title + a store description, noindex for private pages (account, cart, checkout, auth,
+ * notifications, orders, returns, support, favorites, search).
  */
 class StorefrontSeo
 {
+    /**
+     * Route-name prefixes of private storefront pages: never indexed.
+     *
+     * @var list<string>
+     */
+    public const PRIVATE_ROUTES = [
+        'storefront.account', 'storefront.cart', 'storefront.checkout', 'storefront.login', 'storefront.register',
+        'storefront.password', 'storefront.verification', 'storefront.notifications', 'storefront.orders',
+        'storefront.returns', 'storefront.support', 'storefront.favorites', 'storefront.search', 'storefront.payment',
+        'storefront.tracking', 'storefront.wishlist',
+    ];
+
     public function __construct(
         private readonly StorefrontContext $context,
         private readonly MoneyPresenter $money,
@@ -36,9 +53,11 @@ class StorefrontSeo
         $store = StorefrontTheme::storeName();
         $canonical = $this->canonical($canonicalQuery);
 
+        $description = $description !== null && trim(strip_tags($description)) !== '' ? $description : $this->defaultDescription($title);
+
         return new SeoData(
             title: $title !== null && $title !== '' ? Str::limit($title, 60, '').' | '.$store : $store,
-            description: $description !== null ? $this->clean($description) : null,
+            description: $this->clean($description),
             canonical: $canonical,
             alternates: $this->alternates($canonical),
             siteName: $store,
@@ -50,10 +69,34 @@ class StorefrontSeo
         );
     }
 
+    /**
+     * Head tags of a page whose controller passes no SeoData: its title, the store
+     * description and noindex when the route is private (PRIVATE_ROUTES).
+     */
+    public function fallback(?string $title): SeoData
+    {
+        return $this->page($title, null, index: ! self::isPrivateRoute(Route::currentRouteName()));
+    }
+
+    public static function isPrivateRoute(?string $name): bool
+    {
+        if ($name === null) {
+            return false;
+        }
+
+        foreach (self::PRIVATE_ROUTES as $prefix) {
+            if ($name === $prefix || str_starts_with($name, $prefix.'.')) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function home(): SeoData
     {
         $store = StorefrontTheme::storeName();
-        $home = route('storefront.home');
+        $home = StoreCanonicalUrl::to(route('storefront.home'));
         $graph = [
             ['@context' => 'https://schema.org', '@type' => 'Organization', 'name' => $store, 'url' => $home, 'logo' => StorefrontTheme::logoUrl()],
             [
@@ -63,7 +106,7 @@ class StorefrontSeo
                 'url' => $home,
                 'potentialAction' => [
                     '@type' => 'SearchAction',
-                    'target' => ['@type' => 'EntryPoint', 'urlTemplate' => route('storefront.search').'?q={search_term_string}'],
+                    'target' => ['@type' => 'EntryPoint', 'urlTemplate' => StoreCanonicalUrl::to(route('storefront.search')).'?q={search_term_string}'],
                     'query-input' => 'required name=search_term_string',
                 ],
             ],
@@ -82,7 +125,7 @@ class StorefrontSeo
         $items = [];
 
         foreach (array_values($cards) as $position => $card) {
-            $items[] = ['@type' => 'ListItem', 'position' => $position + 1, 'url' => $card->url, 'name' => $card->name];
+            $items[] = ['@type' => 'ListItem', 'position' => $position + 1, 'url' => StoreCanonicalUrl::to($card->url), 'name' => $card->name];
         }
 
         $graph = [$this->breadcrumbs($crumbs)];
@@ -110,13 +153,13 @@ class StorefrontSeo
             '@type' => 'Product',
             'name' => $page->name,
             'image' => array_slice($page->images, 0, 6),
-            'description' => $this->clean($page->summary ?? $page->description ?? $page->name),
+            'description' => $this->clean($this->firstFilled($page->summary, $page->description) ?? $page->name),
             'sku' => $page->view->sku,
-            'url' => $page->url,
+            'url' => StoreCanonicalUrl::to($page->url),
             'brand' => ['@type' => 'Brand', 'name' => StorefrontTheme::storeName()],
             'offers' => [
                 '@type' => 'Offer',
-                'url' => $page->url,
+                'url' => StoreCanonicalUrl::to($page->url),
                 'priceCurrency' => $amount['currency'],
                 'price' => $amount['amount'],
                 'availability' => $page->inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
@@ -130,7 +173,7 @@ class StorefrontSeo
 
         return $this->page(
             $page->metaTitle ?: $page->name,
-            $page->metaDescription ?: ($page->summary ?? $page->description ?? $page->name),
+            $this->firstFilled($page->metaDescription, $page->summary, $page->description) ?? $this->defaultDescription($page->name),
             [array_filter($product, static fn (mixed $value): bool => $value !== null && $value !== []), $this->breadcrumbs($crumbs)],
             image: ImageVariant::shareable($page->images[0] ?? null),
             type: 'product',
@@ -146,7 +189,7 @@ class StorefrontSeo
         return [
             '@context' => 'https://schema.org',
             '@type' => 'BreadcrumbList',
-            'itemListElement' => array_map(static fn (array $crumb, int $index): array => ['@type' => 'ListItem', 'position' => $index + 1, 'name' => $crumb['name'], 'item' => $crumb['url']], $crumbs, array_keys($crumbs)),
+            'itemListElement' => array_map(static fn (array $crumb, int $index): array => ['@type' => 'ListItem', 'position' => $index + 1, 'name' => $crumb['name'], 'item' => StoreCanonicalUrl::to($crumb['url'])], $crumbs, array_keys($crumbs)),
         ];
     }
 
@@ -171,7 +214,7 @@ class StorefrontSeo
         $query = array_filter($query, static fn (mixed $value): bool => $value !== null && $value !== '' && $value !== 1 && $value !== '1');
         ksort($query);
 
-        return url()->current().($query !== [] ? '?'.http_build_query($query) : '');
+        return StoreCanonicalUrl::to(url()->current()).($query !== [] ? '?'.http_build_query($query) : '');
     }
 
     /**
@@ -189,6 +232,26 @@ class StorefrontSeo
         $alternates['x-default'] = $canonical;
 
         return $alternates;
+    }
+
+    private function defaultDescription(?string $title): string
+    {
+        $store = StorefrontTheme::storeName();
+
+        return $title !== null && $title !== ''
+            ? __st('seo.page_description', ['page' => $title, 'store' => $store])
+            : __st('seo.home_description', ['store' => $store]);
+    }
+
+    private function firstFilled(?string ...$texts): ?string
+    {
+        foreach ($texts as $text) {
+            if ($text !== null && trim(strip_tags($text)) !== '') {
+                return $text;
+            }
+        }
+
+        return null;
     }
 
     private function clean(string $text): string

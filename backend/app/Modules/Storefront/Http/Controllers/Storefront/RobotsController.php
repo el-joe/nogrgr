@@ -2,6 +2,7 @@
 
 namespace App\Modules\Storefront\Http\Controllers\Storefront;
 
+use App\Modules\Storefront\Support\StoreCanonicalUrl;
 use App\Shared\Http\Controller;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Route;
@@ -9,15 +10,16 @@ use Illuminate\Support\Facades\Route;
 /**
  * GET {store-domain}/robots.txt — the store host's own robots (the central host serves
  * Content's). Crawlers may index the storefront; panels, the JSON APIs, the customer
- * account and the address-lookup endpoints are off limits. The store sitemap is listed
- * once a `storefront.sitemap` route exists.
+ * account, the private shopping pages (cart, checkout, orders, returns, support, favorites —
+ * also noindex) and the address-lookup endpoints are off limits. The store sitemap (on the
+ * store's primary domain) is listed once a `storefront.sitemap` route exists.
  */
 class RobotsController extends Controller
 {
     /**
      * @var list<string>
      */
-    public const DISALLOW = ['/admin', '/api/', '/store-api/', '/account', '/geo/'];
+    public const DISALLOW = ['/admin', '/api/', '/store-api/', '/account', '/geo/', '/cart', '/checkout', '/orders', '/returns', '/support', '/favorites'];
 
     public function __invoke(): Response
     {
@@ -29,7 +31,7 @@ class RobotsController extends Controller
 
         if (Route::has('storefront.sitemap')) {
             $lines[] = '';
-            $lines[] = 'Sitemap: '.route('storefront.sitemap');
+            $lines[] = 'Sitemap: '.StoreCanonicalUrl::to(route('storefront.sitemap'));
         }
 
         $lines[] = '';
