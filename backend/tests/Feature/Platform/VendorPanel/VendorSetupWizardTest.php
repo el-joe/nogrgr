@@ -10,6 +10,7 @@ use App\Modules\Catalog\Enums\TenantChangeType;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\Requests\TenantChangeRequest;
 use App\Modules\Catalog\Models\StoreProduct;
+use App\Modules\Commerce\Enums\GatewayConnection;
 use App\Modules\Identity\Models\VendorStaff;
 use App\Modules\Integrations\Enums\GatewayMode;
 use App\Modules\Integrations\Enums\GatewayPurpose;
@@ -28,6 +29,8 @@ use App\Modules\Storefront\Services\StoreThemeService;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
+
+require_once __DIR__.'/../../Commerce/StoreApiHelpers.php';
 
 /*
 | VEN-007 setup wizard (82:99932): countries (direct first time, change request after),
@@ -145,7 +148,7 @@ it('shows ar / en on and buys a paid language through the hosted checkout', func
     $this->actingAsVendor($betaOwner, $beta)->get($this->tenantUrl($beta, 'admin/onboarding/setup/languages/payments/'.$log->id.'/result'))->assertNotFound();
 });
 
-it('links the theme step to the themes page and launches the store once countries are set', function (): void {
+it('links the theme step to the themes page and launches the store once countries and an own-key gateway are set', function (): void {
     ($this->as)()->get(($this->url)('?step=theme'))->assertOk()
         ->assertSee(__('platform::setup.theme.choose'))
         ->assertSee($this->tenantUrl($this->tenant, 'admin/store/themes'), false)
@@ -154,6 +157,15 @@ it('links the theme step to the themes page and launches the store once countrie
     ($this->as)()->post(($this->url)('/launch'))->assertRedirect(($this->url)('?step=countries'))->assertSessionHas('error');
 
     ($this->as)()->post(($this->url)('/countries'), ['country_ids' => [$this->sa->id], 'default_country_id' => $this->sa->id])->assertSessionHas('success');
+
+    // Decision #212: no gateway on the store's own keys → launch refused, back to the payments step.
+    ($this->as)()->get(($this->url)('?step=launch'))->assertOk()
+        ->assertSee(__('platform::setup.errors.launch_needs_payment_gateway'))
+        ->assertSee('data-launch-blocker', false);
+    ($this->as)()->post(($this->url)('/launch'))->assertRedirect(($this->url)('?step=payments'))
+        ->assertSessionHas('error', __('platform::setup.errors.launch_needs_payment_gateway'));
+
+    shopGateway($this->tenant, PaymentGatewayCode::Stripe, ['use_own' => true, 'credentials' => ['publishable_key' => 'pk_test_own', 'secret_key' => 'sk_test_own'], 'connection_status' => GatewayConnection::Connected]);
     ($this->as)()->post(($this->url)('/launch'))->assertRedirect($this->tenantUrl($this->tenant, 'admin/dashboard'));
 
     expect($this->tenant->run(fn () => StoreSetting::query()->where('key', StoreSettingKey::LaunchedAt->value)->value('value')))->not->toBeNull();
@@ -181,4 +193,20 @@ it('computes the import-products checklist step from the store\'s products', fun
     $this->tenant->run(fn () => StoreProduct::query()->create(['source' => StoreProductSource::Central, 'central_product_id' => $central->id, 'is_active' => true, 'imported_at' => now()]));
 
     expect($state())->toBe(SetupStepState::Done);
+});
+
+it('shows the mandatory payments step before launch and links the gateways page from the setup', function (): void {
+    ($this->as)()->get(($this->url)('?step=payments'))->assertOk()
+        ->assertSee(__('platform::setup.payments.title'))
+        ->assertSee(__('platform::setup.payments.own_keys'))
+        ->assertSee($this->tenantUrl($this->tenant, 'admin/settings/payment-gateways?from=setup'), false);
+
+    // The platform account (central config) does not satisfy the step.
+    shopGateway($this->tenant);
+    ($this->as)()->get(($this->url)('?step=payments'))->assertOk()->assertDontSee(__('platform::setup.payments.ready'));
+
+    shopGateway($this->tenant, PaymentGatewayCode::Stripe, ['use_own' => true, 'credentials' => ['publishable_key' => 'pk_test_own', 'secret_key' => 'sk_test_own'], 'connection_status' => GatewayConnection::Connected]);
+    ($this->as)()->get(($this->url)('?step=payments'))->assertOk()
+        ->assertSee(__('platform::setup.payments.ready'))
+        ->assertSee(__('platform::onboarding.steps.payment_readiness.mode.test'));
 });

@@ -7,7 +7,8 @@ use App\Shared\Enums\Concerns\HasEnumHelpers;
 /**
  * Steps of the vendor setup checklist (VEN-007b, decision #159: old Account Setup
  * Progress parity), in display order. Optional steps are listed but not counted in the
- * progress; PaymentReadiness can be skipped.
+ * progress. PaymentReadiness ("Set up a payment gateway") is mandatory and cannot be
+ * skipped (decision #212).
  */
 enum SetupStep: string
 {
@@ -34,11 +35,6 @@ enum SetupStep: string
         return $this === self::Domain || $this === self::Tour;
     }
 
-    public function isSkippable(): bool
-    {
-        return $this === self::PaymentReadiness;
-    }
-
     /**
      * Needs the store (tenant) database: unknown while the store is still provisioning.
      */
@@ -63,6 +59,17 @@ enum SetupStep: string
             self::Tour => 'sparkles',
             self::Launch => 'zap',
         };
+    }
+
+    /**
+     * Query of the step's page: the payment gateways page knows it was opened from the
+     * setup checklist and offers the way back (old `?from=onboarding`, decision #212).
+     *
+     * @return array<string, string>
+     */
+    public function routeParameters(): array
+    {
+        return $this === self::PaymentReadiness ? ['from' => 'onboarding'] : [];
     }
 
     /**

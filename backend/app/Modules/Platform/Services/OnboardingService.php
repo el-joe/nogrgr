@@ -30,9 +30,10 @@ use Illuminate\Support\Facades\Route;
  *  - ImportProducts: the store sells any product;
  *  - Theme: a theme family is chosen;
  *  - Logo: an uploaded logo;
- *  - PaymentReadiness: a storefront gateway is ready (active row whose connection check
- *    passed: own keys "connected" or the connected central config), else Skipped when
- *    the vendor chose "Skip for now";
+ *  - PaymentReadiness ("Set up a payment gateway", old onboarding `payment_gateway`,
+ *    mandatory — decision #212): a storefront gateway on the store's OWN merchant keys is
+ *    listed (active, not hidden, connection check passed). The platform's central config
+ *    keeps working at checkout but does not count; there is no "Skip for now";
  *  - Compliance: the compliance profile has no missing field (ComplianceCenterService);
  *  - Pages: the default pages were reviewed (first page save or "Mark reviewed");
  *  - Domain / Tour (optional): a custom domain / the tour finished;
@@ -102,11 +103,6 @@ class OnboardingService extends BaseService
     public function dismissTour(): void
     {
         $this->settings->stamp(StoreSettingKey::TourDismissedAt);
-    }
-
-    public function skipPaymentReadiness(): void
-    {
-        $this->settings->stamp(StoreSettingKey::PaymentReadinessSkippedAt);
     }
 
     /**
@@ -181,7 +177,6 @@ class OnboardingService extends BaseService
         $provisioning = self::isProvisioning($tenant);
         $context = $provisioning ? [] : $this->storeContext($tenant);
         $done = $this->doneMap($tenant, $context, $provisioning);
-        $paymentSkipped = ! $provisioning && $this->settings->timestamp(StoreSettingKey::PaymentReadinessSkippedAt) !== null;
 
         $steps = [];
         $completed = 0;
@@ -191,7 +186,6 @@ class OnboardingService extends BaseService
         foreach (SetupStep::cases() as $step) {
             $state = match (true) {
                 $done[$step->value] => SetupStepState::Done,
-                $step === SetupStep::PaymentReadiness && $paymentSkipped => SetupStepState::Skipped,
                 $step->isOptional() => SetupStepState::Optional,
                 ! $nextAssigned => SetupStepState::Next,
                 default => SetupStepState::Pending,
@@ -205,7 +199,7 @@ class OnboardingService extends BaseService
             }
 
             $route = $step->route();
-            $pageUrl = $route !== null ? self::vendorUrl($route) : null;
+            $pageUrl = $route !== null ? self::vendorUrl($route, $step->routeParameters()) : null;
 
             $steps[] = new SetupStepData(
                 step: $step,
@@ -235,7 +229,7 @@ class OnboardingService extends BaseService
     {
         return [
             'languages' => $this->signals->enabledLanguageCodes(),
-            'gateways' => $this->gateways->options(),
+            'gateways' => $this->gateways->ownOptions(),
             'details' => $this->storeDetails(),
         ];
     }
@@ -317,7 +311,9 @@ class OnboardingService extends BaseService
                 ]),
                 SetupStep::Categories => (string) trans_choice('platform::onboarding.steps.categories.summary', count(StoreSellingCategories::approved($tenant)), ['count' => count(StoreSellingCategories::approved($tenant))]),
                 SetupStep::Theme => (string) $this->wizard->themeLabel($tenant),
-                SetupStep::PaymentReadiness => implode(', ', array_map(static fn (GatewayOption $option): string => $option->name, $context['gateways'] ?? [])),
+                SetupStep::PaymentReadiness => (string) __('platform::onboarding.steps.payment_readiness.done_with', [
+                    'gateways' => implode(', ', array_map(static fn (GatewayOption $option): string => $option->name.' ('.__('platform::onboarding.steps.payment_readiness.mode.'.$option->mode->value).')', $context['gateways'] ?? [])),
+                ]),
                 default => (string) __('platform::onboarding.steps.'.$step->value.'.done'),
             };
         }
@@ -360,11 +356,14 @@ class OnboardingService extends BaseService
      * URL of a vendor panel page in the current host mode, or null while the route is
      * not registered (the page ships in a later phase).
      */
-    public static function vendorUrl(string $route): ?string
+    /**
+     * @param  array<string, string>  $parameters
+     */
+    public static function vendorUrl(string $route, array $parameters = []): ?string
     {
         $prefix = VendorPanel::mode() === VendorPanelMode::CentralHost ? VendorPanel::CENTRAL_NAME_PREFIX : VendorPanel::TENANT_NAME_PREFIX;
 
-        return Route::has($prefix.$route) ? vendor_route($route) : null;
+        return Route::has($prefix.$route) ? vendor_route($route, $parameters) : null;
     }
 
     /**

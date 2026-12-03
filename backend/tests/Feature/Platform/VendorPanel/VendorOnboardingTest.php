@@ -143,16 +143,18 @@ describe('onboarding (VEN-007)', function (): void {
             ->assertSee(__('platform::onboarding.of', ['done' => 1, 'total' => 10]));
     });
 
-    it('skips payment readiness and counts it as handled', function (): void {
+    it('has no skip for the mandatory payment gateway step (decision #212)', function (): void {
         $tenant = $this->createTenant('acme');
         $owner = $this->createVendorOwner($tenant);
 
-        $this->actingAsVendor($owner, $tenant)->post($this->tenantUrl($tenant, 'admin/onboarding/payment-readiness/skip'))->assertRedirect();
+        $this->actingAsVendor($owner, $tenant)->post($this->tenantUrl($tenant, 'admin/onboarding/payment-readiness/skip'))->assertNotFound();
 
         $this->actingAsVendor($owner, $tenant)
             ->get($this->tenantUrl($tenant, 'admin/onboarding?tab=checklist'))
-            ->assertSee(__('platform::enums.setup_step_state.skipped'))
-            ->assertSee(__('platform::onboarding.of', ['done' => 2, 'total' => 10]));
+            ->assertSee(__('platform::onboarding.steps.payment_readiness.title'))
+            ->assertSee(__('platform::onboarding.steps.payment_readiness.action'))
+            ->assertSee($this->tenantUrl($tenant, 'admin/settings/payment-gateways?from=onboarding'), false)
+            ->assertDontSee('Skip for now');
     });
 
     it('shows a connected custom domain without counting it (optional)', function (): void {
@@ -177,7 +179,6 @@ describe('onboarding (VEN-007)', function (): void {
 
         $this->actingAsVendor($staff, $tenant)->get($this->tenantUrl($tenant, 'admin/onboarding'))->assertOk();
         $this->actingAsVendor($staff, $tenant)->post($this->tenantUrl($tenant, 'admin/onboarding/tour/complete'))->assertForbidden();
-        $this->actingAsVendor($staff, $tenant)->post($this->tenantUrl($tenant, 'admin/onboarding/payment-readiness/skip'))->assertForbidden();
         $this->actingAsVendor($staff, $tenant)->post($this->tenantUrl($tenant, 'admin/onboarding/logo'))->assertForbidden();
     });
 });

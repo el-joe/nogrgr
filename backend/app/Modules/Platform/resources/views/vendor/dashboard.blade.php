@@ -46,6 +46,19 @@
         </div>
     </header>
 
+    @if ($progress->launched && ! $health->paymentReady)
+        {{-- Decision #212: a launched store without a gateway on its own keys. --}}
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-control border border-warning bg-warning-bg px-4 py-3 text-sm text-ink" role="alert" data-payments-alert>
+            <span class="flex items-start gap-2">
+                <x-ui::icon name="alert-triangle" :size="18" class="mt-0.5 shrink-0 text-warning" />
+                <span><span class="font-semibold">{{ __('platform::dashboard_vendor.payments_alert.title') }}</span> {{ __('platform::dashboard_vendor.payments_alert.body') }}</span>
+            </span>
+            @if ($health->paymentUrl)
+                <x-ui::button size="sm" icon="credit-card" :href="$health->paymentUrl">{{ __('platform::onboarding.steps.payment_readiness.action') }}</x-ui::button>
+            @endif
+        </div>
+    @endif
+
     <section class="vnd-hero relative isolate overflow-hidden rounded-[24px] p-4 text-[#f5f5f5]" aria-labelledby="hero-title" data-reveal="fade-up" data-dashboard-widget="health">
         <div class="relative flex min-h-[372px] flex-col-reverse items-center justify-end gap-6 px-0 py-6 sm:px-6 lg:flex-row lg:gap-10 lg:py-0 xl:px-10">
             <div class="flex w-full max-w-[426px] flex-col justify-center gap-[15px]">

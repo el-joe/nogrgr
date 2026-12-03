@@ -8,6 +8,7 @@ return [
         'countries' => 'Countries',
         'languages' => 'Languages',
         'theme' => 'Theme',
+        'payments' => 'Payments',
         'launch' => 'Launch',
     ],
     'next' => 'Next: :step',
@@ -51,6 +52,14 @@ return [
         'choose' => 'Choose a theme',
         'none' => 'No theme chosen yet.',
     ],
+    'payments' => [
+        'title' => 'Set up a payment gateway',
+        'subtitle' => 'Enable a payment gateway so customers can complete purchases.',
+        'ready' => 'At least one payment method is active on your store.',
+        'own_keys' => 'Connect a gateway with your own merchant keys and pass its connection check. The platform account and cash on delivery do not count.',
+        'test_note' => 'Your gateway runs in test mode. Switch to live keys before you take real orders.',
+        'no_permission' => 'Ask the store owner to set up a payment gateway.',
+    ],
     'launch' => [
         'title' => 'Ready to launch',
         'subtitle' => 'Check your setup and open your store to shoppers.',
@@ -64,5 +73,6 @@ return [
     'errors' => [
         'language_not_purchasable' => 'This language cannot be bought for your store.',
         'launch_needs_countries' => 'Choose at least one country before launching your store.',
+        'launch_needs_payment_gateway' => 'Set up a payment gateway with your own keys before launching your store.',
     ],
 ];

@@ -126,8 +126,18 @@ class PlatformRuleException extends DomainException
         return new self(__('localization::vendor_languages.errors.already_purchased'));
     }
 
+    public const LAUNCH_NEEDS_PAYMENT_GATEWAY = 1212;
+
     public static function launchNeedsCountries(): self
     {
         return new self(__('platform::setup.errors.launch_needs_countries'));
+    }
+
+    /**
+     * Decision #212: no storefront gateway on the store's own keys passed its check.
+     */
+    public static function launchNeedsPaymentGateway(): self
+    {
+        return new self(__('platform::setup.errors.launch_needs_payment_gateway'), self::LAUNCH_NEEDS_PAYMENT_GATEWAY);
     }
 }

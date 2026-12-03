@@ -5,7 +5,8 @@ namespace App\Modules\Platform\Enums;
 use App\Shared\Enums\Concerns\HasEnumHelpers;
 
 /**
- * The 4 steps of the vendor setup wizard (VEN-007, Figma 82:99932), in order.
+ * The steps of the vendor setup wizard (VEN-007, Figma 82:99932), in order. Payments
+ * ("Set up a payment gateway", mandatory before launch) was added by decision #212.
  */
 enum SetupWizardStep: string
 {
@@ -14,6 +15,7 @@ enum SetupWizardStep: string
     case Countries = 'countries';
     case Languages = 'languages';
     case Theme = 'theme';
+    case Payments = 'payments';
     case Launch = 'launch';
 
     public function number(): int
@@ -32,6 +34,7 @@ enum SetupWizardStep: string
             self::Countries => 'key',
             self::Languages => 'languages',
             self::Theme => 'palette',
+            self::Payments => 'credit-card',
             self::Launch => 'sparkles',
         };
     }

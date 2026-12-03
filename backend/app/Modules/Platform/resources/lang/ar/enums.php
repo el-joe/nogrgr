@@ -116,7 +116,6 @@ return [
     ],
     'setup_step_state' => [
         'done' => 'تم',
-        'skipped' => 'تم التخطي',
         'next' => 'التالي',
         'pending' => 'مطلوب',
         'optional' => 'اختياري',

@@ -18,9 +18,12 @@ return [
         'theme' => 'Theme',
         'logo' => 'Logo',
     ],
+    'payments_alert' => [
+        'title' => 'Set up a payment gateway.',
+        'body' => 'Your store has no payment gateway on your own merchant keys. Connect one so your store can keep taking payments.',
+    ],
     'chip_states' => [
         'done' => 'Ready',
-        'skipped' => 'Skipped',
         'open' => 'To do',
     ],
     'status' => [

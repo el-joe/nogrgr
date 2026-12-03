@@ -26,7 +26,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 /**
- * Vendor setup wizard (VEN-007, Figma 82:99932): ?step=countries|languages|theme|launch,
+ * Vendor setup wizard (VEN-007, Figma 82:99932): ?step=countries|languages|theme|payments|launch,
  * save countries (direct the first time, a change request afterwards), buy a language
  * through the hosted checkout and its return pages, launch the store.
  */
@@ -55,6 +55,9 @@ class SetupWizardController extends Controller
             'theme' => $this->wizard->themeLabel($tenant),
             'themesUrl' => OnboardingService::vendorUrl('store.themes.index'),
             'launchedAt' => $this->wizard->launchedAt(),
+            'ownGateways' => $step === SetupWizardStep::Payments ? $this->wizard->ownGateways($tenant) : [],
+            'gatewaysUrl' => OnboardingService::accessibleVendorUrl('settings.payment-gateways.index') !== null ? vendor_route('settings.payment-gateways.index', ['from' => 'setup']) : null,
+            'launchBlocker' => $step === SetupWizardStep::Launch ? $this->wizard->launchBlocker($tenant)?->getMessage() : null,
         ]);
     }
 
@@ -113,7 +116,9 @@ class SetupWizardController extends Controller
         try {
             $this->wizard->launch($this->tenant());
         } catch (PlatformRuleException $exception) {
-            return redirect()->to($this->stepUrl(SetupWizardStep::Countries))->with('error', $exception->getMessage());
+            $step = $exception->getCode() === PlatformRuleException::LAUNCH_NEEDS_PAYMENT_GATEWAY ? SetupWizardStep::Payments : SetupWizardStep::Countries;
+
+            return redirect()->to($this->stepUrl($step))->with('error', $exception->getMessage());
         }
 
         return redirect()->to(vendor_route('dashboard'))->with('success', __('platform::setup.launch.done'));

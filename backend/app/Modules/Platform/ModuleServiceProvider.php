@@ -4,6 +4,7 @@ namespace App\Modules\Platform;
 
 use App\Modules\Billing\Events\PaymentCaptured;
 use App\Modules\Billing\Events\PaymentFailed;
+use App\Modules\Commerce\Events\StorePaymentRequirementChecked;
 use App\Modules\Identity\Models\Owner;
 use App\Modules\Platform\Contracts\CertificateInspector;
 use App\Modules\Platform\Contracts\DnsResolver;
@@ -19,6 +20,7 @@ use App\Modules\Platform\Listeners\AdvanceRegistrationOnPayment;
 use App\Modules\Platform\Listeners\AlertProvisioningFailure;
 use App\Modules\Platform\Listeners\NotifyAdminsOfComplianceSubmission;
 use App\Modules\Platform\Listeners\NotifyOfDomainDnsFailed;
+use App\Modules\Platform\Listeners\NotifyOfStorePaymentRequirement;
 use App\Modules\Platform\Listeners\NotifyOwnerOfComplianceDecision;
 use App\Modules\Platform\Listeners\NotifyOwnerOfDomainConnected;
 use App\Modules\Platform\Listeners\WelcomeProvisionedVendor;
@@ -100,6 +102,7 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
         Event::listen(MigrationFailed::class, [PartialMigrationCleaner::class, 'failed']);
         Event::listen(TenantProvisioned::class, WelcomeProvisionedVendor::class);
         Event::listen(DomainConnected::class, NotifyOwnerOfDomainConnected::class);
+        Event::listen(StorePaymentRequirementChecked::class, NotifyOfStorePaymentRequirement::class);
         Event::listen(DomainDnsFailed::class, NotifyOfDomainDnsFailed::class);
         Event::listen(TenantProvisioningFailed::class, AlertProvisioningFailure::class);
         Event::listen(ComplianceReviewed::class, NotifyOwnerOfComplianceDecision::class);

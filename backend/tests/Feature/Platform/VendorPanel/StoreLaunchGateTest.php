@@ -1,5 +1,7 @@
 <?php
 
+use App\Modules\Commerce\Enums\GatewayConnection;
+use App\Modules\Integrations\Enums\PaymentGatewayCode;
 use App\Modules\Localization\Models\Country;
 use App\Modules\Platform\Models\Tenant;
 use Illuminate\Support\Facades\Notification;
@@ -52,6 +54,8 @@ it('opens the storefront when the vendor launches the store', function (): void 
     $sa = Country::query()->where('iso2', 'SA')->first() ?? Country::factory()->iso('SA')->create();
     $tenant = launchPending($this->createTenant('launch-'.uniqid(), ['selling_country_ids' => [$sa->id], 'default_country_id' => $sa->id]));
     $owner = $this->createVendorOwner($tenant);
+    // Decision #212: launching needs a gateway on the store's own keys.
+    shopGateway($tenant, PaymentGatewayCode::Stripe, ['use_own' => true, 'credentials' => ['publishable_key' => 'pk_test_own', 'secret_key' => 'sk_test_own'], 'connection_status' => GatewayConnection::Connected]);
 
     $this->actingAsVendor($owner, $tenant)
         ->post($this->tenantUrl($tenant, 'admin/onboarding/setup/launch'))

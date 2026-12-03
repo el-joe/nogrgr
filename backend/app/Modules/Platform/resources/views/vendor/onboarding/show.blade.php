@@ -15,7 +15,6 @@
     ];
     $chip = [
         'done' => 'bg-success-bg text-success',
-        'skipped' => 'bg-warning-bg text-warning',
         'next' => 'bg-primary-subtle text-ink-brand',
         'pending' => 'bg-subtle text-ink-secondary',
         'optional' => 'bg-subtle text-ink-secondary',
@@ -84,16 +83,6 @@
                             <div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
                                 @if ($item->step === SetupStep::Logo && $canUploadLogo)
                                     <x-ui::button size="sm" :variant="$item->state->isComplete() ? 'secondary' : 'primary'" data-overlay-open="logo-modal">{{ $item->state->isComplete() ? __('platform::onboarding.logo.replace') : __('platform::onboarding.logo.upload') }}</x-ui::button>
-                                @elseif ($item->step === SetupStep::PaymentReadiness && $canManage && ! $item->state->isComplete())
-                                    @if ($item->url && ! $progress->provisioning)
-                                        <x-ui::button size="sm" variant="secondary" :href="$item->url">{{ __('platform::onboarding.steps.payment_readiness.action') }}</x-ui::button>
-                                    @endif
-                                    <form method="POST" action="{{ vendor_route('onboarding.payment-readiness.skip') }}">
-                                        @csrf
-                                        <button type="submit" class="inline-flex h-6 items-center gap-1.5 rounded-full bg-warning-bg px-2.5 text-xs font-medium text-warning hover:underline">
-                                            <span class="size-1.5 rounded-full bg-current" aria-hidden="true"></span>{{ __('platform::onboarding.payment.skip') }}
-                                        </button>
-                                    </form>
                                 @elseif ($item->step === SetupStep::Tour && ! $item->state->isComplete())
                                     <x-ui::button size="sm" variant="secondary" :href="vendor_route('onboarding', ['tab' => 'tour'])">{{ __('platform::onboarding.tour.start') }}</x-ui::button>
                                 @elseif ($item->step === SetupStep::Pages && $canReviewPages && ! $item->state->isComplete() && ! $progress->provisioning)
@@ -104,11 +93,9 @@
                                 @elseif ($item->url && ! $item->state->isComplete() && ! ($progress->provisioning && $item->step->needsStoreDatabase()))
                                     <x-ui::button size="sm" variant="secondary" :href="$item->url">{{ __('platform::onboarding.steps.'.$item->step->value.'.action') }}</x-ui::button>
                                 @endif
-                                @unless ($item->step === SetupStep::PaymentReadiness && $canManage && ! $item->state->isComplete())
-                                    <span class="inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium {{ $chip[$item->state->value] }}">
-                                        <span class="size-1.5 rounded-full bg-current" aria-hidden="true"></span>{{ $item->state->label() }}
-                                    </span>
-                                @endunless
+                                <span class="inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium {{ $chip[$item->state->value] }}">
+                                    <span class="size-1.5 rounded-full bg-current" aria-hidden="true"></span>{{ $item->state->label() }}
+                                </span>
                             </div>
                         </li>
                     @endforeach

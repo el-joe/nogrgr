@@ -35,7 +35,6 @@ Route::middleware(['auth:vendor', 'permission:store.pages.manage,vendor', 'throt
 Route::middleware(['auth:vendor', 'permission:onboarding.manage,vendor'])->prefix('onboarding')->name('onboarding.')->group(function (): void {
     Route::post('tour/complete', [OnboardingController::class, 'completeTour'])->name('tour.complete');
     Route::post('tour/dismiss', [OnboardingController::class, 'dismissTour'])->name('tour.dismiss');
-    Route::post('payment-readiness/skip', [OnboardingController::class, 'skipPaymentReadiness'])->name('payment-readiness.skip');
 });
 
 Route::middleware(['auth:vendor', 'permission:settings.store.manage,vendor', 'throttle:20,1'])

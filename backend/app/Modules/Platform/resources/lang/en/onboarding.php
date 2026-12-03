@@ -55,9 +55,12 @@ return [
             'done' => 'Logo set',
         ],
         'payment_readiness' => [
-            'title' => 'Payment gateway',
-            'detail' => 'Connect a payment gateway whose connection check passes',
-            'action' => 'Set up gateway',
+            'title' => 'Set up a payment gateway',
+            'detail' => 'Enable a payment gateway so customers can complete purchases.',
+            'done' => 'At least one payment method is active on your store.',
+            'done_with' => 'At least one payment method is active on your store: :gateways',
+            'action' => 'Configure payments',
+            'mode' => ['test' => 'test mode', 'live' => 'live mode'],
         ],
         'compliance' => [
             'title' => 'Compliance info',
@@ -138,10 +141,6 @@ return [
             ],
         ],
     ],
-    'payment' => [
-        'skip' => 'Skip for now',
-        'skipped' => 'Payment readiness skipped. You can add a gateway later.',
-    ],
     'logo' => [
         'title' => 'Your store logo',
         'hint' => 'An image or a text logo, shown in your storefront header and footer, e-mails and panel.',
@@ -187,9 +186,9 @@ return [
             'action' => 'Choose a theme',
         ],
         'payment_readiness' => [
-            'title' => 'No payment gateway is ready.',
-            'body' => 'Shoppers cannot pay online until a gateway passes its connection check.',
-            'action' => 'Set up gateway',
+            'title' => 'Set up a payment gateway.',
+            'body' => 'Your store needs a payment gateway on your own merchant keys whose connection check passes before it can launch and sell.',
+            'action' => 'Configure payments',
         ],
     ],
 ];

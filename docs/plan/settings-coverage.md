@@ -63,7 +63,7 @@ Client item 6 / 7 ("search if there are missed configurations that should be tak
 | Settings › AI translation | Vendor › Settings › AI translation, Translations | carried over |
 | Settings › Staff (admins) | Vendor › Settings › Staff | carried over |
 | Settings › Roles & permissions | Vendor › Settings › Roles | carried over |
-| Settings › Payment gateways (edit, primary, check connection) | Vendor › Settings › Payment gateways | carried over |
+| Settings › Payment gateways (edit, primary, check connection) | Vendor › Settings › Payment gateways | carried over; #212: mandatory with the store's own keys (old onboarding "Set Up a Payment Gateway"), webhook URL, mode warning, back to setup |
 | Settings › Payment readiness | Vendor › Settings › Payment readiness | client item 7: was only the setup banner; page added |
 | Settings › Email templates | Vendor › Settings › Email templates | carried over |
 | Settings › Mail (own SMTP, test) | Vendor › Settings › Mail | carried over |

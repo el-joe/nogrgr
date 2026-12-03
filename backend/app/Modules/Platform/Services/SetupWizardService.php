@@ -14,6 +14,8 @@ use App\Modules\Catalog\Exceptions\RequestRuleException;
 use App\Modules\Catalog\Models\Requests\TenantChangeRequest;
 use App\Modules\Catalog\Repositories\Contracts\TenantChangeRequestRepositoryContract;
 use App\Modules\Catalog\Services\Requests\TenantChangeService;
+use App\Modules\Commerce\DTOs\Payments\GatewayOption;
+use App\Modules\Commerce\Services\Payments\StorefrontGatewayService;
 use App\Modules\Integrations\Enums\PaymentGatewayCode;
 use App\Modules\Integrations\Exceptions\PaymentGatewayException;
 use App\Modules\Localization\Models\Language;
@@ -33,7 +35,8 @@ use App\Shared\Services\BaseService;
 use Illuminate\Support\Collection;
 
 /**
- * Vendor setup wizard (VEN-007, Figma 82:99932): countries → languages → theme → launch.
+ * Vendor setup wizard (VEN-007, Figma 82:99932): countries → languages → theme →
+ * payments → launch.
  *
  *  - Countries: the first choice is saved on the store directly; once the store sells
  *    somewhere, a change becomes a store change request (TenantChangeService, admin
@@ -43,7 +46,10 @@ use Illuminate\Support\Collection;
  *    (AddonPurchaseService::purchaseLanguage, decision #45) and its invoice paid through
  *    the hosted checkout (InvoiceCheckoutService).
  *  - Theme: chosen on the themes page (VEN-030); the step shows the theme name (#119).
- *  - Launch: stamps `launched_at` in the store settings and opens the public storefront
+ *  - Payments (decision #212, old onboarding "Set Up a Payment Gateway"): mandatory — a
+ *    storefront gateway on the store's OWN merchant keys whose connection check passed
+ *    (StorefrontGatewayService::ownOptions); configured on Settings › Payment gateways.
+ *  - Launch: refused without countries or without that gateway; stamps `launched_at` in the store settings and opens the public storefront
  *    of a freshly registered store (clears Tenant::LAUNCH_PENDING).
  */
 class SetupWizardService extends BaseService
@@ -60,6 +66,7 @@ class SetupWizardService extends BaseService
         private readonly StoreSettingsService $settings,
         private readonly StoreThemeService $themes,
         private readonly StoreTranslationRunRepositoryContract $runs,
+        private readonly StorefrontGatewayService $gateways,
     ) {}
 
     /**
@@ -73,6 +80,7 @@ class SetupWizardService extends BaseService
             SetupWizardStep::Countries->value => $this->sellingCountryIds($tenant) !== [],
             SetupWizardStep::Languages->value => $this->sellingCountryIds($tenant) !== [],
             SetupWizardStep::Theme->value => $this->themeFamily($tenant) !== null,
+            SetupWizardStep::Payments->value => $this->ownGateways($tenant) !== [],
             SetupWizardStep::Launch->value => $this->launchedAt() !== null,
         ];
     }
@@ -294,12 +302,45 @@ class SetupWizardService extends BaseService
     }
 
     /**
-     * @throws PlatformRuleException without selling countries
+     * Listed storefront gateways on the store's own merchant keys (connection check
+     * passed) — the mandatory payment requirement (decision #212).
+     *
+     * @return list<GatewayOption>
+     */
+    public function ownGateways(Tenant $tenant): array
+    {
+        if (tenancy()->initialized && (string) tenant()?->getTenantKey() === (string) $tenant->getKey()) {
+            return $this->gateways->ownOptions();
+        }
+
+        /** @var list<GatewayOption> $options */
+        $options = $tenant->run(fn (): array => $this->gateways->ownOptions());
+
+        return $options;
+    }
+
+    /**
+     * Why the store cannot launch yet, or null when it can.
+     */
+    public function launchBlocker(Tenant $tenant): ?PlatformRuleException
+    {
+        return match (true) {
+            $this->sellingCountryIds($tenant) === [] => PlatformRuleException::launchNeedsCountries(),
+            $this->ownGateways($tenant) === [] => PlatformRuleException::launchNeedsPaymentGateway(),
+            default => null,
+        };
+    }
+
+    /**
+     * @throws PlatformRuleException without selling countries or without a payment
+     *                               gateway on the store's own keys
      */
     public function launch(Tenant $tenant): void
     {
-        if ($this->sellingCountryIds($tenant) === []) {
-            throw PlatformRuleException::launchNeedsCountries();
+        $blocker = $this->launchBlocker($tenant);
+
+        if ($blocker !== null) {
+            throw $blocker;
         }
 
         if ($this->launchedAt() === null) {

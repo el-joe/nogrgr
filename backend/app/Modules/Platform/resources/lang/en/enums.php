@@ -116,7 +116,6 @@ return [
     ],
     'setup_step_state' => [
         'done' => 'Done',
-        'skipped' => 'Skipped',
         'next' => 'Next',
         'pending' => 'To do',
         'optional' => 'Optional',

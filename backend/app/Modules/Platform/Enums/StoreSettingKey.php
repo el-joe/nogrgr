@@ -23,8 +23,8 @@ enum StoreSettingKey: string
     /** ISO timestamp: the panel tour was dismissed ("Skip tour"). */
     case TourDismissedAt = 'tour_dismissed_at';
 
-    /** ISO timestamp: "Skip for now" on the payment-readiness step. */
-    case PaymentReadinessSkippedAt = 'payment_readiness_skipped_at';
+    /** ISO timestamp: the vendor was alerted that the launched store has no gateway on its own keys (decision #212); cleared when one is connected again. */
+    case PaymentsUnavailableAlertedAt = 'payments_unavailable_alerted_at';
 
     /** ISO timestamp: the store was launched from the setup wizard (VEN-007 step 4). */
     case LaunchedAt = 'launched_at';

@@ -100,11 +100,10 @@ describe('payment readiness from gateway configuration', function (): void {
         expect(freshStepState($this->store, SetupStep::PaymentReadiness))->not->toBe(SetupStepState::Done);
     });
 
-    it('is done with an active row on the connected central gateway', function (): void {
+    it('is not done with the platform account only (decision #212)', function (): void {
         shopGateway($this->store);
 
-        expect(freshStepState($this->store, SetupStep::PaymentReadiness))->toBe(SetupStepState::Done)
-            ->and($this->store->run(fn (): string => app(OnboardingService::class)->progress($this->store->fresh())->step(SetupStep::PaymentReadiness)->detail))->toBe('Stripe');
+        expect(freshStepState($this->store, SetupStep::PaymentReadiness))->not->toBe(SetupStepState::Done);
     });
 
     it('is open while the store row is inactive', function (): void {
@@ -124,10 +123,19 @@ describe('payment readiness from gateway configuration', function (): void {
         expect(freshStepState($this->store, SetupStep::PaymentReadiness))->toBe(SetupStepState::Done);
     });
 
-    it('can be skipped and counts as handled', function (): void {
-        ($this->as)()->post(($this->url)('onboarding/payment-readiness/skip'))->assertRedirect();
+    it('is done with the store own keys and names the gateway with its mode', function (): void {
+        shopGateway($this->store, PaymentGatewayCode::Stripe, ['use_own' => true, 'credentials' => ['publishable_key' => 'pk_test_own', 'secret_key' => 'sk_test_own'], 'connection_status' => GatewayConnection::Connected]);
 
-        expect(freshStepState($this->store, SetupStep::PaymentReadiness))->toBe(SetupStepState::Skipped);
+        $detail = $this->store->run(fn (): string => app(OnboardingService::class)->progress($this->store->fresh())->step(SetupStep::PaymentReadiness)->detail);
+
+        expect(freshStepState($this->store, SetupStep::PaymentReadiness))->toBe(SetupStepState::Done)
+            ->and($detail)->toContain('Stripe')->toContain(__('platform::onboarding.steps.payment_readiness.mode.test'));
+    });
+
+    it('cannot be skipped any more', function (): void {
+        ($this->as)()->post(($this->url)('onboarding/payment-readiness/skip'))->assertNotFound();
+
+        expect(freshStepState($this->store, SetupStep::PaymentReadiness))->not->toBe(SetupStepState::Done);
     });
 });
 
@@ -237,13 +245,15 @@ describe('soft-gate banners', function (): void {
         ($this->as)()->get(($this->url)('catalog/products'))->assertOk()->assertDontSee('data-setup-banner="theme"', false);
     });
 
-    it('links Orders to the gateway step until a gateway is ready', function (): void {
+    it('links Orders to the gateway step until a gateway on the store own keys is ready', function (): void {
+        shopGateway($this->store); // the platform account alone does not count (decision #212)
+
         ($this->as)()->get(($this->url)('sales/orders'))
             ->assertOk()
             ->assertSee('data-setup-banner="payment_readiness"', false)
             ->assertSee(($this->url)('settings/payment-gateways'), false);
 
-        shopGateway($this->store);
+        shopGateway($this->store, PaymentGatewayCode::Stripe, ['use_own' => true, 'credentials' => ['publishable_key' => 'pk_test_own', 'secret_key' => 'sk_test_own'], 'connection_status' => GatewayConnection::Connected]);
 
         ($this->as)()->get(($this->url)('sales/orders'))->assertOk()->assertDontSee('data-setup-banner="payment_readiness"', false);
     });

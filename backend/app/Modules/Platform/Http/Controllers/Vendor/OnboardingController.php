@@ -18,7 +18,7 @@ use Illuminate\Http\UploadedFile;
 
 /**
  * Vendor onboarding (VEN-007, decision #159): Tour and Setup checklist tabs, tour
- * complete / dismiss, payment-readiness skip, the logo upload of the checklist, hide /
+ * complete / dismiss, the logo upload of the checklist, hide /
  * show the dashboard checklist (per staff member) and "Mark reviewed" of the default
  * store pages.
  */
@@ -66,13 +66,6 @@ class OnboardingController extends Controller
         $this->onboarding->dismissTour();
 
         return redirect()->to(vendor_route('onboarding', ['tab' => 'checklist']))->with('info', __('platform::onboarding.tour.dismissed'));
-    }
-
-    public function skipPaymentReadiness(): RedirectResponse
-    {
-        $this->onboarding->skipPaymentReadiness();
-
-        return redirect()->to(vendor_route('onboarding', ['tab' => 'checklist']))->with('info', __('platform::onboarding.payment.skipped'));
     }
 
     public function hideChecklist(Request $request): JsonResponse|RedirectResponse

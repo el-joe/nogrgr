@@ -1,8 +1,10 @@
 {{--
     Vendor setup wizard (VEN-007, Vendor Panel (new screens) 82:99932): centered card with
-    the 4-step stepper — countries (chips + default country), languages (ar / en on,
-    paid languages bought through the hosted checkout), theme (P7 themes page, else the
-    "available after" note) and launch. Same frame as the vendor auth pages.
+    the stepper — countries (chips + default country), languages (ar / en on, paid
+    languages bought through the hosted checkout), theme (P7 themes page, else the
+    "available after" note), payments (decision #212: mandatory gateway on the store's own
+    keys, same row / button pattern as the other steps) and launch (disabled with the
+    reason until countries and a payment gateway are set). Same frame as the vendor auth pages.
 --}}
 @use('App\Modules\Localization\Enums\TranslationRunStatus')
 @use('App\Modules\Platform\Enums\SetupWizardStep')
@@ -179,6 +181,32 @@
                                 <p class="mt-2 text-xs text-ink-secondary">{{ __('platform::onboarding.steps.theme.available_after') }}</p>
                             @endif
                         </div>
+                        <x-ui::button size="lg" block class="mt-5" :href="$stepUrl(SetupWizardStep::Payments)">{{ __('platform::setup.next', ['step' => mb_strtolower(__('platform::setup.steps.payments'))]) }}</x-ui::button>
+                    @elseif ($step === SetupWizardStep::Payments)
+                        <div class="rounded-control border border-line p-4 text-sm" data-wizard-payments>
+                            @if ($ownGateways !== [])
+                                <p class="flex items-center gap-2 font-medium text-ink"><x-ui::icon name="check-circle" :size="18" class="text-success" />{{ __('platform::setup.payments.ready') }}</p>
+                                <ul class="mt-3 grid gap-2" role="list">
+                                    @foreach ($ownGateways as $gateway)
+                                        <li class="flex items-center justify-between gap-3 rounded-control border border-line px-3 py-2.5">
+                                            <span class="text-sm font-medium text-ink">{{ $gateway->name }}</span>
+                                            <x-ui::badge :tone="$gateway->mode->value === 'live' ? 'success' : 'warning'" dot>{{ __('platform::onboarding.steps.payment_readiness.mode.'.$gateway->mode->value) }}</x-ui::badge>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                                @if (collect($ownGateways)->every(fn ($gateway) => $gateway->mode->value === 'test'))
+                                    <p class="mt-3 text-xs text-ink-secondary">{{ __('platform::setup.payments.test_note') }}</p>
+                                @endif
+                            @else
+                                <p class="text-ink-secondary">{{ __('platform::onboarding.steps.payment_readiness.detail') }}</p>
+                                <p class="mt-2 text-xs text-ink-secondary">{{ __('platform::setup.payments.own_keys') }}</p>
+                            @endif
+                            @if ($gatewaysUrl)
+                                <x-ui::button :variant="$ownGateways !== [] ? 'secondary' : 'primary'" size="sm" icon="credit-card" class="mt-3" :href="$gatewaysUrl">{{ __('platform::onboarding.steps.payment_readiness.action') }}</x-ui::button>
+                            @else
+                                <p class="mt-2 text-xs text-ink-secondary">{{ __('platform::setup.payments.no_permission') }}</p>
+                            @endif
+                        </div>
                         <x-ui::button size="lg" block class="mt-5" :href="$stepUrl(SetupWizardStep::Launch)">{{ __('platform::setup.next', ['step' => mb_strtolower(__('platform::setup.steps.launch'))]) }}</x-ui::button>
                     @else
                         <ul class="grid gap-2" role="list">
@@ -196,9 +224,14 @@
                             </p>
                             <x-ui::button size="lg" block class="mt-5" :href="vendor_route('dashboard')">{{ __('platform::setup.launch.dashboard') }}</x-ui::button>
                         @else
+                            @if ($launchBlocker)
+                                <p class="mt-4 flex items-start gap-2 rounded-control bg-warning-bg p-3 text-xs text-ink" role="status" data-launch-blocker>
+                                    <x-ui::icon name="alert-triangle" :size="16" class="mt-0.5 shrink-0 text-warning" />{{ $launchBlocker }}
+                                </p>
+                            @endif
                             <form method="POST" action="{{ vendor_route('onboarding.setup.launch') }}" class="mt-5">
                                 @csrf
-                                <x-ui::button type="submit" size="lg" block icon="sparkles" :disabled="! $progress['countries']">{{ __('platform::setup.launch.button') }}</x-ui::button>
+                                <x-ui::button type="submit" size="lg" block icon="sparkles" :disabled="$launchBlocker !== null">{{ __('platform::setup.launch.button') }}</x-ui::button>
                             </form>
                         @endif
                     @endif
