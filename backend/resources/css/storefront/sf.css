@@ -1320,3 +1320,31 @@
         }
     }
 }
+
+/* Pay button while the inline card form loads (QA-DEC-013, commerce/payment.js): disabled,
+   with a spinner before its label. */
+[data-pay-button][data-card-loading]::before {
+    content: '';
+    display: inline-block;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin-inline-end: 8px;
+    vertical-align: -3px;
+    border: 2px solid currentColor;
+    border-inline-end-color: transparent;
+    border-radius: 999px;
+    animation: sf-pay-spin 0.8s linear infinite;
+}
+
+@keyframes sf-pay-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-pay-button][data-card-loading]::before {
+        animation: none;
+    }
+}

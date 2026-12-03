@@ -50,7 +50,7 @@ const STRIPE_LOCALES = ['ar', 'en'];
  * Card controller of one `[data-stripe-card]` panel.
  */
 export function createStripeCard(panel, { key = panel?.dataset.publishableKey, errorText = panel?.dataset.cardErrorText ?? '' } = {}) {
-    const state = { stripe: null, card: null, key: null, complete: false, mounting: null, lastError: '' };
+    const state = { stripe: null, card: null, key: null, complete: false, mounting: null, lastError: '', ready: null };
     const box = panel.querySelector('[data-stripe-element]');
     const error = panel.querySelector('[data-stripe-error]');
 
@@ -83,6 +83,7 @@ export function createStripeCard(panel, { key = panel?.dataset.publishableKey, e
                         invalid: { color: '#dc2626' },
                     },
                 });
+                state.ready = new Promise((resolve) => state.card.on('ready', resolve));
                 state.card.mount(box);
                 state.card.on('change', (event) => {
                     state.complete = event.complete;
@@ -108,6 +109,10 @@ export function createStripeCard(panel, { key = panel?.dataset.publishableKey, e
         state,
         mount,
         showError,
+        /** Mounts the card and resolves once Stripe reports the card fields ready for input. */
+        whenReady(publishableKey = key) {
+            return mount(publishableKey).then(() => state.ready);
+        },
         /** true when the card fields are complete; otherwise shows the card error. */
         validate() {
             if (state.card && state.complete) {

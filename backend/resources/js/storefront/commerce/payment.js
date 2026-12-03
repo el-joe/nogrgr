@@ -41,6 +41,25 @@ export function initPaymentSection(root, messages = {}) {
     const selected = () => section.querySelector('[data-gateway-radio]:checked');
     const isInline = (radio) => radio?.dataset.inline === '1' && Boolean(radio.dataset.publishableKey);
 
+    /*
+     * QA-DEC-013: until the card fields are ready the Pay button stays disabled with a
+     * spinner (data-card-loading, sf.css); data-card-loading keeps whether the address /
+     * cart rules block it ('blocked'), so the state is restored once the card is ready.
+     */
+    const setCardLoading = (loading) => {
+        root.querySelectorAll('[data-pay-button]').forEach((button) => {
+            if (loading && button.dataset.cardLoading === undefined) {
+                button.dataset.cardLoading = button.disabled ? 'blocked' : '';
+                button.disabled = true;
+                button.setAttribute('aria-busy', 'true');
+            } else if (!loading && button.dataset.cardLoading !== undefined) {
+                button.disabled = button.dataset.cardLoading === 'blocked';
+                delete button.dataset.cardLoading;
+                button.removeAttribute('aria-busy');
+            }
+        });
+    };
+
     const onSelect = () => {
         const radio = selected();
         error.hidden = true;
@@ -53,7 +72,19 @@ export function initPaymentSection(root, messages = {}) {
         card.showError('');
 
         if (isInline(radio)) {
-            card.mount(radio.dataset.publishableKey).catch(() => {});
+            if (!card.state.card || card.state.key !== radio.dataset.publishableKey) {
+                setCardLoading(true);
+            }
+
+            card.whenReady(radio.dataset.publishableKey)
+                .catch(() => {})
+                .finally(() => {
+                    if (selected() === radio) {
+                        setCardLoading(false);
+                    }
+                });
+        } else {
+            setCardLoading(false);
         }
     };
 

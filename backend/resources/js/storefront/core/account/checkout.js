@@ -84,7 +84,13 @@ export function initCheckoutStep(root) {
         }
 
         if (pay) {
-            pay.disabled = Boolean(why);
+            /* While the card form loads (commerce/payment.js) the button stays disabled; its
+               state after loading is kept in data-card-loading. */
+            if (pay.dataset.cardLoading !== undefined) {
+                pay.dataset.cardLoading = why ? 'blocked' : '';
+            } else {
+                pay.disabled = Boolean(why);
+            }
             pay.setAttribute('aria-disabled', String(Boolean(why)));
         }
         if (reason) {
