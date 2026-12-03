@@ -42,7 +42,7 @@ function remove(row) {
                 delete row.dataset.removing;
                 row.style.setProperty('--swipe-x', '0px');
                 setTimeout(() => row.style.removeProperty('height'), token('--motion-base', row, 280));
-                row.querySelector('[data-swipe-remove-button]')?.focus();
+                [...row.querySelectorAll('[data-swipe-remove-button]')].find((button) => button.offsetParent !== null)?.focus();
             },
         },
     });
@@ -113,9 +113,13 @@ function bind(row) {
 
     row.addEventListener('pointerup', end);
     row.addEventListener('pointercancel', end);
-    row.querySelector('[data-swipe-remove-button]')?.addEventListener('click', (event) => {
-        event.preventDefault();
-        remove(row);
+    /* A row may carry several remove buttons (Elora: trash at the top end on desktop, trash in
+       the stepper at quantity 1 on phones); every one of them removes the row. */
+    row.querySelectorAll('[data-swipe-remove-button]').forEach((button) => {
+        button.addEventListener('click', (event) => {
+            event.preventDefault();
+            remove(row);
+        });
     });
 }
 
