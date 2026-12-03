@@ -9,7 +9,7 @@ use App\Modules\Platform\Models\Tenant;
  * The central categories a store is approved to sell in (decision #181):
  * `tenants.selling_category_ids` (top-level categories, changed only through an approved
  * tenant change request) expanded with every sub-category. An empty list means the store
- * is offered NO central products (client rule, decision #195 amending #181 b): only the
+ * is offered NO central products (client rule, decision #197 amending #181 b): only the
  * products explicitly assigned to it still reach it. The storefront menu reads it the same
  * way (CategoryCatalog).
  */

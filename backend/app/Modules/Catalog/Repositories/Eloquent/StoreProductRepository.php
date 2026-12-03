@@ -111,7 +111,7 @@ class StoreProductRepository extends BaseRepository implements StoreProductRepos
 
         // Explicitly assigned products stay offered whatever their category; products open
         // to every store only inside the store's approved categories — a store without
-        // approved categories gets nothing by category (decisions #181 b, #195).
+        // approved categories gets nothing by category (decisions #181 b, #197).
         $assigned = static fn (QueryBuilder $exists) => $exists->selectRaw('1')->from('product_tenant_assignments')
             ->whereColumn('product_tenant_assignments.product_id', 'products.id')
             ->where('product_tenant_assignments.tenant_id', $tenantId);

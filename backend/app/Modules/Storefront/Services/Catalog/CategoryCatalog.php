@@ -231,7 +231,7 @@ class CategoryCatalog
 
             $own = $id < 0;
 
-            // Central categories only inside the store's approved ones; none approved = none (#195).
+            // Central categories only inside the store's approved ones; none approved = none (#197).
             if ($chain === [] || (! $own && array_intersect($chain, $selling) === [])) {
                 continue;
             }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Catalog\Enums\ImportStatus;
+use App\Modules\Catalog\Events\ProductOfferedToStores;
 use App\Modules\Catalog\Jobs\ConvertCatalogMedia;
 use App\Modules\Catalog\Jobs\GenerateVideoPoster;
 use App\Modules\Catalog\Jobs\Imports\ImportCatalogPage;
@@ -23,6 +24,7 @@ use Illuminate\Bus\PendingBatch;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
@@ -596,4 +598,24 @@ it('imports a product whose source repeats a variant combination: the repeat is 
         ->and($product->stock)->toBe(10)
         ->and(CatalogImportLog::query()->where('run_id', $run->id)->pluck('message')->implode(' '))
         ->toContain(__('catalog::imports.messages.duplicate_variant', ['variant' => 'NZ-1-M-B', 'first' => 'NZ-1-M']));
+});
+
+it('feeds every newly created published product into the stores\' new-products digest, never an update (decision #197)', function (): void {
+    Event::fake([ProductOfferedToStores::class]);
+    configureNeozena();
+    mapNeozenaCategory();
+    Branch::factory()->create();
+    fakeNeozena([[neozenaProduct(1), neozenaProduct(2)]]);
+    $this->actingAs(catalogAdmin(), 'admin');
+
+    runImport();
+
+    $ids = Product::query()->where('external_source', 'neozena')->pluck('id')->sort()->values()->all();
+    Event::assertDispatchedTimes(ProductOfferedToStores::class, 2);
+    Event::assertDispatched(ProductOfferedToStores::class, fn (ProductOfferedToStores $event): bool => $event->allStores && in_array($event->productId, $ids, true));
+
+    // A re-sync that updates a product never notifies.
+    fakeNeozena([[neozenaProduct(1, ['current_price' => '22.50']), neozenaProduct(2)]]);
+    runImport();
+    Event::assertDispatchedTimes(ProductOfferedToStores::class, 2);
 });

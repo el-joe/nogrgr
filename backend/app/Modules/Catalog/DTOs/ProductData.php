@@ -17,8 +17,9 @@ use Illuminate\Http\UploadedFile;
  * [branch_id][variant key | "base"] => quantity (importer); `quantities` [variant key |
  * "base"] => quantity is written to the default branch (admin form), other branches
  * keep their levels. Media: `primaryKeepId` / `primaryImage` = the primary image section
- * (null both = the first gallery image is the primary one). `notifyStores` = tell newly
- * assigned stores (admin form only; imports never notify).
+ * (null both = the first gallery image is the primary one). `notifyStores` = on an edit,
+ * tell newly reached stores (admin form only; import updates never notify). A newly
+ * created published product always reaches the stores' digest (decision #197).
  */
 final class ProductData extends BaseDTO
 {

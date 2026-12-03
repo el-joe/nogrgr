@@ -40,7 +40,9 @@ use Throwable;
  * admin form (#115: basics, primary image, gallery, translations, pricing & inventory,
  * categories, variants, badges, tenant assignments) and the importer, soft delete,
  * restore and the storefront order. Fires ProductCreated / ProductUpdated after commit,
- * and ProductOfferedToStores when stores newly see a published product (admin form).
+ * and ProductOfferedToStores when stores newly see a published product: every newly
+ * CREATED published product whatever its source (admin form, catalog import — decision
+ * #197), and on edits only from the admin form (re-syncs never notify).
  * Every product is sold in every country (no country availability, #115).
  */
 class ProductService extends BaseService
@@ -328,8 +330,10 @@ class ProductService extends BaseService
 
     /**
      * Stores that see the published product now but did not before (published + offered
-     * by the assignment scope) get the "new product for you" notification. Admin form
-     * only; imports never notify.
+     * by the assignment scope) get the "new products" digest. A newly created published
+     * product always counts, whatever its source (admin form, catalog import, #197); an
+     * edit only from the admin form (`notifyStores`) — import updates / re-syncs never
+     * notify.
      *
      * A category added to a product that was already visible to every store reaches only
      * the stores that sell the new category and none of the old ones (#181).
@@ -338,7 +342,7 @@ class ProductService extends BaseService
      */
     private function offerToStores(Product $product, ProductData $data, ?array $before): void
     {
-        if (! $data->notifyStores || $data->status !== ProductStatus::Published) {
+        if ($data->status !== ProductStatus::Published || ($before !== null && ! $data->notifyStores)) {
             return;
         }
 

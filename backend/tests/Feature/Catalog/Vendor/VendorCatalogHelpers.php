@@ -58,7 +58,7 @@ if (! function_exists('catalogStore')) {
     }
 
     /**
-     * Approves the store for the whole central catalog as it is now (decision #195: a
+     * Approves the store for the whole central catalog as it is now (decision #197: a
      * store without approved categories is offered nothing): every product without a
      * category goes into a fresh top-level category, and every top-level category becomes
      * one of the store's selling categories. Call it after creating the test's products.

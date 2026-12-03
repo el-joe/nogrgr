@@ -36,7 +36,7 @@ class NewProductController extends Controller
             'categoryOptions' => $this->review->categoryOptions(),
             'pendingCount' => $this->review->pendingCount(fresh: true),
             'rejectedCount' => $this->review->rejectedCount(),
-            // No approved categories = nothing offered (decision #195): the page says why.
+            // No approved categories = nothing offered (decision #197): the page says why.
             'hasCategories' => StoreSellingCategories::approved(tenant() instanceof Tenant ? tenant() : null) !== [],
         ]);
     }

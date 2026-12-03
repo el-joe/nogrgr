@@ -12,6 +12,8 @@ use App\Modules\Catalog\Models\StoreProduct;
 use App\Modules\Catalog\Models\StoreProductRejection;
 use App\Modules\Catalog\Notifications\StoreRequestNotification;
 use App\Modules\Catalog\Support\NewProductsDigestBuffer;
+use App\Modules\Catalog\Support\StoreSellingCategories;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
 
@@ -146,7 +148,7 @@ it('tells the store staff once with the number of products really pending', func
     expect(__('catalog::requests.notifications.new_products.title'))->not->toBe('catalog::requests.notifications.new_products.title');
 });
 
-it('offers a store without approved categories only what is assigned to it and says why (decision #195)', function (): void {
+it('offers a store without approved categories only what is assigned to it and says why (decision #197)', function (): void {
     $this->tenant->forceFill(['selling_category_ids' => null])->save();
     storeProduct($this->tenant, $this->outside->id);
 
@@ -174,4 +176,27 @@ it('leaves a store without approved categories out of the digest unless a produc
 
     Queue::assertPushed(NotifyStoreOfNewProducts::class, fn (NotifyStoreOfNewProducts $job): bool => $job->tenantId === $this->tenant->id);
     Queue::assertNotPushed(NotifyStoreOfNewProducts::class, fn (NotifyStoreOfNewProducts $job): bool => $job->tenantId === $bare->id);
+});
+
+it('keeps the digest buffer to bare ids for new products open to every store and waits for a quiet window', function (): void {
+    Queue::fake();
+    $buffer = app(NewProductsDigestBuffer::class);
+    $listener = app(NotifyStoresOfOfferedProduct::class);
+
+    foreach ([$this->inCategory, $this->inChild] as $product) {
+        $listener->handle(new ProductOfferedToStores($product->id, allStores: true));
+    }
+
+    expect(Cache::get('catalog:new-products-digest:buffer'))->toBe([$this->inCategory->id => 1, $this->inChild->id => 1]);
+
+    // Queued while products still arrive: it puts itself back and sends nothing yet.
+    (new SendNewProductsDigest)->withFakeQueueInteractions()->handle($buffer, app(StoreSellingCategories::class));
+    Queue::assertNotPushed(NotifyStoreOfNewProducts::class);
+    expect($buffer->quietSeconds())->not->toBeNull();
+
+    // After the quiet window: one notification job for the store with both products.
+    $this->travel(SendNewProductsDigest::QUIET_SECONDS + 1)->seconds();
+    (new SendNewProductsDigest)->withFakeQueueInteractions()->handle($buffer, app(StoreSellingCategories::class));
+    Queue::assertPushed(NotifyStoreOfNewProducts::class, fn (NotifyStoreOfNewProducts $job): bool => $job->tenantId === $this->tenant->id && count($job->productIds) === 2);
+    expect($buffer->pull())->toBe([]);
 });

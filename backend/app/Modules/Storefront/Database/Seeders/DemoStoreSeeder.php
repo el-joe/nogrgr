@@ -46,7 +46,7 @@ use RuntimeException;
  * shipping rule for the store's countries, CMS pages and customers with delivered orders
  * and reviews. Idempotent: central rows are keyed by "demo-" slugs / codes. The store is
  * approved for the demo categories (added to its selling categories, never removed): a
- * store without approved categories is offered nothing (decision #195).
+ * store without approved categories is offered nothing (decision #197).
  *
  *   php artisan storefront:demo-store {store slug}
  *   php artisan db:seed --class="App\Modules\Storefront\Database\Seeders\DemoStoreSeeder"  (DEMO_STORE=slug, else the first active store)

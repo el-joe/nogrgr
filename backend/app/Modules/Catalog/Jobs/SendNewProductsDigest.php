@@ -20,6 +20,11 @@ use Illuminate\Foundation\Queue\Queueable;
  * job (one per store, whatever the number of products).
  *
  * Unique until it starts: while one is waiting, further publishes only add to the buffer.
+ * Quiet window: it sends only once nothing was added for QUIET_SECONDS; while products keep
+ * coming (a catalog import creating hundreds over several minutes, decision #197) it puts a
+ * fresh copy back for the rest of the window instead, so the whole import still ends in one
+ * notification per store — capped at MAX_WAIT_SECONDS so a never-ending stream still goes
+ * out. Runs on the short `redis` connection (`notifications` queue): central reads only.
  */
 class SendNewProductsDigest implements ShouldBeUniqueUntilProcessing, ShouldQueue
 {
@@ -27,6 +32,11 @@ class SendNewProductsDigest implements ShouldBeUniqueUntilProcessing, ShouldQueu
 
     /** Quiet window before the digest goes out (debounce of bulk publishes). */
     public const QUIET_SECONDS = 120;
+
+    /** Longest a digest waits for the quiet window (then it goes out anyway). */
+    public const MAX_WAIT_SECONDS = 3600;
+
+    public int $timeout = 60;
 
     public int $tries = 3;
 
@@ -39,6 +49,18 @@ class SendNewProductsDigest implements ShouldBeUniqueUntilProcessing, ShouldQueu
 
     public function handle(NewProductsDigestBuffer $buffer, StoreSellingCategories $selling): void
     {
+        $quiet = $buffer->quietSeconds();
+        // Only a real queued run waits (a sync / direct run would loop on itself).
+        $queued = $this->job !== null && $this->job->getConnectionName() !== 'sync';
+
+        if ($queued && $quiet !== null && $quiet < self::QUIET_SECONDS && ($buffer->waitingSeconds() ?? 0) < self::MAX_WAIT_SECONDS) {
+            // Still receiving products: wait for the rest of the window (a new job, so the
+            // attempts of this one are not used up).
+            self::dispatch()->delay(now()->addSeconds(self::QUIET_SECONDS - $quiet));
+
+            return;
+        }
+
         $entries = $buffer->pull();
 
         if ($entries === []) {

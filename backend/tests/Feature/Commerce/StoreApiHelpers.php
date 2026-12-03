@@ -143,7 +143,7 @@ if (! function_exists('shopSetup')) {
 if (! function_exists('approveShopCategories')) {
     /**
      * Approves the store for every top-level central category that exists now (decision
-     * #195: without approved categories the storefront menu shows no central category).
+     * #197: without approved categories the storefront menu shows no central category).
      */
     function approveShopCategories(Tenant $tenant): void
     {

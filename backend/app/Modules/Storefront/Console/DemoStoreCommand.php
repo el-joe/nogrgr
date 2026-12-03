@@ -46,7 +46,7 @@ class DemoStoreCommand extends Command
         }
 
         if ($this->option('platform')) {
-            // Every top-level catalogue category (none approved = nothing offered, #195).
+            // Every top-level catalogue category (none approved = nothing offered, #197).
             $tenant->forceFill(['selling_category_ids' => Category::query()->whereNull('parent_id')->orderBy('id')->pluck('id')->map(static fn (mixed $id): int => (int) $id)->all()])->save();
             app(TenantRepositoryContract::class)->markPlatformDemoStore($tenant);
         }

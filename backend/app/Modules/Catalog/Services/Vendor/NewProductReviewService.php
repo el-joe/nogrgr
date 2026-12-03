@@ -150,7 +150,7 @@ class NewProductReviewService extends BaseService
 
     /**
      * Category filter options id => path: the store's approved categories with their
-     * sub-categories (none for a store without approved categories, decision #195).
+     * sub-categories (none for a store without approved categories, decision #197).
      *
      * @return array<int, string>
      */
