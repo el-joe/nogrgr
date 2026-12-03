@@ -63,6 +63,8 @@
             <a href="{{ route('storefront.favorites') }}" class="sqp-round mo-press" aria-label="{{ __st('shell.nav.favorites') }}"><span class="sqp-ico sqp-ico-heart" aria-hidden="true"></span></a>
         @endif
         <button type="button" class="sqp-round mo-press" data-sq-share data-share-title="{{ $storeName }}" data-share-url="{{ route('storefront.home') }}" data-share-done="{{ __st('souqify_pages.product.link_copied') }}" aria-label="{{ __st('souqify_pages.product.share') }}"><span class="sqp-ico sqp-ico-share" aria-hidden="true"></span></button>
+        {{-- Client item 13: language + notifications (the page and the bottom menu have neither). --}}
+        <x-sf::top-actions />
     </div>
     <div class="sq-wrap sqc-page" data-checkout-page>
         <script type="application/json" data-checkout-page-config>@json($config)</script>

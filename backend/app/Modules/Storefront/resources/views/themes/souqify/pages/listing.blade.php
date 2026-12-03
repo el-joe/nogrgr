@@ -112,7 +112,7 @@
     $rail = '{"spaceBetween":8,"freeMode":{"enabled":true,"sticky":false}}';
 @endphp
 <x-sf::layout :seo="$seo" :page="'listing-'.$kind->value" :nav="$isCategory ? 'categories' : null">
-    {{-- Phone bar (m 1:76364): back, search with image search, favourites, share. --}}
+    {{-- Phone bar (m 1:76364): back, search with image search, favourites, share; language + bell (shell spec section 4). --}}
     <div class="sqp-mbar lg:hidden">
         <a href="{{ $back }}" class="sqp-round mo-press" data-sqp-back aria-label="{{ $upName !== null ? __st('souqify_pages.listing.back_to', ['name' => $upName]) : __st('shell.back') }}"><span class="sqp-ico sqp-ico-back ltr:rotate-180" aria-hidden="true"></span></a>
         <form method="GET" action="{{ route('storefront.search') }}" role="search" class="sqp-search">
@@ -127,6 +127,8 @@
             <a href="{{ route('storefront.favorites') }}" class="sqp-round mo-press" aria-label="{{ __st('souqify_pages.listing.favorites') }}"><span class="sqp-ico sqp-ico-heart" aria-hidden="true"></span></a>
         @endif
         <button type="button" class="sqp-round mo-press" data-sq-share data-share-title="{{ $title }}" data-share-done="{{ __st('souqify_pages.product.link_copied') }}" aria-label="{{ __st('souqify_pages.product.share') }}"><span class="sqp-ico sqp-ico-share" aria-hidden="true"></span></button>
+        {{-- Client item 13: language + notifications (the page and the bottom menu have neither). --}}
+        <x-sf::top-actions />
     </div>
 
     <div class="sqp" data-cart-scope>

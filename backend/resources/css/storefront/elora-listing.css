@@ -78,6 +78,20 @@
     }
 
     /* ---------- Phone search pill (m 1:21528) ---------- */
+    /* Pill + language + bell (client item 13, QA-DEC-002): the pill keeps its drawn look and fills the row. */
+    .elp-mtop {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 12px 16px 0;
+    }
+
+    .elp-mtop > .elp-search {
+        min-width: 0;
+        flex: 1;
+        margin: 0;
+    }
+
     .elp-search {
         display: flex;
         align-items: center;

@@ -42,16 +42,20 @@
     $back = $upUrl ?? ($isCategory || url()->previous() === url()->current() ? route('storefront.home') : url()->previous());
 @endphp
 <x-sf::layout :seo="$seo" :page="'listing-'.$kind->value" :nav="$isCategory ? 'categories' : null">
-    {{-- Phone search pill (m 1:21528): back, the listing name as the hint, image search. --}}
-    <form method="GET" action="{{ route('storefront.search') }}" role="search" class="elp-search lg:hidden">
-        <a href="{{ $back }}" class="elp-search-back" data-elp-back aria-label="{{ $upName !== null ? __st('elora_pages.listing.back_to', ['name' => $upName]) : __st('shell.back') }}"><span class="elp-ico elp-ico-back" aria-hidden="true"></span></a>
-        <label for="elp-m-search" class="sr-only">{{ __st('shell.search_submit') }}</label>
-        <input id="elp-m-search" type="search" name="q" value="{{ $query->term }}" placeholder="{{ $isCategory ? $title : __st('shell.search') }}" enterkeyhint="search" autocomplete="off" required>
-        <button type="submit" class="sr-only">{{ __st('shell.search_submit') }}</button>
-        @if ($imageSearch)
-            <button type="button" class="elp-search-camera" data-image-search-open aria-label="{{ __st('search.image.open') }}"><span class="elp-ico elp-ico-camera" aria-hidden="true"></span></button>
-        @endif
-    </form>
+    {{-- Phone search pill (m 1:21528): back, the listing name as the hint, image search; then language + bell
+         (client item 13: neither the page nor the bottom menu offers them; shell spec section 4). --}}
+    <div class="elp-mtop lg:hidden">
+        <form method="GET" action="{{ route('storefront.search') }}" role="search" class="elp-search">
+            <a href="{{ $back }}" class="elp-search-back" data-elp-back aria-label="{{ $upName !== null ? __st('elora_pages.listing.back_to', ['name' => $upName]) : __st('shell.back') }}"><span class="elp-ico elp-ico-back" aria-hidden="true"></span></a>
+            <label for="elp-m-search" class="sr-only">{{ __st('shell.search_submit') }}</label>
+            <input id="elp-m-search" type="search" name="q" value="{{ $query->term }}" placeholder="{{ $isCategory ? $title : __st('shell.search') }}" enterkeyhint="search" autocomplete="off" required>
+            <button type="submit" class="sr-only">{{ __st('shell.search_submit') }}</button>
+            @if ($imageSearch)
+                <button type="button" class="elp-search-camera" data-image-search-open aria-label="{{ __st('search.image.open') }}"><span class="elp-ico elp-ico-camera" aria-hidden="true"></span></button>
+            @endif
+        </form>
+        <x-sf::top-actions />
+    </div>
 
     <div class="elp-wrap">
         <aside class="elp-side" aria-label="{{ __st('catalog.filters.title') }}">
