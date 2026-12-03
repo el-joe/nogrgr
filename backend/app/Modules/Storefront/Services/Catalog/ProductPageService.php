@@ -120,7 +120,7 @@ class ProductPageService
             selectedVariantId: $selected['id'] ?? null,
             breadcrumbs: $category !== null ? $this->categories->ancestry($category) : [],
             category: $category,
-            bestSelling: in_array($view->id(), array_map(static fn (IndexEntry $item): int => $item->id, $this->listing->rail(ListingKind::BestSelling, 20)), true),
+            bestSelling: $this->isBestSelling($view->id(), (int) $view->product->sold_count),
             soldCount: max((int) $view->product->sold_count, (int) ($view->central->sold_count ?? 0)),
             delivery: $this->delivery($countryId),
             deliveryDays: $this->settings->get()->showDeliveryPopup ? $this->popup->forStorefront($countryId) : [],
@@ -314,6 +314,19 @@ class ProductPageService
         $category = $this->categories->primaryFor($this->reader->view($product)->categoryIds);
 
         return [...$this->related($id, $category, ($page - 1) * $perPage, $perPage), 'per_page' => $perPage];
+    }
+
+    /**
+     * The computed "#Best-Selling Item" tag (QA-DEC-006): the product ranks in the best-selling top 20
+     * AND it really sold in this store (its own sold_count > 0) or carries a Best-selling badge in the
+     * shopping country. In a small catalog the top 20 is every product, and the platform-wide count
+     * of a central product says nothing about this store, so rank alone is not enough.
+     */
+    private function isBestSelling(int $productId, int $storeSoldCount): bool
+    {
+        $ranked = in_array($productId, array_map(static fn (IndexEntry $item): int => $item->id, $this->listing->rail(ListingKind::BestSelling, 20)), true);
+
+        return $ranked && ($storeSoldCount > 0 || in_array($productId, app(BadgeShelves::class)->bestSellingIds(), true));
     }
 
     /**
