@@ -55,6 +55,41 @@ APP_DEBUG=false                # also keeps the dev Server-Timing header off (AP
   `Server-Timing` header; `php artisan storefront:perf --stores=… --port=… [--cold]` prints server
   ms + queries per page. Never enable it in production (it is ignored there anyway).
 
+## Compression and asset caching — recommended Nginx lines (decision #191)
+
+Not applied and not relied on (the client did not approve server changes); PageSpeed numbers in
+decision #191 are reported with and without them. Built assets under `/build/` have content
+hashes in their names, so they can be cached for a year:
+
+```nginx
+# inside the server { } of the central site and of the store hosts
+gzip on;
+gzip_comp_level 6;
+gzip_min_length 1024;
+gzip_vary on;
+gzip_proxied any;
+gzip_types text/plain text/css text/xml application/xml application/javascript application/json
+           application/ld+json image/svg+xml font/ttf application/vnd.ms-fontobject;
+# brotli (needs the ngx_brotli module) — better than gzip for CSS / JS / HTML
+# brotli on; brotli_comp_level 5; brotli_types <same list as gzip_types>;
+
+location /build/ {
+    expires 1y;
+    add_header Cache-Control "public, max-age=31536000, immutable";
+    access_log off;
+    try_files $uri =404;
+}
+location ~* ^/(storage|tenancy/assets)/.+\.(avif|webp|jpe?g|png|svg|woff2)$ {
+    expires 30d;
+    add_header Cache-Control "public, max-age=2592000";
+    try_files $uri /index.php?$query_string;
+}
+```
+
+Also recommended: HTTP/2 (`listen 443 ssl http2;`) — the storefront loads one stylesheet plus a
+handful of small JS chunks per page, which HTTP/2 multiplexes. Effect measured locally through a
+gzip + immutable-cache proxy: see the "with compression" column in decision #191.
+
 ## Queue workers
 
 Jobs run on four queues, in this priority order: `provisioning` (new store databases —
