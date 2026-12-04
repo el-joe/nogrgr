@@ -21,6 +21,7 @@
             @endif
         </a>
         @if ($card->discount)<span class="brz-tile-off" data-shimmer>-{{ $card->discount }}%</span>@endif
+        @if ($card->inStock)<x-sf::product-label :label="$card->label()" />@endif
         @if ($favoriteUrl)
             <button type="button" class="brz-tile-heart" data-favorite data-favorite-url="{{ $favoriteUrl }}" data-product-id="{{ $card->id }}" aria-pressed="{{ $card->favorited ? 'true' : 'false' }}" aria-label="{{ __st('elora.card.favorite', ['name' => $card->name]) }}">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path class="mo-heart-fill" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12.2631 20.2215C11.9327 20.3381 11.3886 20.3381 11.0582 20.2215C8.2402 19.2595 1.94344 15.2463 1.94344 8.44423C1.94344 5.44161 4.36303 3.01231 7.34621 3.01231C9.11474 3.01231 10.6792 3.86743 11.6607 5.18897C12.6421 3.86743 14.2163 3.01231 15.9751 3.01231C18.9583 3.01231 21.3779 5.44161 21.3779 8.44423C21.3779 15.2463 15.0811 19.2595 12.2631 20.2215Z"/></svg>

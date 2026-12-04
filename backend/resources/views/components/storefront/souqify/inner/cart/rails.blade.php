@@ -55,12 +55,13 @@
                         @foreach ($collection as $card)
                             <li class="swiper-slide sqk-colslide">
                                 <article class="sqd-col mo-card" data-product="{{ $card->id }}">
-                                    <a href="{{ $card->url }}" class="sqd-col-media mo-card-media">
+                                    <a href="{{ $card->url }}" class="sqd-col-media mo-card-media relative">
                                         @if ($card->image)
                                             <img src="{{ $card->image }}" @if ($cardSrcset = \App\Shared\Media\ImageVariant::cardSrcset($card->image)) srcset="{{ $cardSrcset }}" sizes="auto, (min-width: 1024px) 400px, 100vw" @endif alt="{{ $card->name }}" width="327" height="327" loading="lazy" decoding="async">
                                         @else
                                             <span class="grid size-full place-items-center text-sf-muted"><x-ui::icon name="image" :size="40" /></span>
                                         @endif
+                                        @if ($card->inStock)<x-sf::product-label :label="$card->label()" />@endif
                                     </a>
                                     @if ($favoriteUrl)
                                         <button type="button" class="sqd-col-heart sqd-heart" data-favorite data-favorite-url="{{ $favoriteUrl }}" data-product-id="{{ $card->id }}" aria-pressed="{{ $card->favorited ? 'true' : 'false' }}" aria-label="{{ __st('souqify.card.favorite', ['name' => $card->name]) }}"><span class="sqp-ico sqp-ico-heart" aria-hidden="true"></span></button>
