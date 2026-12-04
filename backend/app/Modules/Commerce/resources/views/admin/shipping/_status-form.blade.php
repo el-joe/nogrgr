@@ -18,6 +18,7 @@
             <x-ui::select name="branch_id" :label="__('commerce::fulfilment.fields.branch')" :options="$branches" allow-clear :placeholder="__('commerce::fulfilment.fields.branch_auto')" :helper="__('commerce::fulfilment.fields.branch_help')" />
         @endif
         <x-ui::input name="location" :label="__('commerce::fulfilment.fields.location')" maxlength="160" />
+        <x-ui::textarea name="description" :label="__('commerce::fulfilment.fields.description')" :helper="__('commerce::fulfilment.fields.description_help')" rows="2" maxlength="500" />
         <x-ui::textarea name="note" :label="__('commerce::fulfilment.fields.note')" rows="2" maxlength="500" />
         <x-ui::switch name="notify" :label="__('commerce::fulfilment.fields.notify')" checked />
     @endif

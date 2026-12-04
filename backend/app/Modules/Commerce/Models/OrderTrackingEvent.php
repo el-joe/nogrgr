@@ -14,6 +14,7 @@ use Illuminate\Support\Carbon;
  * @property int $order_id
  * @property FulfilmentStatus $status
  * @property string|null $location
+ * @property string|null $description
  * @property string|null $note
  * @property ActorType $actor_type
  * @property int|null $actor_id
@@ -32,7 +33,16 @@ class OrderTrackingEvent extends Model
     /**
      * @var list<string>
      */
-    protected $fillable = ['order_id', 'status', 'location', 'note', 'actor_type', 'actor_id'];
+    protected $fillable = ['order_id', 'status', 'location', 'description', 'note', 'actor_type', 'actor_id'];
+
+    /**
+     * The step's description line: the one the vendor/admin typed, else the default text of
+     * the status in the current language (so old events and later language changes work too).
+     */
+    public function displayDescription(): string
+    {
+        return $this->description ?: $this->status->defaultDescription();
+    }
 
     /**
      * @return array<string, string>

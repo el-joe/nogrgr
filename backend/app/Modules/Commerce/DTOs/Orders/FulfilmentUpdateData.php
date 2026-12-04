@@ -19,6 +19,7 @@ final class FulfilmentUpdateData extends BaseDTO
         public readonly ?string $trackingNumber = null,
         public readonly ?string $location = null,
         public readonly ?string $note = null,
+        public readonly ?string $description = null,
         public readonly ?int $branchId = null,
         public readonly bool $notifyCustomer = true,
     ) {}

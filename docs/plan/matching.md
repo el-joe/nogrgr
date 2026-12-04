@@ -98,7 +98,7 @@ Chrome, own tab, elora.localhost:8000, 390 / 768 / 820 / 1024 same-origin iframe
 - Tablet 768 / 820 / 1024 (category, product, cart, checkout, favourites, orders, order details, tracking): no horizontal overflow. Product gallery was a full-width square (605px at 820): photo now capped at 520px between 640 and 1023px.
 - RTL: product and delivery sheet mirror correctly (close circle moves to the start side).
 - Dark mode: the Elora storefront has no dark theme in the Figma file or the CSS, not applicable.
-- Tracking timeline description line under each step (Figma "Your order has been placed successfully"): not done, the tracking event has no description field (needs PHP).
+- Tracking timeline description line under each step: done (order_tracking_events.description, default text per status in commerce::fulfilment.descriptions; Elora, Souqify and the shared timeline of Ecommet/others render it). Verified en in Chrome on Elora and Souqify.
 
 
 ### Souqify third pass (2026-12-04, phone frames, tablet, RTL)
@@ -115,4 +115,5 @@ Chrome, own tab, souqify.localhost:8000 (QA shopper, orders 7513ff85... shipped)
 - Tablet 768 / 820 / 1024 (category, product, cart, checkout, favourites, orders, details, tracking, offers): no overflow. Product gallery photo capped at 520px between 640 and 1023px.
 - RTL (ar) at 390: product, cart, checkout, orders, tracking mirror correctly. Phone add-to-cart label was truncated in Arabic ("... 901.70 - add"): 14px / 8px gap below 420px.
 - Dark mode: none in the Souqify storefront (no Figma dark frames), not applicable.
-- Tracking timeline description line under each step (Figma): not done, needs PHP (no description on tracking events).
+- Tracking timeline description line under each step: done (see Elora note).
+- Elora delivery sheet: second row Costs (Free / amount from ShippingQuoteService / Calculated at checkout) added. Verified en in Chrome.

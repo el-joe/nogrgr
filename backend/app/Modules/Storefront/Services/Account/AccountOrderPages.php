@@ -274,8 +274,23 @@ class AccountOrderPages
 
         return collect($steps)->filter(static fn (string $step, int $index): bool => $index > $reached)
             ->reverse()
-            ->map(static fn (string $step): array => ['label' => __st('orders.timeline.'.$step), 'note' => null, 'at' => null, 'done' => false, 'upcoming' => true])
+            ->map(static fn (string $step): array => ['label' => __st('orders.timeline.'.$step), 'note' => null, 'description' => null, 'at' => null, 'done' => false, 'upcoming' => true])
             ->values()->all();
+    }
+
+    /**
+     * Default description of an order status step that has no tracking event (older orders).
+     */
+    private function historyDescription(OrderStatus $status): ?string
+    {
+        $step = match ($status) {
+            OrderStatus::Processing => FulfilmentStatus::Packed,
+            OrderStatus::Shipped => FulfilmentStatus::InTransit,
+            OrderStatus::Delivered, OrderStatus::Completed => FulfilmentStatus::Delivered,
+            default => null,
+        };
+
+        return $step?->defaultDescription();
     }
 
     /**
@@ -288,6 +303,7 @@ class AccountOrderPages
         $steps = $order->trackingEvents->sortByDesc('id')->values()->map(static fn (OrderTrackingEvent $event): array => [
             'label' => $event->status->label(),
             'note' => $event->location,
+            'description' => $event->displayDescription(),
             'at' => $event->created_at,
             'done' => $event->status->value === 'delivered',
         ])->all();
@@ -295,12 +311,12 @@ class AccountOrderPages
         if ($steps === []) {
             foreach ($order->history->sortByDesc('id') as $row) {
                 if ($row->to_status !== OrderStatus::PendingPayment) {
-                    $steps[] = ['label' => $row->to_status->label(), 'note' => null, 'at' => $row->created_at, 'done' => in_array($row->to_status, ProductReviewRepository::DELIVERED_STATUSES, true)];
+                    $steps[] = ['label' => $row->to_status->label(), 'note' => null, 'description' => $this->historyDescription($row->to_status), 'at' => $row->created_at, 'done' => in_array($row->to_status, ProductReviewRepository::DELIVERED_STATUSES, true)];
                 }
             }
         }
 
-        $steps[] = ['label' => '__placed', 'note' => null, 'at' => $order->placed_at ?? $order->created_at, 'done' => false];
+        $steps[] = ['label' => '__placed', 'note' => null, 'description' => (string) __('commerce::fulfilment.descriptions.placed'), 'at' => $order->placed_at ?? $order->created_at, 'done' => false];
 
         return array_values($steps);
     }

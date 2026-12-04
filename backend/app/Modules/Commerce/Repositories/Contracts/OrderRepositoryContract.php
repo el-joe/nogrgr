@@ -65,7 +65,7 @@ interface OrderRepositoryContract extends RepositoryContract
 
     public function recordHistory(Order $order, ?OrderStatus $from, OrderStatus $to, ActorType $actor, ?int $actorId, ?string $note): void;
 
-    public function recordTrackingEvent(Order $order, FulfilmentStatus $status, ActorType $actor, ?int $actorId, ?string $location, ?string $note): void;
+    public function recordTrackingEvent(Order $order, FulfilmentStatus $status, ActorType $actor, ?int $actorId, ?string $location, ?string $note, ?string $description = null): void;
 
     /**
      * Vendor order list (VEN-020): search number / customer / item, status, payment, gateway, dates.

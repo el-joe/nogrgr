@@ -295,6 +295,9 @@
                                 <span class="elo-track-dot" aria-hidden="true"><x-ui::icon name="check" :size="12" /></span>
                                 <span class="elo-track-label text-sm font-medium text-elo-ink">{{ $step['label'] === '__placed' ? __st('orders.tracking_placed') : $step['label'] }}</span>
                                 <span class="text-end text-xs text-sf-muted">{{ $step['at']?->translatedFormat('M j, Y') }}<br>{{ $step['at']?->translatedFormat('H:i') }}</span>
+                                @if (! empty($step['description']))
+                                    <span class="col-start-2 text-xs text-sf-muted">{{ $step['description'] }}</span>
+                                @endif
                                 @if ($step['note'])
                                     <span class="col-start-2 flex items-center gap-1 text-xs text-sf-muted"><x-ui::icon name="map-pin" :size="12" />{{ $step['note'] }}</span>
                                 @endif

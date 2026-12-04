@@ -58,6 +58,14 @@ enum FulfilmentStatus: string
     }
 
     /**
+     * Default tracking-step description (translated) when none was entered.
+     */
+    public function defaultDescription(): string
+    {
+        return (string) __('commerce::fulfilment.descriptions.'.$this->value);
+    }
+
+    /**
      * Shipping queue tab of the status.
      */
     public function queueTab(): string

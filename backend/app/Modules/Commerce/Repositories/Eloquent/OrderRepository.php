@@ -166,12 +166,13 @@ class OrderRepository extends BaseRepository implements OrderRepositoryContract
         ]);
     }
 
-    public function recordTrackingEvent(Order $order, FulfilmentStatus $status, ActorType $actor, ?int $actorId, ?string $location, ?string $note): void
+    public function recordTrackingEvent(Order $order, FulfilmentStatus $status, ActorType $actor, ?int $actorId, ?string $location, ?string $note, ?string $description = null): void
     {
         OrderTrackingEvent::query()->create([
             'order_id' => $order->id,
             'status' => $status,
             'location' => $location,
+            'description' => $description,
             'note' => $note,
             'actor_type' => $actor,
             'actor_id' => $actorId,

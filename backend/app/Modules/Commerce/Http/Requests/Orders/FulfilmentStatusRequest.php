@@ -31,6 +31,7 @@ class FulfilmentStatusRequest extends FormRequest
             'shipping_company_id' => ['nullable', 'integer', Rule::exists(ShippingCompany::class, 'id')->where('is_active', true)],
             'tracking_number' => ['nullable', 'string', 'max:64', 'required_if:status,'.FulfilmentStatus::InTransit->value],
             'location' => ['nullable', 'string', 'max:160'],
+            'description' => ['nullable', 'string', 'max:500'],
             'note' => ['nullable', 'string', 'max:500'],
             'branch_id' => ['nullable', 'integer', Rule::exists(Branch::class, 'id')->where('is_active', true)],
             'notify' => ['nullable', 'boolean'],
@@ -47,6 +48,7 @@ class FulfilmentStatusRequest extends FormRequest
             'shipping_company_id' => __('commerce::fulfilment.fields.company'),
             'tracking_number' => __('commerce::fulfilment.fields.tracking'),
             'location' => __('commerce::fulfilment.fields.location'),
+            'description' => __('commerce::fulfilment.fields.description'),
             'note' => __('commerce::fulfilment.fields.note'),
             'branch_id' => __('commerce::fulfilment.fields.branch'),
         ];
@@ -65,6 +67,7 @@ class FulfilmentStatusRequest extends FormRequest
             trackingNumber: $string('tracking_number'),
             location: $string('location'),
             note: $string('note'),
+            description: $string('description'),
             branchId: $int('branch_id'),
             notifyCustomer: $this->boolean('notify', true),
         );

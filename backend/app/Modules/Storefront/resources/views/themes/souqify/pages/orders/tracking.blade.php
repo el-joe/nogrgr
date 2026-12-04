@@ -130,7 +130,7 @@
                                     <span class="sq-history-dot" aria-hidden="true"></span>
                                     <span class="grid gap-1 pb-6">
                                         <span class="text-sm font-semibold text-sf-ink">{{ $label($event) }}</span>
-                                        @if ($current)<span class="text-xs text-[#8f8f8f]">{{ $note }}</span>@endif
+                                        @if (! empty($event['description']))<span class="text-xs text-[#8f8f8f]">{{ $event['description'] }}</span>@elseif ($current)<span class="text-xs text-[#8f8f8f]">{{ $note }}</span>@endif
                                         @if ($event['note'])<span class="text-xs {{ $current ? 'text-sf-accent' : 'text-[#8f8f8f]' }}">{{ $event['note'] }}</span>@endif
                                     </span>
                                 </li>

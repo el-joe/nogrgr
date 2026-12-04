@@ -78,7 +78,7 @@ class OrderFulfilmentService extends BaseService
 
         $order->fulfilment_status = $to;
         $order->save();
-        $this->orders->recordTrackingEvent($order, $to, $data->actor, $data->actorId, $data->location, $data->note);
+        $this->orders->recordTrackingEvent($order, $to, $data->actor, $data->actorId, $data->location, $data->note, $data->description);
 
         $target = $to->orderStatus();
 
@@ -99,7 +99,7 @@ class OrderFulfilmentService extends BaseService
     {
         $estimate = $this->applyCompany($order, $companyId, true);
         $order->save();
-        $this->orders->recordTrackingEvent($order, $order->fulfilment_status, $actor, $actorId, null, (string) __('commerce::fulfilment.notes.reassigned', ['company' => (string) $order->shipping_company_name]));
+        $this->orders->recordTrackingEvent($order, $order->fulfilment_status, $actor, $actorId, null, $note = (string) __('commerce::fulfilment.notes.reassigned', ['company' => (string) $order->shipping_company_name]), $note);
         OrderFulfilmentUpdated::dispatch($order, $this->tenantId(), $order->fulfilment_status, false);
 
         return $estimate;
