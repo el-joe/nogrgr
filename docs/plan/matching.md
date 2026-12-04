@@ -30,8 +30,7 @@ QA data: the QA shopper (qa-be-shopper@example.test) now has three orders in eac
 - Tracking timeline: Figma shows a description line under each step title ("Your order has been placed successfully"); the page only shows the location, because the event model has no description field (not changed: needs PHP, outside this design-only pass).
 - Mobile filters (1:22799): drawer structure matches (logo, close, accordions, orange show / reset). Figma's Brand / Size / Colour / Fabric facets do not appear because the dev catalogue has no brand or attribute data for them; the store only lists facets it has.
 - Mobile product: the platform label ("Fast Delivery") overlaps the yellow promo bar on the gallery's bottom edge. A fix (`.sf-plabel-gallery.epd-label-raised`, raised 44px) is already in the working tree of `elora-pdp.css` from another change but is not in the built assets yet; it needs a Vite build to show. Not committed here.
-- Bottom sheets 1:21580 (Why choose Elora) and 1:23152 / 1:23053 (delivery): not opened on the live page in this pass.
-- Tablet and RTL not re-checked in this pass.
+- Bottom sheets: see the third pass below.
 
 
 ## Souqify
@@ -86,3 +85,34 @@ Leftovers pass (2026-12-04, Chrome on `demo-store.localhost:8000`, iframes 390 /
 - Order states: pending payment, processing and cancelled lists and details checked (cancel / complete payment / reorder buttons per state, cancelled banner). Demo orders `DM1-QA9001..9003` were added for demo.customer12 in dev.
 - Order thumbnails were empty because the demo seeder never filled `order_items.image_url`; the seeder now copies the product photo and the dev DB was backfilled. The thumb tile was already square, object-contain.
 - Tablet (820 / 600) pass of category, product and best selling: no changes needed.
+
+
+### Elora third pass (2026-12-04, sheets, tablet, RTL)
+
+Chrome, own tab, elora.localhost:8000, 390 / 768 / 820 / 1024 same-origin iframes, en and ar.
+
+- Mobile product label: "Fast Delivery" now sits above the yellow promo bar (the `.epd-label-raised` rule was committed by the badges pass; assets rebuilt and verified at 390).
+- Phone bottom sheets (delivery 1:23053, Why choose 1:23152 / 1:21580, every `.mo-sheet` without a mode): the close button is the white 44px circle straddling the top edge, 24px medium title, 24px top radius, no grabber. The panel no longer scrolls itself, its body does, so the circle is not clipped (`elora.css`). "Why choose {store}" gets a centred title with the green shield-check (CSS mask, no markup change).
+- Delivery sheet gap: Figma's table has a second "Costs: Free" row; the page only has the delivery time (and courier when set) because no shipping-cost value is passed to the sheet (needs PHP, not changed). Day bars, orange "Fastest delivery in N days", info line and "Change" link match.
+- Phone header: Figma 1:21580 draws a plain row (back, search, favourite, share); the live page keeps the shell header above that row because the later shell spec (`storefront-shell-spec.md`, 315:24172) defines it that way. Left as is.
+- Tablet 768 / 820 / 1024 (category, product, cart, checkout, favourites, orders, order details, tracking): no horizontal overflow. Product gallery was a full-width square (605px at 820): photo now capped at 520px between 640 and 1023px.
+- RTL: product and delivery sheet mirror correctly (close circle moves to the start side).
+- Dark mode: the Elora storefront has no dark theme in the Figma file or the CSS, not applicable.
+- Tracking timeline description line under each step (Figma "Your order has been placed successfully"): not done, the tracking event has no description field (needs PHP).
+
+
+### Souqify third pass (2026-12-04, phone frames, tablet, RTL)
+
+Chrome, own tab, souqify.localhost:8000 (QA shopper, orders 7513ff85... shipped), 390 / 768 / 820 / 1024 iframes, en and ar.
+
+- Store override description / summary "not showing": not a bug. The page reads `product_overrides` (tenant DB, keyed by the central product id, translatable per locale, no fallback to other languages) and falls back to the central text. The earlier QA edit had not created a `product_overrides` row (the `store_products.summary / description` columns are only read for own products). After inserting an override row for central product 22857 (store product 7) the summary under the price and the Description tab show the store text. Nothing changed in PHP.
+- Cart 1:75039 desktop compared section by section (breadcrumb, free-shipping bar, line cards, order summary, promo, payment logos, orange "Free Shipping" rail, Complete the Collection, Recommended / Hot Deals / Explore rails): matches; live adds "Select all / Remove selected" (functional). Cart mobile 1:76392 matches (progress bar, compact lines, orange rail, rails, bottom Check out bar above the tab bar).
+- Checkout mobile 1:76569: shipping card, lines, Order Summary with discount code, Payment methods / Free returns tiles, Delivery Options, Payment details, Powered by line, Pay bar: same order and styling. Footer shows under the form on the live page (Figma frame ends at the Pay bar).
+- Phone product 1:77427 vs live: Figma draws a single white row (back, search, favourite, share), no tab bar, buy bar at the bottom. Live follows the shell spec frames (316:26699 top bar + search, action row, buy bar above the tab bar), which are the later client frames and are documented in `storefront-shell-spec.md`; kept. Remaining differences are data (thumbnail strip, "Limited Edition" tag, several photos).
+- Favourites m 1:76864, orders m 1:77130, empty orders m 1:77298, orders desktop 1:75734 / favourites 1:75718: match with data (two-column favourite cards, status pills, View link, extra action buttons are functional).
+- Order details m 1:80745 and tracking m 1:80856: the phone bar clipped the title ("#DEMO-1..." / "Tracking Or...") because six controls share it; buttons are 34px, 6px gap and a 16px title now (`souqify-account.css`). Content matches (items, shipping information, payment summary, stepper, status card, package details, Need Help card; live tracking is a map placeholder card, Figma shows a button).
+- Offers m 1:77354: not compared in detail; it renders the offers page (same rails / banners as the home).
+- Tablet 768 / 820 / 1024 (category, product, cart, checkout, favourites, orders, details, tracking, offers): no overflow. Product gallery photo capped at 520px between 640 and 1023px.
+- RTL (ar) at 390: product, cart, checkout, orders, tracking mirror correctly. Phone add-to-cart label was truncated in Arabic ("... 901.70 - add"): 14px / 8px gap below 420px.
+- Dark mode: none in the Souqify storefront (no Figma dark frames), not applicable.
+- Tracking timeline description line under each step (Figma): not done, needs PHP (no description on tracking events).

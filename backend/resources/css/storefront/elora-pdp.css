@@ -1376,3 +1376,9 @@
         inset-block-end: 44px;
     }
 }
+
+/* Tablet: the single column would show a full-width square photo; keep a comfortable height. */
+@media (min-width: 640px) and (max-width: 1023.98px) {
+    .epd-main-swiper .swiper-zoom-container > img,
+    .epd-main-swiper .sf-gallery-video { max-height: 520px; }
+}
