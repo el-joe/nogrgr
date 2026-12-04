@@ -1379,3 +1379,282 @@
 .elo-header-cart [data-cart-count] {
     background: var(--nog-primary);
 }
+
+/*
+ * Phone "Trending Now" card v2 (Figma page "Elora Bloom – Mobile Trending v2" 353:10163). Unlayered so it wins over the
+ * utility classes in the card markup. Phones only (<768); tablet and desktop keep the wide card. The .elo-v2-only parts
+ * (ribbon, description, price-row quick-add, dots) exist only for this look; .elo-v2-hide parts (sold %, bar, "% Off",
+ * low stock, corner quick-add) are omitted from it.
+ */
+.elo-card .elo-v2-only,
+.elo-dots {
+    display: none;
+}
+
+@media (max-width: 767px) {
+    .elo-card.elo-card-v2 .elo-v2-hide,
+    .elo-card-v2 [data-hover-image] {
+        display: none;
+    }
+
+    .elo-card-wide.elo-card-v2 {
+        position: relative;
+        flex-direction: row;
+        width: 100%;
+        height: 172px;
+        overflow: hidden;
+        border-radius: 6px;
+        background: #fdfdfd;
+        box-shadow: none;
+    }
+
+    /* The 1px #EEE border is drawn over the card so the 172px image box stays flush and square. */
+    .elo-card-wide.elo-card-v2::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        border: 1px solid #eee;
+        border-radius: inherit;
+        pointer-events: none;
+    }
+
+    .elo-card-wide.elo-card-v2 .elo-card-media {
+        flex: none;
+        width: 172px;
+        height: 172px;
+        min-height: 0;
+        aspect-ratio: auto;
+        border-radius: 0;
+        background: var(--color-media);
+    }
+
+    .elo-card-v2 .elo-card-heart {
+        top: 8px;
+        inset-inline-start: 8px;
+        width: 20px;
+        height: 20px;
+        filter: drop-shadow(0 2.5px 1.26px rgb(0 0 0 / 0.15));
+    }
+
+    .elo-card-v2 .elo-card-heart svg {
+        width: 13px;
+        height: 13px;
+    }
+
+    .elo-card-wide.elo-card-v2 .elo-card-tag-v2 {
+        display: grid;
+        top: 8px;
+        inset-inline-end: 8px;
+        z-index: 2;
+        height: 15.4px;
+        max-width: calc(100% - 44px);
+        padding: 3.3px;
+        border-radius: 0;
+        border-start-end-radius: 4.4px;
+        border-end-start-radius: 4.4px;
+        background: #ffd428;
+        color: #242424;
+        font-size: 7.7px;
+        line-height: normal;
+        letter-spacing: 0.2755px;
+        white-space: nowrap;
+    }
+
+    .elo-card-wide.elo-card-v2 .elo-card-body {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        min-width: 0;
+        padding: 12px;
+        overflow: hidden;
+    }
+
+    .elo-card-v2 .elo-card-group {
+        display: contents;
+    }
+
+    .elo-card-v2 .elo-card-head {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-start;
+        gap: 6px;
+        width: 100%;
+    }
+
+    .elo-card-v2 .elo-card-name {
+        display: -webkit-box;
+        width: 100%;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        white-space: normal;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 18px;
+        letter-spacing: 0;
+        color: #121212;
+    }
+
+    .elo-card-v2 .elo-card-weight {
+        display: inline-flex;
+        max-width: 100%;
+        padding: 2px 8px;
+        overflow: hidden;
+        border-radius: 4px;
+        background: rgb(138 56 245 / 0.1);
+        color: #8a38f5;
+        font-size: 11px;
+        font-weight: 500;
+        line-height: 14px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* Figma #ADADAD, a touch darker (#9A9A9A) for legibility on #FDFDFD; still muted. */
+    .elo-card-wide.elo-card-v2 .elo-card-desc {
+        display: -webkit-box;
+        width: 100%;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+        font-size: 12px;
+        line-height: 16px;
+        color: #9a9a9a;
+    }
+
+    .elo-card-v2 .elo-card-rate {
+        gap: 5px;
+        line-height: 15px;
+    }
+
+    .elo-card-v2 .elo-card-rate .eco-stars svg {
+        width: 8.6px;
+        height: 8.6px;
+    }
+
+    .elo-card-v2 .elo-card-rate > span:last-child {
+        font-size: 12px;
+        line-height: 15px;
+        letter-spacing: 0;
+    }
+
+    .elo-card-v2 .elo-card-pricerow {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 6px;
+        width: 100%;
+        margin-top: auto;
+    }
+
+    .elo-card-v2 .elo-card-price {
+        min-width: 0;
+        overflow: hidden;
+        font-size: 16px;
+        line-height: 20px;
+        color: #121212;
+        text-overflow: ellipsis;
+    }
+
+    .elo-card-v2 .elo-card-compare {
+        min-width: 0;
+        overflow: hidden;
+        font-size: 8.8px;
+        text-overflow: ellipsis;
+    }
+
+    /* Quick-add: 36x28, radius 10, #FDFDFD fill, 1px #CF9620 border (kept inside the row, never clipped). */
+    .elo-card-wide.elo-card-v2 .elo-card-cart-v2 {
+        position: static;
+        display: grid;
+        flex: none;
+        width: 36px;
+        height: 28px;
+        margin-inline-start: auto;
+        border: 1px solid #cf9620;
+        border-radius: 10px;
+        background: #fdfdfd;
+        box-shadow: none;
+        color: #242424;
+    }
+
+    .elo-card-wide.elo-card-v2 .elo-card-cart-v2:hover {
+        background: #fdfdfd;
+        color: #242424;
+        border-color: #cf9620;
+    }
+
+    .elo-card-v2 .elo-card-cart-v2 svg {
+        width: 15px;
+        height: 15px;
+    }
+
+    .elo-dots {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 6px;
+        margin-top: 12px;
+    }
+
+    .elo-dots .swiper-pagination-bullet {
+        display: block;
+        width: 6px;
+        height: 6px;
+        margin: 0;
+        padding: 0;
+        border-radius: 3px;
+        background: #d9d9d9;
+        opacity: 1;
+        cursor: pointer;
+        transition: width var(--motion-base) var(--ease-out), background-color var(--motion-base) var(--ease-out);
+    }
+
+    .elo-dots .swiper-pagination-bullet-active {
+        width: 18px;
+        background: #8a38f5;
+    }
+
+    .elo-rail-one .swiper {
+        cursor: grab;
+    }
+
+    /* v2 section header: title Medium 18 / 23 #000, "see all" 12. */
+    .elo-section:has(.elo-rail-one) .elo-heading-title {
+        line-height: 23px;
+        color: #000;
+    }
+
+    .elo-section:has(.elo-rail-one) .elo-see-all {
+        font-size: 12px;
+    }
+}
+
+/* Trending wide card, tablet and desktop (>=768): square image box flush to the card edge, as tall as the card, photo contained
+   on the photo grey (no side bars); the width follows the card height. Ribbon, heart and quick-add overlays stay as they are. */
+@media (min-width: 768px) {
+    .elo-card-wide.elo-card-v2 {
+        height: 172px;
+        overflow: hidden;
+    }
+
+    .elo-card-wide.elo-card-v2 .elo-card-media {
+        flex: none;
+        width: auto;
+        height: 100%;
+        min-height: 0;
+        aspect-ratio: 1 / 1;
+        border-radius: 0;
+        background: var(--color-media);
+    }
+
+    .elo-card-wide.elo-card-v2 .elo-card-media > img:first-child {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+}

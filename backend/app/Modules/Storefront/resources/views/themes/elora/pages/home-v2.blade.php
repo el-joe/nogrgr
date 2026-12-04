@@ -61,7 +61,7 @@
                     <x-sf::elora.section.wide :cards="$section['cards'] ?? $rails[$section['data']]" :section="$section" />
                     @break
                 @case('spotlight')
-                    <x-sf::elora.section.spotlight :cards="$section['cards'] ?? $rails[$section['data']]" :section="$section" />
+                    <x-sf::elora.bloom.best :cards="$section['cards'] ?? $rails[$section['data']]" :section="$section" :delivery="$deliveryBy ?? null" />
                     @break
                 @case('category-band')
                     <x-sf::elora.section.category-band :categories="$categories" />

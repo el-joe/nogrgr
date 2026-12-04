@@ -12,6 +12,7 @@ return [
         'delivered_by' => 'Delivered by :date',
         'sold_count' => ':count sold',
         'sold_percent' => ':percent% Sold',
+        'trending_now' => 'Trending now',
     ],
     'home' => [
         'see_all' => 'see all',

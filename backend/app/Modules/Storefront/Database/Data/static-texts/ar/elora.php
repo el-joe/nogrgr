@@ -12,6 +12,7 @@ return [
         'delivered_by' => 'يصلك بحلول :date',
         'sold_count' => 'تم بيع :count',
         'sold_percent' => 'بيع :percent%',
+        'trending_now' => 'الأكثر رواجاً',
     ],
     'home' => [
         'see_all' => 'عرض الكل',

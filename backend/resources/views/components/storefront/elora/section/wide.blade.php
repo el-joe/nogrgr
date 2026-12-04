@@ -32,7 +32,7 @@
                     </div>
                 </div>
             @else
-                <x-sf::elora.wide-grid :cards="$cards" :rows="(int) $rows" @class(['elo-rail-one' => ($section['data'] ?? null) === 'trending']) />
+                <x-sf::elora.wide-grid :cards="$cards" :rows="(int) $rows" @class(['elo-rail-one' => ($section['data'] ?? null) === 'trending']) :v2="($section['data'] ?? null) === 'trending'" />
             @endif
         </div>
     </section>

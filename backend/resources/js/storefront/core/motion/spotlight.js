@@ -36,6 +36,14 @@ const DEFAULTS = {
      * (never above `maxFit`). null = the scale / tuck maths below (Elora, other Souqify fans).
      */
     slots: null,
+    /*
+     * Figma row (Elora Bloom Best Seller): [[centre distance in card widths, scale], ...] by |distance|
+     * from the spotlight — cards sit symmetrically on both sides, centred vertically. `initial` = slide
+     * that starts as the spotlight; `mobileMax` = widest viewport that takes the `mobile` override.
+     */
+    seats: null,
+    initial: 0,
+    mobileMax: 1023,
     hideQueued: false,
     endGap: 30,
     maxFit: 1,
@@ -68,7 +76,7 @@ function position(swiper) {
 
 /** The config for the current viewport: `mobile` (≤ 1023px) overrides the desktop values. */
 function active(config) {
-    return config.mobile && window.matchMedia('(max-width: 1023px)').matches ? { ...config, ...config.mobile } : config;
+    return config.mobile && window.matchMedia(`(max-width: ${config.mobileMax}px)`).matches ? { ...config, ...config.mobile } : config;
 }
 
 /**
@@ -137,8 +145,36 @@ function renderSlots(swiper, config) {
     swiper.el.style.marginBottom = `${-(1 - fit) * height}px`;
 }
 
+function renderSeats(swiper, config) {
+    const end = swiper.rtlTranslate ? -1 : 1;
+    const spot = position(swiper);
+    const last = config.seats.length - 1;
+
+    swiper.slides.forEach((slide, index) => {
+        const distance = index - spot;
+        const near = Math.abs(distance);
+        const whole = Math.min(Math.floor(near), last - 1);
+        const part = Math.min(near - whole, 1);
+        const [from, to] = [config.seats[whole], config.seats[whole + 1]];
+        const [centre, scale] = [from[0] + (to[0] - from[0]) * part, from[1] + (to[1] - from[1]) * part];
+        const card = slide.firstElementChild ?? slide;
+
+        card.style.transform = `translate3d(${Math.sign(distance) * (centre - near) * end * 100}%, 0, 0) scale(${scale})`;
+        /* Cards past the last seat wait under it and fade out. */
+        card.style.opacity = String(Math.max(0, Math.min(1, 1 - (near - last) / 0.6)));
+        slide.style.zIndex = String(100 - Math.round(near * 10));
+        slide.dataset.spotlight = near < 0.5 ? 'active' : near < 1.5 ? 'near' : 'far';
+    });
+}
+
 function render(swiper, base) {
     const config = active(base);
+
+    if (config.seats) {
+        renderSeats(swiper, config);
+
+        return;
+    }
 
     if (config.slots) {
         renderSlots(swiper, config);
@@ -181,6 +217,7 @@ export function initSpotlight(element) {
         ...base,
         modules: base.modules,
         loop: config.loop,
+        initialSlide: config.initial,
         centeredSlides: config.layout !== 'left',
         slidesPerView: 'auto',
         spaceBetween: 0,

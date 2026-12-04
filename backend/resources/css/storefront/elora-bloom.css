@@ -650,6 +650,27 @@
     }
 }
 
+/* Phone (m 1:24341): static 2-column mosaic (tall + pair / pair + tall) of the first 6 categories, no rail. */
+@media (max-width: 639px) {
+    .bloom-shop-rail .swiper-wrapper {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        transform: none !important;
+    }
+
+    .bloom-shop-rail .swiper-slide.bloom-shop-col {
+        width: auto;
+        margin: 0 !important;
+        min-width: 0;
+    }
+
+    /* Columns 1-4 of the 1·2·2·1 pattern hold exactly 6 tiles. */
+    .bloom-shop-rail .swiper-slide.bloom-shop-col:nth-child(n + 5) {
+        display: none;
+    }
+}
+
 /* ---------- Recommended For You (1:26772 / m 1:24444): plain grid in the section container ---------- */
 .bloom-rec-grid {
     display: grid;
@@ -793,4 +814,213 @@
     .bloom-home .bloom-cats .elo-cat-tile:hover .elo-cat-tile-img {
         transform: none;
     }
+}
+
+/* ---------- Best Seller (Figma 1:26967 / phone m 1:24434): five cards fanned around the centre card ----------
+   One card drawn at the centre size (296.11 wide desktop / --bw phone) in `--u` units (1 unit = Figma px at
+   that size); core/motion/spotlight.js `seats` scales the neighbours to 0.8148 / 0.6728 and overlaps them. */
+.bloom-best {
+    overflow-x: clip;
+}
+
+.bloom-best .elo-heading {
+    margin-bottom: 24px;
+}
+
+.bloom-best .elo-see-all {
+    font-size: 20px;
+    letter-spacing: 0.5px;
+    color: #8a38f5;
+}
+
+.bloom-best-fan {
+    --bw: min(296.112px, 24vw);
+}
+
+.bloom-best-fan .elo-spotlight {
+    overflow: visible;
+    padding-block: 0;
+}
+
+.bloom-best-fan .elo-spotlight .swiper-slide {
+    width: var(--bw);
+}
+
+.bloom-best-fan .swiper-slide > * {
+    transform-origin: center center;
+}
+
+.bloom-best-fan .v1-card {
+    --u: calc(var(--bw) / 296.112);
+    height: calc(486.79 * var(--u));
+    border-radius: calc(17.946 * var(--u));
+    letter-spacing: calc(0.705 * var(--u));
+}
+
+.bloom-best-fan .swiper-slide:is([data-spotlight='active'], [data-spotlight='near']) > .v1-card {
+    box-shadow: 0 calc(6.654 * var(--u)) calc(17.8 * var(--u)) rgb(0 0 0 / 0.25);
+}
+
+.bloom-best-fan .v1-card-media {
+    flex: none;
+    /* Square box (owner request: square photos get no side bars) instead of Figma's 296x258; same grey as the photos. */
+    height: calc(296.112 * var(--u));
+    border-radius: calc(17.946 * var(--u)) calc(17.946 * var(--u)) 0 0;
+    background: var(--color-media, #f5f5f5);
+    overflow: hidden;
+}
+
+.bloom-best-fan .v1-card-media > img:first-child {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: contain;
+}
+
+.bloom-best-fan .v1-card-cart {
+    bottom: calc(7.05 * var(--u));
+    inset-inline-end: calc(8.46 * var(--u));
+    width: calc(80.373 * var(--u));
+    height: calc(63.453 * var(--u));
+    border-radius: calc(22.561 * var(--u));
+}
+
+.bloom-best-fan .v1-card-cart .v1-ico {
+    width: calc(33.841 * var(--u));
+    height: calc(33.841 * var(--u));
+}
+
+.bloom-best-fan .v1-card-heart {
+    top: calc(10 * var(--u));
+    inset-inline-start: calc(10 * var(--u));
+    width: calc(40 * var(--u));
+    height: calc(40 * var(--u));
+}
+
+.bloom-best-fan .v1-card-body {
+    flex: 1;
+    gap: calc(8.973 * var(--u));
+    min-height: 0;
+    padding: calc(8.973 * var(--u));
+    overflow: hidden;
+}
+
+.bloom-best-fan .v1-card-head,
+.bloom-best-fan .v1-card-meta {
+    gap: calc(5.64 * var(--u));
+}
+
+.bloom-best-fan .v1-card-row {
+    gap: calc(8.973 * var(--u));
+    line-height: normal;
+}
+
+.bloom-best-fan .v1-card .v1-card-name {
+    display: block;
+    min-height: 0;
+    font-size: calc(26.919 * var(--u));
+    line-height: normal;
+    color: #121212;
+}
+
+.bloom-best-fan .v1-card .v1-card-weight,
+.bloom-best-fan .v1-card .v1-card-summary {
+    font-size: calc(22.433 * var(--u));
+    line-height: normal;
+}
+
+.bloom-best-fan .v1-card .v1-card-summary {
+    height: auto;
+    min-height: calc(27 * var(--u));
+}
+
+.bloom-best-fan .v1-card .v1-card-rating {
+    flex-wrap: nowrap;
+    gap: calc(11.28 * var(--u));
+    font-size: calc(17.946 * var(--u));
+    line-height: normal;
+}
+
+.bloom-best-fan .v1-card-rating .v1-stars {
+    gap: calc(1.9 * var(--u));
+}
+
+.bloom-best-fan .v1-card-rating .v1-stars svg {
+    width: calc(17.8 * var(--u));
+    height: calc(14.095 * var(--u));
+}
+
+.bloom-best-fan .v1-card .v1-card-prices {
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    gap: calc(11.28 * var(--u));
+    line-height: normal;
+}
+
+.bloom-best-fan .v1-card .v1-card-price {
+    font-size: calc(26.919 * var(--u));
+    font-weight: 500;
+}
+
+.bloom-best-fan .v1-card .v1-card-compare {
+    flex-basis: auto;
+    font-size: calc(19.741 * var(--u));
+    line-height: normal;
+}
+
+.bloom-best-fan .v1-card .v1-card-off {
+    flex-basis: auto;
+    font-size: calc(17.946 * var(--u));
+    line-height: normal;
+    letter-spacing: calc(0.705 * var(--u));
+}
+
+.bloom-best-fan .v1-card .v1-card-line {
+    height: auto;
+    min-height: calc(25 * var(--u));
+    margin-top: auto;
+    font-size: calc(16.921 * var(--u));
+    line-height: normal;
+}
+
+.bloom-best-fan .v1-card-line > span {
+    gap: calc(5.64 * var(--u));
+}
+
+.bloom-best-fan .v1-card-line .v1-ico {
+    width: calc(25.381 * var(--u));
+    height: calc(25.381 * var(--u));
+}
+
+@media (max-width: 1023px) {
+    .bloom-best {
+        padding-block: 18px;
+    }
+
+    .bloom-best .elo-heading {
+        margin-bottom: 12px;
+    }
+
+    .bloom-best .elo-see-all {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 767px) {
+    .bloom-best-fan {
+        --bw: clamp(150px, 43.2vw, 200px);
+    }
+}
+
+/* The Figma cards carry no heart: it appears on hover / focus (or when already saved). */
+.bloom-best-fan .v1-card-heart {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.bloom-best-fan .v1-card-heart[aria-pressed='true'],
+.bloom-best-fan .v1-card:hover .v1-card-heart,
+.bloom-best-fan .v1-card:focus-within .v1-card-heart {
+    opacity: 1;
+    pointer-events: auto;
 }

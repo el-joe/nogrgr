@@ -21,7 +21,7 @@
     <section class="bloom-shop" aria-labelledby="bloom-shop-title">
         <div class="bloom-shop-inner">
             <h2 id="bloom-shop-title" class="bloom-shop-title" data-reveal="fade-up">{{ __st('elora.home.shop_by_category') }}</h2>
-            <div class="swiper bloom-shop-rail" data-rail='{"spaceBetween":12}'>
+            <div class="swiper bloom-shop-rail" data-rail='{"spaceBetween":12,"breakpoints":{"0":{"enabled":false},"640":{"enabled":true}}}'>
                 <div class="swiper-wrapper">
                     @foreach ($columns as $column)
                         <div class="swiper-slide bloom-shop-col" data-reveal="fade-up">
