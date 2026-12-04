@@ -5,7 +5,7 @@
       rail       v2: dark striped band — card rail, vertical "Ends in" + boxes, "Shop now" pill
       stack      v3 (Tech): teal band — the title + countdown block turned a quarter at the start,
                  rail of [Deal Card + three wide cards] groups, "Shop now"
-      fan        v4: green ray band — centred title with bolt, vertical countdown, tilted card fan
+      fan        v4: solid #5a9b00 band (client) — title with bolt, vertical countdown, Figma six-card fan
                  (spotlight, old-system-docs/home-pages-custom-sliders.md), "Shop now"
       cards      v5 (Kids 1:83319 / m 1:79451): orange band (baked colour-dodge photo, 200 corner cuts),
                  title + bolt bubble, two-row rail of SideProductCards, "Shop now" + vertical
@@ -162,27 +162,25 @@
                 </div>
             </div>
         @else
-            <div class="sq-hwrap">
-                @if ($style === 'fan')
-                    <h2 id="sq-flash-title" class="sq-flash-center" data-reveal="fade-up"><span class="sq-flash-bolt" aria-hidden="true"></span>{{ $title }}</h2>
-                @else
-                    <div class="sq-flash-pill" data-reveal="slide-start">
-                        <h2 id="sq-flash-title">{{ $title }}</h2>
-                        <span class="sq-flash-ends">{{ __st('souqify.flash.ends_in') }}</span>
-                        <x-sf::souqify.countdown :ends-at="$sale->endsAt" style="round" />
-                    </div>
-                @endif
-                <div @class(['grid items-center gap-6', 'lg:grid-cols-[auto_minmax(0,1fr)]' => $style === 'fan', 'sq-flash-panel' => $style === 'spotlight'])>
-                    @if ($style === 'fan')
-                        <div class="flex items-center gap-3 lg:flex-col-reverse max-lg:justify-center">
-                            <span class="sq-flash-ends text-[#ffd428]">{{ __st('souqify.flash.ends_in') }}</span>
-                            <x-sf::souqify.countdown :ends-at="$sale->endsAt" vertical />
-                        </div>
-                    @endif
-                    {{-- v4 1:82955: near full-size Deal Cards leaning about 10° each way across the band. --}}
-                    <x-sf::souqify.spotlight :cards="$deals" :layout="$style === 'fan' ? 'fan' : 'left'" :tune="$style === 'fan' ? ['step' => 0.04, 'minScale' => 0.84, 'overlap' => 0.1, 'tilt' => 10] : []" />
-                    @if ($more)<div @class(['flex justify-center', 'lg:col-span-2' => $style === 'fan'])><a href="{{ $more }}" @class(['sq-pill-btn sq-pill-btn-sm mo-press', 'sq-pill-outline' => $style === 'spotlight'])>{{ __st('souqify.home.shop_now') }}</a></div>@endif
+            @php
+                /* v4 1:82955 / m 1:79131: [x, y, scale, rotate, z] of each Figma card in first-card widths
+                   (six 228.76 cards; phones three 160). The frame repeats its products to fill the fan. */
+                $fanCards = array_map(static fn (int $i) => $deals[$i % count($deals)], range(0, max(count($deals), 6) - 1));
+                $fan = [
+                    'slots' => [[0.155, 0.233, 1, -11.98, 4], [1.019, 0, 1, 0, 6], [1.816, 0.219, 1, 8.97, 5], [2.495, 0.154, 1, -11.98, 1], [3.319, 0.037, 1, 0, 3], [4.024, 0.326, 1, 8.97, 2]],
+                    'endGap' => 40,
+                    'mobileMax' => 767,
+                    'mobile' => ['slots' => [[0.155, 0.193, 1, -11.98, 1], [0.588, 0, 1, 0, 3], [1.006, 0.238, 1, 8.97, 2]], 'endGap' => 12],
+                ];
+            @endphp
+            <div class="sq-hwrap sq-fan">
+                <h2 id="sq-flash-title" @class(['sq-flash-center', 'sq-flash-center-long' => mb_strlen($title) > 11]) data-reveal="fade-up"><span class="sq-flash-bolt" aria-hidden="true"></span>{{ $title }}</h2>
+                <div class="sq-fan-timer">
+                    <span class="sq-flash-ends">{{ __st('souqify.flash.ends_in') }}</span>
+                    <x-sf::souqify.countdown :ends-at="$sale->endsAt" vertical total />
                 </div>
+                <x-sf::souqify.spotlight :cards="$fanCards" layout="left" :tune="$fan" class="sq-fan-cards" />
+                @if ($more)<div class="sq-fan-more"><a href="{{ $more }}" class="sq-pill-btn mo-press">{{ __st('souqify.home.shop_now') }}</a></div>@endif
             </div>
         @endif
     </section>

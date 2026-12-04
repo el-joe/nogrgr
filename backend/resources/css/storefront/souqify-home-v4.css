@@ -753,10 +753,10 @@
     }
 
     [data-theme-variant='4'] .sq-home .sq-flash-fan {
-        padding: 24px 0 24px;
+        overflow: clip;
+        padding: 24px 0;
         border-radius: 200px 200px 0 0;
-        background: #5a9b00 url('../../images/souqify/home-v4/flash-band.avif') center / 100% 100% no-repeat;
-        background-blend-mode: normal;
+        background: #5a9b00;
     }
 
     [data-theme-variant='4'] .sq-home .sq-flash-fan .sq-hwrap {
@@ -764,9 +764,18 @@
         padding-inline: 56px;
     }
 
+    [data-theme-variant='4'] .sq-home .sq-fan {
+        display: grid;
+        grid-template-areas: 'timer title' 'timer cards' 'timer more';
+        grid-template-columns: 90.67px minmax(0, 1fr);
+        align-items: center;
+        gap: 32px;
+    }
+
     [data-theme-variant='4'] .sq-home .sq-flash-center {
+        grid-area: title;
         gap: 16px;
-        margin-bottom: 32px;
+        margin: 0;
         font-size: 51.19px;
         font-weight: 800;
         line-height: 64px;
@@ -776,16 +785,34 @@
         margin-block: -12px -6px;
     }
 
+    [data-theme-variant='4'] .sq-home .sq-fan-timer {
+        grid-area: timer;
+        position: relative;
+        z-index: 2; /* swiped-out cards pass under it */
+        display: flex;
+        flex-direction: column-reverse;
+        align-items: center;
+        gap: 6.18px;
+    }
+
     [data-theme-variant='4'] .sq-home .sq-flash-fan .sq-flash-ends {
         color: #ffd428;
         font-size: 24.73px;
         font-weight: 600;
         letter-spacing: 1.03px;
+        white-space: nowrap;
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
     }
 
+    [data-theme-variant='4'] .sq-home .sq-flash-fan .sq-countdown-vertical {
+        gap: 6.18px;
+    }
+
+    /* Sizes before the quarter turn: 90.67 wide x 94.79 tall on screen. */
     [data-theme-variant='4'] .sq-home .sq-flash-fan .sq-countdown-vertical .sq-countdown-box {
-        width: 90.67px;
-        height: 94.79px;
+        width: 94.79px;
+        height: 90.67px;
         border: 2.06px solid #fff;
         border-radius: 14.42px;
         background: #5a9b00;
@@ -793,6 +820,46 @@
         font-size: 49.46px;
         font-weight: 600;
         letter-spacing: 1.03px;
+    }
+
+    /* !important: motion.css (.mo-spotlight*) is unlayered. Fan 1:82955: 1176 x 456 group of 228.76 Deal Cards (positions in flash.blade.php). */
+    [data-theme-variant='4'] .sq-home .sq-fan-cards {
+        grid-area: cards;
+        width: 100%;
+        max-width: 1176px;
+        margin-inline: auto;
+        padding-bottom: 80px;
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-fan-cards .swiper {
+        overflow: visible !important;
+        padding-block: 0 !important;
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-fan-cards .swiper-slide {
+        width: 228.76px !important;
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-fan-cards .swiper-slide > * {
+        transform-origin: top left !important;
+    }
+
+    [dir='rtl'] [data-theme-variant='4'] .sq-home .sq-fan-cards .swiper-slide > * {
+        transform-origin: top right !important;
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-flash-fan .sq-pc {
+        --sqt-k: 1.4297;
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-flash-fan .sq-pc-body .sq-chip {
+        margin-inline-start: auto;
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-fan-more {
+        grid-area: more;
+        display: flex;
+        justify-content: center;
     }
 
     [data-theme-variant='4'] .sq-home .sq-flash-fan .sq-pill-btn {
@@ -807,38 +874,25 @@
         letter-spacing: 0.5px;
     }
 
-    /* Fan cards 1:82955: the 228.8 Deal Card (phones 160). */
-    [data-theme-variant='4'] .sq-home .sq-flash-fan .sq-spot .swiper-slide {
-        width: 228.76px !important;
-    }
-
-    [data-theme-variant='4'] .sq-home .sq-flash-fan .sq-pc {
-        --sqt-k: 1.4297;
-    }
-
     @media (max-width: 1023px) {
-        [data-theme-variant='4'] .sq-home .sq-flash-fan .sq-spot .swiper-slide {
-            width: 160px !important;
-        }
-
-        [data-theme-variant='4'] .sq-home .sq-flash-fan .sq-pc {
-            --sqt-k: 1;
-        }
-
         [data-theme-variant='4'] .sq-home .sq-flash-fan {
             margin-top: 16px;
             padding: 30px 0 29px;
-            border-radius: 200px 200px 0 0;
-            background-image: url('../../images/souqify/home-v4/flash-band-mobile.avif');
         }
 
         [data-theme-variant='4'] .sq-home .sq-flash-fan .sq-hwrap {
             padding-inline: 16px;
         }
 
+        [data-theme-variant='4'] .sq-home .sq-fan {
+            grid-template-areas: 'title' 'timer' 'cards' 'more';
+            grid-template-columns: minmax(0, 1fr);
+            gap: 16px;
+        }
+
         [data-theme-variant='4'] .sq-home .sq-flash-center {
             gap: 2px;
-            margin-bottom: 12px;
+            margin-bottom: -4px;
             font-size: 38px;
             line-height: 48px;
         }
@@ -849,10 +903,18 @@
             margin-block: -8px 0;
         }
 
+        [data-theme-variant='4'] .sq-home .sq-fan-timer {
+            flex-direction: row;
+            justify-content: center;
+            gap: 3px;
+        }
+
         [data-theme-variant='4'] .sq-home .sq-flash-fan .sq-flash-ends {
             font-size: 12px;
-            writing-mode: vertical-rl;
-            transform: rotate(180deg);
+        }
+
+        [data-theme-variant='4'] .sq-home .sq-flash-fan .sq-countdown-vertical {
+            gap: 3px;
         }
 
         [data-theme-variant='4'] .sq-home .sq-flash-fan .sq-countdown-vertical .sq-countdown-box {
@@ -863,10 +925,38 @@
             font-size: 24px;
         }
 
+        [data-theme-variant='4'] .sq-home .sq-fan-cards {
+            padding-bottom: 56px;
+        }
+
         [data-theme-variant='4'] .sq-home .sq-flash-fan .sq-pill-btn {
             width: 210px;
             height: 38px;
             font-size: 14px;
+        }
+    }
+
+    @media (max-width: 767px) {
+        /* A longer sale name than Figma's "Flash Sale" stays on the arch. */
+        [data-theme-variant='4'] .sq-home .sq-flash-center-long {
+            font-size: 28px;
+            line-height: 36px;
+            padding-inline: 40px;
+            text-align: center;
+            text-wrap: balance;
+        }
+
+        [data-theme-variant='4'] .sq-home .sq-fan-cards {
+            max-width: 340px;
+            padding-bottom: 44px;
+        }
+
+        [data-theme-variant='4'] .sq-home .sq-fan-cards .swiper-slide {
+            width: 160px !important;
+        }
+
+        [data-theme-variant='4'] .sq-home .sq-flash-fan .sq-pc {
+            --sqt-k: 1;
         }
     }
 

@@ -2313,12 +2313,7 @@
         margin-inline: 0;
         padding-block: 40px 48px;
         border-radius: 200px 200px 0 0;
-        background: var(--sq-flash-bg);
-        background-image: url('../../images/storefront-demo/sq-band-green-rays.avif');
-        background-size: 100% 100%;
-        background-position: center;
-        background-blend-mode: multiply;
-        background-color: #5a9b00;
+        background: #5a9b00;
     }
 
     .sq-flash-center {
