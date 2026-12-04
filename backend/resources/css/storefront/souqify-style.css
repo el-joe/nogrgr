@@ -394,11 +394,6 @@
         padding: 24px max(56px, calc(50% - 664px));
     }
 
-    /* Arabic: the copy keeps the art's free (physical left) side instead of covering the photo. */
-    [dir='rtl'] [data-theme-variant='6'] .sq-hero-style .sq-hero-copy {
-        align-items: flex-end;
-    }
-
     /* A long banner title never runs out of the fixed-height hero: two lines (phones three). */
     [data-theme-variant='6'] .sq-hero-style .sq-hero-title {
         display: -webkit-box;
