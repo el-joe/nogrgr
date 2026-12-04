@@ -263,11 +263,6 @@
     }
 
 
-    /* Arabic: the copy keeps the art's free (physical left) side instead of covering the photo. */
-    [dir='rtl'] [data-theme-variant='4'] .sq-hero-home .sq-hero-copy {
-        align-items: flex-end;
-    }
-
     /* A long banner title never runs out of the fixed-height hero: two lines (phones three). */
     [data-theme-variant='4'] .sq-hero-home .sq-hero-title {
         display: -webkit-box;
@@ -1341,7 +1336,8 @@
         display: flex;
         justify-content: center;
         gap: 3px;
-        margin-top: 24px;
+        /* Padding, not margin: a margin collapses into the swiper's positive margin-bottom (fan fitted above 1). */
+        padding-top: 24px;
     }
 
     .sq-spot-dots .noir-fan-dot {
@@ -1371,7 +1367,7 @@
         }
 
         .sq-spot-dots {
-            margin-top: 12px;
+            padding-top: 12px;
         }
 
         [data-theme-variant='4'] .sq-home .sq-best-spotlight {
