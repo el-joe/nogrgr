@@ -327,21 +327,36 @@
 
     /* ---------- Phone (m 1:24137) ---------- */
     @media (max-width: 1023px) {
+        /* Figma 1:24138: 150px text block 18px from the edge, 19px gap, 38px pill (r34, 14/500, p8). */
         .bloom-home .elo-hero-full .elo-hero-copy {
-            gap: 10px;
-            width: 60%;
-            padding-inline: 11px;
+            gap: 19px;
+            width: 150px;
+            max-width: 60%;
+            box-sizing: content-box;
+            padding-inline: 18px;
+            padding-block: 0 22px;
+            align-content: end;
         }
 
         .bloom-home .elo-hero-full .elo-hero-title {
-            font-size: 22px;
-            line-height: 1.15;
+            font-size: 24px;
+            font-weight: 600;
+            line-height: 0.9972;
+            letter-spacing: 0.6881px;
         }
 
+        /* One line always; a label longer than the pill is cut with an ellipsis. */
         .bloom-home .elo-hero-full .elo-hero-cta {
-            width: 91px;
-            height: 24px;
-            font-size: 10px;
+            width: 100%;
+            height: 38px;
+            padding: 8px;
+            font-size: 14px;
+            line-height: 25px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: block;
+            text-align: center;
         }
 
         .bloom-home .elo-hero-dots {
@@ -430,7 +445,7 @@
 
 /* ---------- Phone home header (m 1:24149): bell in a white disc, search pill over the hero ---------- */
 .bloom-mhead {
-    padding: 8px 21px 0;
+    padding: 8px 21px 24px;
     background: #121212;
 }
 
@@ -475,7 +490,6 @@
     position: relative;
     z-index: 5;
     margin-top: 24px;
-    margin-bottom: -32px;
     margin-inline: -5px;
 }
 
@@ -707,5 +721,76 @@
     .bloom-home > :is(.bloom-rec),
     .bloom-home > section.elo-section:not(.elo-band-new, .elo-band-best) {
         padding-block: 11px;
+    }
+}
+
+/* ---------- Categories v2, phone only (Figma 351:10147): 140x176 tall / 168x82 stacked cards, r12 ---------- */
+@media (max-width: 639px) {
+    .bloom-home > .elo-cats.bloom-cats {
+        margin-top: 0;
+        padding-block: 24px;
+    }
+
+    .bloom-cats .elo-heading-title {
+        font-size: 20px;
+        font-weight: 500;
+        line-height: normal;
+    }
+
+    .bloom-cats .elo-see-all {
+        min-height: 44px;
+        font-size: 14px;
+        font-weight: 400;
+        color: #8a38f5;
+    }
+
+    .bloom-home .bloom-cats .elo-cat-tile {
+        overflow: visible;
+        padding: 0;
+        border-radius: 12px;
+        transition: transform var(--motion-fast) var(--ease-out);
+    }
+
+    .bloom-home .bloom-cats .elo-cat-tile:hover {
+        transform: none;
+        box-shadow: none;
+    }
+
+    .bloom-home .bloom-cats .elo-cat-tile:active {
+        transform: scale(0.97);
+    }
+
+    .bloom-home .bloom-cats .elo-cat-tile .elo-cat-tile-name,
+    .bloom-home .bloom-cats .elo-cat-tile:not(.elo-cat-tile-wide) .elo-cat-tile-name,
+    .bloom-home .bloom-cats .elo-cat-tile-wide .elo-cat-tile-name {
+        position: absolute;
+        inset-block-start: 14px;
+        inset-inline-start: 14px;
+        max-width: 55%;
+        color: #8a38f5;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 20px;
+        letter-spacing: 0;
+        -webkit-line-clamp: 2;
+        hyphens: manual;
+        overflow-wrap: anywhere;
+    }
+
+    .bloom-home .bloom-cats .elo-cat-tile .elo-cat-tile-img {
+        inset-inline-end: 8px;
+        bottom: 8px;
+        width: 104px;
+        height: 112px;
+        object-fit: contain;
+    }
+
+    .bloom-home .bloom-cats .elo-cat-tile-wide .elo-cat-tile-img {
+        width: 64px;
+        height: 76px;
+    }
+
+    .bloom-home .bloom-cats .elo-cat-tile:hover .elo-cat-tile-img {
+        transform: none;
     }
 }

@@ -13,7 +13,7 @@
     <section @class(['elo-section', 'elo-band-'.$band => $band]) aria-label="{{ $title }}">
         <div class="elo-home-wrap">
             <x-sf::elora.heading :title="$title" :subtitle="$section['subtitle_text'] ?? null" :more="$more" :style="$section['heading'] ?? 'start'" :icon="$section['icon'] ?? null" class="mb-6 max-lg:mb-4" />
-            <x-sf::elora.rail :cards="$cards" :label="$title" />
+            <x-sf::elora.rail :cards="$cards" :label="$title" @class(['elo-rail-two' => $band === 'new']) />
         </div>
     </section>
 @endif

@@ -57,6 +57,30 @@
         }
     }
 
+    /* Phone "New In" rail: exactly two full cards across the container, no peeking third (swipe still moves by cards). */
+    @media (max-width: 767px) {
+        .elo-rail-two .swiper {
+            overflow: hidden !important;
+            margin-block: -6px;
+            padding-block: 6px;
+        }
+
+        .elo-rail-two .swiper-slide {
+            width: calc((100% - 16px) / 2) !important;
+        }
+
+        /* Phone "Trending Now": one full wide card (Figma 1:24371 card 316 + 12 gap peeks; the owner wants no peek). */
+        .elo-rail-one .swiper {
+            overflow: hidden !important;
+            margin-block: -6px;
+            padding-block: 6px;
+        }
+
+        .elo-rail-one .swiper-slide {
+            width: 100% !important;
+        }
+    }
+
     /* ---------- Header (1:20867) ---------- */
     .elo-header {
         transition: box-shadow var(--motion-base) var(--ease-out), transform var(--motion-base) var(--ease-out);
@@ -609,8 +633,16 @@
             font-size: 16px;
         }
 
+        /* Phone wide card: the photo fills the whole image area flush with the card (square box, contain, same grey as the photo
+           background so letterboxing is invisible); the card grows with the box instead of letterboxing a 140px strip. */
+        .elo-card-wide {
+            overflow: hidden;
+        }
+
         .elo-card-wide .elo-card-media {
             min-height: 140px;
+            aspect-ratio: 1 / 1;
+            background: var(--color-media);
         }
     }
 

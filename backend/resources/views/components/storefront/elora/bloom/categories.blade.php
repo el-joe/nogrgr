@@ -8,21 +8,28 @@
 @if ($tiles !== [])
     @php
         $all = Route::has('storefront.categories.index') ? route('storefront.categories.index') : null;
-        $groups = [];
-        $rest = $tiles;
-        while ($rest !== []) {
-            /* Column pattern of the frame: 1, 1, 2, 1, 2, 1 tiles. */
-            $groups[] = array_splice($rest, 0, in_array(count($groups) % 6, [2, 4], true) ? 2 : 1);
-        }
+        /* Column pattern per breakpoint: desktop/tablet frame 1, 1, 2, 1, 2, 1; phone v2 frame 1, 2 (tall, stacked). */
+        $variants = ['max-sm:!hidden' => [0, 0, 1, 0, 1, 0], 'sm:!hidden' => [0, 1]];
+        $build = function (array $pattern) use ($tiles) {
+            $groups = [];
+            $rest = $tiles;
+            while ($rest !== []) {
+                $groups[] = array_splice($rest, 0, $pattern[count($groups) % count($pattern)] + 1);
+            }
+
+            return $groups;
+        };
     @endphp
     <section class="elo-cats elo-cats-tiles bloom-cats mt-12 max-lg:mt-6" aria-labelledby="bloom-cats-title">
         <div class="elo-home-wrap"><x-sf::elora.heading id="bloom-cats-title" :title="__st('elora.home.categories')" :more="$all" class="mb-6 max-lg:mb-4" /></div>
         <div class="elo-home-wrap">
-            <div class="swiper !overflow-visible" data-rail='{"spaceBetween":16,"breakpoints":{"1024":{"spaceBetween":32}}}'>
+            @foreach ($variants as $visibility => $pattern)
+            @php($groups = $build($pattern))
+            <div class="swiper !overflow-visible {{ $visibility }}" data-rail='{"spaceBetween":12,"breakpoints":{"640":{"spaceBetween":16},"1024":{"spaceBetween":32}}}'>
                 <div class="swiper-wrapper">
                     @foreach ($groups as $group)
-                        <div @class(['swiper-slide !h-auto', '!w-[91px] lg:!w-[167px]' => count($group) === 1, '!w-[132px] lg:!w-[261px]' => count($group) === 2]) data-reveal="fade-up">
-                            <div @class(['grid h-[115px] gap-3 lg:h-[227px] lg:gap-6', 'grid-rows-[58fr_44fr]' => count($group) === 2])>
+                        <div @class(['swiper-slide !h-auto', '!w-[140px] sm:!w-[91px] lg:!w-[167px]' => count($group) === 1, '!w-[168px] sm:!w-[132px] lg:!w-[261px]' => count($group) === 2]) data-reveal="fade-up">
+                            <div @class(['grid h-[176px] gap-3 sm:h-[115px] lg:h-[227px] lg:gap-6', 'grid-rows-2 sm:grid-rows-[58fr_44fr]' => count($group) === 2])>
                                 @foreach ($group as $tile)
                                     <a href="{{ route('storefront.category', $tile['category']->slug) }}" @class(['elo-cat-tile group', 'elo-cat-tile-wide' => count($group) === 2])>
                                         <span class="elo-cat-tile-name" dir="auto">{{ $tile['category']->name }}</span>
@@ -38,6 +45,7 @@
                     @endforeach
                 </div>
             </div>
+            @endforeach
         </div>
     </section>
 @endif
