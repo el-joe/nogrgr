@@ -1,0 +1,101 @@
+# slug|single hero subject for the category icon (one clean object, cutout friendly)
+electronics|a pair of black over-ear wireless headphones with soft padded ear cups
+home-appliances|a stainless steel and black countertop espresso coffee machine
+mens-fashion|a pair of brown leather derby shoes
+womens-fashion|a beige leather handbag with two top handles
+kids-baby|a soft plush teddy bear sitting upright
+beauty|an open red lipstick tube with the bullet of colour raised
+health-personal-care|a white pump bottle of body lotion with a plain blank label
+home-furniture|a modern light grey fabric armchair with wooden legs
+kitchen-dining|a stainless steel cooking pot with a glass lid
+garden-outdoor|a terracotta flower pot with a green leafy plant
+sports-fitness|a pair of black and chrome dumbbells
+automotive|a single black car tyre with a chrome alloy rim, three quarter view
+tools-diy|a generic orange and black cordless power drill
+grocery|a wooden crate with fresh fruit and vegetables
+books-stationery|a hardcover book with an abstract geometric cover and no lettering
+pets|a plush round beige dog bed
+jewelry-watches|a classic analog wrist watch with a brown leather strap and a blank dial
+gaming|a generic black wireless gaming headset with a boom microphone
+office-tech|a compact white all-in-one inkjet printer with a closed paper tray
+smart-home|a white round smart speaker with a fabric top
+bags-luggage|a hard shell cabin suitcase in teal with four spinner wheels and a handle
+gifts-occasions|a gift box wrapped with a satin ribbon bow
+bedding-bath|a stack of folded fluffy white and grey towels
+music-hobbies|an acoustic guitar standing upright, plain wooden body, no logo
+smartphones-tablets|a slim generic smartphone seen from the front with a switched-off black screen, uniform thin bezels, no notch, no logo
+laptops-computers|a generic thin silver laptop, open, with a switched-off black screen, plain lid, no logo
+audio-headphones|a cylindrical portable bluetooth speaker with a dark fabric mesh grille and a rubber strap
+tv-cameras|a flat-screen television on a simple stand with a switched-off black screen
+kitchen-appliances|a countertop power blender with a glass jar and a black base
+cleaning-appliances|a cordless stick vacuum cleaner standing upright
+heating-cooling|a slim white tower fan standing upright
+mens-shirts-tees|a neatly folded white men's cotton t-shirt
+mens-trousers-jeans|a neatly folded pair of men's blue denim jeans
+mens-footwear|a pair of white minimal sneakers, side view
+mens-outerwear|a men's olive green bomber jacket on an invisible mannequin
+dresses-abayas|an elegant black abaya with wide sleeves on an invisible mannequin
+womens-tops-knitwear|a neatly folded cream knit sweater
+womens-shoes|a pair of nude block heel pumps, side view
+womens-handbags|a small black crossbody bag with a gold chain strap
+kids-clothing|a small folded children's yellow cotton t-shirt
+baby-gear|a modern baby stroller with a grey canopy, three quarter view
+toys-games|a pile of colourful wooden toy building blocks
+makeup|a makeup brush and a round compact powder case
+skincare|a small glass dropper bottle of face serum with a plain blank label
+fragrance|an elegant glass perfume bottle with a gold cap, plain blank label
+personal-care|a plastic shampoo bottle with a pump dispenser, plain blank label
+vitamins-supplements|an amber glass supplement bottle with a white cap, plain blank label
+medical-devices|a digital upper arm blood pressure monitor with a cuff and a completely blank dark grey display, no digits, no text
+living-room|a modern three seater sofa in light grey fabric
+bedroom|a modern double bed with a tall upholstered headboard and white bedding
+home-decor|a round wall mirror with a thin gold frame
+cookware|a black non-stick frying pan with a handle, three quarter top view
+tableware|a stack of white ceramic dinner plates
+storage-organisation|a stack of clear food storage containers with lids
+garden-tools|a pair of garden pruning shears with red handles
+outdoor-furniture|a rattan outdoor lounge chair with a beige cushion
+camping|a green dome camping tent, pitched
+gym-equipment|a rolled black yoga mat with a strap
+sportswear|a pair of folded black training leggings
+cycling-outdoor-sports|a city bicycle with a front basket, side view
+car-accessories|a black leather car seat cover on a car seat
+car-care|a small handheld car vacuum cleaner with a nozzle
+tyres-parts|a black car battery with two orange terminal caps and a dark grey textured top, no label, no sticker
+power-tools|a cordless angle grinder
+hand-tools|a claw hammer with a wooden handle and a pair of pliers
+lighting-electrical|a single LED light bulb
+snacks-sweets|a foil wrapped chocolate bar partly unwrapped showing squares, plain
+beverages|a glass bottle of orange juice with a plain blank label
+coffee-tea|a kraft paper coffee bag with a few coffee beans in front, plain blank
+pantry|a dark glass bottle of olive oil with a cork stopper and plain blank label
+books|a stack of three hardcover books with plain coloured covers and no lettering
+office-supplies|a closed A5 notebook with an elastic band and a pen
+art-craft|a wooden artist paint brush set and a clean empty wooden palette
+dog-supplies|a stainless steel dog food bowl on a small black stand
+cat-supplies|a carpeted beige cat tree tower with platforms and a scratching post
+small-pets-fish|a round glass fish bowl with water and a small orange fish
+watches|a minimalist silver wrist watch with a black dial without numbers
+jewelry|a delicate gold chain necklace with a small gemstone pendant
+sunglasses-accessories|a pair of black aviator sunglasses with a thin gold frame
+consoles-controllers|a generic arcade joystick controller with a red ball top and two large round buttons on a black base, no markings
+gaming-accessories|a generic mechanical gaming keyboard with colourful backlight and blank keycaps
+gaming-furniture|a racing style black and red gaming chair
+printers-scanners|a compact black laser printer
+networking|a white wi-fi router with two antennas
+storage-peripherals|a small portable external SSD drive in plain silver aluminium with a short cable, no markings, no logo
+cameras-security|a small white round indoor security camera on a stand
+smart-lighting|a smart LED bulb softly glowing warm white
+smart-plugs-sensors|a small white smart plug adaptor
+backpacks|a grey laptop backpack with padded straps and zips
+suitcases|a large hard shell suitcase in navy with four wheels and a telescopic handle
+travel-accessories|a grey memory foam u shaped travel neck pillow
+gift-sets|a woven gift hamper basket with ribbon, containing jars and a bottle, plain blank labels
+party-supplies|a bunch of five colourful helium balloons with ribbons
+prayer-islamic-decor|a rolled prayer rug with an arch pattern in green and gold
+bedding|a folded duvet set with two pillows in soft grey
+towels-bath|a neat stack of folded fluffy cotton towels
+curtains-rugs|a rolled area rug with a geometric pattern
+instruments|a ukulele with a plain wooden body, no logo
+studio-gear|a studio condenser microphone with a shock mount
+hobby-kits|a wooden chess board with chess pieces set up, three quarter view

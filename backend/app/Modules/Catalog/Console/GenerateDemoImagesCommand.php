@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace App\Modules\Catalog\Console;
 
+use App\Modules\Catalog\Support\DemoCatalog\DemoBannerComposer;
 use App\Modules\Catalog\Support\DemoCatalog\DemoCatalog;
+use App\Shared\Media\BannerSize;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Imagick;
 use ImagickPixel;
 use RuntimeException;
+use SplFixedArray;
 use Throwable;
 use ZipArchive;
 
@@ -21,7 +24,7 @@ use ZipArchive;
 class GenerateDemoImagesCommand extends Command
 {
     protected $signature = 'demo:images:generate
-        {--only= : categories|brands|banners|products}
+        {--only= : categories|brands|parts|banners|products}
         {--limit=0 : Stop after generating this many NEW images}
         {--depth=3 : Prompts kept queued in ComfyUI}
         {--status : Only show progress (done / total per group)}
@@ -37,6 +40,7 @@ class GenerateDemoImagesCommand extends Command
 
     public function handle(): int
     {
+        ini_set('memory_limit', '2G');
         $this->build = storage_path('app/demo-pack-build');
         $this->comfy = rtrim((string) $this->option('comfy'), '/');
         File::ensureDirectoryExists($this->build);
@@ -48,8 +52,8 @@ class GenerateDemoImagesCommand extends Command
 
         $only = $this->option('only') ?: null;
 
-        if ($only !== null && ! in_array($only, ['categories', 'brands', 'banners', 'products'], true)) {
-            $this->error('--only must be categories, brands, banners or products.');
+        if ($only !== null && ! in_array($only, ['categories', 'brands', 'parts', 'banners', 'products'], true)) {
+            $this->error('--only must be categories, brands, parts, banners or products.');
 
             return self::FAILURE;
         }
@@ -91,8 +95,10 @@ class GenerateDemoImagesCommand extends Command
         $limit = (int) $this->option('limit');
         $todo = $limit > 0 ? array_slice($todo, 0, $limit) : $todo;
         $this->info('Generating '.count($todo).' images ...');
+        $compose = array_values(array_filter($todo, fn (array $j) => isset($j['compose'])));
+        $status = $this->generate(array_values(array_filter($todo, fn (array $j) => ! isset($j['compose']))));
 
-        return $this->generate($todo);
+        return $this->composeAll($compose, $catalog) === self::SUCCESS ? $status : self::FAILURE;
     }
 
     /** @param  list<array<string, mixed>>  $todo */
@@ -155,6 +161,54 @@ class GenerateDemoImagesCommand extends Command
         $this->info("Finished {$finished} images, {$failed} failed. Re-run to retry failures.");
 
         return $failed > 0 ? self::FAILURE : self::SUCCESS;
+    }
+
+    /** @param  list<array<string, mixed>>  $jobs */
+    private function composeAll(array $jobs, DemoCatalog $catalog): int
+    {
+        $layouts = $catalog->raw()['banner_layouts'];
+        $composer = new DemoBannerComposer;
+        $failed = 0;
+
+        foreach ($jobs as $job) {
+            try {
+                $im = $composer->compose($job['compose'], $layouts, $this->build.'/parts');
+                $this->assertStandardSize($job['compose'], $im->getImageWidth(), $im->getImageHeight());
+                $im->stripImage();
+                $im->setImageFormat('avif');
+                $im->setImageCompressionQuality(72);
+                $target = $this->build.'/'.$job['file'];
+                File::ensureDirectoryExists(dirname($target));
+                $im->writeImage('avif:'.$target.'.tmp');
+                rename($target.'.tmp', $target);
+                $this->line('composed '.$job['file']);
+            } catch (Throwable $e) {
+                $this->error('Compose failed ('.$job['file'].'): '.$e->getMessage());
+                $failed++;
+            }
+        }
+
+        return $failed > 0 ? self::FAILURE : self::SUCCESS;
+    }
+
+    /**
+     * Every banner must match App\Shared\Media\BannerSize (decision #214): minimum size and same shape. Coupon art is free-form.
+     *
+     * @param  array<string, mixed>  $spec
+     */
+    private function assertStandardSize(array $spec, int $width, int $height): void
+    {
+        $size = match ($spec['kind']) {
+            'hero' => BannerSize::Hero,
+            'side' => BannerSize::Side,
+            'promo' => BannerSize::Promo,
+            'flash' => BannerSize::FlashSale,
+            default => null,
+        };
+
+        if ($size !== null && ! $size->matches($width, $height, $spec['device'])) {
+            throw new RuntimeException("Banner {$spec['key']} is {$width}x{$height}: ".$size->problem($width, $height, $spec['device']));
+        }
     }
 
     /** @param  array<string, mixed>  $job */
@@ -226,7 +280,7 @@ class GenerateDemoImagesCommand extends Command
         }
 
         $im->setImageFormat('avif');
-        $im->setImageCompressionQuality($job['alpha'] ? 62 : 58);
+        $im->setImageCompressionQuality(! empty($job['tight']) ? 88 : ($job['alpha'] ? 70 : 58));
         $tmp = $target.'.tmp';
         $im->writeImage('avif:'.$tmp);
         $im->clear();
@@ -257,33 +311,134 @@ class GenerateDemoImagesCommand extends Command
     }
 
     /**
-     * Transparent background: BiRefNet mask from ComfyUI, tightened and de-haloed against the white backdrop.
+     * Transparent background: BiRefNet mask from ComfyUI, enclosed object interiors filled solid
+     * (no semi-opaque holes), soft edge band only, colours de-haloed against the grey backdrop.
+     * Categories are centred in a square canvas; banner parts are trimmed tight.
      *
      * @param  array<string, mixed>  $job
      */
     private function cutout(Imagick $im, string $maskBlob, array $job): Imagick
     {
-        $size = $job['out_w'];
-        $im->resizeImage($size, $size, Imagick::FILTER_LANCZOS, 1);
+        $size = $im->getImageWidth();
         $mask = new Imagick;
         $mask->readImageBlob($maskBlob);
         $mask->setImageColorspace(Imagick::COLORSPACE_GRAY);
         $mask->resizeImage($size, $size, Imagick::FILTER_LANCZOS, 1);
-        $mask->blurImage(0, 0.8);
+        $mask->blurImage(0, 0.7);
 
         $rgb = $im->exportImagePixels(0, 0, $size, $size, 'RGB', Imagick::PIXEL_CHAR);
-        $a = $mask->exportImagePixels(0, 0, $size, $size, 'I', Imagick::PIXEL_CHAR);
+        $m = $mask->exportImagePixels(0, 0, $size, $size, 'I', Imagick::PIXEL_CHAR);
         $n = $size * $size;
+
+        // backdrop colour = mean of the border pixels the mask calls background
+        $sum = [0, 0, 0];
+        $cnt = 0;
+
+        for ($k = 0; $k < $size; $k += 4) {
+            foreach ([$k, ($size - 1) * $size + $k, $k * $size, $k * $size + $size - 1] as $i) {
+                if ($m[$i] < 25) {
+                    $sum[0] += $rgb[$i * 3];
+                    $sum[1] += $rgb[$i * 3 + 1];
+                    $sum[2] += $rgb[$i * 3 + 2];
+                    $cnt++;
+                }
+            }
+        }
+
+        $bg = $cnt > 0 ? [$sum[0] / $cnt, $sum[1] / $cnt, $sum[2] / $cnt] : [128, 128, 128];
+
+        // flood the outside from the border over mask < 50 %
+        $outside = new SplFixedArray($n);
+        $stack = [];
+
+        for ($k = 0; $k < $size; $k++) {
+            foreach ([$k, ($size - 1) * $size + $k, $k * $size, $k * $size + $size - 1] as $i) {
+                if ($m[$i] < 128 && ! $outside[$i]) {
+                    $outside[$i] = 1;
+                    $stack[] = $i;
+                }
+            }
+        }
+
+        while ($stack !== []) {
+            $i = array_pop($stack);
+            $x = $i % $size;
+
+            foreach ([$x > 0 ? $i - 1 : -1, $x < $size - 1 ? $i + 1 : -1, $i - $size, $i + $size] as $j) {
+                if ($j >= 0 && $j < $n && ! $outside[$j] && $m[$j] < 128) {
+                    $outside[$j] = 1;
+                    $stack[] = $j;
+                }
+            }
+        }
+
+        // solid[i] = object pixel: mask >= 50 %, or an enclosed pixel whose colour differs from the backdrop (a hole in the mask)
+        $solid = new SplFixedArray($n);
+
+        for ($i = 0; $i < $n; $i++) {
+            if ($m[$i] >= 128) {
+                $solid[$i] = 1;
+            } elseif (! $outside[$i]) {
+                $d = abs($rgb[$i * 3] - $bg[0]) + abs($rgb[$i * 3 + 1] - $bg[1]) + abs($rgb[$i * 3 + 2] - $bg[2]);
+                $solid[$i] = $d > 70 ? 1 : 0;
+            } else {
+                $solid[$i] = 0;
+            }
+        }
+
+        // erode by r px (separable box min) to find the interior that must be fully opaque
+        $r = max(2, (int) round($size / 250));
+        $tmp = new SplFixedArray($n);
+
+        for ($y = 0; $y < $size; $y++) {
+            $row = $y * $size;
+
+            for ($x = 0; $x < $size; $x++) {
+                $v = 1;
+
+                for ($k = -$r; $k <= $r && $v; $k++) {
+                    $xx = $x + $k;
+                    $v = ($xx < 0 || $xx >= $size) ? 0 : $solid[$row + $xx];
+                }
+
+                $tmp[$row + $x] = $v;
+            }
+        }
+
+        $inner = new SplFixedArray($n);
+
+        for ($x = 0; $x < $size; $x++) {
+            for ($y = 0; $y < $size; $y++) {
+                $v = 1;
+
+                for ($k = -$r; $k <= $r && $v; $k++) {
+                    $yy = $y + $k;
+                    $v = ($yy < 0 || $yy >= $size) ? 0 : $tmp[$yy * $size + $x];
+                }
+
+                $inner[$y * $size + $x] = $v;
+            }
+        }
+
         $rgba = [];
 
         for ($i = 0; $i < $n; $i++) {
-            $alpha = ($a[$i] / 255 - 0.12) / 0.76;
-            $alpha = $alpha < 0 ? 0.0 : ($alpha > 1 ? 1.0 : $alpha);
+            if ($inner[$i]) {
+                $alpha = 1.0;
+            } else {
+                $alpha = ($m[$i] / 255 - 0.2) / 0.6;
+                $alpha = $alpha < 0 ? 0.0 : ($alpha > 1 ? 1.0 : $alpha);
+
+                if ($alpha > 0 && $solid[$i] && $alpha < 0.85) {
+                    $alpha = max($alpha, 0.85);
+                }
+            }
+
             $inv = 1 - $alpha;
-            $div = max($alpha, 0.08);
+            $div = max($alpha, 0.1);
 
             for ($c = 0; $c < 3; $c++) {
-                $v = ($rgb[$i * 3 + $c] - 255 * $inv) / $div;
+                $v = ($rgb[$i * 3 + $c] - $bg[$c] * $inv) / $div;
                 $rgba[] = $v < 0 ? 0 : ($v > 255 ? 255 : (int) $v);
             }
 
@@ -296,12 +451,23 @@ class GenerateDemoImagesCommand extends Command
         $out->importImagePixels(0, 0, $size, $size, 'RGBA', Imagick::PIXEL_CHAR, $rgba);
         $out->trimImage(0);
         $out->setImagePage(0, 0, 0, 0);
-        // re-centre inside a square canvas with a small safe margin
-        $max = (int) round($size * 0.9);
-        $out->thumbnailImage($max, $max, true);
+
+        if (! empty($job['tight'])) {
+            $max = (int) $job['out_w'];
+
+            if ($out->getImageWidth() > $max || $out->getImageHeight() > $max) {
+                $out->thumbnailImage($max, $max, true);
+            }
+
+            return $out;
+        }
+
+        $box = (int) round($job['out_w'] * 0.86);
+        $out->thumbnailImage($box, $box, true);
         $canvas = new Imagick;
-        $canvas->newImage($size, $size, new ImagickPixel('transparent'), 'png');
-        $canvas->compositeImage($out, Imagick::COMPOSITE_OVER, (int) (($size - $out->getImageWidth()) / 2), (int) (($size - $out->getImageHeight()) / 2));
+        $canvas->newImage($job['out_w'], $job['out_h'], new ImagickPixel('transparent'), 'png');
+        $canvas->setImageAlphaChannel(Imagick::ALPHACHANNEL_ACTIVATE);
+        $canvas->compositeImage($out, Imagick::COMPOSITE_OVER, (int) (($job['out_w'] - $out->getImageWidth()) / 2), (int) (($job['out_h'] - $out->getImageHeight()) / 2));
 
         return $canvas;
     }
@@ -336,6 +502,8 @@ class GenerateDemoImagesCommand extends Command
 
         foreach ($catalog->banners() as $b) {
             if ($exists("banners/{$b['key']}.avif")) {
+                $probe = new Imagick($this->build."/banners/{$b['key']}.avif");
+                $this->assertStandardSize($b, $probe->getImageWidth(), $probe->getImageHeight());
                 $manifest['banners'][$b['key']] = ['file' => "banners/{$b['key']}.avif", 'kind' => $b['kind'], 'device' => $b['device']];
             }
         }

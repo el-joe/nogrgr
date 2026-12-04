@@ -160,7 +160,7 @@ final class DemoCatalog
         if ($only === null || $only === 'categories') {
             foreach ($this->data['categories'] as $c) {
                 yield ['group' => 'categories', 'key' => $c['slug'], 'file' => 'categories/'.$c['slug'].'.avif',
-                    'prompt' => $c['image_prompt'].$img['category_suffix'], 'w' => $img['category_gen_size'], 'h' => $img['category_gen_size'],
+                    'prompt' => $img['category_prefix'].$c['image_prompt'].$img['category_suffix'], 'w' => $img['category_gen_size'], 'h' => $img['category_gen_size'],
                     'out_w' => $img['category_out_size'], 'out_h' => $img['category_out_size'], 'alpha' => true];
             }
         }
@@ -172,10 +172,18 @@ final class DemoCatalog
             }
         }
 
+        if ($only === null || $only === 'banners' || $only === 'parts') {
+            // cutouts used by the banner compositions (work folder only, never shipped)
+            foreach ($this->data['banner_parts'] as $p) {
+                yield ['group' => 'parts', 'key' => $p['key'], 'file' => 'parts/'.$p['key'].'.avif', 'prompt' => $img['category_prefix'].$p['prompt'].$img['category_suffix'],
+                    'w' => $p['gen'][0], 'h' => $p['gen'][1], 'out_w' => $p['max'], 'out_h' => $p['max'], 'alpha' => true, 'tight' => true];
+            }
+        }
+
         if ($only === null || $only === 'banners') {
             foreach ($this->data['banners'] as $b) {
-                yield ['group' => 'banners', 'key' => $b['key'], 'file' => 'banners/'.$b['key'].'.avif', 'prompt' => $b['prompt'],
-                    'w' => $b['gen'][0], 'h' => $b['gen'][1], 'out_w' => $b['out'][0], 'out_h' => $b['out'][1], 'alpha' => false];
+                yield ['group' => 'banners', 'key' => $b['key'], 'file' => 'banners/'.$b['key'].'.avif', 'compose' => $b,
+                    'out_w' => $b['out'][0], 'out_h' => $b['out'][1], 'alpha' => false];
             }
         }
 

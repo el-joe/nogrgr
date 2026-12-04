@@ -206,21 +206,21 @@ L|pattern|leaf|Leaf|أوراق|botanical leaf pattern
 
 P|electronics|Electronics|إلكترونيات|tech|bright clean tech photography
 S|smartphones-tablets|Smartphones & Tablets|الهواتف والأجهزة اللوحية
-A|smartphone-slim|Slim Smartphone|هاتف ذكي نحيف|a generic modern smartphone seen from the front, edge to edge screen showing an abstract colourful wallpaper|180-520|storage|tech
-A|smartphone-rugged|Rugged Smartphone|هاتف ذكي مقاوم للصدمات|a generic rugged shockproof smartphone with thick rubber bumper seen from the front, screen showing an abstract colourful wallpaper|220-480|storage|tech
-A|tablet-10|10-inch Tablet|جهاز لوحي 10 بوصة|a generic modern tablet computer with thin bezels, screen showing an abstract colourful wallpaper|150-600|storage|tech
+A|smartphone-slim|Slim Smartphone|هاتف ذكي نحيف|a generic slim smartphone seen from the front with thin uniform bezels, no notch, switched-off plain black screen|180-520|storage|tech
+A|smartphone-rugged|Rugged Smartphone|هاتف ذكي مقاوم للصدمات|a generic rugged shockproof smartphone with thick rubber bumper seen from the front, switched-off plain black screen|220-480|storage|tech
+A|tablet-10|10-inch Tablet|جهاز لوحي 10 بوصة|a generic modern tablet computer with thin bezels and a switched-off plain black screen|150-600|storage|tech
 S|laptops-computers|Laptops & Computers|اللابتوبات والكمبيوترات
-A|laptop-everyday|Everyday Laptop|لابتوب للاستخدام اليومي|a generic thin laptop computer, open at an angle, screen showing an abstract gradient wallpaper|420-900|laptop|tech
-A|laptop-creator|Creator Laptop|لابتوب للمبدعين|a generic premium slim laptop computer, open, screen showing an abstract colourful wallpaper|900-1900|laptop|tech
+A|laptop-everyday|Everyday Laptop|لابتوب للاستخدام اليومي|a generic thin laptop computer, open at an angle with a switched-off plain black screen and a plain silver lid|420-900|laptop|tech
+A|laptop-creator|Creator Laptop|لابتوب للمبدعين|a generic premium slim laptop computer, open, with a switched-off plain black screen|900-1900|laptop|tech
 A|desktop-mini|Mini Desktop PC|كمبيوتر مكتبي مصغر|a small compact mini desktop PC box with ventilation grille|250-800|laptop|tech
 S|audio-headphones|Audio & Headphones|الصوتيات وسماعات الرأس
 A|headphones-wireless|Wireless Headphones|سماعات رأس لاسلكية|a pair of generic over-ear wireless headphones with padded ear cups|40-280|std|tech
-A|earbuds-true|True Wireless Earbuds|سماعات أذن لاسلكية|a pair of generic true wireless earbuds next to their small charging case|25-180|std|tech
+A|earbuds-true|True Wireless Earbuds|سماعات أذن لاسلكية|a pair of tiny bean shaped in-ear earbuds with visible silicone ear tips and no stems lying in front of a small smooth round stone shaped charging case with a flat top, plain, no logo, no text|25-180|std|tech
 A|speaker-portable|Portable Bluetooth Speaker|مكبر صوت بلوتوث محمول|a generic cylindrical portable bluetooth speaker with fabric mesh grille|30-220|std|tech
 S|tv-cameras|TV & Cameras|التلفزيونات والكاميرات
-A|tv-smart|Smart TV|تلفزيون ذكي|a generic flat-screen smart television on a stand, screen showing an abstract colourful landscape|280-1400|screen|tech
+A|tv-smart|Smart TV|تلفزيون ذكي|a generic flat-screen smart television on a stand with a switched-off plain black screen|280-1400|screen|tech
 A|camera-mirrorless|Mirrorless Camera|كاميرا ميرور ليس|a generic mirrorless digital camera with a zoom lens, plain body without any logo|450-1600|std|tech
-A|camera-action|Action Camera|كاميرا حركة|a small generic rugged action camera with a lens and small display|80-420|std|tech
+A|camera-action|Action Camera|كاميرا حركة|a small cube shaped rugged action camera with one round lens on the front, plain body, no logo, no text|80-420|std|tech
 
 P|home-appliances|Home Appliances|الأجهزة المنزلية|appliance|bright clean appliance photography
 S|kitchen-appliances|Kitchen Appliances|أجهزة المطبخ
@@ -310,7 +310,7 @@ A|vitamin-c|Vitamin C Tablets|أقراص فيتامين سي|a plain plastic sup
 A|omega-3|Omega-3 Capsules|كبسولات أوميغا 3|a plain amber glass bottle with a cap and golden capsules next to it, no text|9-40|pack|bright
 A|protein-powder|Protein Powder|مسحوق بروتين|a plain large tub of protein powder with a scoop, no text|20-75|weight|sweet
 S|medical-devices|Medical Devices|الأجهزة الطبية
-A|bp-monitor|Blood Pressure Monitor|جهاز قياس الضغط|a generic digital upper arm blood pressure monitor with a cuff|18-85|std|tech
+A|bp-monitor|Blood Pressure Monitor|جهاز قياس الضغط|a generic digital upper arm blood pressure monitor with a cuff and a completely blank switched-off grey display, no digits, no numbers, no markings, no text|18-85|std|tech
 A|thermometer-digital|Digital Thermometer|ميزان حرارة رقمي|a generic digital infrared forehead thermometer|10-45|std|bright
 A|massage-gun|Massage Gun|مسدس تدليك|a generic handheld percussion massage gun with a round head|35-190|std|tech
 
@@ -374,7 +374,7 @@ P|automotive|Automotive|السيارات|sport|clean automotive accessory photog
 S|car-accessories|Car Accessories|إكسسوارات السيارة
 A|car-seat-cover|Car Seat Covers|أغطية مقاعد السيارة|a set of leather look car seat covers, front seat cover shown|35-160|std|fashion
 A|phone-holder-car|Car Phone Holder|حامل هاتف للسيارة|a generic car dashboard phone holder with a clamp|6-32|std|tech
-A|dash-cam|Dash Camera|كاميرا سيارة|a small generic dashboard camera with a suction mount|25-150|std|tech
+A|dash-cam|Dash Camera|كاميرا سيارة|a small dashboard camera with a round lens on a rectangular body and a suction cup mount, three quarter view|25-150|std|tech
 S|car-care|Car Care|العناية بالسيارة
 A|car-vacuum|Car Vacuum Cleaner|مكنسة سيارة|a small handheld car vacuum cleaner with nozzles|15-70|std|tech
 A|tire-inflator|Tire Inflator|منفاخ إطارات|a portable electric tyre inflator with a hose|20-85|std|bright
@@ -382,7 +382,7 @@ A|car-polish-kit|Car Polish Kit|طقم تلميع السيارة|a car wash and 
 S|tyres-parts|Tyres & Parts|إطارات وقطع غيار
 A|car-tyre|Car Tyre|إطار سيارة|a single black car tyre with tread, three quarter view|55-220|dim|pattern
 A|car-battery|Car Battery|بطارية سيارة|a generic car battery with two terminals, plain label|60-190|std|tech
-A|wiper-blades|Wiper Blades|مساحات زجاج|a pair of car windscreen wiper blades|8-40|std|tech
+A|wiper-blades|Wiper Blades|مساحات زجاج|a long black rubber car windscreen wiper blade with a metal arm, three quarter view|8-40|std|tech
 
 P|tools-diy|Tools & DIY|الأدوات والصيانة|appliance|clean workshop tool photography
 S|power-tools|Power Tools|أدوات كهربائية
@@ -447,7 +447,7 @@ A|hamster-wheel|Small Pet Habitat|بيت حيوانات صغيرة|a small pet h
 P|jewelry-watches|Jewelry & Watches|المجوهرات والساعات|luxury|luxurious jewelry photography on white
 S|watches|Watches|الساعات
 A|watch-classic|Classic Wrist Watch|ساعة يد كلاسيكية|a classic analog wrist watch with a leather strap and a plain dial without numbers or text|45-420|std|metal
-A|watch-smart|Smart Watch|ساعة ذكية|a generic smart watch with a square screen showing abstract shapes and a silicone strap|40-320|std|tech
+A|watch-smart|Smart Watch|ساعة ذكية|a generic smart watch with a square switched-off plain black screen and a silicone strap|40-320|std|tech
 A|watch-minimal|Minimal Dial Watch|ساعة بميناء بسيط|a minimalist wrist watch with a mesh strap and a blank dial|35-260|std|metal
 S|jewelry|Jewelry|المجوهرات
 A|necklace-pendant|Pendant Necklace|عقد بقلادة|a delicate chain necklace with a small gemstone pendant laid out|20-380|std|metal
@@ -460,9 +460,9 @@ A|leather-wallet|Leather Wallet|محفظة جلد|a bifold leather wallet slight
 
 P|gaming|Gaming|الألعاب الإلكترونية|gaming|dramatic clean gaming product photography
 S|consoles-controllers|Consoles & Controllers|منصات وأذرع التحكم
-A|game-console|Home Game Console|جهاز ألعاب منزلي|a generic modern home game console standing next to a controller, no logos|180-520|storage|tech
-A|gamepad-wireless|Wireless Gamepad|ذراع تحكم لاسلكي|a generic wireless game controller with two thumbsticks and buttons without symbols|20-110|std|tech
-A|handheld-console|Handheld Game Console|جهاز ألعاب محمول|a generic handheld game console with a screen showing an abstract pattern|90-420|storage|tech
+A|game-console|Home Game Console|جهاز ألعاب منزلي|a generic matte black rectangular box-shaped home game console with a slim front disc slot and ventilation lines, no screen, no logos, no symbols, a single console|180-520|storage|tech
+A|gamepad-wireless|Arcade Joystick Controller|ذراع تحكم أركيد (جويستيك)|a generic arcade joystick controller with a ball top lever and two large round buttons on a rectangular base, no markings, no logo, a single joystick|20-110|std|tech
+A|handheld-console|Handheld Game Console|جهاز ألعاب محمول|a single generic handheld game console with a switched-off plain black screen and plain rounded grips, only one device in the frame|90-420|storage|tech
 S|gaming-accessories|Gaming Accessories|إكسسوارات الألعاب
 A|gaming-headset|Gaming Headset|سماعة ألعاب|a generic gaming headset with a boom microphone|25-160|std|tech
 A|gaming-mouse|Gaming Mouse|ماوس ألعاب|a generic gaming mouse with RGB light strip and side buttons|15-100|std|tech

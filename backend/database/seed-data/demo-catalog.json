@@ -3,16 +3,17 @@
     "description": "Demo catalog blueprint shared by demo:images:generate and the demo seeders. See docs/plan/decisions.md (demo image pack).",
     "image": {
         "product_prefix": "professional e-commerce product photograph of ",
-        "product_suffix": ", single product centered, entire product fully visible with a wide margin around it, pure white seamless studio background, soft natural shadow underneath, sharp focus, high detail, realistic, soft studio lighting, completely unbranded with blank surfaces and no emblem, no symbol, no text, no logo, no letters, no watermark, no people",
+        "product_suffix": ", single product centered, entire product fully visible with a wide margin around it, pure white seamless studio background, soft natural shadow underneath, sharp focus, high detail, realistic, soft studio lighting, any screen switched off and plain black, completely unbranded with blank surfaces and no emblem, no symbol, no text, no logo, no letters, no watermark, no people",
         "gallery_angles": [
             "seen from a rear three-quarter angle",
             "close-up detail view of the materials and texture",
             "seen from the side profile"
         ],
-        "category_suffix": "plain flat pure white background, centered, soft even lighting, no shadow, sharp clean edges, completely unbranded with blank surfaces and no emblem, no symbol, no text, no logo, no people",
+        "category_prefix": "professional product photograph of ",
+        "category_suffix": ", one single object, three quarter front view, centered and filling most of the frame, soft diffused studio lighting from the upper left, on a plain flat solid mid grey background, no floor, no shadow, no reflection, sharp focus, realistic, completely unbranded with blank surfaces, no emblem, no symbol, no text, no letters, no logo, no people",
         "product_gen_size": 896,
         "product_out_size": 896,
-        "category_gen_size": 768,
+        "category_gen_size": 1024,
         "category_out_size": 512,
         "brand_gen_size": 768,
         "brand_out_size": 512,
@@ -1373,7 +1374,7 @@
             "brand_group": "tech",
             "style": "bright clean tech photography",
             "sort": 1,
-            "image_prompt": "isolated cutout illustration of a neat arrangement of a generic modern smartphone seen from the front, edge to edge screen showing an abstract colourful wallpaper; a generic thin laptop computer, open at an angle, screen showing an abstract gradient wallpaper; a pair of generic over-ear wireless headphones with padded ear cups grouped together, "
+            "image_prompt": "a pair of black over-ear wireless headphones with soft padded ear cups"
         },
         {
             "slug": "home-appliances",
@@ -1383,7 +1384,7 @@
             "brand_group": "appliance",
             "style": "bright clean appliance photography",
             "sort": 6,
-            "image_prompt": "isolated cutout illustration of a neat arrangement of a generic countertop power blender with a glass jar and a base; a generic cordless stick vacuum cleaner standing upright; a generic slim tower fan standing on the floor grouped together, "
+            "image_prompt": "a stainless steel and black countertop espresso coffee machine"
         },
         {
             "slug": "mens-fashion",
@@ -1393,7 +1394,7 @@
             "brand_group": "fashion",
             "style": "fashion catalogue photography",
             "sort": 10,
-            "image_prompt": "isolated cutout illustration of a neat arrangement of a plain crew neck men's cotton t-shirt, folded neatly flat lay; a pair of men's slim fit denim jeans, flat lay; a pair of unbranded casual men's sneakers, side view grouped together, "
+            "image_prompt": "a pair of brown leather derby shoes"
         },
         {
             "slug": "womens-fashion",
@@ -1403,7 +1404,7 @@
             "brand_group": "fashion",
             "style": "fashion catalogue photography",
             "sort": 15,
-            "image_prompt": "isolated cutout illustration of a neat arrangement of an elegant modern black abaya with wide sleeves, on an invisible mannequin; a women's satin blouse with long sleeves and buttons, flat lay; a pair of unbranded women's block heel pumps, side view grouped together, "
+            "image_prompt": "a beige leather handbag with two top handles"
         },
         {
             "slug": "kids-baby",
@@ -1413,7 +1414,7 @@
             "brand_group": "family",
             "style": "soft bright children product photography",
             "sort": 20,
-            "image_prompt": "isolated cutout illustration of a neat arrangement of a plain children's cotton t-shirt, flat lay; a generic modern baby stroller with a canopy, three quarter view; a set of colourful interlocking building blocks forming a small house grouped together, "
+            "image_prompt": "a soft plush teddy bear sitting upright"
         },
         {
             "slug": "beauty",
@@ -1423,7 +1424,7 @@
             "brand_group": "beauty",
             "style": "elegant cosmetics photography",
             "sort": 24,
-            "image_prompt": "isolated cutout illustration of a neat arrangement of an open tube lipstick with a bullet of colour; a small glass dropper bottle of face serum; an elegant glass perfume bottle with a spray cap and a box beside it grouped together, "
+            "image_prompt": "an open red lipstick tube with the bullet of colour raised"
         },
         {
             "slug": "health-personal-care",
@@ -1433,7 +1434,7 @@
             "brand_group": "beauty",
             "style": "clean clinical product photography",
             "sort": 28,
-            "image_prompt": "isolated cutout illustration of a neat arrangement of a plastic shampoo bottle with a pump; a plain plastic supplement bottle with a white cap, with a few tablets beside it; a generic digital upper arm blood pressure monitor with a cuff grouped together, "
+            "image_prompt": "a white pump bottle of body lotion with a plain blank label"
         },
         {
             "slug": "home-furniture",
@@ -1443,7 +1444,7 @@
             "brand_group": "furniture",
             "style": "bright interior product photography",
             "sort": 32,
-            "image_prompt": "isolated cutout illustration of a neat arrangement of a modern three seater fabric sofa with cushions, front three quarter view; a modern upholstered bed frame with a tall headboard, without mattress bedding; a round wall mirror with a thin frame grouped together, "
+            "image_prompt": "a modern light grey fabric armchair with wooden legs"
         },
         {
             "slug": "kitchen-dining",
@@ -1453,7 +1454,7 @@
             "brand_group": "kitchen",
             "style": "bright kitchenware photography",
             "sort": 36,
-            "image_prompt": "isolated cutout illustration of a neat arrangement of a non-stick frying pan with a handle, three quarter top view; a stack of ceramic dinner plates and bowls; a set of stacked transparent food storage containers with lids grouped together, "
+            "image_prompt": "a stainless steel cooking pot with a glass lid"
         },
         {
             "slug": "garden-outdoor",
@@ -1463,7 +1464,7 @@
             "brand_group": "kitchen",
             "style": "bright outdoor product photography",
             "sort": 40,
-            "image_prompt": "isolated cutout illustration of a neat arrangement of a coiled green garden hose on a reel with a spray nozzle; a rattan patio table with two chairs; a four person dome camping tent, pitched grouped together, "
+            "image_prompt": "a terracotta flower pot with a green leafy plant"
         },
         {
             "slug": "sports-fitness",
@@ -1473,7 +1474,7 @@
             "brand_group": "sport",
             "style": "dynamic clean sports product photography",
             "sort": 44,
-            "image_prompt": "isolated cutout illustration of a neat arrangement of a pair of chrome and black hex dumbbells; a pair of women's training leggings, flat lay; a generic city bicycle with a basket, side view grouped together, "
+            "image_prompt": "a pair of black and chrome dumbbells"
         },
         {
             "slug": "automotive",
@@ -1483,7 +1484,7 @@
             "brand_group": "sport",
             "style": "clean automotive accessory photography",
             "sort": 48,
-            "image_prompt": "isolated cutout illustration of a neat arrangement of a set of leather look car seat covers, front seat cover shown; a small handheld car vacuum cleaner with nozzles; a single black car tyre with tread, three quarter view grouped together, "
+            "image_prompt": "a single black car tyre with a chrome alloy rim, three quarter view"
         },
         {
             "slug": "tools-diy",
@@ -1493,7 +1494,7 @@
             "brand_group": "appliance",
             "style": "clean workshop tool photography",
             "sort": 52,
-            "image_prompt": "isolated cutout illustration of a neat arrangement of a generic cordless drill with a battery pack; an open blow moulded tool case containing a set of wrenches pliers and screwdrivers; a set of LED light bulbs standing on a surface grouped together, "
+            "image_prompt": "a generic orange and black cordless power drill"
         },
         {
             "slug": "grocery",
@@ -1503,7 +1504,7 @@
             "brand_group": "food",
             "style": "appetizing food photography",
             "sort": 56,
-            "image_prompt": "isolated cutout illustration of a neat arrangement of a plain wrapped chocolate bar partly unwrapped showing squares; a glass bottle of fruit juice with a plain label and a slice of fruit beside it; a plain kraft bag of roasted coffee beans with beans spilled beside it grouped together, "
+            "image_prompt": "a wooden crate with fresh fruit and vegetables"
         },
         {
             "slug": "books-stationery",
@@ -1513,7 +1514,7 @@
             "brand_group": "stationery",
             "style": "clean stationery photography",
             "sort": 61,
-            "image_prompt": "isolated cutout illustration of a neat arrangement of a hardcover book standing slightly open, with an abstract art cover and no lettering; a closed A5 notebook with an elastic band and a pen beside it; an open watercolor paint tin with a brush grouped together, "
+            "image_prompt": "a hardcover book with an abstract geometric cover and no lettering"
         },
         {
             "slug": "pets",
@@ -1523,7 +1524,7 @@
             "brand_group": "family",
             "style": "friendly clean pet product photography",
             "sort": 65,
-            "image_prompt": "isolated cutout illustration of a neat arrangement of a round plush dog bed with raised edges, empty; a carpeted cat tree tower with platforms and a scratching post; a glass aquarium with water plants and a few small fish, on a stand grouped together, "
+            "image_prompt": "a plush round beige dog bed"
         },
         {
             "slug": "jewelry-watches",
@@ -1533,7 +1534,7 @@
             "brand_group": "luxury",
             "style": "luxurious jewelry photography on white",
             "sort": 69,
-            "image_prompt": "isolated cutout illustration of a neat arrangement of a classic analog wrist watch with a leather strap and a plain dial without numbers or text; a delicate chain necklace with a small gemstone pendant laid out; a pair of unbranded aviator sunglasses with a thin frame grouped together, "
+            "image_prompt": "a classic analog wrist watch with a brown leather strap and a blank dial"
         },
         {
             "slug": "gaming",
@@ -1543,7 +1544,7 @@
             "brand_group": "gaming",
             "style": "dramatic clean gaming product photography",
             "sort": 73,
-            "image_prompt": "isolated cutout illustration of a neat arrangement of a generic modern home game console standing next to a controller; a generic gaming headset with a boom microphone; a generic racing style gaming chair with a headrest pillow and lumbar pillow grouped together, "
+            "image_prompt": "a generic black wireless gaming headset with a boom microphone"
         },
         {
             "slug": "office-tech",
@@ -1553,7 +1554,7 @@
             "brand_group": "tech",
             "style": "bright clean tech photography",
             "sort": 77,
-            "image_prompt": "isolated cutout illustration of a neat arrangement of a generic all-in-one inkjet printer with an open paper tray; a generic wi-fi router with several antennas; a small portable external SSD drive with a short cable grouped together, "
+            "image_prompt": "a compact white all-in-one inkjet printer with a closed paper tray"
         },
         {
             "slug": "smart-home",
@@ -1563,7 +1564,7 @@
             "brand_group": "tech",
             "style": "bright clean tech photography",
             "sort": 81,
-            "image_prompt": "isolated cutout illustration of a neat arrangement of a small generic round indoor security camera on a stand; a smart LED bulb glowing in soft colours; a small smart plug adaptor grouped together, "
+            "image_prompt": "a white round smart speaker with a fabric top"
         },
         {
             "slug": "bags-luggage",
@@ -1573,7 +1574,7 @@
             "brand_group": "fashion",
             "style": "clean travel product photography",
             "sort": 85,
-            "image_prompt": "isolated cutout illustration of a neat arrangement of a generic laptop backpack with padded straps and zips; a hard shell cabin suitcase with four spinner wheels and a handle; a memory foam u shaped travel neck pillow grouped together, "
+            "image_prompt": "a hard shell cabin suitcase in teal with four spinner wheels and a handle"
         },
         {
             "slug": "gifts-occasions",
@@ -1583,7 +1584,7 @@
             "brand_group": "luxury",
             "style": "festive elegant gift photography",
             "sort": 89,
-            "image_prompt": "isolated cutout illustration of a neat arrangement of a woven gift hamper with ribbon, containing tea, chocolates and jars; a bunch of colourful helium balloons with ribbons; a rolled and partly unrolled prayer rug with an arch pattern grouped together, "
+            "image_prompt": "a gift box wrapped with a satin ribbon bow"
         },
         {
             "slug": "bedding-bath",
@@ -1593,7 +1594,7 @@
             "brand_group": "furniture",
             "style": "soft bright home textile photography",
             "sort": 93,
-            "image_prompt": "isolated cutout illustration of a neat arrangement of a made bed corner showing a duvet cover and two pillows; a neat stack of folded fluffy cotton towels; a pair of floor length blackout curtains hanging, neutral wall grouped together, "
+            "image_prompt": "a stack of folded fluffy white and grey towels"
         },
         {
             "slug": "music-hobbies",
@@ -1603,7 +1604,7 @@
             "brand_group": "stationery",
             "style": "clean hobby product photography",
             "sort": 97,
-            "image_prompt": "isolated cutout illustration of a neat arrangement of a generic acoustic guitar standing, no logo, full instrument visible; a generic studio condenser microphone with a shock mount; a jigsaw puzzle box next to a partly assembled colourful puzzle grouped together, "
+            "image_prompt": "an acoustic guitar standing upright, plain wooden body, no logo"
         },
         {
             "slug": "smartphones-tablets",
@@ -1613,7 +1614,7 @@
             "brand_group": "tech",
             "style": "bright clean tech photography",
             "sort": 2,
-            "image_prompt": "isolated cutout product illustration of a generic modern smartphone seen from the front, edge to edge screen showing an abstract colourful wallpaper, "
+            "image_prompt": "a slim generic smartphone seen from the front with a switched-off black screen, uniform thin bezels, no notch, no logo"
         },
         {
             "slug": "laptops-computers",
@@ -1623,7 +1624,7 @@
             "brand_group": "tech",
             "style": "bright clean tech photography",
             "sort": 3,
-            "image_prompt": "isolated cutout product illustration of a generic thin laptop computer, open at an angle, screen showing an abstract gradient wallpaper, "
+            "image_prompt": "a generic thin silver laptop, open, with a switched-off black screen, plain lid, no logo"
         },
         {
             "slug": "audio-headphones",
@@ -1633,7 +1634,7 @@
             "brand_group": "tech",
             "style": "bright clean tech photography",
             "sort": 4,
-            "image_prompt": "isolated cutout product illustration of a pair of generic over-ear wireless headphones with padded ear cups, "
+            "image_prompt": "a cylindrical portable bluetooth speaker with a dark fabric mesh grille and a rubber strap"
         },
         {
             "slug": "tv-cameras",
@@ -1643,7 +1644,7 @@
             "brand_group": "tech",
             "style": "bright clean tech photography",
             "sort": 5,
-            "image_prompt": "isolated cutout product illustration of a generic flat-screen smart television on a stand, screen showing an abstract colourful landscape, "
+            "image_prompt": "a flat-screen television on a simple stand with a switched-off black screen"
         },
         {
             "slug": "kitchen-appliances",
@@ -1653,7 +1654,7 @@
             "brand_group": "appliance",
             "style": "bright clean appliance photography",
             "sort": 7,
-            "image_prompt": "isolated cutout product illustration of a generic countertop power blender with a glass jar and a base, "
+            "image_prompt": "a countertop power blender with a glass jar and a black base"
         },
         {
             "slug": "cleaning-appliances",
@@ -1663,7 +1664,7 @@
             "brand_group": "appliance",
             "style": "bright clean appliance photography",
             "sort": 8,
-            "image_prompt": "isolated cutout product illustration of a generic cordless stick vacuum cleaner standing upright, "
+            "image_prompt": "a cordless stick vacuum cleaner standing upright"
         },
         {
             "slug": "heating-cooling",
@@ -1673,7 +1674,7 @@
             "brand_group": "appliance",
             "style": "bright clean appliance photography",
             "sort": 9,
-            "image_prompt": "isolated cutout product illustration of a generic slim tower fan standing on the floor, "
+            "image_prompt": "a slim white tower fan standing upright"
         },
         {
             "slug": "mens-shirts-tees",
@@ -1683,7 +1684,7 @@
             "brand_group": "fashion",
             "style": "fashion catalogue photography",
             "sort": 11,
-            "image_prompt": "isolated cutout product illustration of a plain crew neck men's cotton t-shirt, folded neatly flat lay, "
+            "image_prompt": "a neatly folded white men's cotton t-shirt"
         },
         {
             "slug": "mens-trousers-jeans",
@@ -1693,7 +1694,7 @@
             "brand_group": "fashion",
             "style": "fashion catalogue photography",
             "sort": 12,
-            "image_prompt": "isolated cutout product illustration of a pair of men's slim fit denim jeans, flat lay, "
+            "image_prompt": "a neatly folded pair of men's blue denim jeans"
         },
         {
             "slug": "mens-footwear",
@@ -1703,7 +1704,7 @@
             "brand_group": "fashion",
             "style": "fashion catalogue photography",
             "sort": 13,
-            "image_prompt": "isolated cutout product illustration of a pair of unbranded casual men's sneakers, side view, "
+            "image_prompt": "a pair of white minimal sneakers, side view"
         },
         {
             "slug": "mens-outerwear",
@@ -1713,7 +1714,7 @@
             "brand_group": "fashion",
             "style": "fashion catalogue photography",
             "sort": 14,
-            "image_prompt": "isolated cutout product illustration of a men's zip bomber jacket with ribbed cuffs, on an invisible mannequin, "
+            "image_prompt": "a men's olive green bomber jacket on an invisible mannequin"
         },
         {
             "slug": "dresses-abayas",
@@ -1723,7 +1724,7 @@
             "brand_group": "fashion",
             "style": "fashion catalogue photography",
             "sort": 16,
-            "image_prompt": "isolated cutout product illustration of an elegant modern black abaya with wide sleeves, on an invisible mannequin, "
+            "image_prompt": "an elegant black abaya with wide sleeves on an invisible mannequin"
         },
         {
             "slug": "womens-tops-knitwear",
@@ -1733,7 +1734,7 @@
             "brand_group": "fashion",
             "style": "fashion catalogue photography",
             "sort": 17,
-            "image_prompt": "isolated cutout product illustration of a women's satin blouse with long sleeves and buttons, flat lay, "
+            "image_prompt": "a neatly folded cream knit sweater"
         },
         {
             "slug": "womens-shoes",
@@ -1743,7 +1744,7 @@
             "brand_group": "fashion",
             "style": "fashion catalogue photography",
             "sort": 18,
-            "image_prompt": "isolated cutout product illustration of a pair of unbranded women's block heel pumps, side view, "
+            "image_prompt": "a pair of nude block heel pumps, side view"
         },
         {
             "slug": "womens-handbags",
@@ -1753,7 +1754,7 @@
             "brand_group": "fashion",
             "style": "fashion catalogue photography",
             "sort": 19,
-            "image_prompt": "isolated cutout product illustration of a structured leather tote handbag with two handles, "
+            "image_prompt": "a small black crossbody bag with a gold chain strap"
         },
         {
             "slug": "kids-clothing",
@@ -1763,7 +1764,7 @@
             "brand_group": "family",
             "style": "soft bright children product photography",
             "sort": 21,
-            "image_prompt": "isolated cutout product illustration of a plain children's cotton t-shirt, flat lay, "
+            "image_prompt": "a small folded children's yellow cotton t-shirt"
         },
         {
             "slug": "baby-gear",
@@ -1773,7 +1774,7 @@
             "brand_group": "family",
             "style": "soft bright children product photography",
             "sort": 22,
-            "image_prompt": "isolated cutout product illustration of a generic modern baby stroller with a canopy, three quarter view, "
+            "image_prompt": "a modern baby stroller with a grey canopy, three quarter view"
         },
         {
             "slug": "toys-games",
@@ -1783,7 +1784,7 @@
             "brand_group": "family",
             "style": "soft bright children product photography",
             "sort": 23,
-            "image_prompt": "isolated cutout product illustration of a set of colourful interlocking building blocks forming a small house, "
+            "image_prompt": "a pile of colourful wooden toy building blocks"
         },
         {
             "slug": "makeup",
@@ -1793,7 +1794,7 @@
             "brand_group": "beauty",
             "style": "elegant cosmetics photography",
             "sort": 25,
-            "image_prompt": "isolated cutout product illustration of an open tube lipstick with a bullet of colour, "
+            "image_prompt": "a makeup brush and a round compact powder case"
         },
         {
             "slug": "skincare",
@@ -1803,7 +1804,7 @@
             "brand_group": "beauty",
             "style": "elegant cosmetics photography",
             "sort": 26,
-            "image_prompt": "isolated cutout product illustration of a small glass dropper bottle of face serum, "
+            "image_prompt": "a small glass dropper bottle of face serum with a plain blank label"
         },
         {
             "slug": "fragrance",
@@ -1813,7 +1814,7 @@
             "brand_group": "beauty",
             "style": "elegant cosmetics photography",
             "sort": 27,
-            "image_prompt": "isolated cutout product illustration of an elegant glass perfume bottle with a spray cap and a box beside it, "
+            "image_prompt": "an elegant glass perfume bottle with a gold cap, plain blank label"
         },
         {
             "slug": "personal-care",
@@ -1823,7 +1824,7 @@
             "brand_group": "beauty",
             "style": "clean clinical product photography",
             "sort": 29,
-            "image_prompt": "isolated cutout product illustration of a plastic shampoo bottle with a pump, "
+            "image_prompt": "a plastic shampoo bottle with a pump dispenser, plain blank label"
         },
         {
             "slug": "vitamins-supplements",
@@ -1833,7 +1834,7 @@
             "brand_group": "beauty",
             "style": "clean clinical product photography",
             "sort": 30,
-            "image_prompt": "isolated cutout product illustration of a plain plastic supplement bottle with a white cap, with a few tablets beside it, "
+            "image_prompt": "an amber glass supplement bottle with a white cap, plain blank label"
         },
         {
             "slug": "medical-devices",
@@ -1843,7 +1844,7 @@
             "brand_group": "beauty",
             "style": "clean clinical product photography",
             "sort": 31,
-            "image_prompt": "isolated cutout product illustration of a generic digital upper arm blood pressure monitor with a cuff, "
+            "image_prompt": "a digital upper arm blood pressure monitor with a cuff and a completely blank dark grey display, no digits, no text"
         },
         {
             "slug": "living-room",
@@ -1853,7 +1854,7 @@
             "brand_group": "furniture",
             "style": "bright interior product photography",
             "sort": 33,
-            "image_prompt": "isolated cutout product illustration of a modern three seater fabric sofa with cushions, front three quarter view, "
+            "image_prompt": "a modern three seater sofa in light grey fabric"
         },
         {
             "slug": "bedroom",
@@ -1863,7 +1864,7 @@
             "brand_group": "furniture",
             "style": "bright interior product photography",
             "sort": 34,
-            "image_prompt": "isolated cutout product illustration of a modern upholstered bed frame with a tall headboard, without mattress bedding, "
+            "image_prompt": "a modern double bed with a tall upholstered headboard and white bedding"
         },
         {
             "slug": "home-decor",
@@ -1873,7 +1874,7 @@
             "brand_group": "furniture",
             "style": "bright interior product photography",
             "sort": 35,
-            "image_prompt": "isolated cutout product illustration of a round wall mirror with a thin frame, "
+            "image_prompt": "a round wall mirror with a thin gold frame"
         },
         {
             "slug": "cookware",
@@ -1883,7 +1884,7 @@
             "brand_group": "kitchen",
             "style": "bright kitchenware photography",
             "sort": 37,
-            "image_prompt": "isolated cutout product illustration of a non-stick frying pan with a handle, three quarter top view, "
+            "image_prompt": "a black non-stick frying pan with a handle, three quarter top view"
         },
         {
             "slug": "tableware",
@@ -1893,7 +1894,7 @@
             "brand_group": "kitchen",
             "style": "bright kitchenware photography",
             "sort": 38,
-            "image_prompt": "isolated cutout product illustration of a stack of ceramic dinner plates and bowls, "
+            "image_prompt": "a stack of white ceramic dinner plates"
         },
         {
             "slug": "storage-organisation",
@@ -1903,7 +1904,7 @@
             "brand_group": "kitchen",
             "style": "bright kitchenware photography",
             "sort": 39,
-            "image_prompt": "isolated cutout product illustration of a set of stacked transparent food storage containers with lids, "
+            "image_prompt": "a stack of clear food storage containers with lids"
         },
         {
             "slug": "garden-tools",
@@ -1913,7 +1914,7 @@
             "brand_group": "kitchen",
             "style": "bright outdoor product photography",
             "sort": 41,
-            "image_prompt": "isolated cutout product illustration of a coiled green garden hose on a reel with a spray nozzle, "
+            "image_prompt": "a pair of garden pruning shears with red handles"
         },
         {
             "slug": "outdoor-furniture",
@@ -1923,7 +1924,7 @@
             "brand_group": "kitchen",
             "style": "bright outdoor product photography",
             "sort": 42,
-            "image_prompt": "isolated cutout product illustration of a rattan patio table with two chairs, "
+            "image_prompt": "a rattan outdoor lounge chair with a beige cushion"
         },
         {
             "slug": "camping",
@@ -1933,7 +1934,7 @@
             "brand_group": "kitchen",
             "style": "bright outdoor product photography",
             "sort": 43,
-            "image_prompt": "isolated cutout product illustration of a four person dome camping tent, pitched, "
+            "image_prompt": "a green dome camping tent, pitched"
         },
         {
             "slug": "gym-equipment",
@@ -1943,7 +1944,7 @@
             "brand_group": "sport",
             "style": "dynamic clean sports product photography",
             "sort": 45,
-            "image_prompt": "isolated cutout product illustration of a pair of chrome and black hex dumbbells, "
+            "image_prompt": "a rolled black yoga mat with a strap"
         },
         {
             "slug": "sportswear",
@@ -1953,7 +1954,7 @@
             "brand_group": "sport",
             "style": "dynamic clean sports product photography",
             "sort": 46,
-            "image_prompt": "isolated cutout product illustration of a pair of women's training leggings, flat lay, "
+            "image_prompt": "a pair of folded black training leggings"
         },
         {
             "slug": "cycling-outdoor-sports",
@@ -1963,7 +1964,7 @@
             "brand_group": "sport",
             "style": "dynamic clean sports product photography",
             "sort": 47,
-            "image_prompt": "isolated cutout product illustration of a generic city bicycle with a basket, side view, "
+            "image_prompt": "a city bicycle with a front basket, side view"
         },
         {
             "slug": "car-accessories",
@@ -1973,7 +1974,7 @@
             "brand_group": "sport",
             "style": "clean automotive accessory photography",
             "sort": 49,
-            "image_prompt": "isolated cutout product illustration of a set of leather look car seat covers, front seat cover shown, "
+            "image_prompt": "a black leather car seat cover on a car seat"
         },
         {
             "slug": "car-care",
@@ -1983,7 +1984,7 @@
             "brand_group": "sport",
             "style": "clean automotive accessory photography",
             "sort": 50,
-            "image_prompt": "isolated cutout product illustration of a small handheld car vacuum cleaner with nozzles, "
+            "image_prompt": "a small handheld car vacuum cleaner with a nozzle"
         },
         {
             "slug": "tyres-parts",
@@ -1993,7 +1994,7 @@
             "brand_group": "sport",
             "style": "clean automotive accessory photography",
             "sort": 51,
-            "image_prompt": "isolated cutout product illustration of a single black car tyre with tread, three quarter view, "
+            "image_prompt": "a black car battery with two orange terminal caps and a dark grey textured top, no label, no sticker"
         },
         {
             "slug": "power-tools",
@@ -2003,7 +2004,7 @@
             "brand_group": "appliance",
             "style": "clean workshop tool photography",
             "sort": 53,
-            "image_prompt": "isolated cutout product illustration of a generic cordless drill with a battery pack, "
+            "image_prompt": "a cordless angle grinder"
         },
         {
             "slug": "hand-tools",
@@ -2013,7 +2014,7 @@
             "brand_group": "appliance",
             "style": "clean workshop tool photography",
             "sort": 54,
-            "image_prompt": "isolated cutout product illustration of an open blow moulded tool case containing a set of wrenches pliers and screwdrivers, "
+            "image_prompt": "a claw hammer with a wooden handle and a pair of pliers"
         },
         {
             "slug": "lighting-electrical",
@@ -2023,7 +2024,7 @@
             "brand_group": "appliance",
             "style": "clean workshop tool photography",
             "sort": 55,
-            "image_prompt": "isolated cutout product illustration of a set of LED light bulbs standing on a surface, "
+            "image_prompt": "a single LED light bulb"
         },
         {
             "slug": "snacks-sweets",
@@ -2033,7 +2034,7 @@
             "brand_group": "food",
             "style": "appetizing food photography",
             "sort": 57,
-            "image_prompt": "isolated cutout product illustration of a plain wrapped chocolate bar partly unwrapped showing squares, "
+            "image_prompt": "a foil wrapped chocolate bar partly unwrapped showing squares, plain"
         },
         {
             "slug": "beverages",
@@ -2043,7 +2044,7 @@
             "brand_group": "food",
             "style": "appetizing food photography",
             "sort": 58,
-            "image_prompt": "isolated cutout product illustration of a glass bottle of fruit juice with a plain label and a slice of fruit beside it, "
+            "image_prompt": "a glass bottle of orange juice with a plain blank label"
         },
         {
             "slug": "coffee-tea",
@@ -2053,7 +2054,7 @@
             "brand_group": "food",
             "style": "appetizing food photography",
             "sort": 59,
-            "image_prompt": "isolated cutout product illustration of a plain kraft bag of roasted coffee beans with beans spilled beside it, "
+            "image_prompt": "a kraft paper coffee bag with a few coffee beans in front, plain blank"
         },
         {
             "slug": "pantry",
@@ -2063,7 +2064,7 @@
             "brand_group": "food",
             "style": "appetizing food photography",
             "sort": 60,
-            "image_prompt": "isolated cutout product illustration of a dark glass bottle of olive oil with a cork cap and a few olives beside it, "
+            "image_prompt": "a dark glass bottle of olive oil with a cork stopper and plain blank label"
         },
         {
             "slug": "books",
@@ -2073,7 +2074,7 @@
             "brand_group": "stationery",
             "style": "clean stationery photography",
             "sort": 62,
-            "image_prompt": "isolated cutout product illustration of a hardcover book standing slightly open, with an abstract art cover and no lettering, "
+            "image_prompt": "a stack of three hardcover books with plain coloured covers and no lettering"
         },
         {
             "slug": "office-supplies",
@@ -2083,7 +2084,7 @@
             "brand_group": "stationery",
             "style": "clean stationery photography",
             "sort": 63,
-            "image_prompt": "isolated cutout product illustration of a closed A5 notebook with an elastic band and a pen beside it, "
+            "image_prompt": "a closed A5 notebook with an elastic band and a pen"
         },
         {
             "slug": "art-craft",
@@ -2093,7 +2094,7 @@
             "brand_group": "stationery",
             "style": "clean stationery photography",
             "sort": 64,
-            "image_prompt": "isolated cutout product illustration of an open watercolor paint tin with a brush, "
+            "image_prompt": "a wooden artist paint brush set and a clean empty wooden palette"
         },
         {
             "slug": "dog-supplies",
@@ -2103,7 +2104,7 @@
             "brand_group": "family",
             "style": "friendly clean pet product photography",
             "sort": 66,
-            "image_prompt": "isolated cutout product illustration of a round plush dog bed with raised edges, empty, "
+            "image_prompt": "a stainless steel dog food bowl on a small black stand"
         },
         {
             "slug": "cat-supplies",
@@ -2113,7 +2114,7 @@
             "brand_group": "family",
             "style": "friendly clean pet product photography",
             "sort": 67,
-            "image_prompt": "isolated cutout product illustration of a carpeted cat tree tower with platforms and a scratching post, "
+            "image_prompt": "a carpeted beige cat tree tower with platforms and a scratching post"
         },
         {
             "slug": "small-pets-fish",
@@ -2123,7 +2124,7 @@
             "brand_group": "family",
             "style": "friendly clean pet product photography",
             "sort": 68,
-            "image_prompt": "isolated cutout product illustration of a glass aquarium with water plants and a few small fish, on a stand, "
+            "image_prompt": "a round glass fish bowl with water and a small orange fish"
         },
         {
             "slug": "watches",
@@ -2133,7 +2134,7 @@
             "brand_group": "luxury",
             "style": "luxurious jewelry photography on white",
             "sort": 70,
-            "image_prompt": "isolated cutout product illustration of a classic analog wrist watch with a leather strap and a plain dial without numbers or text, "
+            "image_prompt": "a minimalist silver wrist watch with a black dial without numbers"
         },
         {
             "slug": "jewelry",
@@ -2143,7 +2144,7 @@
             "brand_group": "luxury",
             "style": "luxurious jewelry photography on white",
             "sort": 71,
-            "image_prompt": "isolated cutout product illustration of a delicate chain necklace with a small gemstone pendant laid out, "
+            "image_prompt": "a delicate gold chain necklace with a small gemstone pendant"
         },
         {
             "slug": "sunglasses-accessories",
@@ -2153,7 +2154,7 @@
             "brand_group": "luxury",
             "style": "luxurious jewelry photography on white",
             "sort": 72,
-            "image_prompt": "isolated cutout product illustration of a pair of unbranded aviator sunglasses with a thin frame, "
+            "image_prompt": "a pair of black aviator sunglasses with a thin gold frame"
         },
         {
             "slug": "consoles-controllers",
@@ -2163,7 +2164,7 @@
             "brand_group": "gaming",
             "style": "dramatic clean gaming product photography",
             "sort": 74,
-            "image_prompt": "isolated cutout product illustration of a generic modern home game console standing next to a controller, "
+            "image_prompt": "a generic arcade joystick controller with a red ball top and two large round buttons on a black base, no markings"
         },
         {
             "slug": "gaming-accessories",
@@ -2173,7 +2174,7 @@
             "brand_group": "gaming",
             "style": "dramatic clean gaming product photography",
             "sort": 75,
-            "image_prompt": "isolated cutout product illustration of a generic gaming headset with a boom microphone, "
+            "image_prompt": "a generic mechanical gaming keyboard with colourful backlight and blank keycaps"
         },
         {
             "slug": "gaming-furniture",
@@ -2183,7 +2184,7 @@
             "brand_group": "gaming",
             "style": "dramatic clean gaming product photography",
             "sort": 76,
-            "image_prompt": "isolated cutout product illustration of a generic racing style gaming chair with a headrest pillow and lumbar pillow, "
+            "image_prompt": "a racing style black and red gaming chair"
         },
         {
             "slug": "printers-scanners",
@@ -2193,7 +2194,7 @@
             "brand_group": "tech",
             "style": "bright clean tech photography",
             "sort": 78,
-            "image_prompt": "isolated cutout product illustration of a generic all-in-one inkjet printer with an open paper tray, "
+            "image_prompt": "a compact black laser printer"
         },
         {
             "slug": "networking",
@@ -2203,7 +2204,7 @@
             "brand_group": "tech",
             "style": "bright clean tech photography",
             "sort": 79,
-            "image_prompt": "isolated cutout product illustration of a generic wi-fi router with several antennas, "
+            "image_prompt": "a white wi-fi router with two antennas"
         },
         {
             "slug": "storage-peripherals",
@@ -2213,7 +2214,7 @@
             "brand_group": "tech",
             "style": "bright clean tech photography",
             "sort": 80,
-            "image_prompt": "isolated cutout product illustration of a small portable external SSD drive with a short cable, "
+            "image_prompt": "a small portable external SSD drive in plain silver aluminium with a short cable, no markings, no logo"
         },
         {
             "slug": "cameras-security",
@@ -2223,7 +2224,7 @@
             "brand_group": "tech",
             "style": "bright clean tech photography",
             "sort": 82,
-            "image_prompt": "isolated cutout product illustration of a small generic round indoor security camera on a stand, "
+            "image_prompt": "a small white round indoor security camera on a stand"
         },
         {
             "slug": "smart-lighting",
@@ -2233,7 +2234,7 @@
             "brand_group": "tech",
             "style": "bright clean tech photography",
             "sort": 83,
-            "image_prompt": "isolated cutout product illustration of a smart LED bulb glowing in soft colours, "
+            "image_prompt": "a smart LED bulb softly glowing warm white"
         },
         {
             "slug": "smart-plugs-sensors",
@@ -2243,7 +2244,7 @@
             "brand_group": "tech",
             "style": "bright clean tech photography",
             "sort": 84,
-            "image_prompt": "isolated cutout product illustration of a small smart plug adaptor, "
+            "image_prompt": "a small white smart plug adaptor"
         },
         {
             "slug": "backpacks",
@@ -2253,7 +2254,7 @@
             "brand_group": "fashion",
             "style": "clean travel product photography",
             "sort": 86,
-            "image_prompt": "isolated cutout product illustration of a generic laptop backpack with padded straps and zips, "
+            "image_prompt": "a grey laptop backpack with padded straps and zips"
         },
         {
             "slug": "suitcases",
@@ -2263,7 +2264,7 @@
             "brand_group": "fashion",
             "style": "clean travel product photography",
             "sort": 87,
-            "image_prompt": "isolated cutout product illustration of a hard shell cabin suitcase with four spinner wheels and a handle, "
+            "image_prompt": "a large hard shell suitcase in navy with four wheels and a telescopic handle"
         },
         {
             "slug": "travel-accessories",
@@ -2273,7 +2274,7 @@
             "brand_group": "fashion",
             "style": "clean travel product photography",
             "sort": 88,
-            "image_prompt": "isolated cutout product illustration of a memory foam u shaped travel neck pillow, "
+            "image_prompt": "a grey memory foam u shaped travel neck pillow"
         },
         {
             "slug": "gift-sets",
@@ -2283,7 +2284,7 @@
             "brand_group": "luxury",
             "style": "festive elegant gift photography",
             "sort": 90,
-            "image_prompt": "isolated cutout product illustration of a woven gift hamper with ribbon, containing tea, chocolates and jars, "
+            "image_prompt": "a woven gift hamper basket with ribbon, containing jars and a bottle, plain blank labels"
         },
         {
             "slug": "party-supplies",
@@ -2293,7 +2294,7 @@
             "brand_group": "luxury",
             "style": "festive elegant gift photography",
             "sort": 91,
-            "image_prompt": "isolated cutout product illustration of a bunch of colourful helium balloons with ribbons, "
+            "image_prompt": "a bunch of five colourful helium balloons with ribbons"
         },
         {
             "slug": "prayer-islamic-decor",
@@ -2303,7 +2304,7 @@
             "brand_group": "luxury",
             "style": "festive elegant gift photography",
             "sort": 92,
-            "image_prompt": "isolated cutout product illustration of a rolled and partly unrolled prayer rug with an arch pattern, "
+            "image_prompt": "a rolled prayer rug with an arch pattern in green and gold"
         },
         {
             "slug": "bedding",
@@ -2313,7 +2314,7 @@
             "brand_group": "furniture",
             "style": "soft bright home textile photography",
             "sort": 94,
-            "image_prompt": "isolated cutout product illustration of a made bed corner showing a duvet cover and two pillows, "
+            "image_prompt": "a folded duvet set with two pillows in soft grey"
         },
         {
             "slug": "towels-bath",
@@ -2323,7 +2324,7 @@
             "brand_group": "furniture",
             "style": "soft bright home textile photography",
             "sort": 95,
-            "image_prompt": "isolated cutout product illustration of a neat stack of folded fluffy cotton towels, "
+            "image_prompt": "a neat stack of folded fluffy cotton towels"
         },
         {
             "slug": "curtains-rugs",
@@ -2333,7 +2334,7 @@
             "brand_group": "furniture",
             "style": "soft bright home textile photography",
             "sort": 96,
-            "image_prompt": "isolated cutout product illustration of a pair of floor length blackout curtains hanging, neutral wall, "
+            "image_prompt": "a rolled area rug with a geometric pattern"
         },
         {
             "slug": "instruments",
@@ -2343,7 +2344,7 @@
             "brand_group": "stationery",
             "style": "clean hobby product photography",
             "sort": 98,
-            "image_prompt": "isolated cutout product illustration of a generic acoustic guitar standing, no logo, full instrument visible, "
+            "image_prompt": "a ukulele with a plain wooden body, no logo"
         },
         {
             "slug": "studio-gear",
@@ -2353,7 +2354,7 @@
             "brand_group": "stationery",
             "style": "clean hobby product photography",
             "sort": 99,
-            "image_prompt": "isolated cutout product illustration of a generic studio condenser microphone with a shock mount, "
+            "image_prompt": "a studio condenser microphone with a shock mount"
         },
         {
             "slug": "hobby-kits",
@@ -2363,7 +2364,7 @@
             "brand_group": "stationery",
             "style": "clean hobby product photography",
             "sort": 100,
-            "image_prompt": "isolated cutout product illustration of a jigsaw puzzle box next to a partly assembled colourful puzzle, "
+            "image_prompt": "a wooden chess board with chess pieces set up, three quarter view"
         }
     ],
     "archetypes": [
@@ -2372,7 +2373,7 @@
             "category": "smartphones-tablets",
             "en": "Slim Smartphone",
             "ar": "هاتف ذكي نحيف",
-            "subject": "a generic modern smartphone seen from the front, edge to edge screen showing an abstract colourful wallpaper",
+            "subject": "a generic slim smartphone seen from the front with thin uniform bezels, no notch, switched-off plain black screen",
             "price_min": 180,
             "price_max": 520,
             "models": "storage",
@@ -2385,7 +2386,7 @@
             "category": "smartphones-tablets",
             "en": "Rugged Smartphone",
             "ar": "هاتف ذكي مقاوم للصدمات",
-            "subject": "a generic rugged shockproof smartphone with thick rubber bumper seen from the front, screen showing an abstract colourful wallpaper",
+            "subject": "a generic rugged shockproof smartphone with thick rubber bumper seen from the front, switched-off plain black screen",
             "price_min": 220,
             "price_max": 480,
             "models": "storage",
@@ -2398,7 +2399,7 @@
             "category": "smartphones-tablets",
             "en": "10-inch Tablet",
             "ar": "جهاز لوحي 10 بوصة",
-            "subject": "a generic modern tablet computer with thin bezels, screen showing an abstract colourful wallpaper",
+            "subject": "a generic modern tablet computer with thin bezels and a switched-off plain black screen",
             "price_min": 150,
             "price_max": 600,
             "models": "storage",
@@ -2411,7 +2412,7 @@
             "category": "laptops-computers",
             "en": "Everyday Laptop",
             "ar": "لابتوب للاستخدام اليومي",
-            "subject": "a generic thin laptop computer, open at an angle, screen showing an abstract gradient wallpaper",
+            "subject": "a generic thin laptop computer, open at an angle with a switched-off plain black screen and a plain silver lid",
             "price_min": 420,
             "price_max": 900,
             "models": "laptop",
@@ -2424,7 +2425,7 @@
             "category": "laptops-computers",
             "en": "Creator Laptop",
             "ar": "لابتوب للمبدعين",
-            "subject": "a generic premium slim laptop computer, open, screen showing an abstract colourful wallpaper",
+            "subject": "a generic premium slim laptop computer, open, with a switched-off plain black screen",
             "price_min": 900,
             "price_max": 1900,
             "models": "laptop",
@@ -2463,7 +2464,7 @@
             "category": "audio-headphones",
             "en": "True Wireless Earbuds",
             "ar": "سماعات أذن لاسلكية",
-            "subject": "a pair of generic true wireless earbuds next to their small charging case",
+            "subject": "a pair of tiny bean shaped in-ear earbuds with visible silicone ear tips and no stems lying in front of a small smooth round stone shaped charging case with a flat top, plain, no logo, no text",
             "price_min": 25,
             "price_max": 180,
             "models": "std",
@@ -2489,7 +2490,7 @@
             "category": "tv-cameras",
             "en": "Smart TV",
             "ar": "تلفزيون ذكي",
-            "subject": "a generic flat-screen smart television on a stand, screen showing an abstract colourful landscape",
+            "subject": "a generic flat-screen smart television on a stand with a switched-off plain black screen",
             "price_min": 280,
             "price_max": 1400,
             "models": "screen",
@@ -2515,7 +2516,7 @@
             "category": "tv-cameras",
             "en": "Action Camera",
             "ar": "كاميرا حركة",
-            "subject": "a small generic rugged action camera with a lens and small display",
+            "subject": "a small cube shaped rugged action camera with one round lens on the front, plain body, no logo, no text",
             "price_min": 80,
             "price_max": 420,
             "models": "std",
@@ -3269,7 +3270,7 @@
             "category": "medical-devices",
             "en": "Blood Pressure Monitor",
             "ar": "جهاز قياس الضغط",
-            "subject": "a generic digital upper arm blood pressure monitor with a cuff",
+            "subject": "a generic digital upper arm blood pressure monitor with a cuff and a completely blank switched-off grey display, no digits, no numbers, no markings, no text",
             "price_min": 18,
             "price_max": 85,
             "models": "std",
@@ -3802,7 +3803,7 @@
             "category": "car-accessories",
             "en": "Dash Camera",
             "ar": "كاميرا سيارة",
-            "subject": "a small generic dashboard camera with a suction mount",
+            "subject": "a small dashboard camera with a round lens on a rectangular body and a suction cup mount, three quarter view",
             "price_min": 25,
             "price_max": 150,
             "models": "std",
@@ -3880,7 +3881,7 @@
             "category": "tyres-parts",
             "en": "Wiper Blades",
             "ar": "مساحات زجاج",
-            "subject": "a pair of car windscreen wiper blades",
+            "subject": "a long black rubber car windscreen wiper blade with a metal arm, three quarter view",
             "price_min": 8,
             "price_max": 40,
             "models": "std",
@@ -4413,7 +4414,7 @@
             "category": "watches",
             "en": "Smart Watch",
             "ar": "ساعة ذكية",
-            "subject": "a generic smart watch with a square screen showing abstract shapes and a silicone strap",
+            "subject": "a generic smart watch with a square switched-off plain black screen and a silicone strap",
             "price_min": 40,
             "price_max": 320,
             "models": "std",
@@ -4517,7 +4518,7 @@
             "category": "consoles-controllers",
             "en": "Home Game Console",
             "ar": "جهاز ألعاب منزلي",
-            "subject": "a generic modern home game console standing next to a controller, no logos",
+            "subject": "a generic matte black rectangular box-shaped home game console with a slim front disc slot and ventilation lines, no screen, no logos, no symbols, a single console",
             "price_min": 180,
             "price_max": 520,
             "models": "storage",
@@ -4528,9 +4529,9 @@
         {
             "key": "gamepad-wireless",
             "category": "consoles-controllers",
-            "en": "Wireless Gamepad",
-            "ar": "ذراع تحكم لاسلكي",
-            "subject": "a generic wireless game controller with two thumbsticks and buttons without symbols",
+            "en": "Arcade Joystick Controller",
+            "ar": "ذراع تحكم أركيد (جويستيك)",
+            "subject": "a generic arcade joystick controller with a ball top lever and two large round buttons on a rectangular base, no markings, no logo, a single joystick",
             "price_min": 20,
             "price_max": 110,
             "models": "std",
@@ -4543,7 +4544,7 @@
             "category": "consoles-controllers",
             "en": "Handheld Game Console",
             "ar": "جهاز ألعاب محمول",
-            "subject": "a generic handheld game console with a screen showing an abstract pattern",
+            "subject": "a single generic handheld game console with a switched-off plain black screen and plain rounded grips, only one device in the frame",
             "price_min": 90,
             "price_max": 420,
             "models": "storage",
@@ -5332,608 +5333,3191 @@
             "style": "clean hobby product photography"
         }
     ],
+    "banner_parts": [
+        {
+            "key": "handbag-tan",
+            "prompt": "a structured tan leather handbag with two handles",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "sneakers-white",
+            "prompt": "a pair of white minimal sneakers, side view",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "sunglasses",
+            "prompt": "a pair of tortoiseshell sunglasses, three quarter view",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "heels-nude",
+            "prompt": "a pair of nude block heel pumps, side view",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "sunhat",
+            "prompt": "a wide brim straw sun hat",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "bag-black",
+            "prompt": "a small black crossbody bag with a gold chain strap",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "abaya",
+            "prompt": "an elegant black abaya with wide sleeves on an invisible mannequin",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "jacket-olive",
+            "prompt": "a men's olive green bomber jacket on an invisible mannequin",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "loafers",
+            "prompt": "a pair of brown leather loafers, side view",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "headphones",
+            "prompt": "a pair of black over-ear wireless headphones",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "earbuds",
+            "prompt": "a pair of small rounded stemless in-ear earbuds next to a small round pebble shaped charging case, plain, no logo",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "smartwatch",
+            "prompt": "a generic round smart watch with a switched-off black round screen and a dark silicone strap, no logo",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "speaker",
+            "prompt": "a cylindrical portable bluetooth speaker with fabric mesh",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "laptop",
+            "prompt": "a generic thin silver laptop, open, with a switched-off black screen and plain lid",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "keyboard",
+            "prompt": "a mechanical gaming keyboard with colourful backlight and blank keycaps",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "mouse",
+            "prompt": "a gaming mouse with a colourful light strip",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "camera",
+            "prompt": "a mirrorless camera with a zoom lens, plain body",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "phone",
+            "prompt": "a slim generic smartphone seen from the front with thin uniform bezels, no notch, switched-off plain black screen",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "smart-lamp",
+            "prompt": "a modern smart desk lamp with an adjustable arm",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "gaming-headset",
+            "prompt": "a black gaming headset with a boom microphone and a purple light ring",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "gamepad",
+            "prompt": "a generic arcade joystick controller with a red ball top and two large round buttons on a black base, no markings",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "tablet",
+            "prompt": "a generic tablet computer seen from the front with thin bezels and a switched-off plain black screen",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "armchair",
+            "prompt": "a modern light grey fabric armchair with wooden legs",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "sofa",
+            "prompt": "a modern three seater sofa in beige fabric",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "floor-lamp",
+            "prompt": "a modern floor lamp with a tall slim stand and a round fabric shade",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "plant",
+            "prompt": "a leafy green houseplant in a white ceramic pot",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "vase",
+            "prompt": "a modern ceramic vase with a smooth glaze, holding a few dry branches",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "coffee-table",
+            "prompt": "a modern round wooden coffee table with slim legs",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "pot-set",
+            "prompt": "a stack of three stainless steel cooking pots with glass lids",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "blender",
+            "prompt": "a countertop power blender with a glass jar",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "airfryer",
+            "prompt": "a digital air fryer with a basket, front three quarter view",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "kettle",
+            "prompt": "a modern electric kettle in matte black",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "cushions",
+            "prompt": "two decorative square cushions in muted colours stacked",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "bedding",
+            "prompt": "a neatly made double bed with white bedding and two pillows",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "rug",
+            "prompt": "a rolled area rug with a geometric pattern",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "shopping-bags",
+            "prompt": "three plain coloured paper shopping bags with rope handles",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "gift-red",
+            "prompt": "a gift box wrapped with a red satin ribbon bow",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "gift-gold",
+            "prompt": "a gold gift box with a cream ribbon bow",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "fruit-basket",
+            "prompt": "a wicker basket full of fresh fruit",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "coffee-bag",
+            "prompt": "a kraft paper coffee bag with coffee beans in front, plain blank",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "olive-oil",
+            "prompt": "a dark glass bottle of olive oil with a cork stopper and plain blank label",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "cart",
+            "prompt": "a shiny metal shopping cart seen from a three quarter angle",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "skincare",
+            "prompt": "a set of three skincare bottles of different sizes with plain blank labels",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "dates",
+            "prompt": "a wooden bowl full of dates",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "tea-set",
+            "prompt": "a glass teapot with two small tea glasses on a tray",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "bolt",
+            "prompt": "a glossy 3D yellow lightning bolt shape",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "hourglass",
+            "prompt": "a glossy 3D hourglass with a golden frame and pale sand, no markings",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "ticket",
+            "prompt": "a glossy 3D golden blank ticket coupon shape with no text and no symbols",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "truck",
+            "prompt": "a stylised glossy 3D toy white delivery van with simple rounded shapes, smooth plain blank front with no grille badge, no emblem, no text, three quarter view",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "parcel",
+            "prompt": "a plain brown cardboard parcel box with tape",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "coins",
+            "prompt": "a stack of shiny golden coins",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "star",
+            "prompt": "a glossy 3D golden five pointed star",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "gift-open",
+            "prompt": "an open red gift box with a ribbon and golden stars rising out of it",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "bag-sale",
+            "prompt": "a glossy 3D red shopping bag with rope handles and no printing",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        },
+        {
+            "key": "percent",
+            "prompt": "a glossy 3D white percent sign symbol, thick rounded 3D letters",
+            "gen": [
+                1024,
+                1024
+            ],
+            "max": 800
+        }
+    ],
+    "banner_layouts": {
+        "hero-desktop": {
+            "main": [
+                0.7,
+                0.88,
+                0.7,
+                0.25
+            ],
+            "left": [
+                0.535,
+                0.88,
+                0.46,
+                0.15
+            ],
+            "right": [
+                0.875,
+                0.88,
+                0.46,
+                0.13
+            ],
+            "tiny": [
+                0.62,
+                0.9,
+                0.2,
+                0.08
+            ],
+            "wide": [
+                0.7,
+                0.88,
+                0.58,
+                0.45
+            ]
+        },
+        "hero-phone": {
+            "main": [
+                0.5,
+                0.62,
+                0.5,
+                0.34
+            ],
+            "left": [
+                0.27,
+                0.62,
+                0.34,
+                0.2
+            ],
+            "right": [
+                0.73,
+                0.62,
+                0.34,
+                0.2
+            ],
+            "tiny": [
+                0.39,
+                0.64,
+                0.16,
+                0.1
+            ],
+            "wide": [
+                0.5,
+                0.62,
+                0.46,
+                0.6
+            ]
+        },
+        "side": {
+            "main": [
+                0.5,
+                0.86,
+                0.7,
+                0.34
+            ],
+            "left": [
+                0.28,
+                0.86,
+                0.44,
+                0.2
+            ],
+            "right": [
+                0.72,
+                0.86,
+                0.44,
+                0.2
+            ],
+            "tiny": [
+                0.64,
+                0.88,
+                0.2,
+                0.12
+            ],
+            "wide": [
+                0.5,
+                0.86,
+                0.62,
+                0.62
+            ]
+        },
+        "promo": {
+            "main": [
+                0.5,
+                0.86,
+                0.72,
+                0.22
+            ],
+            "left": [
+                0.34,
+                0.86,
+                0.46,
+                0.14
+            ],
+            "right": [
+                0.66,
+                0.86,
+                0.46,
+                0.14
+            ],
+            "tiny": [
+                0.42,
+                0.88,
+                0.2,
+                0.07
+            ],
+            "wide": [
+                0.5,
+                0.86,
+                0.62,
+                0.34
+            ]
+        },
+        "flash": {
+            "main": [
+                0.74,
+                0.88,
+                0.84,
+                0.07
+            ],
+            "left": [
+                0.66,
+                0.88,
+                0.7,
+                0.06
+            ],
+            "right": [
+                0.82,
+                0.88,
+                0.7,
+                0.06
+            ],
+            "tiny": [
+                0.58,
+                0.88,
+                0.5,
+                0.05
+            ],
+            "x5": [
+                0.9,
+                0.88,
+                0.6,
+                0.05
+            ],
+            "x6": [
+                0.5,
+                0.88,
+                0.5,
+                0.05
+            ],
+            "wide": [
+                0.74,
+                0.88,
+                0.76,
+                0.14
+            ]
+        },
+        "flash-phone": {
+            "main": [
+                0.72,
+                0.88,
+                0.8,
+                0.11
+            ],
+            "left": [
+                0.58,
+                0.88,
+                0.66,
+                0.09
+            ],
+            "right": [
+                0.86,
+                0.88,
+                0.66,
+                0.09
+            ],
+            "tiny": [
+                0.49,
+                0.88,
+                0.46,
+                0.06
+            ],
+            "x5": [
+                0.93,
+                0.88,
+                0.6,
+                0.06
+            ],
+            "x6": [
+                0.4,
+                0.88,
+                0.46,
+                0.06
+            ],
+            "wide": [
+                0.72,
+                0.88,
+                0.76,
+                0.22
+            ]
+        },
+        "coupon": {
+            "main": [
+                0.5,
+                0.86,
+                0.68,
+                0.36
+            ],
+            "left": [
+                0.26,
+                0.86,
+                0.4,
+                0.2
+            ],
+            "right": [
+                0.74,
+                0.86,
+                0.44,
+                0.2
+            ],
+            "tiny": [
+                0.36,
+                0.88,
+                0.2,
+                0.12
+            ],
+            "wide": [
+                0.5,
+                0.86,
+                0.6,
+                0.6
+            ]
+        }
+    },
     "banners": [
         {
             "key": "hero-lifestyle-1-desktop",
             "kind": "hero",
             "device": "desktop",
-            "gen": [
-                1536,
-                576
-            ],
             "out": [
                 1536,
                 576
             ],
-            "prompt": "a stylish fashion flat lay of clothes, shoes, a handbag and sunglasses on a warm beige backdrop, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people, wide panoramic composition with the subject on the right side"
+            "layout": "hero-desktop",
+            "palette": {
+                "from": "#f9ebe4",
+                "to": "#e8c3b3",
+                "glow": [
+                    "#ffffff",
+                    0.74,
+                    0.4,
+                    0.45,
+                    0.55
+                ],
+                "floor": "#d9ae9c",
+                "shape": "#ffffff"
+            },
+            "style": "lifestyle",
+            "seed": 1,
+            "items": [
+                [
+                    "handbag-tan",
+                    "main"
+                ],
+                [
+                    "sneakers-white",
+                    "left"
+                ],
+                [
+                    "sunglasses",
+                    "tiny"
+                ],
+                [
+                    "bag-black",
+                    "right"
+                ]
+            ]
         },
         {
             "key": "hero-lifestyle-1-phone",
             "kind": "hero",
             "device": "phone",
-            "gen": [
-                960,
-                512
-            ],
             "out": [
                 960,
                 512
             ],
-            "prompt": "a stylish fashion flat lay of clothes, shoes, a handbag and sunglasses on a warm beige backdrop, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people, centered composition"
+            "layout": "hero-phone",
+            "palette": {
+                "from": "#f9ebe4",
+                "to": "#e8c3b3",
+                "glow": [
+                    "#ffffff",
+                    0.74,
+                    0.4,
+                    0.45,
+                    0.55
+                ],
+                "floor": "#d9ae9c",
+                "shape": "#ffffff"
+            },
+            "style": "lifestyle",
+            "seed": 11,
+            "items": [
+                [
+                    "handbag-tan",
+                    "main"
+                ],
+                [
+                    "sneakers-white",
+                    "left"
+                ],
+                [
+                    "sunglasses",
+                    "tiny"
+                ]
+            ]
         },
         {
             "key": "hero-lifestyle-2-desktop",
             "kind": "hero",
             "device": "desktop",
-            "gen": [
-                1536,
-                576
-            ],
             "out": [
                 1536,
                 576
             ],
-            "prompt": "an elegant abaya and modern outfits displayed on invisible mannequins in a bright minimal boutique, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people, wide panoramic composition with the subject on the right side"
+            "layout": "hero-desktop",
+            "palette": {
+                "from": "#f2e8d8",
+                "to": "#d6bf9d",
+                "glow": [
+                    "#fff7e6",
+                    0.72,
+                    0.38,
+                    0.45,
+                    0.6
+                ],
+                "floor": "#c4a77f",
+                "shape": "#ffffff"
+            },
+            "style": "lifestyle",
+            "seed": 2,
+            "items": [
+                [
+                    "abaya",
+                    "main"
+                ],
+                [
+                    "heels-nude",
+                    "left"
+                ],
+                [
+                    "handbag-tan",
+                    "right"
+                ]
+            ]
         },
         {
             "key": "hero-lifestyle-2-phone",
             "kind": "hero",
             "device": "phone",
-            "gen": [
-                960,
-                512
-            ],
             "out": [
                 960,
                 512
             ],
-            "prompt": "an elegant abaya and modern outfits displayed on invisible mannequins in a bright minimal boutique, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people, centered composition"
+            "layout": "hero-phone",
+            "palette": {
+                "from": "#f2e8d8",
+                "to": "#d6bf9d",
+                "glow": [
+                    "#fff7e6",
+                    0.72,
+                    0.38,
+                    0.45,
+                    0.6
+                ],
+                "floor": "#c4a77f",
+                "shape": "#ffffff"
+            },
+            "style": "lifestyle",
+            "seed": 12,
+            "items": [
+                [
+                    "abaya",
+                    "main"
+                ],
+                [
+                    "heels-nude",
+                    "left"
+                ],
+                [
+                    "handbag-tan",
+                    "right"
+                ]
+            ]
         },
         {
             "key": "hero-lifestyle-3-desktop",
             "kind": "hero",
             "device": "desktop",
-            "gen": [
-                1536,
-                576
-            ],
             "out": [
                 1536,
                 576
             ],
-            "prompt": "colourful summer fashion accessories floating around, pastel gradient background, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people, wide panoramic composition with the subject on the right side"
+            "layout": "hero-desktop",
+            "palette": {
+                "from": "#e4ece1",
+                "to": "#b3c8ad",
+                "glow": [
+                    "#ffffff",
+                    0.74,
+                    0.4,
+                    0.45,
+                    0.5
+                ],
+                "floor": "#9db597",
+                "shape": "#ffffff"
+            },
+            "style": "lifestyle",
+            "seed": 3,
+            "items": [
+                [
+                    "sunhat",
+                    "main"
+                ],
+                [
+                    "loafers",
+                    "left"
+                ],
+                [
+                    "sunglasses",
+                    "tiny"
+                ],
+                [
+                    "jacket-olive",
+                    "right"
+                ]
+            ]
         },
         {
             "key": "hero-lifestyle-3-phone",
             "kind": "hero",
             "device": "phone",
-            "gen": [
-                960,
-                512
-            ],
             "out": [
                 960,
                 512
             ],
-            "prompt": "colourful summer fashion accessories floating around, pastel gradient background, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people, centered composition"
+            "layout": "hero-phone",
+            "palette": {
+                "from": "#e4ece1",
+                "to": "#b3c8ad",
+                "glow": [
+                    "#ffffff",
+                    0.74,
+                    0.4,
+                    0.45,
+                    0.5
+                ],
+                "floor": "#9db597",
+                "shape": "#ffffff"
+            },
+            "style": "lifestyle",
+            "seed": 13,
+            "items": [
+                [
+                    "sunhat",
+                    "main"
+                ],
+                [
+                    "loafers",
+                    "left"
+                ],
+                [
+                    "sunglasses",
+                    "tiny"
+                ]
+            ]
         },
         {
             "key": "hero-tech-1-desktop",
             "kind": "hero",
             "device": "desktop",
-            "gen": [
-                1536,
-                576
-            ],
             "out": [
                 1536,
                 576
             ],
-            "prompt": "sleek smartphones, headphones and a laptop floating with glowing blue light on a dark gradient background, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people, wide panoramic composition with the subject on the right side"
+            "layout": "hero-desktop",
+            "palette": {
+                "from": "#071027",
+                "to": "#1b3a86",
+                "glow": [
+                    "#3fa9ff",
+                    0.74,
+                    0.45,
+                    0.42,
+                    0.45
+                ],
+                "floor": "#0a1838",
+                "shape": "#6cc3ff"
+            },
+            "style": "tech",
+            "seed": 1,
+            "items": [
+                [
+                    "headphones",
+                    "main"
+                ],
+                [
+                    "smartwatch",
+                    "left"
+                ],
+                [
+                    "phone",
+                    "right"
+                ],
+                [
+                    "earbuds",
+                    "tiny"
+                ]
+            ]
         },
         {
             "key": "hero-tech-1-phone",
             "kind": "hero",
             "device": "phone",
-            "gen": [
-                960,
-                512
-            ],
             "out": [
                 960,
                 512
             ],
-            "prompt": "sleek smartphones, headphones and a laptop floating with glowing blue light on a dark gradient background, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people, centered composition"
+            "layout": "hero-phone",
+            "palette": {
+                "from": "#071027",
+                "to": "#1b3a86",
+                "glow": [
+                    "#3fa9ff",
+                    0.74,
+                    0.45,
+                    0.42,
+                    0.45
+                ],
+                "floor": "#0a1838",
+                "shape": "#6cc3ff"
+            },
+            "style": "tech",
+            "seed": 11,
+            "items": [
+                [
+                    "headphones",
+                    "main"
+                ],
+                [
+                    "smartwatch",
+                    "left"
+                ],
+                [
+                    "phone",
+                    "right"
+                ]
+            ]
         },
         {
             "key": "hero-tech-2-desktop",
             "kind": "hero",
             "device": "desktop",
-            "gen": [
-                1536,
-                576
-            ],
             "out": [
                 1536,
                 576
             ],
-            "prompt": "a futuristic gaming setup with a console, controller and neon lights, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people, wide panoramic composition with the subject on the right side"
+            "layout": "hero-desktop",
+            "palette": {
+                "from": "#0f0622",
+                "to": "#43208a",
+                "glow": [
+                    "#d04bff",
+                    0.74,
+                    0.45,
+                    0.42,
+                    0.45
+                ],
+                "floor": "#1a0a3a",
+                "shape": "#c58bff"
+            },
+            "style": "tech",
+            "seed": 2,
+            "items": [
+                [
+                    "gaming-headset",
+                    "main"
+                ],
+                [
+                    "keyboard",
+                    "left"
+                ],
+                [
+                    "mouse",
+                    "right"
+                ],
+                [
+                    "gamepad",
+                    "left"
+                ]
+            ]
         },
         {
             "key": "hero-tech-2-phone",
             "kind": "hero",
             "device": "phone",
-            "gen": [
-                960,
-                512
-            ],
             "out": [
                 960,
                 512
             ],
-            "prompt": "a futuristic gaming setup with a console, controller and neon lights, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people, centered composition"
+            "layout": "hero-phone",
+            "palette": {
+                "from": "#0f0622",
+                "to": "#43208a",
+                "glow": [
+                    "#d04bff",
+                    0.74,
+                    0.45,
+                    0.42,
+                    0.45
+                ],
+                "floor": "#1a0a3a",
+                "shape": "#c58bff"
+            },
+            "style": "tech",
+            "seed": 12,
+            "items": [
+                [
+                    "gaming-headset",
+                    "main"
+                ],
+                [
+                    "keyboard",
+                    "left"
+                ],
+                [
+                    "mouse",
+                    "right"
+                ]
+            ]
         },
         {
             "key": "hero-tech-3-desktop",
             "kind": "hero",
             "device": "desktop",
-            "gen": [
-                1536,
-                576
-            ],
             "out": [
                 1536,
                 576
             ],
-            "prompt": "smart home devices, a smart speaker and lamp in a modern bright living room, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people, wide panoramic composition with the subject on the right side"
+            "layout": "hero-desktop",
+            "palette": {
+                "from": "#03171d",
+                "to": "#0e6a72",
+                "glow": [
+                    "#38e0cf",
+                    0.74,
+                    0.45,
+                    0.42,
+                    0.4
+                ],
+                "floor": "#052a30",
+                "shape": "#5eead4"
+            },
+            "style": "tech",
+            "seed": 3,
+            "items": [
+                [
+                    "speaker",
+                    "main"
+                ],
+                [
+                    "smart-lamp",
+                    "left"
+                ],
+                [
+                    "tablet",
+                    "right"
+                ],
+                [
+                    "camera",
+                    "tiny"
+                ]
+            ]
         },
         {
             "key": "hero-tech-3-phone",
             "kind": "hero",
             "device": "phone",
-            "gen": [
-                960,
-                512
-            ],
             "out": [
                 960,
                 512
             ],
-            "prompt": "smart home devices, a smart speaker and lamp in a modern bright living room, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people, centered composition"
+            "layout": "hero-phone",
+            "palette": {
+                "from": "#03171d",
+                "to": "#0e6a72",
+                "glow": [
+                    "#38e0cf",
+                    0.74,
+                    0.45,
+                    0.42,
+                    0.4
+                ],
+                "floor": "#052a30",
+                "shape": "#5eead4"
+            },
+            "style": "tech",
+            "seed": 13,
+            "items": [
+                [
+                    "speaker",
+                    "main"
+                ],
+                [
+                    "smart-lamp",
+                    "left"
+                ],
+                [
+                    "tablet",
+                    "right"
+                ]
+            ]
         },
         {
             "key": "hero-home-1-desktop",
             "kind": "hero",
             "device": "desktop",
-            "gen": [
-                1536,
-                576
-            ],
             "out": [
                 1536,
                 576
             ],
-            "prompt": "a bright modern living room with a sofa, plants and warm sunlight, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people, wide panoramic composition with the subject on the right side"
+            "layout": "hero-desktop",
+            "palette": {
+                "from": "#f6efe4",
+                "to": "#e6d6bd",
+                "glow": [
+                    "#fffaf0",
+                    0.7,
+                    0.35,
+                    0.5,
+                    0.7
+                ],
+                "floor": "#b98f62",
+                "shape": "#ffffff"
+            },
+            "style": "home",
+            "seed": 1,
+            "items": [
+                [
+                    "sofa",
+                    "wide"
+                ],
+                [
+                    "floor-lamp",
+                    "right"
+                ],
+                [
+                    "plant",
+                    "left"
+                ]
+            ]
         },
         {
             "key": "hero-home-1-phone",
             "kind": "hero",
             "device": "phone",
-            "gen": [
-                960,
-                512
-            ],
             "out": [
                 960,
                 512
             ],
-            "prompt": "a bright modern living room with a sofa, plants and warm sunlight, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people, centered composition"
+            "layout": "hero-phone",
+            "palette": {
+                "from": "#f6efe4",
+                "to": "#e6d6bd",
+                "glow": [
+                    "#fffaf0",
+                    0.7,
+                    0.35,
+                    0.5,
+                    0.7
+                ],
+                "floor": "#b98f62",
+                "shape": "#ffffff"
+            },
+            "style": "home",
+            "seed": 11,
+            "items": [
+                [
+                    "sofa",
+                    "wide"
+                ],
+                [
+                    "floor-lamp",
+                    "right"
+                ],
+                [
+                    "plant",
+                    "left"
+                ]
+            ]
         },
         {
             "key": "hero-home-2-desktop",
             "kind": "hero",
             "device": "desktop",
-            "gen": [
-                1536,
-                576
-            ],
             "out": [
                 1536,
                 576
             ],
-            "prompt": "a stylish kitchen with cookware, appliances and fresh ingredients on a wooden counter, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people, wide panoramic composition with the subject on the right side"
+            "layout": "hero-desktop",
+            "palette": {
+                "from": "#e8edf0",
+                "to": "#c4d0d8",
+                "glow": [
+                    "#ffffff",
+                    0.7,
+                    0.35,
+                    0.5,
+                    0.6
+                ],
+                "floor": "#a8957f",
+                "shape": "#ffffff"
+            },
+            "style": "home",
+            "seed": 2,
+            "items": [
+                [
+                    "airfryer",
+                    "main"
+                ],
+                [
+                    "blender",
+                    "left"
+                ],
+                [
+                    "pot-set",
+                    "right"
+                ],
+                [
+                    "kettle",
+                    "tiny"
+                ]
+            ]
         },
         {
             "key": "hero-home-2-phone",
             "kind": "hero",
             "device": "phone",
-            "gen": [
-                960,
-                512
-            ],
             "out": [
                 960,
                 512
             ],
-            "prompt": "a stylish kitchen with cookware, appliances and fresh ingredients on a wooden counter, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people, centered composition"
+            "layout": "hero-phone",
+            "palette": {
+                "from": "#e8edf0",
+                "to": "#c4d0d8",
+                "glow": [
+                    "#ffffff",
+                    0.7,
+                    0.35,
+                    0.5,
+                    0.6
+                ],
+                "floor": "#a8957f",
+                "shape": "#ffffff"
+            },
+            "style": "home",
+            "seed": 12,
+            "items": [
+                [
+                    "airfryer",
+                    "main"
+                ],
+                [
+                    "blender",
+                    "left"
+                ],
+                [
+                    "pot-set",
+                    "right"
+                ]
+            ]
         },
         {
             "key": "hero-home-3-desktop",
             "kind": "hero",
             "device": "desktop",
-            "gen": [
-                1536,
-                576
-            ],
             "out": [
                 1536,
                 576
             ],
-            "prompt": "a cozy bedroom with soft bedding, lamp and decor in calm pastel tones, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people, wide panoramic composition with the subject on the right side"
+            "layout": "hero-desktop",
+            "palette": {
+                "from": "#f1d9cb",
+                "to": "#d9a98f",
+                "glow": [
+                    "#ffeadb",
+                    0.7,
+                    0.35,
+                    0.5,
+                    0.6
+                ],
+                "floor": "#a8765a",
+                "shape": "#ffffff"
+            },
+            "style": "home",
+            "seed": 3,
+            "items": [
+                [
+                    "bedding",
+                    "wide"
+                ],
+                [
+                    "vase",
+                    "right"
+                ],
+                [
+                    "cushions",
+                    "left"
+                ]
+            ]
         },
         {
             "key": "hero-home-3-phone",
             "kind": "hero",
             "device": "phone",
-            "gen": [
-                960,
-                512
-            ],
             "out": [
                 960,
                 512
             ],
-            "prompt": "a cozy bedroom with soft bedding, lamp and decor in calm pastel tones, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people, centered composition"
+            "layout": "hero-phone",
+            "palette": {
+                "from": "#f1d9cb",
+                "to": "#d9a98f",
+                "glow": [
+                    "#ffeadb",
+                    0.7,
+                    0.35,
+                    0.5,
+                    0.6
+                ],
+                "floor": "#a8765a",
+                "shape": "#ffffff"
+            },
+            "style": "home",
+            "seed": 13,
+            "items": [
+                [
+                    "bedding",
+                    "wide"
+                ],
+                [
+                    "vase",
+                    "right"
+                ],
+                [
+                    "cushions",
+                    "left"
+                ]
+            ]
         },
         {
             "key": "hero-market-1-desktop",
             "kind": "hero",
             "device": "desktop",
-            "gen": [
-                1536,
-                576
-            ],
             "out": [
                 1536,
                 576
             ],
-            "prompt": "a vibrant market scene of colourful shopping bags, gift boxes and balloons bursting with confetti, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people, wide panoramic composition with the subject on the right side"
+            "layout": "hero-desktop",
+            "palette": {
+                "from": "#ff8a5c",
+                "to": "#ffc27a",
+                "glow": [
+                    "#fff0d6",
+                    0.74,
+                    0.4,
+                    0.45,
+                    0.6
+                ],
+                "floor": "#e86a3f",
+                "shape": "#ffffff",
+                "confetti": [
+                    "#ffffff",
+                    "#ffe08a",
+                    "#ff5d8f",
+                    "#2dd4bf"
+                ]
+            },
+            "style": "market",
+            "seed": 1,
+            "items": [
+                [
+                    "shopping-bags",
+                    "main"
+                ],
+                [
+                    "gift-red",
+                    "left"
+                ],
+                [
+                    "gift-gold",
+                    "right"
+                ]
+            ]
         },
         {
             "key": "hero-market-1-phone",
             "kind": "hero",
             "device": "phone",
-            "gen": [
-                960,
-                512
-            ],
             "out": [
                 960,
                 512
             ],
-            "prompt": "a vibrant market scene of colourful shopping bags, gift boxes and balloons bursting with confetti, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people, centered composition"
+            "layout": "hero-phone",
+            "palette": {
+                "from": "#ff8a5c",
+                "to": "#ffc27a",
+                "glow": [
+                    "#fff0d6",
+                    0.74,
+                    0.4,
+                    0.45,
+                    0.6
+                ],
+                "floor": "#e86a3f",
+                "shape": "#ffffff",
+                "confetti": [
+                    "#ffffff",
+                    "#ffe08a",
+                    "#ff5d8f",
+                    "#2dd4bf"
+                ]
+            },
+            "style": "market",
+            "seed": 11,
+            "items": [
+                [
+                    "shopping-bags",
+                    "main"
+                ],
+                [
+                    "gift-red",
+                    "left"
+                ],
+                [
+                    "gift-gold",
+                    "right"
+                ]
+            ]
         },
         {
             "key": "hero-market-2-desktop",
             "kind": "hero",
             "device": "desktop",
-            "gen": [
-                1536,
-                576
-            ],
             "out": [
                 1536,
                 576
             ],
-            "prompt": "a fresh grocery spread of fruit, vegetables, coffee and pastries on a wooden table, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people, wide panoramic composition with the subject on the right side"
+            "layout": "hero-desktop",
+            "palette": {
+                "from": "#0fa3a3",
+                "to": "#7fe0c9",
+                "glow": [
+                    "#e6fffa",
+                    0.74,
+                    0.4,
+                    0.45,
+                    0.6
+                ],
+                "floor": "#0b7f86",
+                "shape": "#ffffff",
+                "confetti": [
+                    "#ffffff",
+                    "#ffe08a",
+                    "#ff7a59",
+                    "#0b5563"
+                ]
+            },
+            "style": "market",
+            "seed": 2,
+            "items": [
+                [
+                    "fruit-basket",
+                    "main"
+                ],
+                [
+                    "coffee-bag",
+                    "left"
+                ],
+                [
+                    "olive-oil",
+                    "right"
+                ],
+                [
+                    "dates",
+                    "tiny"
+                ]
+            ]
         },
         {
             "key": "hero-market-2-phone",
             "kind": "hero",
             "device": "phone",
-            "gen": [
-                960,
-                512
-            ],
             "out": [
                 960,
                 512
             ],
-            "prompt": "a fresh grocery spread of fruit, vegetables, coffee and pastries on a wooden table, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people, centered composition"
+            "layout": "hero-phone",
+            "palette": {
+                "from": "#0fa3a3",
+                "to": "#7fe0c9",
+                "glow": [
+                    "#e6fffa",
+                    0.74,
+                    0.4,
+                    0.45,
+                    0.6
+                ],
+                "floor": "#0b7f86",
+                "shape": "#ffffff",
+                "confetti": [
+                    "#ffffff",
+                    "#ffe08a",
+                    "#ff7a59",
+                    "#0b5563"
+                ]
+            },
+            "style": "market",
+            "seed": 12,
+            "items": [
+                [
+                    "fruit-basket",
+                    "main"
+                ],
+                [
+                    "coffee-bag",
+                    "left"
+                ],
+                [
+                    "olive-oil",
+                    "right"
+                ]
+            ]
         },
         {
             "key": "hero-market-3-desktop",
             "kind": "hero",
             "device": "desktop",
-            "gen": [
-                1536,
-                576
-            ],
             "out": [
                 1536,
                 576
             ],
-            "prompt": "a mix of everyday products, electronics, fashion and home goods arranged in a colourful collage, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people, wide panoramic composition with the subject on the right side"
+            "layout": "hero-desktop",
+            "palette": {
+                "from": "#ffb703",
+                "to": "#ffe08a",
+                "glow": [
+                    "#fffbe6",
+                    0.74,
+                    0.4,
+                    0.45,
+                    0.7
+                ],
+                "floor": "#e09a00",
+                "shape": "#ffffff",
+                "confetti": [
+                    "#ffffff",
+                    "#ef476f",
+                    "#118ab2",
+                    "#06d6a0"
+                ]
+            },
+            "style": "market",
+            "seed": 3,
+            "items": [
+                [
+                    "cart",
+                    "main"
+                ],
+                [
+                    "skincare",
+                    "left"
+                ],
+                [
+                    "sneakers-white",
+                    "right"
+                ],
+                [
+                    "tea-set",
+                    "tiny"
+                ]
+            ]
         },
         {
             "key": "hero-market-3-phone",
             "kind": "hero",
             "device": "phone",
-            "gen": [
-                960,
-                512
-            ],
             "out": [
                 960,
                 512
             ],
-            "prompt": "a mix of everyday products, electronics, fashion and home goods arranged in a colourful collage, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people, centered composition"
+            "layout": "hero-phone",
+            "palette": {
+                "from": "#ffb703",
+                "to": "#ffe08a",
+                "glow": [
+                    "#fffbe6",
+                    0.74,
+                    0.4,
+                    0.45,
+                    0.7
+                ],
+                "floor": "#e09a00",
+                "shape": "#ffffff",
+                "confetti": [
+                    "#ffffff",
+                    "#ef476f",
+                    "#118ab2",
+                    "#06d6a0"
+                ]
+            },
+            "style": "market",
+            "seed": 13,
+            "items": [
+                [
+                    "cart",
+                    "main"
+                ],
+                [
+                    "skincare",
+                    "left"
+                ],
+                [
+                    "sneakers-white",
+                    "right"
+                ]
+            ]
         },
         {
-            "key": "side-1",
+            "key": "side-1-desktop",
             "kind": "side",
             "device": "desktop",
-            "gen": [
-                1152,
-                640
-            ],
             "out": [
                 1152,
                 640
             ],
-            "prompt": "a modern smartphone and earbuds on a bold blue background, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people"
+            "layout": "side",
+            "palette": {
+                "from": "#071027",
+                "to": "#1b3a86",
+                "glow": [
+                    "#3fa9ff",
+                    0.74,
+                    0.45,
+                    0.42,
+                    0.45
+                ],
+                "floor": "#0a1838",
+                "shape": "#6cc3ff"
+            },
+            "style": "tech",
+            "seed": 30,
+            "items": [
+                [
+                    "phone",
+                    "main"
+                ],
+                [
+                    "earbuds",
+                    "tiny"
+                ]
+            ],
+            "centered": true
         },
         {
-            "key": "side-2",
+            "key": "side-1-phone",
+            "kind": "side",
+            "device": "phone",
+            "out": [
+                960,
+                512
+            ],
+            "layout": "hero-phone",
+            "palette": {
+                "from": "#071027",
+                "to": "#1b3a86",
+                "glow": [
+                    "#3fa9ff",
+                    0.74,
+                    0.45,
+                    0.42,
+                    0.45
+                ],
+                "floor": "#0a1838",
+                "shape": "#6cc3ff"
+            },
+            "style": "tech",
+            "seed": 40,
+            "items": [
+                [
+                    "phone",
+                    "main"
+                ],
+                [
+                    "earbuds",
+                    "tiny"
+                ]
+            ]
+        },
+        {
+            "key": "side-2-desktop",
             "kind": "side",
             "device": "desktop",
-            "gen": [
-                1152,
-                640
-            ],
             "out": [
                 1152,
                 640
             ],
-            "prompt": "a pair of sneakers and a handbag on a coral pink background, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people"
+            "layout": "side",
+            "palette": {
+                "from": "#f9ebe4",
+                "to": "#e8c3b3",
+                "glow": [
+                    "#ffffff",
+                    0.74,
+                    0.4,
+                    0.45,
+                    0.55
+                ],
+                "floor": "#d9ae9c",
+                "shape": "#ffffff"
+            },
+            "style": "lifestyle",
+            "seed": 31,
+            "items": [
+                [
+                    "sneakers-white",
+                    "main"
+                ],
+                [
+                    "handbag-tan",
+                    "right"
+                ]
+            ],
+            "centered": true
         },
         {
-            "key": "side-3",
+            "key": "side-2-phone",
+            "kind": "side",
+            "device": "phone",
+            "out": [
+                960,
+                512
+            ],
+            "layout": "hero-phone",
+            "palette": {
+                "from": "#f9ebe4",
+                "to": "#e8c3b3",
+                "glow": [
+                    "#ffffff",
+                    0.74,
+                    0.4,
+                    0.45,
+                    0.55
+                ],
+                "floor": "#d9ae9c",
+                "shape": "#ffffff"
+            },
+            "style": "lifestyle",
+            "seed": 41,
+            "items": [
+                [
+                    "sneakers-white",
+                    "main"
+                ],
+                [
+                    "handbag-tan",
+                    "right"
+                ]
+            ]
+        },
+        {
+            "key": "side-3-desktop",
             "kind": "side",
             "device": "desktop",
-            "gen": [
-                1152,
-                640
-            ],
             "out": [
                 1152,
                 640
             ],
-            "prompt": "a stylish armchair and lamp on a warm yellow background, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people"
+            "layout": "side",
+            "palette": {
+                "from": "#f6efe4",
+                "to": "#e6d6bd",
+                "glow": [
+                    "#fffaf0",
+                    0.7,
+                    0.35,
+                    0.5,
+                    0.7
+                ],
+                "floor": "#b98f62",
+                "shape": "#ffffff"
+            },
+            "style": "home",
+            "seed": 32,
+            "items": [
+                [
+                    "armchair",
+                    "main"
+                ],
+                [
+                    "floor-lamp",
+                    "right"
+                ]
+            ],
+            "centered": true
         },
         {
-            "key": "side-4",
+            "key": "side-3-phone",
+            "kind": "side",
+            "device": "phone",
+            "out": [
+                960,
+                512
+            ],
+            "layout": "hero-phone",
+            "palette": {
+                "from": "#f6efe4",
+                "to": "#e6d6bd",
+                "glow": [
+                    "#fffaf0",
+                    0.7,
+                    0.35,
+                    0.5,
+                    0.7
+                ],
+                "floor": "#b98f62",
+                "shape": "#ffffff"
+            },
+            "style": "home",
+            "seed": 42,
+            "items": [
+                [
+                    "armchair",
+                    "main"
+                ],
+                [
+                    "floor-lamp",
+                    "right"
+                ]
+            ]
+        },
+        {
+            "key": "side-4-desktop",
             "kind": "side",
             "device": "desktop",
-            "gen": [
-                1152,
-                640
-            ],
             "out": [
                 1152,
                 640
             ],
-            "prompt": "a skincare bottle set on a soft green background with leaves, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people"
+            "layout": "side",
+            "palette": {
+                "from": "#e4ece1",
+                "to": "#b3c8ad",
+                "glow": [
+                    "#ffffff",
+                    0.74,
+                    0.4,
+                    0.45,
+                    0.5
+                ],
+                "floor": "#9db597",
+                "shape": "#ffffff"
+            },
+            "style": "lifestyle",
+            "seed": 33,
+            "items": [
+                [
+                    "skincare",
+                    "main"
+                ],
+                [
+                    "plant",
+                    "right"
+                ]
+            ],
+            "centered": true
         },
         {
-            "key": "side-5",
+            "key": "side-4-phone",
+            "kind": "side",
+            "device": "phone",
+            "out": [
+                960,
+                512
+            ],
+            "layout": "hero-phone",
+            "palette": {
+                "from": "#e4ece1",
+                "to": "#b3c8ad",
+                "glow": [
+                    "#ffffff",
+                    0.74,
+                    0.4,
+                    0.45,
+                    0.5
+                ],
+                "floor": "#9db597",
+                "shape": "#ffffff"
+            },
+            "style": "lifestyle",
+            "seed": 43,
+            "items": [
+                [
+                    "skincare",
+                    "main"
+                ],
+                [
+                    "plant",
+                    "right"
+                ]
+            ]
+        },
+        {
+            "key": "side-5-desktop",
             "kind": "side",
             "device": "desktop",
-            "gen": [
-                1152,
-                640
-            ],
             "out": [
                 1152,
                 640
             ],
-            "prompt": "a gaming controller and headset on a dark purple background, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people"
+            "layout": "side",
+            "palette": {
+                "from": "#0f0622",
+                "to": "#43208a",
+                "glow": [
+                    "#d04bff",
+                    0.74,
+                    0.45,
+                    0.42,
+                    0.45
+                ],
+                "floor": "#1a0a3a",
+                "shape": "#c58bff"
+            },
+            "style": "tech",
+            "seed": 34,
+            "items": [
+                [
+                    "gaming-headset",
+                    "main"
+                ],
+                [
+                    "gamepad",
+                    "right"
+                ]
+            ],
+            "centered": true
         },
         {
-            "key": "side-6",
+            "key": "side-5-phone",
+            "kind": "side",
+            "device": "phone",
+            "out": [
+                960,
+                512
+            ],
+            "layout": "hero-phone",
+            "palette": {
+                "from": "#0f0622",
+                "to": "#43208a",
+                "glow": [
+                    "#d04bff",
+                    0.74,
+                    0.45,
+                    0.42,
+                    0.45
+                ],
+                "floor": "#1a0a3a",
+                "shape": "#c58bff"
+            },
+            "style": "tech",
+            "seed": 44,
+            "items": [
+                [
+                    "gaming-headset",
+                    "main"
+                ],
+                [
+                    "gamepad",
+                    "right"
+                ]
+            ]
+        },
+        {
+            "key": "side-6-desktop",
             "kind": "side",
             "device": "desktop",
-            "gen": [
-                1152,
-                640
-            ],
             "out": [
                 1152,
                 640
             ],
-            "prompt": "a basket of fresh fruit on a light orange background, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people"
+            "layout": "side",
+            "palette": {
+                "from": "#ffb703",
+                "to": "#ffe08a",
+                "glow": [
+                    "#fffbe6",
+                    0.74,
+                    0.4,
+                    0.45,
+                    0.7
+                ],
+                "floor": "#e09a00",
+                "shape": "#ffffff",
+                "confetti": [
+                    "#ffffff",
+                    "#ef476f",
+                    "#118ab2",
+                    "#06d6a0"
+                ]
+            },
+            "style": "market",
+            "seed": 35,
+            "items": [
+                [
+                    "fruit-basket",
+                    "main"
+                ],
+                [
+                    "dates",
+                    "tiny"
+                ]
+            ],
+            "centered": true
         },
         {
-            "key": "promo-1",
+            "key": "side-6-phone",
+            "kind": "side",
+            "device": "phone",
+            "out": [
+                960,
+                512
+            ],
+            "layout": "hero-phone",
+            "palette": {
+                "from": "#ffb703",
+                "to": "#ffe08a",
+                "glow": [
+                    "#fffbe6",
+                    0.74,
+                    0.4,
+                    0.45,
+                    0.7
+                ],
+                "floor": "#e09a00",
+                "shape": "#ffffff",
+                "confetti": [
+                    "#ffffff",
+                    "#ef476f",
+                    "#118ab2",
+                    "#06d6a0"
+                ]
+            },
+            "style": "market",
+            "seed": 45,
+            "items": [
+                [
+                    "fruit-basket",
+                    "main"
+                ],
+                [
+                    "dates",
+                    "tiny"
+                ]
+            ]
+        },
+        {
+            "key": "promo-1-desktop",
             "kind": "promo",
             "device": "desktop",
-            "gen": [
-                1152,
-                512
-            ],
             "out": [
-                1152,
-                512
+                1800,
+                800
             ],
-            "prompt": "a pile of wrapped gifts with ribbons on a rose gold background, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people"
+            "layout": "promo",
+            "palette": {
+                "from": "#ff8a5c",
+                "to": "#ffc27a",
+                "glow": [
+                    "#fff0d6",
+                    0.74,
+                    0.4,
+                    0.45,
+                    0.6
+                ],
+                "floor": "#e86a3f",
+                "shape": "#ffffff",
+                "confetti": [
+                    "#ffffff",
+                    "#ffe08a",
+                    "#ff5d8f",
+                    "#2dd4bf"
+                ]
+            },
+            "style": "market",
+            "seed": 50,
+            "items": [
+                [
+                    "gift-red",
+                    "main"
+                ],
+                [
+                    "gift-gold",
+                    "left"
+                ],
+                [
+                    "shopping-bags",
+                    "right"
+                ]
+            ]
         },
         {
-            "key": "promo-2",
+            "key": "promo-1-phone",
+            "kind": "promo",
+            "device": "phone",
+            "out": [
+                1080,
+                600
+            ],
+            "layout": "hero-phone",
+            "palette": {
+                "from": "#ff8a5c",
+                "to": "#ffc27a",
+                "glow": [
+                    "#fff0d6",
+                    0.74,
+                    0.4,
+                    0.45,
+                    0.6
+                ],
+                "floor": "#e86a3f",
+                "shape": "#ffffff",
+                "confetti": [
+                    "#ffffff",
+                    "#ffe08a",
+                    "#ff5d8f",
+                    "#2dd4bf"
+                ]
+            },
+            "style": "market",
+            "seed": 60,
+            "items": [
+                [
+                    "gift-red",
+                    "main"
+                ],
+                [
+                    "gift-gold",
+                    "left"
+                ],
+                [
+                    "shopping-bags",
+                    "right"
+                ]
+            ]
+        },
+        {
+            "key": "promo-2-desktop",
             "kind": "promo",
             "device": "desktop",
-            "gen": [
-                1152,
-                512
-            ],
             "out": [
-                1152,
-                512
+                1800,
+                800
             ],
-            "prompt": "a shopping cart filled with colourful goods on a teal background, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people"
+            "layout": "promo",
+            "palette": {
+                "from": "#0fa3a3",
+                "to": "#7fe0c9",
+                "glow": [
+                    "#e6fffa",
+                    0.74,
+                    0.4,
+                    0.45,
+                    0.6
+                ],
+                "floor": "#0b7f86",
+                "shape": "#ffffff",
+                "confetti": [
+                    "#ffffff",
+                    "#ffe08a",
+                    "#ff7a59",
+                    "#0b5563"
+                ]
+            },
+            "style": "market",
+            "seed": 51,
+            "items": [
+                [
+                    "cart",
+                    "main"
+                ],
+                [
+                    "shopping-bags",
+                    "right"
+                ]
+            ]
         },
         {
-            "key": "promo-3",
+            "key": "promo-2-phone",
+            "kind": "promo",
+            "device": "phone",
+            "out": [
+                1080,
+                600
+            ],
+            "layout": "hero-phone",
+            "palette": {
+                "from": "#0fa3a3",
+                "to": "#7fe0c9",
+                "glow": [
+                    "#e6fffa",
+                    0.74,
+                    0.4,
+                    0.45,
+                    0.6
+                ],
+                "floor": "#0b7f86",
+                "shape": "#ffffff",
+                "confetti": [
+                    "#ffffff",
+                    "#ffe08a",
+                    "#ff7a59",
+                    "#0b5563"
+                ]
+            },
+            "style": "market",
+            "seed": 61,
+            "items": [
+                [
+                    "cart",
+                    "main"
+                ],
+                [
+                    "shopping-bags",
+                    "right"
+                ]
+            ]
+        },
+        {
+            "key": "promo-3-desktop",
             "kind": "promo",
             "device": "desktop",
-            "gen": [
-                1152,
-                512
-            ],
             "out": [
-                1152,
-                512
+                1800,
+                800
             ],
-            "prompt": "sale tags and balloons in red and white, festive confetti, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people"
+            "layout": "promo",
+            "palette": {
+                "from": "#f2e8d8",
+                "to": "#d6bf9d",
+                "glow": [
+                    "#fff7e6",
+                    0.72,
+                    0.38,
+                    0.45,
+                    0.6
+                ],
+                "floor": "#c4a77f",
+                "shape": "#ffffff"
+            },
+            "style": "lifestyle",
+            "seed": 52,
+            "items": [
+                [
+                    "heels-nude",
+                    "main"
+                ],
+                [
+                    "handbag-tan",
+                    "left"
+                ],
+                [
+                    "sunglasses",
+                    "tiny"
+                ]
+            ]
         },
         {
-            "key": "promo-4",
+            "key": "promo-3-phone",
+            "kind": "promo",
+            "device": "phone",
+            "out": [
+                1080,
+                600
+            ],
+            "layout": "hero-phone",
+            "palette": {
+                "from": "#f2e8d8",
+                "to": "#d6bf9d",
+                "glow": [
+                    "#fff7e6",
+                    0.72,
+                    0.38,
+                    0.45,
+                    0.6
+                ],
+                "floor": "#c4a77f",
+                "shape": "#ffffff"
+            },
+            "style": "lifestyle",
+            "seed": 62,
+            "items": [
+                [
+                    "heels-nude",
+                    "main"
+                ],
+                [
+                    "handbag-tan",
+                    "left"
+                ],
+                [
+                    "sunglasses",
+                    "tiny"
+                ]
+            ]
+        },
+        {
+            "key": "promo-4-desktop",
             "kind": "promo",
             "device": "desktop",
-            "gen": [
-                1152,
-                512
-            ],
             "out": [
-                1152,
-                512
+                1800,
+                800
             ],
-            "prompt": "a pair of headphones and a watch on a golden background, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people"
+            "layout": "promo",
+            "palette": {
+                "from": "#03171d",
+                "to": "#0e6a72",
+                "glow": [
+                    "#38e0cf",
+                    0.74,
+                    0.45,
+                    0.42,
+                    0.4
+                ],
+                "floor": "#052a30",
+                "shape": "#5eead4"
+            },
+            "style": "tech",
+            "seed": 53,
+            "items": [
+                [
+                    "headphones",
+                    "main"
+                ],
+                [
+                    "smartwatch",
+                    "left"
+                ],
+                [
+                    "earbuds",
+                    "tiny"
+                ]
+            ]
         },
         {
-            "key": "promo-5",
+            "key": "promo-4-phone",
+            "kind": "promo",
+            "device": "phone",
+            "out": [
+                1080,
+                600
+            ],
+            "layout": "hero-phone",
+            "palette": {
+                "from": "#03171d",
+                "to": "#0e6a72",
+                "glow": [
+                    "#38e0cf",
+                    0.74,
+                    0.45,
+                    0.42,
+                    0.4
+                ],
+                "floor": "#052a30",
+                "shape": "#5eead4"
+            },
+            "style": "tech",
+            "seed": 63,
+            "items": [
+                [
+                    "headphones",
+                    "main"
+                ],
+                [
+                    "smartwatch",
+                    "left"
+                ],
+                [
+                    "earbuds",
+                    "tiny"
+                ]
+            ]
+        },
+        {
+            "key": "promo-5-desktop",
             "kind": "promo",
             "device": "desktop",
-            "gen": [
-                1152,
-                512
-            ],
             "out": [
-                1152,
-                512
+                1800,
+                800
             ],
-            "prompt": "summer outdoor gear, a tent and a bicycle on a sky blue background, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people"
+            "layout": "promo",
+            "palette": {
+                "from": "#e8edf0",
+                "to": "#c4d0d8",
+                "glow": [
+                    "#ffffff",
+                    0.7,
+                    0.35,
+                    0.5,
+                    0.6
+                ],
+                "floor": "#a8957f",
+                "shape": "#ffffff"
+            },
+            "style": "home",
+            "seed": 54,
+            "items": [
+                [
+                    "pot-set",
+                    "main"
+                ],
+                [
+                    "blender",
+                    "left"
+                ],
+                [
+                    "kettle",
+                    "tiny"
+                ]
+            ]
         },
         {
-            "key": "promo-6",
+            "key": "promo-5-phone",
+            "kind": "promo",
+            "device": "phone",
+            "out": [
+                1080,
+                600
+            ],
+            "layout": "hero-phone",
+            "palette": {
+                "from": "#e8edf0",
+                "to": "#c4d0d8",
+                "glow": [
+                    "#ffffff",
+                    0.7,
+                    0.35,
+                    0.5,
+                    0.6
+                ],
+                "floor": "#a8957f",
+                "shape": "#ffffff"
+            },
+            "style": "home",
+            "seed": 64,
+            "items": [
+                [
+                    "pot-set",
+                    "main"
+                ],
+                [
+                    "blender",
+                    "left"
+                ],
+                [
+                    "kettle",
+                    "tiny"
+                ]
+            ]
+        },
+        {
+            "key": "promo-6-desktop",
             "kind": "promo",
             "device": "desktop",
-            "gen": [
-                1152,
-                512
-            ],
             "out": [
-                1152,
-                512
+                1800,
+                800
             ],
-            "prompt": "kitchen appliances and cookware on a cream background, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people"
+            "layout": "promo",
+            "palette": {
+                "from": "#ffb703",
+                "to": "#ffe08a",
+                "glow": [
+                    "#fffbe6",
+                    0.74,
+                    0.4,
+                    0.45,
+                    0.7
+                ],
+                "floor": "#e09a00",
+                "shape": "#ffffff",
+                "confetti": [
+                    "#ffffff",
+                    "#ef476f",
+                    "#118ab2",
+                    "#06d6a0"
+                ]
+            },
+            "style": "market",
+            "seed": 55,
+            "items": [
+                [
+                    "coffee-bag",
+                    "main"
+                ],
+                [
+                    "tea-set",
+                    "left"
+                ],
+                [
+                    "dates",
+                    "tiny"
+                ]
+            ]
         },
         {
-            "key": "flash-1",
+            "key": "promo-6-phone",
+            "kind": "promo",
+            "device": "phone",
+            "out": [
+                1080,
+                600
+            ],
+            "layout": "hero-phone",
+            "palette": {
+                "from": "#ffb703",
+                "to": "#ffe08a",
+                "glow": [
+                    "#fffbe6",
+                    0.74,
+                    0.4,
+                    0.45,
+                    0.7
+                ],
+                "floor": "#e09a00",
+                "shape": "#ffffff",
+                "confetti": [
+                    "#ffffff",
+                    "#ef476f",
+                    "#118ab2",
+                    "#06d6a0"
+                ]
+            },
+            "style": "market",
+            "seed": 65,
+            "items": [
+                [
+                    "coffee-bag",
+                    "main"
+                ],
+                [
+                    "tea-set",
+                    "left"
+                ],
+                [
+                    "dates",
+                    "tiny"
+                ]
+            ]
+        },
+        {
+            "key": "flash-1-desktop",
             "kind": "flash",
             "device": "desktop",
-            "gen": [
-                1728,
-                320
-            ],
             "out": [
-                1728,
-                192
+                1800,
+                200
             ],
-            "prompt": "lightning bolts and clocks in electric yellow and orange abstract shapes, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people, ultra wide horizontal band, abstract decorative composition"
+            "layout": "flash",
+            "palette": {
+                "from": "#ffb703",
+                "to": "#fb5607",
+                "glow": [
+                    "#ffffff",
+                    0.8,
+                    0.5,
+                    0.25,
+                    0.5
+                ],
+                "floor": null,
+                "shape": "#ffffff"
+            },
+            "style": "flash",
+            "seed": 70,
+            "items": [
+                [
+                    "bolt",
+                    "main"
+                ],
+                [
+                    "hourglass",
+                    "left"
+                ],
+                [
+                    "star",
+                    "right"
+                ],
+                [
+                    "coins",
+                    "x5"
+                ],
+                [
+                    "bolt",
+                    "tiny"
+                ]
+            ]
         },
         {
-            "key": "flash-2",
+            "key": "flash-1-phone",
             "kind": "flash",
-            "device": "desktop",
-            "gen": [
-                1728,
-                320
-            ],
+            "device": "phone",
             "out": [
-                1728,
-                192
+                1170,
+                312
             ],
-            "prompt": "a countdown themed abstract design with hourglass and sparkles in red, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people, ultra wide horizontal band, abstract decorative composition"
+            "layout": "flash-phone",
+            "palette": {
+                "from": "#ffb703",
+                "to": "#fb5607",
+                "glow": [
+                    "#ffffff",
+                    0.8,
+                    0.5,
+                    0.25,
+                    0.5
+                ],
+                "floor": null,
+                "shape": "#ffffff"
+            },
+            "style": "flash",
+            "seed": 80,
+            "items": [
+                [
+                    "bolt",
+                    "main"
+                ],
+                [
+                    "hourglass",
+                    "left"
+                ],
+                [
+                    "star",
+                    "right"
+                ],
+                [
+                    "coins",
+                    "x5"
+                ],
+                [
+                    "bolt",
+                    "tiny"
+                ]
+            ]
         },
         {
-            "key": "flash-3",
+            "key": "flash-2-desktop",
             "kind": "flash",
             "device": "desktop",
-            "gen": [
-                1728,
-                320
-            ],
             "out": [
-                1728,
-                192
+                1800,
+                200
             ],
-            "prompt": "bold abstract speed lines and stars in magenta and gold, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people, ultra wide horizontal band, abstract decorative composition"
+            "layout": "flash",
+            "palette": {
+                "from": "#ef233c",
+                "to": "#ff8fa3",
+                "glow": [
+                    "#ffffff",
+                    0.8,
+                    0.5,
+                    0.25,
+                    0.5
+                ],
+                "floor": null,
+                "shape": "#ffffff"
+            },
+            "style": "flash",
+            "seed": 71,
+            "items": [
+                [
+                    "hourglass",
+                    "main"
+                ],
+                [
+                    "bag-sale",
+                    "left"
+                ],
+                [
+                    "star",
+                    "right"
+                ],
+                [
+                    "bolt",
+                    "x5"
+                ],
+                [
+                    "coins",
+                    "tiny"
+                ]
+            ]
         },
         {
-            "key": "flash-4",
+            "key": "flash-2-phone",
+            "kind": "flash",
+            "device": "phone",
+            "out": [
+                1170,
+                312
+            ],
+            "layout": "flash-phone",
+            "palette": {
+                "from": "#ef233c",
+                "to": "#ff8fa3",
+                "glow": [
+                    "#ffffff",
+                    0.8,
+                    0.5,
+                    0.25,
+                    0.5
+                ],
+                "floor": null,
+                "shape": "#ffffff"
+            },
+            "style": "flash",
+            "seed": 81,
+            "items": [
+                [
+                    "hourglass",
+                    "main"
+                ],
+                [
+                    "bag-sale",
+                    "left"
+                ],
+                [
+                    "star",
+                    "right"
+                ],
+                [
+                    "bolt",
+                    "x5"
+                ],
+                [
+                    "coins",
+                    "tiny"
+                ]
+            ]
+        },
+        {
+            "key": "flash-3-desktop",
             "kind": "flash",
             "device": "desktop",
-            "gen": [
-                1728,
-                320
-            ],
             "out": [
-                1728,
-                192
+                1800,
+                200
             ],
-            "prompt": "abstract flame and lightning shapes in orange and deep blue, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people, ultra wide horizontal band, abstract decorative composition"
+            "layout": "flash",
+            "palette": {
+                "from": "#7209b7",
+                "to": "#f72585",
+                "glow": [
+                    "#ffffff",
+                    0.8,
+                    0.5,
+                    0.25,
+                    0.5
+                ],
+                "floor": null,
+                "shape": "#ffffff"
+            },
+            "style": "flash",
+            "seed": 72,
+            "items": [
+                [
+                    "bolt",
+                    "main"
+                ],
+                [
+                    "coins",
+                    "left"
+                ],
+                [
+                    "percent",
+                    "right"
+                ],
+                [
+                    "star",
+                    "x5"
+                ],
+                [
+                    "hourglass",
+                    "tiny"
+                ]
+            ]
+        },
+        {
+            "key": "flash-3-phone",
+            "kind": "flash",
+            "device": "phone",
+            "out": [
+                1170,
+                312
+            ],
+            "layout": "flash-phone",
+            "palette": {
+                "from": "#7209b7",
+                "to": "#f72585",
+                "glow": [
+                    "#ffffff",
+                    0.8,
+                    0.5,
+                    0.25,
+                    0.5
+                ],
+                "floor": null,
+                "shape": "#ffffff"
+            },
+            "style": "flash",
+            "seed": 82,
+            "items": [
+                [
+                    "bolt",
+                    "main"
+                ],
+                [
+                    "coins",
+                    "left"
+                ],
+                [
+                    "percent",
+                    "right"
+                ],
+                [
+                    "star",
+                    "x5"
+                ],
+                [
+                    "hourglass",
+                    "tiny"
+                ]
+            ]
+        },
+        {
+            "key": "flash-4-desktop",
+            "kind": "flash",
+            "device": "desktop",
+            "out": [
+                1800,
+                200
+            ],
+            "layout": "flash",
+            "palette": {
+                "from": "#0077b6",
+                "to": "#48cae4",
+                "glow": [
+                    "#ffffff",
+                    0.8,
+                    0.5,
+                    0.25,
+                    0.5
+                ],
+                "floor": null,
+                "shape": "#ffffff"
+            },
+            "style": "flash",
+            "seed": 73,
+            "items": [
+                [
+                    "hourglass",
+                    "main"
+                ],
+                [
+                    "bolt",
+                    "left"
+                ],
+                [
+                    "percent",
+                    "right"
+                ],
+                [
+                    "bag-sale",
+                    "x5"
+                ],
+                [
+                    "star",
+                    "tiny"
+                ]
+            ]
+        },
+        {
+            "key": "flash-4-phone",
+            "kind": "flash",
+            "device": "phone",
+            "out": [
+                1170,
+                312
+            ],
+            "layout": "flash-phone",
+            "palette": {
+                "from": "#0077b6",
+                "to": "#48cae4",
+                "glow": [
+                    "#ffffff",
+                    0.8,
+                    0.5,
+                    0.25,
+                    0.5
+                ],
+                "floor": null,
+                "shape": "#ffffff"
+            },
+            "style": "flash",
+            "seed": 83,
+            "items": [
+                [
+                    "hourglass",
+                    "main"
+                ],
+                [
+                    "bolt",
+                    "left"
+                ],
+                [
+                    "percent",
+                    "right"
+                ],
+                [
+                    "bag-sale",
+                    "x5"
+                ],
+                [
+                    "star",
+                    "tiny"
+                ]
+            ]
         },
         {
             "key": "coupon-percent",
             "kind": "coupon",
             "device": "desktop",
-            "gen": [
-                1152,
-                640
-            ],
             "out": [
                 1152,
                 640
             ],
-            "prompt": "a floating golden ticket coupon shape with a large percent symbol shape and sparkles on a purple background, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people"
+            "layout": "coupon",
+            "palette": {
+                "from": "#5b21b6",
+                "to": "#c026d3",
+                "glow": [
+                    "#ffffff",
+                    0.5,
+                    0.45,
+                    0.42,
+                    0.45
+                ],
+                "floor": null,
+                "shape": "#ffffff"
+            },
+            "style": "coupon",
+            "seed": 90,
+            "items": [
+                [
+                    "percent",
+                    "main"
+                ],
+                [
+                    "ticket",
+                    "left"
+                ],
+                [
+                    "star",
+                    "tiny"
+                ],
+                [
+                    "coins",
+                    "right"
+                ]
+            ],
+            "centered": true
         },
         {
             "key": "coupon-free-shipping",
             "kind": "coupon",
             "device": "desktop",
-            "gen": [
-                1152,
-                640
-            ],
             "out": [
                 1152,
                 640
             ],
-            "prompt": "a delivery truck and a parcel box with speed lines on a bright blue background, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people"
+            "layout": "coupon",
+            "palette": {
+                "from": "#0369a1",
+                "to": "#38bdf8",
+                "glow": [
+                    "#ffffff",
+                    0.5,
+                    0.45,
+                    0.42,
+                    0.45
+                ],
+                "floor": null,
+                "shape": "#ffffff"
+            },
+            "style": "coupon",
+            "seed": 90,
+            "items": [
+                [
+                    "truck",
+                    "main"
+                ],
+                [
+                    "parcel",
+                    "left"
+                ],
+                [
+                    "star",
+                    "tiny"
+                ]
+            ],
+            "centered": true
         },
         {
             "key": "coupon-gift",
             "kind": "coupon",
             "device": "desktop",
-            "gen": [
-                1152,
-                640
-            ],
             "out": [
                 1152,
                 640
             ],
-            "prompt": "an open gift box with ribbon and stars bursting out on a warm red background, premium e-commerce promotional banner artwork, professional studio lighting, rich colours, generous empty space for a headline, no text, no letters, no words, no logos, no people"
+            "layout": "coupon",
+            "palette": {
+                "from": "#be123c",
+                "to": "#fb7185",
+                "glow": [
+                    "#ffffff",
+                    0.5,
+                    0.45,
+                    0.42,
+                    0.45
+                ],
+                "floor": null,
+                "shape": "#ffffff"
+            },
+            "style": "coupon",
+            "seed": 90,
+            "items": [
+                [
+                    "gift-open",
+                    "main"
+                ],
+                [
+                    "star",
+                    "tiny"
+                ],
+                [
+                    "coins",
+                    "right"
+                ]
+            ],
+            "centered": true
         }
     ]
 }
