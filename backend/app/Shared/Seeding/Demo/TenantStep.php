@@ -362,7 +362,7 @@ final class TenantStep
             foreach ($lines as $position => [$product, $quantity, $cost, $price, $lineTotal, $lineProfit, $variant]) {
                 $itemId = DB::table('order_items')->insertGetId([
                     'order_id' => $orderId, 'line_key' => 'central:'.$product->id.':'.($variant->id ?? 0), 'store_product_id' => $storeIds[$product->id], 'product_source' => 'central', 'product_id' => $product->id,
-                    'variant_key' => $variant->id ?? 0, 'variant_label' => $variant !== null ? (json_decode((string) $variant->title, true)['en'] ?? null) : null, 'name' => (string) $product->name, 'sku' => $variant->sku ?? $product->sku, 'quantity' => $quantity, 'cost' => $cost->minor, 'profit_amount' => $lineProfit->minor,
+                    'variant_key' => $variant->id ?? 0, 'variant_label' => $variant !== null ? (json_decode((string) $variant->title, true)['en'] ?? null) : null, 'name' => (string) $product->name, 'sku' => $variant->sku ?? $product->sku, 'image_url' => $this->orderImage((int) $product->id), 'quantity' => $quantity, 'cost' => $cost->minor, 'profit_amount' => $lineProfit->minor,
                     'price' => $price->minor, 'sub_total' => $lineTotal->minor, 'fixed_shipping' => 0, 'discount' => 0, 'tax' => 0, 'shipping_fee' => 0, 'grand_total' => $lineTotal->minor,
                     'weight_grams' => (int) $product->weight_grams, 'created_at' => $placed, 'updated_at' => $placed,
                 ]);
@@ -432,5 +432,14 @@ final class TenantStep
         }
 
         DB::table('customer_favorites')->insertOrIgnore(array_values($rows));
+    }
+
+    /** Primary photo of a central product as the order line keeps it (checkout copies the card photo). */
+    private function orderImage(int $productId): ?string
+    {
+        $media = DB::table('catalog_media')->where('mediable_type', Product::class)->where('mediable_id', $productId)->where('type', 'image')
+            ->orderByDesc('is_primary')->orderBy('sort_order')->first(['path', 'avif_path', 'webp_path']);
+
+        return $media === null ? null : '/storage/'.($media->webp_path ?: $media->avif_path ?: $media->path);
     }
 }

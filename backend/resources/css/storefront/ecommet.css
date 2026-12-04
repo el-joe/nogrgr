@@ -1820,3 +1820,23 @@
 .eco-acct [data-order-panels] .sf-card {
     padding: 20px 24px;
 }
+
+/* Phone account hub (Figma m 1:3670): one white card, icon + label rows. */
+.eco-acct-hub {
+    display: grid;
+    gap: 6px;
+    padding: 16px 12px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.08);
+}
+
+.eco-acct-hub a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 4px;
+    color: var(--eco-black, #000);
+    font-size: 16px;
+    font-weight: 500;
+}

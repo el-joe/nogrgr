@@ -109,9 +109,12 @@
             @endif
 
             <div class="ms-auto flex flex-wrap items-center gap-3">
+                {{-- Best selling (1:1191) has only the period pills and the category select: no Filters button, no Sort. --}}
+                @if ($kind !== ListingKind::BestSelling)
                 <button type="button" class="eco-filter-chip" data-sheet-open="sf-filters" @if ($filtersActive) data-active @endif>
                     <x-ui::icon name="filter" :size="18" />{{ __st('catalog.filters.title') }}@if ($filtersActive)<span class="grid size-5 place-items-center rounded-full bg-eco-black text-[11px] text-white">{{ $filtersActive }}</span>@endif
                 </button>
+                @endif
                 @if ($categoryOptions !== [] && ! $isCategory)
                     {{-- The period pills leave no room for the label on one row (1:1191) below 2xl. --}}
                     <label @class(['text-base text-eco-gray', 'hidden sm:inline' => $kind !== ListingKind::BestSelling, 'sr-only 2xl:not-sr-only' => $kind === ListingKind::BestSelling]) for="sf-cat-filter">{{ __st('catalog.filters.by_category') }}</label>
@@ -122,12 +125,14 @@
                         @endforeach
                     </select>
                 @endif
+                @if ($kind !== ListingKind::BestSelling)
                 <label class="sr-only" for="sf-sort">{{ __st('catalog.sort.label') }}</label>
                 <select id="sf-sort" class="eco-select" data-auto-filter="sort">
                     @foreach ($sortOptions as $sort)
                         <option value="{{ $sort->value }}" @selected($query->sort === $sort)>{{ __st('catalog.sort.prefix') }} {{ __st('catalog.sort.'.$sort->value) }}</option>
                     @endforeach
                 </select>
+                @endif
             </div>
         </div>
 

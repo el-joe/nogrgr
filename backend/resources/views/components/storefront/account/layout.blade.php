@@ -38,11 +38,20 @@
             </ol>
         </nav>
 
+        @if ($active === 'profile')
+            {{-- Phone account hub (Figma m 1:3670): the profile page opens with the link list in one white card; the pill tabs return on the other pages. --}}
+            <nav aria-label="{{ __('identity::account.nav.label') }}" class="eco-acct-hub mb-4 lg:hidden" data-account-tabs>
+                @foreach ($links as $key => $link)
+                    <a href="{{ route($link['route']) }}" @if ($active === $key) aria-current="page" @endif><x-sf::ecommet.account-icon :name="$link['icon']" :size="22" />{{ __st($link['label']) }}</a>
+                @endforeach
+            </nav>
+        @else
         <nav aria-label="{{ __('identity::account.nav.label') }}" class="-mx-4 mb-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:hidden" data-account-tabs>
             @foreach ($links as $key => $link)
                 <a href="{{ route($link['route']) }}" class="sf-pill-tab" @if ($active === $key) aria-current="page" @endif>{{ __st($link['label']) }}</a>
             @endforeach
         </nav>
+        @endif
 
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-[201px_minmax(0,1fr)] lg:gap-10">
             <aside class="hidden content-start gap-3 lg:grid" aria-label="{{ __('identity::account.nav.label') }}">

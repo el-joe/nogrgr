@@ -78,3 +78,11 @@ Same QA data as above (orders on souqify.localhost:8000). Product page was also 
 - Order details 1:75862 and tracking 1:75976 with data: same structure (items card, shipping information with carrier / tracking number, payment summary, Track Order / Reorder / Download invoice, stepper, tracking history, map placeholder card, shipping address, package details). The map is a placeholder card until a carrier reports a position.
 - Phone product (1:77427): top bar plus back / favourite / share row, gallery, price, stock, buy bar above the tab bar (the earlier pass followed 316:27078 for the bar above the tab bar).
 - Not re-compared in this pass: cart 1:75039 / 1:76392 pixel by pixel, checkout 1:76569 and profile frames (1:76864, 1:77130, 1:77354, 1:77298, 1:80745, 1:80856, 1:75718, 1:75734, 1:75862 mobile, 1:76132), tablet widths and RTL.
+
+
+Leftovers pass (2026-12-04, Chrome on `demo-store.localhost:8000`, iframes 390 / 600 / 820 / 1440, LTR + RTL; Ecommet has no dark mode, so none checked):
+- Best Selling (1:1191): only the period pills and the "Filter by category" select are in the top row now; the Filters button and the Sort select are no longer rendered on that page (other listings keep them). Sorting there is the default best-selling rank.
+- Mobile profile (m 1:3670): the profile page opens with the link list in one white card (icon + label rows, existing account routes only); the other account pages keep the pill tabs. Works in RTL.
+- Order states: pending payment, processing and cancelled lists and details checked (cancel / complete payment / reorder buttons per state, cancelled banner). Demo orders `DM1-QA9001..9003` were added for demo.customer12 in dev.
+- Order thumbnails were empty because the demo seeder never filled `order_items.image_url`; the seeder now copies the product photo and the dev DB was backfilled. The thumb tile was already square, object-contain.
+- Tablet (820 / 600) pass of category, product and best selling: no changes needed.
