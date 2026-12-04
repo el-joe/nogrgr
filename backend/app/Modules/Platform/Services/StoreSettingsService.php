@@ -58,14 +58,15 @@ class StoreSettingsService extends BaseService
 
     /**
      * New store default: a text logo with the store name in the default style, so the
-     * store has a logo from day one. Only when no logo style was ever saved, so provisioning
-     * re-runs never overwrite the owner's choice; the owner changes it in Appearance › Logo.
+     * store has a logo from day one. Only when no logo style was ever saved and no image was
+     * uploaded, so re-runs never overwrite the owner's choice; the owner changes it in
+     * Appearance › Logo.
      */
     public function useDefaultTextLogo(string $storeName): void
     {
         $storeName = trim($storeName);
 
-        if ($storeName === '' || $this->settings->get(StoreSettingKey::LogoStyle) !== null) {
+        if ($storeName === '' || $this->settings->get(StoreSettingKey::LogoStyle) !== null || $this->logoPath() !== null) {
             return;
         }
 

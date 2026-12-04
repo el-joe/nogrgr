@@ -172,3 +172,12 @@ it('starts a new store with a text logo of its name, which never overwrites the 
 
     expect(($this->style)()['type'])->toBe(LogoType::Image->value);
 });
+
+it('keeps an uploaded logo image when the default text logo is applied', function (): void {
+    $this->tenant->run(function (): void {
+        StoreSetting::query()->updateOrCreate(['key' => StoreSettingKey::LogoPath->value], ['value' => 'branding/logo.png']);
+        app(StoreSettingsService::class)->useDefaultTextLogo('Nova');
+    });
+
+    expect(($this->style)())->toBeNull();
+});
