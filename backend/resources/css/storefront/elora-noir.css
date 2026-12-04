@@ -88,7 +88,7 @@
 }
 
 .noir-mhead {
-    padding: 8px 21px 12px;
+    padding: 8px 21px 16px;
     background: #fff;
 }
 
@@ -116,7 +116,7 @@
     position: relative;
     z-index: 5;
     margin-top: 12px;
-    margin-bottom: -42px;
+    margin-bottom: 0;
     margin-inline: -5px;
 }
 

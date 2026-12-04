@@ -1777,3 +1777,131 @@
         background: #8a38f5;
     }
 }
+
+/* ---------- Elora phone category menu (elora/menu-drawer): the Essence menu in a start-side drawer ---------- */
+.mo-sheet[data-sheet-mode='side']:has(.elo-mdrawer) {
+    align-items: stretch;
+    justify-content: flex-start;
+    padding: 0;
+}
+
+.mo-sheet[data-sheet-mode='side'] .mo-sheet-panel.elo-mdrawer {
+    display: flex;
+    flex-direction: column;
+    width: min(100%, 390px);
+    height: 100%;
+    max-height: 100dvh;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 0;
+    background: #fff;
+    opacity: 1;
+    transform: translateX(-100%);
+    transition: transform var(--motion-slow) cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+[dir='rtl'] .mo-sheet[data-sheet-mode='side'] .mo-sheet-panel.elo-mdrawer {
+    transform: translateX(100%);
+}
+
+.mo-sheet[data-sheet-mode='side'][data-open] .mo-sheet-panel.elo-mdrawer,
+[dir='rtl'] .mo-sheet[data-sheet-mode='side'][data-open] .mo-sheet-panel.elo-mdrawer {
+    transform: none;
+}
+
+.elo-mdrawer-head {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    padding-inline: 16px;
+    border-bottom: 1px solid #ececec;
+    color: #121212;
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.elo-mdrawer-close {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+}
+
+.elo-mdrawer-close:hover {
+    background: #f4f4f4;
+}
+
+.elo-mdrawer-body {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+}
+
+.elo-mdrawer .elo-mdrawer-list {
+    display: grid;
+    height: auto;
+    margin: 0;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 4px;
+    width: 50%;
+    flex-shrink: 0;
+    padding: 12px;
+    overflow-y: auto;
+}
+
+.elo-mdrawer .elo-mega-tab {
+    width: 100%;
+    padding: 8px;
+    border-radius: 0;
+    line-height: 17px;
+}
+
+.elo-mdrawer .elo-mega-tab[aria-selected='true'] {
+    color: var(--nog-primary);
+}
+
+.elo-mdrawer .elo-mdrawer-panel {
+    display: grid;
+    width: auto;
+    max-height: none;
+    margin: 0;
+    background: #f4f4f4;
+    flex: 1;
+    min-width: 0;
+    align-content: start;
+    gap: 4px;
+    padding: 12px;
+    overflow-y: auto;
+}
+
+.elo-mdrawer .elo-mdrawer-panel[hidden] {
+    display: none;
+}
+
+.elo-mdrawer .elo-mdrawer-panel a {
+    padding: 8px;
+    line-height: 17px;
+}
+
+.elo-mdrawer-all {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 52px;
+    border-top: 1px solid #ececec;
+    color: var(--nog-primary);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mo-sheet[data-sheet-mode='side'] .mo-sheet-panel.elo-mdrawer {
+        transition: none;
+    }
+}
