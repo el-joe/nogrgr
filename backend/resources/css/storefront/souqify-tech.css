@@ -998,9 +998,53 @@
         padding-block: 24px;
     }
 
+    /* Trending photos fill their area, whole, on no grey box (client). */
+    [data-theme-variant='3'] .sq-home .sq-section:not(.sq-best) .sq-pc-wide .sq-pc-media,
+    [data-theme-variant='3'] .sq-home .sq-section:not(.sq-best) .sq-pc-wide .sq-pc-media > img {
+        background: transparent;
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-section:not(.sq-best) .sq-pc-wide .sq-pc-media > img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    /* Square photo flush with the card's start, top and bottom edges: no blank strips (client).
+     * Card height is locked to the photo side (!important beats the h-full utility), so taller
+     * text can never reopen a gap. */
+    [data-theme-variant='3'] .sq-home .sq-section:not(.sq-best) .sq-pc-wide {
+        height: calc(161px * var(--sqt-wr)) !important;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    [data-theme-variant='3'] .sq-home .sq-section:not(.sq-best) .sq-pc-wide .sq-pc-media {
+        align-self: stretch;
+        width: calc(161px * var(--sqt-wr));
+        height: 100%;
+        margin: 0;
+        border-radius: 0;
+        border-start-start-radius: inherit;
+        border-end-start-radius: inherit;
+    }
+
+    /* One summary line keeps the card as tall as the photo. */
+    [data-theme-variant='3'] .sq-home .sq-section:not(.sq-best) .sq-pc-wide .sq-pc-summary {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 1;
+    }
+
     @media (min-width: 1024px) {
         [data-theme-variant='3'] .sq-home .sq-section:has(.sq-pc-wide):not(.sq-best) {
             --sqt-wr: 0.972;
+        }
+
+        /* Content stays within the 156px photo, so the card does not outgrow it. */
+        [data-theme-variant='3'] .sq-home .sq-section:not(.sq-best) .sq-pc-wide .sq-pc-body {
+            padding-block: 3px;
         }
 
         [data-theme-variant='3'] .sq-home .sq-section:has(.sq-pc-wide):not(.sq-best) .swiper-slide {
@@ -1019,8 +1063,21 @@
         }
 
         [data-theme-variant='3'] .sq-home .sq-section:has(.sq-pc-wide):not(.sq-best) .swiper-slide {
-            width: 285.3px !important;
+            /* One row card per swipe, the next one peeking: 285.3 of 343 on the 375 frame. */
+            width: calc(100% - 58px) !important;
         }
+
+        /* The sliver of a peeking slide is too thin to trigger its scroll reveal on tablets. */
+        [data-theme-variant='3'] .sq-home .sq-section:has(.sq-pc-wide):not(.sq-best) .swiper-slide:nth-child(n + 2) {
+            opacity: 1 !important;
+            transform: none;
+        }
+
+        [data-theme-variant='3'] .sq-home .sq-section:not(.sq-best) .sq-pc-wide .sq-pc-body {
+            gap: 2px;
+            padding-block: 4px;
+        }
+
 
         [data-theme-variant='3'] .sq-home .sq-section:has(.sq-pc-wide):not(.sq-best) .swiper-slide > .grid {
             gap: 10px;
