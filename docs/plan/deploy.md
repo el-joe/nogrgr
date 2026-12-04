@@ -62,6 +62,19 @@ APP_DEBUG=false                # also keeps the dev Server-Timing header off (AP
   per store + country + locale (head + slices, ≤ 5 min, catalog / badge / label / promotion events),
   resolved theme per store + country (theme setting, custom theme publish, admin theme changes),
   store settings map (every settings write). After a manual SQL change run `php artisan cache:clear`.
+- The product index is fresh for ≤ 5 min; after that (or after a catalog event) shoppers keep reading
+  the last build for up to 24 h while `RebuildProductIndex` rebuilds it on the `long` queue, so
+  Horizon must run. `cache:clear` drops every build: run `php artisan storefront:warm-index` right
+  after it (queued; `--sync` builds in the deploy shell, ~25 s per store / country / language for
+  5,700 products), or the next visitor per store / country / language waits for that build. The
+  scheduler runs it at 03:00 and 15:00 so idle stores keep a build. Card data is refreshed on catalog,
+  badge, label, promotion, category, attribute, edit-request, override and review changes (only the
+  affected store when the change is a store's own); stock and sold counts follow within 5 min.
+- 4 GB server (storefront pages < 500 ms): a page peaks at ~80 MB, so cap PHP-FPM at
+  `pm = static`, `pm.max_children = 20` (≈ 1.6 GB); MySQL `innodb_buffer_pool_size = 1G`; Redis
+  `maxmemory 512mb` with `maxmemory-policy volatile-lru` (every cache key has a TTL; queues keep
+  theirs); Horizon's two supervisors at `maxProcesses = 1` (an index build peaks at ~150 MB). The
+  image-search service (≈ 1–2 GB) does not fit next to them: run it on another host.
 - Recommended Nginx lines (not relied on, the client did not approve server changes): `gzip on;
   gzip_types text/css application/javascript application/json image/svg+xml;` and
   `location /build/ { expires 1y; add_header Cache-Control "public, immutable"; }`.

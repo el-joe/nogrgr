@@ -5,7 +5,6 @@ namespace App\Modules\Storefront\Support;
 use App\Modules\Platform\Enums\DomainType;
 use App\Modules\Platform\Models\Domain;
 use App\Modules\Platform\Support\TenantSlug;
-use Illuminate\Support\Facades\Cache;
 use Throwable;
 
 /**
@@ -57,6 +56,15 @@ final class StoreCanonicalUrl
         return $request->getScheme().'://'.$host.$suffix;
     }
 
+    /**
+     * Drops the cached primary host of a store (its domains changed).
+     */
+    public static function forget(int|string $tenantId): void
+    {
+        app('cache')->store()->forget('storefront:canonical-host:'.$tenantId);
+        unset(self::$hosts[(string) $tenantId]);
+    }
+
     private static function primaryHost(): ?string
     {
         $tenant = function_exists('tenant') ? tenant() : null;
@@ -72,7 +80,8 @@ final class StoreCanonicalUrl
         }
 
         try {
-            $host = Cache::remember('storefront:canonical-host:'.$key, self::TTL_SECONDS, static function () use ($key): ?string {
+            // Plain store (not the tenancy-tagged one): a domain change in central context forgets the same key.
+            $host = app('cache')->store()->remember('storefront:canonical-host:'.$key, self::TTL_SECONDS, static function () use ($key): ?string {
                 $domain = Domain::query()
                     ->where('tenant_id', $key)
                     ->orderByDesc('is_primary')

@@ -34,6 +34,21 @@ class CategoryCatalog
      */
     private ?array $visible = null;
 
+    /** Request memos: listings and facets ask for these once per category (home: ~5 listings). */
+    private ?Collection $visibleSorted = null;
+
+    /** @var list<array{category: Category, children: list<Category>}>|null */
+    private ?array $tree = null;
+
+    /** @var array<int, list<int>> category id => its id and every descendant id */
+    private array $scopes = [];
+
+    /** @var array<int, list<int>>|null parent id => child ids, in all() order */
+    private ?array $childIds = null;
+
+    /** @var array<int, list<Category>>|null parent id => visible children, in visible() order */
+    private ?array $visibleChildren = null;
+
     public function __construct(
         private readonly StorefrontCatalogRepositoryContract $repository,
         private readonly ProductIndex $index,
@@ -48,10 +63,14 @@ class CategoryCatalog
      */
     public function visible(): Collection
     {
+        if ($this->visibleSorted !== null) {
+            return $this->visibleSorted;
+        }
+
         $visible = $this->visibleIds();
         $order = $this->storeOrder();
 
-        return $this->all()
+        return $this->visibleSorted = $this->all()
             ->filter(static fn (Category $category): bool => isset($visible[$category->id]))
             ->sortBy(static fn (Category $category): int => $order[$category->id] ?? PHP_INT_MAX)
             ->keyBy('id');
@@ -64,6 +83,10 @@ class CategoryCatalog
      */
     public function tree(): array
     {
+        if ($this->tree !== null) {
+            return $this->tree;
+        }
+
         $visible = $this->visible();
         $tree = [];
 
@@ -76,7 +99,7 @@ class CategoryCatalog
             }
         }
 
-        return $tree;
+        return $this->tree = $tree;
     }
 
     /**
@@ -106,7 +129,17 @@ class CategoryCatalog
      */
     public function children(Category $category): array
     {
-        return $this->visible()->filter(static fn (Category $child): bool => $child->parent_id === $category->id)->values()->all();
+        if ($this->visibleChildren === null) {
+            $this->visibleChildren = [];
+
+            foreach ($this->visible() as $child) {
+                if ($child->parent_id !== null) {
+                    $this->visibleChildren[$child->parent_id][] = $child;
+                }
+            }
+        }
+
+        return $this->visibleChildren[$category->id] ?? [];
     }
 
     /**
@@ -116,22 +149,35 @@ class CategoryCatalog
      */
     public function scopeIds(Category $category): array
     {
-        $ids = [$category->id];
-        $all = $this->all();
-        $queue = [$category->id];
+        if (isset($this->scopes[$category->id])) {
+            return $this->scopes[$category->id];
+        }
 
-        while ($queue !== []) {
-            $parent = array_shift($queue);
+        if ($this->childIds === null) {
+            $this->childIds = [];
 
-            foreach ($all as $child) {
-                if ($child->parent_id === $parent && ! in_array($child->id, $ids, true)) {
-                    $ids[] = $child->id;
-                    $queue[] = $child->id;
+            foreach ($this->all() as $child) {
+                if ($child->parent_id !== null) {
+                    $this->childIds[$child->parent_id][] = $child->id;
                 }
             }
         }
 
-        return $ids;
+        $ids = [$category->id];
+        $seen = [$category->id => true];
+        $queue = [$category->id];
+
+        while ($queue !== []) {
+            foreach ($this->childIds[array_shift($queue)] ?? [] as $id) {
+                if (! isset($seen[$id])) {
+                    $seen[$id] = true;
+                    $ids[] = $id;
+                    $queue[] = $id;
+                }
+            }
+        }
+
+        return $this->scopes[$category->id] = $ids;
     }
 
     /**

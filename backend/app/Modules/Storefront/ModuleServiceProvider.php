@@ -3,17 +3,27 @@
 namespace App\Modules\Storefront;
 
 use App\Modules\Catalog\Events\BadgesChanged;
+use App\Modules\Catalog\Events\CatalogImportFinished;
 use App\Modules\Catalog\Events\LabelsChanged;
 use App\Modules\Catalog\Events\ProductUpdated;
 use App\Modules\Catalog\Events\Store\StoreProductsChanged;
+use App\Modules\Catalog\Models\Attribute;
+use App\Modules\Catalog\Models\AttributeOption;
+use App\Modules\Catalog\Models\Category;
+use App\Modules\Catalog\Models\ProductOverride;
+use App\Modules\Catalog\Models\StoreCategory;
+use App\Modules\Catalog\Models\VariantOverride;
 use App\Modules\Commerce\Events\PromotionsChanged;
+use App\Modules\Engagement\Models\ProductReview;
 use App\Modules\Platform\Events\TenantProvisioned;
+use App\Modules\Platform\Models\Domain;
 use App\Modules\Storefront\Console\DemoStoreCommand;
 use App\Modules\Storefront\Console\QaStoresCommand;
 use App\Modules\Storefront\Console\RefreshBannerArtCommand;
 use App\Modules\Storefront\Console\StorefrontPerfCommand;
 use App\Modules\Storefront\Console\SyncStorePagesCommand;
 use App\Modules\Storefront\Console\ThemeDocsCommand;
+use App\Modules\Storefront\Console\WarmProductIndexCommand;
 use App\Modules\Storefront\Http\Middleware\ApplyCustomThemeSecurityHeaders;
 use App\Modules\Storefront\Http\Middleware\EnsureStoreAvailable;
 use App\Modules\Storefront\Listeners\EnsureStorePages;
@@ -52,11 +62,13 @@ use App\Modules\Storefront\Services\CustomThemes\CustomTwigThemeRenderer;
 use App\Modules\Storefront\Services\StorefrontContext;
 use App\Modules\Storefront\Services\Themes\ThemePageService;
 use App\Modules\Storefront\Support\CustomThemes\CustomThemeCsp;
+use App\Modules\Storefront\Support\StoreCanonicalUrl;
 use App\Modules\Storefront\Support\ThemeReviewBadgeCounter;
 use App\Shared\Modules\ModuleServiceProvider as BaseModuleServiceProvider;
 use App\Shared\Navigation\Contracts\PanelBadgeCounter;
 use App\Shared\Routing\ModuleRouteRegistry;
 use App\Shared\Routing\Surface;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
 
 class ModuleServiceProvider extends BaseModuleServiceProvider
@@ -136,12 +148,31 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
         Event::listen(TenantProvisioned::class, EnsureStorePages::class);
         Event::listen(PromotionsChanged::class, ForgetProductIndex::class);
         Event::listen([BadgesChanged::class, LabelsChanged::class, StoreProductsChanged::class, ProductUpdated::class], ForgetProductIndexOnCatalogChange::class);
+        Event::listen(CatalogImportFinished::class, static fn () => ProductIndex::bump());
+
+        // Data on product cards written without a catalog event (categories, attributes, approved edit
+        // requests, reviews): any write refreshes the index of the store it was made in, or of every store.
+        $forget = static fn () => ProductIndex::bump(tenancy()->initialized ? (int) tenant()?->getTenantKey() : null);
+
+        $forgetHost = static fn (Domain $domain) => StoreCanonicalUrl::forget($domain->tenant_id);
+        Domain::saved($forgetHost);
+        Domain::deleted($forgetHost);
+
+        foreach ([Category::class, Attribute::class, AttributeOption::class, StoreCategory::class, ProductOverride::class, VariantOverride::class, ProductReview::class] as $model) {
+            $model::saved($forget);
+            $model::deleted($forget);
+        }
 
         // Not-launched / suspended store gate for `storefront.*` routes (sf-checkout).
         $this->app['router']->pushMiddlewareToGroup('web', EnsureStoreAvailable::class);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([SyncStorePagesCommand::class, DemoStoreCommand::class, QaStoresCommand::class, RefreshBannerArtCommand::class, ThemeDocsCommand::class, StorefrontPerfCommand::class]);
+            $this->commands([SyncStorePagesCommand::class, DemoStoreCommand::class, QaStoresCommand::class, RefreshBannerArtCommand::class, ThemeDocsCommand::class, StorefrontPerfCommand::class, WarmProductIndexCommand::class]);
         }
+
+        // Keeps a product index build of every store readable (STALE_TTL 24 h): idle stores never make a shopper wait.
+        $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+            $schedule->command(WarmProductIndexCommand::class)->twiceDaily(3, 15)->name('storefront:warm-index')->onOneServer();
+        });
     }
 }
