@@ -10,13 +10,13 @@
 @endphp
 <x-sf::account.layout :title="__('identity::account.profile.title')" active="profile" page="profile">
     <section class="sf-card grid gap-4 p-5" aria-labelledby="profile-details" data-profile-card>
-        <div class="flex items-center justify-between gap-3">
+        <div class="eco-acct-head flex items-center justify-between gap-3">
             <h2 id="profile-details" class="text-lg font-semibold text-sf-ink">{{ __('identity::account.profile.details') }}</h2>
             <span class="text-xs font-medium text-sf-accent" data-profile-editing hidden>{{ __st('account.editing') }}</span>
             <button type="button" class="sf-btn sf-btn-outline sf-btn-sm" data-profile-edit><x-ui::icon name="edit" :size="16" />{{ __st('account.edit') }}</button>
         </div>
 
-        <dl class="grid gap-4 sm:grid-cols-2" data-profile-view>
+        <dl class="eco-acct-dl grid gap-4 sm:grid-cols-2" data-profile-view>
             <div class="grid gap-1"><dt class="text-xs text-sf-muted">{{ __('identity::account.fields.name') }}</dt><dd class="text-sm text-sf-ink" data-profile-value="name">{{ $customer->name }}</dd></div>
             <div class="grid gap-1"><dt class="text-xs text-sf-muted">{{ __('identity::account.fields.phone') }}</dt><dd class="text-sm text-sf-ink" dir="ltr" data-profile-value="phone">{{ $customer->phone ?: '—' }}</dd></div>
             <div class="grid gap-1"><dt class="text-xs text-sf-muted">{{ __('identity::account.fields.email') }}</dt><dd class="text-sm text-sf-ink" dir="ltr" data-profile-value="email">{{ $customer->email }}</dd></div>

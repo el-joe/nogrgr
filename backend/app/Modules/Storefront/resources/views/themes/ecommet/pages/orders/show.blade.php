@@ -72,7 +72,7 @@
         <p class="rounded-lg bg-sf-info-bg px-4 py-3 text-sm text-sf-info" role="status" data-order-shipped-notice>{{ __st('orders.shipped_notice') }}</p>
     @endif
 
-    <div class="group/panels grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-5" data-order-panels data-panel="{{ $panel }}">
+    <div class="group/panels grid items-start gap-4 lg:gap-4" data-order-panels data-panel="{{ $panel }}">
         <div class="grid min-w-0 gap-4">
             <section class="sf-card grid gap-3.5 p-4" aria-labelledby="order-items" data-order-items>
                 <h2 id="order-items" class="text-lg font-semibold leading-[26px] text-sf-ink">{{ __st('orders.items_count', ['count' => count($d['items'])]) }}</h2>

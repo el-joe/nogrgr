@@ -37,3 +37,22 @@ Inner pages (category 1:75532 / m 1:76311, product 1:74583 / m 1:77427, cart 1:7
 | Order details / tracking | Old: details page only. New: details + tracking timeline. | Not verified with data: the QA shopper has no orders. |
 
 Known leftovers: order details / tracking with data, product/cart/checkout pixel compare at tablet.
+
+## Ecommet
+
+Scope: inner pages of the Ecommet theme against Figma `2wXSYbP5gQSJHiVQWJJpSf` (design only; PHP and JS untouched). Checked in Chrome on `demo-store.localhost:8000` at 1440 / 1024 / 768 / 375 (iframe widths, as the QA browser window is 3440 wide).
+
+| Page | Figma | Matched in this pass | Behaviour differences vs old system / Figma (kept on purpose) |
+|---|---|---|---|
+| Category, category menu, filters | 1:1693, 1:2979, 1:1796 | already matched in earlier passes (circles, chip row, accordion filters) | Figma has no per-category "Sort by" chip; we keep sort + filter chips because the old system sorted. |
+| Best Selling | 1:1191 | already matched | Figma shows only "Filter by category"; we also keep Filters + Sort selects (old system had both). Demo products have no "Star seller" / strike price data, so those card parts only show with data. |
+| Product details | 1:3380 / 1:3073 | matched earlier | Extra popups (delivery estimate, reviews, share) come from client "Storefront additions" frames. |
+| Cart / empty cart | 1:1348, 1:1240, m 1:3210, m 1:3329 | verified at 1440 / 375: summary, trust blocks, picks grid | Pink "Free shipping on all orders" banner only shows when the store defines a free-shipping threshold (old system: same). |
+| Checkout | 1:1520 / m 1:3540 | breadcrumb row, 20px section titles, summary without card, black pill pay button | Figma shows email / name / phone fields for guests; the new checkout needs a signed-in customer with a saved address book (old system same since guest checkout was removed) and shows delivery options + billing-same toggle from the "Storefront additions" frames. Card number fields are Stripe Elements, not Figma's static inputs. |
+| Profile | 1:1833 / m 1:3670 | account shell: 201px icon menu with active bar, grey #fafafa cards, 20px titles over a #c4c4c4 rule, `Label: value` rows, Edit as grey text; breadcrumb is "Home > Profile" | Figma menu lists Your reviews, Credit balance, Coupons & offers, Browsing history, Payment methods: these have no route in the new project (no wallet / history features), so the menu shows the existing pages (Orders, Returns, Wishlist, Support, Addresses, Profile, Notifications). Date of birth is not stored. Figma mobile profile is a link hub; the new one keeps pill tabs above the content. |
+| Orders (all / pending / processing / shipped / delivered / cancelled) | 1:1871, 1:2353, 1:2384, 1:4110, 1:2518, 1:2615 and mobile | chips + search on one row, light chips, white bordered cards, black price | Extra "Refunded" tab and returns come from the old system. |
+| Order details (processing / shipped / delivered) | 1:2241, 1:2126, 1:2014, m 1:3848 | single column of white bordered cards (header, items, tracking, address, payment, actions) | Tracking timeline + activity log + cancel / return / review actions are old-system features not in Figma. |
+
+Missing in the theme before this pass: account shell still used the Elora-style customer card + stacked menu card; checkout kept a card around the summary and a theme-coloured pay button; order details used a 2-column layout; order chips were dark-bordered pills.
+
+Icons: account menu document / user / like-tag exported from Figma nodes 1:834 / 1:838 / 1:841 (`components/storefront/ecommet/account-icon.blade.php`). Other menu items keep the shared icon set (no Figma icon exists for them).

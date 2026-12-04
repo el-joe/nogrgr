@@ -1630,3 +1630,193 @@
         transition: none;
     }
 }
+
+/* Account shell (Figma Profile 1:1833, Orders 1:1871, order details 1:2241): plain icon menu 201px wide, grey #fafafa
+   cards (radius 16, 32/24 padding) with a 20px title over a #c4c4c4 rule, label / value rows with 24px gaps. */
+.eco-acct-crumb {
+    font-size: 14px;
+    line-height: 25px;
+    letter-spacing: 0.5px;
+}
+
+.eco-acct-crumb li:last-child {
+    color: var(--eco-black);
+}
+
+.eco-acct .sf-account-link {
+    min-height: 0;
+    padding: 8px 16px;
+    border-radius: 0;
+    border-inline-start: 4px solid transparent;
+    padding-inline-start: 12px;
+    color: var(--eco-black);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: normal;
+}
+
+.eco-acct .sf-account-link:hover {
+    background-color: #f6f6f6;
+}
+
+.eco-acct .sf-account-link[aria-current='page'] {
+    border-inline-start-color: var(--eco-black);
+    background-color: #f6f6f6;
+    color: var(--eco-black);
+}
+
+.eco-acct .sf-account-link[aria-current='page'] svg {
+    color: var(--eco-black);
+}
+
+.eco-acct .sf-card {
+    border: 0;
+    border-radius: 16px;
+    background-color: #fafafa;
+    box-shadow: none;
+}
+
+@media (min-width: 1024px) {
+    .eco-acct section.sf-card {
+        padding: 32px 24px;
+    }
+}
+
+.eco-acct-head {
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--eco-semi-gray);
+}
+
+.eco-acct-head h2 {
+    font-size: 20px;
+    font-weight: 500;
+    line-height: normal;
+}
+
+.eco-acct-head .sf-btn-outline {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--eco-gray);
+    font-size: 16px;
+    font-weight: 400;
+}
+
+.eco-acct-dl {
+    grid-template-columns: 1fr;
+    gap: 24px;
+}
+
+.eco-acct-dl > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 6px;
+}
+
+.eco-acct-dl dt,
+.eco-acct-dl dd {
+    font-size: 16px;
+    font-weight: 500;
+    line-height: normal;
+}
+
+.eco-acct-dl dt {
+    color: var(--eco-black);
+}
+
+.eco-acct-dl dt::after {
+    content: ':';
+}
+
+.eco-acct-dl dd {
+    color: var(--eco-gray);
+}
+
+
+/* Breadcrumb row shared by the inner pages (Figma 1:1520 / 1:1833): 14px gray, current page black. */
+.eco-crumb {
+    color: var(--eco-gray);
+    font-size: 14px;
+    line-height: 25px;
+    letter-spacing: 0.5px;
+}
+
+.eco-crumb [aria-current='page'] {
+    color: var(--eco-black);
+}
+
+/* Checkout (Figma 1:1520): plain columns without a summary card, 20px section titles, black pill pay button. */
+[data-checkout-page] [data-checkout-address] h2 {
+    font-size: 20px;
+    font-weight: 500;
+    line-height: normal;
+    color: var(--eco-black);
+}
+
+[data-checkout-page] [data-checkout-summary] {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+[data-checkout-page] [data-checkout-summary] > h2 {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--eco-black);
+}
+
+[data-checkout-page] [data-checkout-summary] dl > div:last-child {
+    padding-top: 14px;
+    border-top: 1px solid var(--eco-semi-gray);
+}
+
+[data-checkout-page] [data-pay-button] {
+    min-height: 48px;
+    border-color: var(--eco-black);
+    border-radius: 32px;
+    background-color: var(--eco-black);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+[data-checkout-page] [data-pay-button]:disabled {
+    opacity: 0.5;
+}
+
+/* Orders (Figma 1:1871): light status chips, white bordered order cards. */
+.eco-acct .sf-pill-tab {
+    min-height: 32px;
+    border: 0;
+    background-color: #f6f6f6;
+    color: var(--eco-black);
+    font-size: 12px;
+}
+
+.eco-acct .sf-pill-tab[aria-current='page'] {
+    background-color: var(--eco-black);
+    color: #fff;
+}
+
+.eco-acct article.sf-card {
+    border: 1px solid #e6e6e6;
+    background-color: #fff;
+}
+
+/* Order details (Figma 1:2241): one column of white bordered cards — header, items, shipping, payment, actions. */
+.eco-acct [data-order-panels] .sf-card,
+.eco-acct [data-order-header] {
+    border: 1px solid #e6e6e6;
+    border-radius: 16px;
+    background-color: #fff;
+}
+
+.eco-acct [data-order-header] {
+    padding: 20px 24px;
+}
+
+.eco-acct [data-order-panels] .sf-card {
+    padding: 20px 24px;
+}

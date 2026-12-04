@@ -30,12 +30,10 @@
 <x-sf::elora.account.layout :title="$title" :active="$active" :page="$page" :crumb="$crumb" :seo="$seo" :back="$back" :header="$header ?? null" :actions="$actions ?? null">{{ $slot }}</x-sf::elora.account.layout>
 @else
 <x-sf::layout :title="$title" :mobile-title="$title" :back="$back ?? $home" nav="account" :page="$page" :seo="$seo">
-    <div class="mx-auto max-w-[1248px] px-4 pb-16 pt-4 sm:px-6 lg:pb-20 lg:pt-8" data-sf-account>
-        <nav aria-label="{{ __st('shell.breadcrumb') }}" class="mb-6 hidden text-xs text-sf-muted lg:block">
+    <div class="eco-acct mx-auto max-w-[1280px] px-4 pb-16 pt-4 sm:px-6 lg:pb-20 lg:pt-8" data-sf-account>
+        <nav aria-label="{{ __st('shell.breadcrumb') }}" class="eco-acct-crumb mb-6 hidden text-sf-muted lg:block">
             <ol class="flex items-center gap-2">
                 @if ($home)<li><a href="{{ $home }}" class="hover:text-sf-ink">{{ __st('shell.home') }}</a></li><li aria-hidden="true"><x-ui::icon name="chevron-right" :size="12" class="rtl:-scale-x-100" /></li>@endif
-                <li>@if ($accountHome)<a href="{{ $accountHome }}" class="hover:text-sf-ink">{{ __('identity::account.nav.label') }}</a>@else{{ __('identity::account.nav.label') }}@endif</li>
-                <li aria-hidden="true"><x-ui::icon name="chevron-right" :size="12" class="rtl:-scale-x-100" /></li>
                 <li aria-current="page" class="text-sf-ink">{{ $crumb ?? $title }}</li>
             </ol>
         </nav>
@@ -46,17 +44,11 @@
             @endforeach
         </nav>
 
-        <div class="grid grid-cols-1 gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-[201px_minmax(0,1fr)] lg:gap-10">
             <aside class="hidden content-start gap-3 lg:grid" aria-label="{{ __('identity::account.nav.label') }}">
-                @if ($customer)
-                    <div class="sf-card grid gap-1 px-4 py-4">
-                        <p class="truncate text-sm font-medium text-sf-ink">{{ $customer->name }}</p>
-                        <p class="truncate text-xs text-sf-muted" dir="ltr">{{ $customer->email }}</p>
-                    </div>
-                @endif
-                <nav class="sf-card grid gap-0.5 p-2">
+                <nav class="eco-acct-nav grid gap-4">
                     @foreach ($links as $key => $link)
-                        <a href="{{ route($link['route']) }}" class="sf-account-link" @if ($active === $key) aria-current="page" @endif><x-ui::icon :name="$link['icon']" :size="18" />{{ __st($link['label']) }}</a>
+                        <a href="{{ route($link['route']) }}" class="sf-account-link" @if ($active === $key) aria-current="page" @endif><x-sf::ecommet.account-icon :name="$link['icon']" :size="20" />{{ __st($link['label']) }}</a>
                     @endforeach
                     <form method="POST" action="{{ route('storefront.account.logout') }}">
                         @csrf
@@ -69,10 +61,10 @@
                 @isset($header)
                     {{ $header }}
                 @else
-                    <div class="flex flex-wrap items-center justify-between gap-3 empty:hidden">
-                        <h1 class="hidden text-[22px] font-semibold leading-[30px] text-sf-ink lg:block">{{ $title }}</h1>
-                        {{ $actions ?? '' }}
-                    </div>
+                    <h1 class="sr-only">{{ $title }}</h1>
+                    @if (trim((string) ($actions ?? '')) !== '')
+                        <div class="flex flex-wrap items-center justify-end gap-3">{{ $actions }}</div>
+                    @endif
                 @endisset
                 @if (session('status'))
                     <x-sf::alert tone="success">{{ session('status') }}</x-sf::alert>

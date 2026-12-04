@@ -11,18 +11,20 @@
     $shop = Route::has('storefront.home') ? route('storefront.home') : null;
 @endphp
 <x-sf::account.layout :title="__st('orders.title')" active="orders" page="orders" :seo="$seo">
-    <form method="GET" action="{{ route('storefront.orders.index') }}" role="search" class="sf-control" data-orders-search>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+    <form method="GET" action="{{ route('storefront.orders.index') }}" role="search" class="sf-control order-2 w-full lg:w-[300px]" data-orders-search>
         @if ($tab !== 'all')<input type="hidden" name="status" value="{{ $tab }}">@endif
         <x-ui::icon name="search" :size="18" class="shrink-0 text-sf-muted" />
         <label for="sf-orders-q" class="sr-only">{{ __st('orders.search_label') }}</label>
         <input id="sf-orders-q" type="search" name="q" value="{{ $search }}" maxlength="100" placeholder="{{ __st('orders.search_placeholder') }}" autocomplete="off" enterkeyhint="search">
     </form>
 
-    <nav aria-label="{{ __st('orders.filters_label') }}" class="flex flex-wrap gap-2" data-reveal-stagger>
+    <nav aria-label="{{ __st('orders.filters_label') }}" class="order-1 flex flex-wrap gap-2" data-reveal-stagger>
         @foreach ($tabs as $key)
             <a href="{{ route('storefront.orders.index', array_filter(['status' => $key === 'all' ? null : $key, 'q' => $search])) }}" class="sf-pill-tab font-medium" @if ($tab === $key) aria-current="page" @endif>{{ __st('orders.tabs.'.$key) }}</a>
         @endforeach
     </nav>
+    </div>
 
     <p class="flex items-center gap-2.5 rounded-lg bg-sf-warning-bg px-4 py-3 text-sm text-sf-ink" data-orders-info>
         <x-ui::icon name="info" :size="18" class="shrink-0 text-sf-warning" />
@@ -47,7 +49,7 @@
                 <x-sf::order.thumb :src="$first['image_url'] ?? null" />
                 <span class="grid min-w-0 flex-1 gap-0.5 text-sm font-medium leading-5">
                     <span class="truncate text-sf-ink">{{ $first['name'] ?? '' }}@if ($more) · {{ __st('orders.more_items', ['count' => $more]) }}@endif</span>
-                    <span class="text-sf-accent">{{ $money($order['totals']['grand_total']) }}</span>
+                    <span class="text-sf-ink">{{ $money($order['totals']['grand_total']) }}</span>
                 </span>
             </a>
             <div class="flex flex-col gap-2 px-4 pb-3.5 sm:flex-row">

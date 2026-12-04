@@ -50,7 +50,16 @@
 <x-sf::layout :seo="$seo" :title="__st('checkout.title')" :mobile-title="__st('checkout.title')" :back="route('storefront.cart')" page="checkout">
     <div class="eco-container pb-16 pt-4 lg:pt-8" data-checkout-page>
         <script type="application/json" data-checkout-page-config>@json($config)</script>
-        <h1 class="mb-6 hidden text-[28px] font-semibold leading-9 text-sf-ink lg:block">{{ __st('checkout.title') }}</h1>
+        <nav aria-label="{{ __st('shell.breadcrumb') }}" class="eco-crumb mb-6 hidden lg:block">
+            <ol class="flex flex-wrap items-center gap-1">
+                <li><a href="{{ route('storefront.home') }}">{{ __st('shell.home') }}</a></li>
+                <li aria-hidden="true"><x-ui::icon name="chevron-right" :size="16" class="rtl:-scale-x-100" /></li>
+                <li><a href="{{ route('storefront.cart') }}">{{ __st('cart.title') }}</a></li>
+                <li aria-hidden="true"><x-ui::icon name="chevron-right" :size="16" class="rtl:-scale-x-100" /></li>
+                <li aria-current="page">{{ __st('checkout.title') }}</li>
+            </ol>
+        </nav>
+        <h1 class="sr-only">{{ __st('checkout.title') }}</h1>
 
         <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,740px)_420px] lg:justify-between lg:gap-10">
             <form class="min-w-0" data-checkout-form novalidate>
