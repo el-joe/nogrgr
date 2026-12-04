@@ -17,7 +17,7 @@
                 <h2 id="brz-cats-title" class="brz-heading-title">{{ __st('elora.home.categories') }}</h2>
                 @if ($all)<a href="{{ $all }}" class="brz-heading-link">{{ __st('elora.home.see_all') }}</a>@endif
             </div>
-            <div class="swiper brz-cats-rail !overflow-visible" data-rail='{"spaceBetween":8,"breakpoints":{"1024":{"spaceBetween":14}}}'>
+            <div class="swiper brz-cats-rail !overflow-visible" data-rail='{"spaceBetween":8,"breakpoints":{"768":{"spaceBetween":12},"1024":{"spaceBetween":14}}}'>
                 <div class="swiper-wrapper" data-reveal-stagger>
                     @foreach ($items as $item)
                         <div class="swiper-slide brz-cat-slide" data-reveal="fade-up">

@@ -1349,11 +1349,11 @@
 
     .brz-cats { margin-top: 16px; }
     .brz-cats .brz-heading { margin-bottom: 16px; }
-    .brz-cat { gap: 2px; height: 54px; padding: 4px; border-radius: 16px; }
-    .brz-cat::before { inset-inline-end: 32px; clip-path: polygon(0 0, 100% 0, calc(100% - 37px) 100%, 0 100%); }
-    [dir='rtl'] .brz-cat::before { clip-path: polygon(100% 0, 0 0, 37px 100%, 100% 100%); }
-    .brz-cat-name { padding-inline-start: 2px; font-size: 12px; letter-spacing: 0.5px; }
-    .brz-cat-art { width: 39px; height: 39px; }
+    .brz-cat { gap: 3px; height: 76px; padding: 6px; border-radius: 22px; }
+    .brz-cat::before { inset-inline-end: 45px; clip-path: polygon(0 0, 100% 0, calc(100% - 52px) 100%, 0 100%); }
+    [dir='rtl'] .brz-cat::before { clip-path: polygon(100% 0, 0 0, 52px 100%, 100% 100%); }
+    .brz-cat-name { padding-inline-start: 2px; font-size: 14px; letter-spacing: 0.7px; -webkit-text-stroke: 0.2px #000; paint-order: stroke fill; }
+    .brz-cat-art { width: 60px; height: 60px; }
 
     .brz-flash { margin-top: 16px; }
     .brz-flash-inner { gap: 12px; padding: 12px 0; }
@@ -1412,6 +1412,12 @@
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {
+    .brz-cats .brz-wrap { padding-inline: 24px; }
+    .brz-cat { height: 84px; border-radius: 24px; }
+    .brz-cat::before { inset-inline-end: 50px; clip-path: polygon(0 0, 100% 0, calc(100% - 58px) 100%, 0 100%); }
+    [dir='rtl'] .brz-cat::before { clip-path: polygon(100% 0, 0 0, 58px 100%, 100% 100%); }
+    .brz-cat-name { font-size: 16px; letter-spacing: 0.8px; }
+    .brz-cat-art { width: 66px; height: 66px; }
     .brz-tile-slide.swiper-slide { width: 220px; }
     .brz-tile { height: 293.6px; }
     .breeze-home .elo-hero-full .elo-hero-slide { height: 340px; }
@@ -1464,4 +1470,124 @@
     overflow: hidden;
     text-overflow: ellipsis;
     align-content: center;
+}
+
+/* Flash sale tiles and New In cards: the favourite button is as big as on the Trending Now card (29 phone / 33 tablet / 37 desktop). */
+.brz-tile-heart.brz-tile-heart,
+.noir-wc-brz-new .noir-wc-heart {
+    width: 37.31px;
+    height: 37.31px;
+}
+
+.brz-tile-heart.brz-tile-heart svg,
+.noir-wc-brz-new .noir-wc-heart svg {
+    width: 23.32px;
+    height: 23.32px;
+}
+
+@media (max-width: 1023px) {
+    .brz-tile-heart.brz-tile-heart,
+    .noir-wc-brz-new .noir-wc-heart {
+        width: 33.4px;
+        height: 33.4px;
+    }
+
+    .brz-tile-heart.brz-tile-heart svg,
+    .noir-wc-brz-new .noir-wc-heart svg {
+        width: 20.9px;
+        height: 20.9px;
+    }
+}
+
+@media (max-width: 767px) {
+    .brz-tile-heart.brz-tile-heart,
+    .noir-wc-brz-new .noir-wc-heart {
+        width: 29.2px;
+        height: 29.2px;
+    }
+
+    .brz-tile-heart.brz-tile-heart svg,
+    .noir-wc-brz-new .noir-wc-heart svg {
+        width: 18.2px;
+        height: 18.2px;
+    }
+}
+
+/* New In and Flash sale badges: same size as the Trending Now badge (22 phone / 26 tablet / 29 desktop high). */
+.noir-wc-brz-new .noir-wc-sold,
+.brz-tile-off.brz-tile-off {
+    display: grid;
+    place-items: center;
+    height: 28.62px;
+    padding: 6.13px;
+    font-size: 14.31px;
+    line-height: normal;
+    letter-spacing: 0.4px;
+}
+
+.noir-wc-brz-new .noir-wc-sold {
+    border-radius: 0 8.18px 0 8.18px;
+}
+
+@media (max-width: 1023px) {
+.noir-wc-brz-new .noir-wc-sold,
+    .brz-tile-off.brz-tile-off {
+        display: grid;
+        place-items: center;
+        height: 25.6px;
+        padding: 5.5px;
+        font-size: 12.8px;
+        line-height: normal;
+        letter-spacing: 0.4px;
+    }
+    
+    .noir-wc-brz-new .noir-wc-sold {
+        border-radius: 0 7.3px 0 7.3px;
+    }
+}
+
+@media (max-width: 767px) {
+.noir-wc-brz-new .noir-wc-sold,
+    .brz-tile-off.brz-tile-off {
+        display: grid;
+        place-items: center;
+        height: 22.4px;
+        padding: 4.8px;
+        font-size: 11.2px;
+        line-height: normal;
+        letter-spacing: 0.4px;
+    }
+    
+    .noir-wc-brz-new .noir-wc-sold {
+        border-radius: 0 6.4px 0 6.4px;
+    }
+}
+
+/* Best Seller badges: same size as the Trending Now badge (the Best Seller cards use a different scale). */
+.brz-best-group .brz-card .brz-card-sold {
+    height: 28.62px;
+    padding: 6.13px;
+    border-end-start-radius: 8.18px;
+    font-size: 14.31px;
+    letter-spacing: 0.511px;
+}
+
+@media (max-width: 1023px) {
+    .brz-best-group .brz-card .brz-card-sold {
+        height: 25.6px;
+        padding: 5.5px;
+        border-end-start-radius: 7.3px;
+        font-size: 12.8px;
+        letter-spacing: 0.46px;
+    }
+}
+
+@media (max-width: 767px) {
+    .brz-best-group .brz-card .brz-card-sold {
+        height: 22.4px;
+        padding: 4.8px;
+        border-end-start-radius: 6.4px;
+        font-size: 11.2px;
+        letter-spacing: 0.4px;
+    }
 }
