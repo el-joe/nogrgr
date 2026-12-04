@@ -1061,6 +1061,17 @@
             margin-inline-start: max(0px, calc((100% - 319.52px) / 2));
         }
 
+        /* Phone (client): cards nearer the screen edges, ~18px side gap instead of 28 (fan 1.997 x card). */
+        @media (max-width: 639px) {
+            [data-theme-variant='6'] .sq-home .sq-flash-spotlight {
+                --sqb-w: min(45.15vw, 180px);
+            }
+
+            [data-theme-variant='6'] .sq-home .sq-flash-spotlight .sq-spot {
+                margin-inline-start: max(0px, calc((100% - 1.997 * var(--sqb-w)) / 2));
+            }
+        }
+
         [data-theme-variant='6'] .sq-home .sq-flash-spotlight .sq-pc {
             --sqt-k: 1;
             box-shadow: 0 0 17.5px rgb(0 0 0 / 0.12);
