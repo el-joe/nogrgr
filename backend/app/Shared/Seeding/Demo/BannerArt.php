@@ -3,7 +3,6 @@
 namespace App\Shared\Seeding\Demo;
 
 use App\Shared\Media\BannerSize;
-use App\Shared\Media\ImageOptimizer;
 use App\Shared\Media\ImagePlacement;
 
 /**
@@ -15,7 +14,7 @@ use App\Shared\Media\ImagePlacement;
  */
 final class BannerArt
 {
-    public function __construct(private readonly DemoContext $ctx, private readonly ImageOptimizer $optimizer) {}
+    public function __construct(private readonly DemoContext $ctx, private readonly DemoMediaImporter $media) {}
 
     /**
      * Stores both images on `$disk` and returns the banner columns, or null when the pack has no valid desktop image.
@@ -30,9 +29,9 @@ final class BannerArt
             return null;
         }
 
-        $image = $this->optimizer->storeLocal($desktop, $directory, $disk, ImagePlacement::Banner, $name);
+        $image = $this->media->storeFile($desktop, $directory, ImagePlacement::Banner, $name, $disk);
         $phone = $this->file($key, 'phone', $size);
-        $mobile = $phone !== null ? $this->optimizer->storeLocal($phone, $directory, $disk, ImagePlacement::BannerMobile, $name.'-mobile') : null;
+        $mobile = $phone !== null ? $this->media->storeFile($phone, $directory, ImagePlacement::BannerMobile, $name.'-mobile', $disk) : null;
 
         return [
             'image_path' => $image->path, 'image_width' => $image->width, 'image_height' => $image->height,
@@ -53,9 +52,9 @@ final class BannerArt
             return null;
         }
 
-        $image = $this->optimizer->storeLocal($desktop, $directory, 'public', ImagePlacement::FlashSale, $name);
+        $image = $this->media->storeFile($desktop, $directory, ImagePlacement::FlashSale, $name);
         $phone = $this->file($key, 'phone', BannerSize::FlashSale);
-        $mobile = $phone !== null ? $this->optimizer->storeLocal($phone, $directory, 'public', ImagePlacement::BannerMobile, $name.'-mobile') : null;
+        $mobile = $phone !== null ? $this->media->storeFile($phone, $directory, ImagePlacement::BannerMobile, $name.'-mobile') : null;
 
         return [
             'banner_path' => $image->path, 'banner_width' => $image->width, 'banner_height' => $image->height,

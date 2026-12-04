@@ -11,7 +11,6 @@ use App\Modules\Storefront\Enums\BannerPlacement;
 use App\Modules\Storefront\Models\Banner;
 use App\Modules\Storefront\Services\Banners\BannerImageStore;
 use App\Shared\Media\BannerSize;
-use App\Shared\Media\ImageOptimizer;
 use App\Shared\Money\Money;
 use Illuminate\Support\Facades\DB;
 
@@ -80,7 +79,7 @@ final class PromotionStep
 
     private function banners(): int
     {
-        $art = new BannerArt($this->ctx, app(ImageOptimizer::class));
+        $art = new BannerArt($this->ctx, $this->ctx->media);
         $added = 0;
         $sort = 1;
 
@@ -139,14 +138,13 @@ final class PromotionStep
             ['Home and kitchen flash sale', 'تخفيضات سريعة للمنزل والمطبخ', 20, ['home-furniture', 'kitchen-dining', 'home-appliances'], -2, 9],
             ['Weekend beauty flash sale', 'تخفيضات نهاية الأسبوع للجمال', 35, ['beauty', 'health-personal-care'], 2, 4],
         ];
-        $optimizer = app(ImageOptimizer::class);
         $added = 0;
 
         foreach ($definitions as $index => [$titleEn, $titleAr, $percent, $parents, $startDays, $endDays]) {
             $existing = FlashSale::query()->where('title->en', $titleEn)->first();
 
             if ($existing instanceof FlashSale) {
-                if ($existing->mobile_banner_path === null && ($banner = (new BannerArt($this->ctx, $optimizer))->flash('flash-'.($index + 1), FlashSaleService::BANNER_DIRECTORY, 'demo-flash-'.($index + 1))) !== null) {
+                if ($existing->mobile_banner_path === null && ($banner = (new BannerArt($this->ctx, $this->ctx->media))->flash('flash-'.($index + 1), FlashSaleService::BANNER_DIRECTORY, 'demo-flash-'.($index + 1))) !== null) {
                     $existing->forceFill($banner)->save();
                 }
 
@@ -157,7 +155,7 @@ final class PromotionStep
                 continue;
             }
 
-            $banner = (new BannerArt($this->ctx, $optimizer))->flash('flash-'.($index + 1), FlashSaleService::BANNER_DIRECTORY, 'demo-flash-'.($index + 1)) ?? [];
+            $banner = (new BannerArt($this->ctx, $this->ctx->media))->flash('flash-'.($index + 1), FlashSaleService::BANNER_DIRECTORY, 'demo-flash-'.($index + 1)) ?? [];
 
             $sale = FlashSale::query()->create([
                 'title' => ['en' => $titleEn, 'ar' => $titleAr], 'discount_percentage' => $percent,

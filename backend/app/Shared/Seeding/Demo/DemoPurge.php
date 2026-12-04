@@ -6,12 +6,14 @@ use App\Modules\Catalog\Models\Product;
 use App\Modules\Platform\Models\Tenant;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * `nogrgr:seed-demo --fresh`: removes only what the demo seeder created (rows marked
  * external_source "demo", the DM order prefix, demo.customer* e-mails, known demo promotion
- * keys) so real data and the other QA stores are never touched. Image files stay on disk
- * (they are re-used by key on the next run).
+ * keys) so real data and the other QA stores are never touched. The demo image files are deleted too (only demo-keyed paths:
+ * catalog/demo/**, storefront/banners/demo-*, promotions/flash-sales/demo-*, on the central disk and each demo store's disk)
+ * and so is the content-hash index, so the next run encodes every picture again.
  */
 final class DemoPurge
 {
@@ -32,6 +34,8 @@ final class DemoPurge
 
         $this->ctx->advance();
         $this->central($demoProductIds);
+        $this->files();
+        @unlink(DemoMediaImporter::indexPath());
         $this->ctx->advance();
         $this->ctx->finish();
     }
@@ -61,6 +65,21 @@ final class DemoPurge
 
         foreach (array_chunk($productIds, 1000) as $chunk) {
             DB::table('store_products')->whereIn('central_product_id', $chunk)->delete();
+        }
+
+        $this->files();
+    }
+
+    /**
+     * Deletes the demo-keyed media files of the current disk context (central, or the store inside tenant->run()).
+     */
+    private function files(): void
+    {
+        $disk = Storage::disk('public');
+        $disk->deleteDirectory('catalog/demo');
+
+        foreach (['storefront/banners', 'promotions/flash-sales'] as $directory) {
+            $disk->delete(array_values(array_filter($disk->files($directory), static fn (string $file): bool => str_starts_with(basename($file), 'demo-'))));
         }
     }
 

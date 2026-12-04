@@ -94,6 +94,7 @@ class DemoSeeder extends Seeder
             $context->stat('images re-used', $context->media->reused);
         } finally {
             $context->finish();
+            $context->media->save();
             $pack->cleanup();
         }
     }

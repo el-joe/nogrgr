@@ -25,7 +25,6 @@ use App\Modules\Storefront\Models\StoreBanner;
 use App\Modules\Storefront\Services\Banners\BannerImageStore;
 use App\Modules\Storefront\Services\Pages\StorePageService;
 use App\Shared\Media\BannerSize;
-use App\Shared\Media\ImageOptimizer;
 use App\Shared\Money\Money;
 use App\Shared\Tenancy\CentralDomains;
 use Illuminate\Support\Facades\DB;
@@ -188,7 +187,7 @@ final class TenantStep
             'hero-home-1' => ['Make your home yours', 'اجعل منزلك أجمل', 'home-furniture'], 'hero-home-2' => ['Kitchen upgrades', 'تحديثات المطبخ', 'kitchen-dining'], 'hero-home-3' => ['Cozy bedrooms', 'غرف نوم مريحة', 'bedding-bath'],
             'hero-market-1' => ['Fresh every day', 'طازج كل يوم', 'grocery'], 'hero-market-2' => ['Weekly savings', 'توفير أسبوعي', 'grocery'], 'hero-market-3' => ['Something for everyone', 'شيء للجميع', 'gifts-occasions'],
         ];
-        $art = new BannerArt($this->ctx, app(ImageOptimizer::class));
+        $art = new BannerArt($this->ctx, $this->ctx->media);
         $sort = 20;
 
         foreach ($sets[$index % 2] as $key) {
@@ -232,7 +231,7 @@ final class TenantStep
         }
 
         $flashKey = 'flash-'.(($index % 4) + 1);
-        $banner = (new BannerArt($this->ctx, app(ImageOptimizer::class)))->flash($flashKey, 'promotions/flash-sales', 'demo-store-'.$flashKey) ?? [];
+        $banner = (new BannerArt($this->ctx, $this->ctx->media))->flash($flashKey, 'promotions/flash-sales', 'demo-store-'.$flashKey) ?? [];
 
         $sale = StoreFlashSale::query()->create([
             'title' => ['en' => $title, 'ar' => 'عروض المتجر الأسبوعية'], 'discount_percentage' => 15,
