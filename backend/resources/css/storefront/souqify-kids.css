@@ -729,6 +729,7 @@
         letter-spacing: 0.92px;
     }
 
+    /* Phone / tablet: client asked for bigger tiles, Figma m 1:79417 (75 slide, 39 photo, 12 label) x 1.35. */
     @media (max-width: 1023px) {
         [data-theme-variant='5'] .sq-home .sq-cats-dots .sq-hwrap {
             padding-inline: 16px;
@@ -739,37 +740,37 @@
         }
 
         [data-theme-variant='5'] .sq-home .sq-cats-dots .sq-hcat-slide {
-            width: 75px !important;
+            width: 101px !important;
         }
 
         [data-theme-variant='5'] .sq-home .sq-cats-dots .sq-hcat {
-            gap: 8px;
+            gap: 11px;
         }
 
         [data-theme-variant='5'] .sq-home .sq-cats-dots .sq-hcat-art {
-            width: 48px;
-            height: 47px;
+            width: 65px;
+            height: 63px;
         }
 
         [data-theme-variant='5'] .sq-home .sq-cats-dots .sq-hcat-shape {
-            width: 45px;
-            height: 45px;
+            width: 61px;
+            height: 61px;
             box-shadow: none;
         }
 
         [data-theme-variant='5'] .sq-home .sq-cats-dots .sq-hcat-img {
-            inset: 0 auto auto 4.5px;
-            width: 39px;
-            height: 39px;
+            inset: 0 auto auto 6px;
+            width: 53px;
+            height: 53px;
         }
 
         [dir='rtl'] [data-theme-variant='5'] .sq-home .sq-cats-dots .sq-hcat-img {
-            inset: 0 4.5px auto auto;
+            inset: 0 6px auto auto;
         }
 
         [data-theme-variant='5'] .sq-home .sq-cats-dots .sq-hcat-name {
-            font-size: 12px;
-            letter-spacing: 0.5px;
+            font-size: 16px;
+            letter-spacing: 0.67px;
         }
     }
 
@@ -1096,6 +1097,17 @@
             border-width: 0.89px;
             border-radius: 6.19px;
             font-size: 21.24px;
+        }
+    }
+
+    /* Phone: client asked for a wider flash card, one across with 8px sides (Figma m 1:79463 is 342 fixed). */
+    @media (max-width: 767px) {
+        [data-theme-variant='5'] .sq-home .sq-flash-cards .sq-rail {
+            margin-inline: -8px;
+        }
+
+        [data-theme-variant='5'] .sq-home .sq-flash-cards .swiper-slide {
+            width: 100% !important;
         }
     }
 
