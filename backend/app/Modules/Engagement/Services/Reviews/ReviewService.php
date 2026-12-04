@@ -18,6 +18,7 @@ use App\Modules\Engagement\Repositories\Contracts\ProductReviewRepositoryContrac
 use App\Modules\Engagement\Repositories\Eloquent\ProductReviewRepository;
 use App\Modules\Identity\Models\Customer;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Str;
 
@@ -41,6 +42,35 @@ class ReviewService
     public function approved(int $storeProductId, ReviewSort $sort = ReviewSort::Newest, ?int $rating = null, int $perPage = 10, int $page = 1): LengthAwarePaginator
     {
         return $this->reviews->approvedPage($storeProductId, $sort, $rating, $perPage, $page);
+    }
+
+    /**
+     * Account › Your reviews: the customer's own reviews (every status), newest first.
+     *
+     * @return LengthAwarePaginator<int, ProductReview>
+     */
+    public function forCustomer(Customer $customer, int $perPage = 10, int $page = 1): LengthAwarePaginator
+    {
+        return $this->reviews->pageForCustomer($customer->id, $perPage, $page);
+    }
+
+    /**
+     * @return Collection<int, OrderItem>
+     */
+    public function awaitingReview(Customer $customer, int $limit = 6): Collection
+    {
+        return $this->reviews->unreviewedLines($customer->id, $limit);
+    }
+
+    /**
+     * A customer deletes their own review (404 for anyone else's).
+     */
+    public function deleteOwn(Customer $customer, int $reviewId): void
+    {
+        $review = $this->reviews->findForCustomer($customer->id, $reviewId)
+            ?? throw EngagementException::text('reviews.errors.review_not_found', 'review_not_found', 404);
+
+        $review->delete();
     }
 
     /**

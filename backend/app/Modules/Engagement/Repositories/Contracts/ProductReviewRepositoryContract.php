@@ -48,4 +48,20 @@ interface ProductReviewRepositoryContract extends RepositoryContract
      * @return list<int> the order item ids that already have a review
      */
     public function reviewedItemIds(array $orderItemIds): array;
+
+    /**
+     * The customer's own reviews (any status), newest first.
+     *
+     * @return LengthAwarePaginator<int, ProductReview>
+     */
+    public function pageForCustomer(int $customerId, int $perPage, int $page): LengthAwarePaginator;
+
+    /**
+     * Delivered order lines of the customer that still wait for a review, newest first.
+     *
+     * @return Collection<int, OrderItem>
+     */
+    public function unreviewedLines(int $customerId, int $limit): Collection;
+
+    public function findForCustomer(int $customerId, int $reviewId): ?ProductReview;
 }

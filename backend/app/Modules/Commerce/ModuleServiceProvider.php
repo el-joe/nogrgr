@@ -12,6 +12,8 @@ use App\Modules\Commerce\Listeners\SyncSoldCounts;
 use App\Modules\Commerce\Repositories\Contracts\CartRepositoryContract;
 use App\Modules\Commerce\Repositories\Contracts\CheckoutAttemptRepositoryContract;
 use App\Modules\Commerce\Repositories\Contracts\CouponRepositoryContract;
+use App\Modules\Commerce\Repositories\Contracts\CustomerCreditRepositoryContract;
+use App\Modules\Commerce\Repositories\Contracts\CustomerPaymentMethodRepositoryContract;
 use App\Modules\Commerce\Repositories\Contracts\FlashSaleRepositoryContract;
 use App\Modules\Commerce\Repositories\Contracts\HiddenPromotionRepositoryContract;
 use App\Modules\Commerce\Repositories\Contracts\OrderAdminNoteRepositoryContract;
@@ -26,6 +28,8 @@ use App\Modules\Commerce\Repositories\Contracts\StorePaymentGatewayRepositoryCon
 use App\Modules\Commerce\Repositories\Eloquent\CartRepository;
 use App\Modules\Commerce\Repositories\Eloquent\CheckoutAttemptRepository;
 use App\Modules\Commerce\Repositories\Eloquent\CouponRepository;
+use App\Modules\Commerce\Repositories\Eloquent\CustomerCreditRepository;
+use App\Modules\Commerce\Repositories\Eloquent\CustomerPaymentMethodRepository;
 use App\Modules\Commerce\Repositories\Eloquent\FlashSaleRepository;
 use App\Modules\Commerce\Repositories\Eloquent\HiddenPromotionRepository;
 use App\Modules\Commerce\Repositories\Eloquent\OrderAdminNoteRepository;
@@ -55,6 +59,8 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
      */
     public $bindings = [
         CouponRepositoryContract::class => CouponRepository::class,
+        CustomerCreditRepositoryContract::class => CustomerCreditRepository::class,
+        CustomerPaymentMethodRepositoryContract::class => CustomerPaymentMethodRepository::class,
         StoreCouponRepositoryContract::class => StoreCouponRepository::class,
         FlashSaleRepositoryContract::class => FlashSaleRepository::class,
         StoreFlashSaleRepositoryContract::class => StoreFlashSaleRepository::class,

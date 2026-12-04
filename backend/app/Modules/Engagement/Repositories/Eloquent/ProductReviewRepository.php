@@ -99,4 +99,33 @@ class ProductReviewRepository extends BaseRepository implements ProductReviewRep
 
         return $this->query()->whereIn('order_item_id', $orderItemIds)->pluck('order_item_id')->map(static fn ($id): int => (int) $id)->all();
     }
+
+    public function pageForCustomer(int $customerId, int $perPage, int $page): LengthAwarePaginator
+    {
+        return $this->query()->with('orderItem')
+            ->where('customer_id', $customerId)
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate($perPage, ['*'], 'page', $page);
+    }
+
+    public function unreviewedLines(int $customerId, int $limit): Collection
+    {
+        return OrderItem::query()
+            ->select('order_items.*')
+            ->with('order')
+            ->join('orders', 'orders.id', '=', 'order_items.order_id')
+            ->where('orders.customer_id', $customerId)
+            ->whereIn('orders.status', array_map(static fn (OrderStatus $status): string => $status->value, self::DELIVERED_STATUSES))
+            ->whereNotExists(fn ($query) => $query->selectRaw('1')->from('product_reviews')->whereColumn('product_reviews.order_item_id', 'order_items.id'))
+            ->orderByDesc('orders.delivered_at')
+            ->orderByDesc('order_items.id')
+            ->limit($limit)
+            ->get();
+    }
+
+    public function findForCustomer(int $customerId, int $reviewId): ?ProductReview
+    {
+        return $this->query()->where('customer_id', $customerId)->whereKey($reviewId)->first();
+    }
 }

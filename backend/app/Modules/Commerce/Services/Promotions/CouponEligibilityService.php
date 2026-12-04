@@ -106,7 +106,7 @@ class CouponEligibilityService
         $this->store->recordRedemption($coupon->id, $customerId, $orderReference, $discount->minor);
     }
 
-    private function customerUsage(PromotionCoupon $coupon, int $customerId): int
+    public function customerUsage(PromotionCoupon $coupon, int $customerId): int
     {
         return $coupon->isCentral()
             ? $this->central->customerUsageCount($coupon->id, (int) StoreContext::tenant()->getTenantKey(), $customerId)

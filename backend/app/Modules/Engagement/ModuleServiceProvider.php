@@ -6,10 +6,12 @@ use App\Modules\Engagement\Events\ReviewModerated;
 use App\Modules\Engagement\Events\ReviewSubmitted;
 use App\Modules\Engagement\Events\SupportRequestReceived;
 use App\Modules\Engagement\Listeners\SendEngagementNotifications;
+use App\Modules\Engagement\Repositories\Contracts\BrowsingHistoryRepositoryContract;
 use App\Modules\Engagement\Repositories\Contracts\FavoriteRepositoryContract;
 use App\Modules\Engagement\Repositories\Contracts\NewsletterSubscriberRepositoryContract;
 use App\Modules\Engagement\Repositories\Contracts\ProductReviewRepositoryContract;
 use App\Modules\Engagement\Repositories\Contracts\SupportRequestRepositoryContract;
+use App\Modules\Engagement\Repositories\Eloquent\BrowsingHistoryRepository;
 use App\Modules\Engagement\Repositories\Eloquent\FavoriteRepository;
 use App\Modules\Engagement\Repositories\Eloquent\NewsletterSubscriberRepository;
 use App\Modules\Engagement\Repositories\Eloquent\ProductReviewRepository;
@@ -30,6 +32,7 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
     public $bindings = [
         ProductReviewRepositoryContract::class => ProductReviewRepository::class,
         FavoriteRepositoryContract::class => FavoriteRepository::class,
+        BrowsingHistoryRepositoryContract::class => BrowsingHistoryRepository::class,
         SupportRequestRepositoryContract::class => SupportRequestRepository::class,
         NewsletterSubscriberRepositoryContract::class => NewsletterSubscriberRepository::class,
     ];
