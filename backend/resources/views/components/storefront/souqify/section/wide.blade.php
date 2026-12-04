@@ -1,6 +1,6 @@
 {{--
     Souqify wide-card rows (v2 / v5 "New In" three rows on a band, v3 / v4 / v6 "Trending Now"
-    two rows, v4 one row 2.5 / 1 per view): a swipeable rail whose slides stack $rows wide cards. v4 shows the sold bar.
+    two rows, v4 one row 2.5 / 2 / 1 per view): a swipeable rail whose slides stack $rows wide cards. v4 shows the sold bar.
 --}}
 @props(['cards' => [], 'section' => []])
 @if ($cards !== [])

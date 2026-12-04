@@ -888,7 +888,7 @@
     }
 
     /* ---------- Trending Now v2 378:26158 (tablet 378:26268, phone 378:26378): 2.5 cards in view from lg,
-       one below. Every size is the desktop card's (518.4 x 230) scaled by the slide width (--u). ---------- */
+       two on tablet, one on phone. Every size is the desktop card's (518.4 x 230) scaled by the slide width (--u). ---------- */
     [data-theme-variant='4'] .sq-home .sq-trend-slide {
         width: 100%;
         container-type: inline-size;
@@ -1081,6 +1081,31 @@
     [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-delivery .sq-ico {
         --s: calc(19.69 * var(--u));
         --sh: calc(19.69 * var(--u));
+    }
+
+    /* Tablet 378:26268: two cards per view; the smallest type stops at 11px. */
+    @media (min-width: 768px) and (max-width: 1023px) {
+        [data-theme-variant='4'] .sq-home .sq-trend-slide {
+            /* !important: beats swiper.css, as below. */
+            width: calc((100% - 16px) / 2) !important;
+        }
+
+        [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-sold {
+            font-size: max(11px, calc(12.66 * var(--u)));
+        }
+
+        [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-body .sq-bar + span {
+            font-size: max(11px, calc(16.4 * var(--u))) !important;
+        }
+
+        [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-body > p:has(.sq-pc-price) > .sq-pc-compare {
+            font-size: max(11px, calc(14.44 * var(--u)));
+        }
+
+        [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-delivery {
+            gap: calc(6.56 * var(--u));
+            font-size: max(11px, calc(13.12 * var(--u)));
+        }
     }
 
     @media (min-width: 1024px) {
