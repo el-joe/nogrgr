@@ -1757,3 +1757,13 @@ span.noir-cat-img,
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+
+/* "New in" product badge: larger text on phones and tablets (was ~9px at the phone scale). */
+@media (max-width: 1023px) {
+    .noir-wc-new .noir-wc-sold {
+        padding: 4px 10px;
+        border-end-start-radius: 8px;
+        font-size: 13px;
+        font-weight: 500;
+    }
+}
