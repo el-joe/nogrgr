@@ -1369,3 +1369,10 @@
     opacity: 0;
     pointer-events: none;
 }
+
+/* The mobile promo bar sits on the bottom edge of the gallery: the platform label goes above it. */
+@media (max-width: 1023px) {
+    .sf-plabel-gallery.epd-label-raised {
+        inset-block-end: 44px;
+    }
+}

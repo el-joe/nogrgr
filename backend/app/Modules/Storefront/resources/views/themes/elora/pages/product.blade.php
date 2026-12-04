@@ -106,7 +106,7 @@
                                 <a href="{{ route('storefront.best-sellers') }}" class="epd-badge">{{ __st('catalog.card.best_selling_tag') }}</a>
                             @endif
                             {{-- Platform label of the product on the gallery (decision #175). --}}
-                            <x-sf::product-label :label="$page->labels[0] ?? null" place="gallery" />
+                            <x-sf::product-label :label="$page->labels[0] ?? null" place="gallery" :class="$weight ? 'epd-label-raised' : ''" />
                             @if ($gallery !== [])
                                 <button type="button" class="epd-zoom" data-gallery-zoom aria-label="{{ __st('elora_pages.product.zoom') }}"><span class="epd-ico epd-ico-zoom" aria-hidden="true"></span></button>
                             @endif
