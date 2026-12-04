@@ -74,8 +74,12 @@ function position(swiper) {
     return last + (travelled - grid[last]) / (grid[last] - grid[last - 1] || 1);
 }
 
-/** The config for the current viewport: `mobile` (≤ 1023px) overrides the desktop values. */
+/** The config for the current viewport: `tablet` (768-1023px) or else `mobile` (≤ 1023px) overrides the desktop values. */
 function active(config) {
+    if (config.tablet && window.matchMedia(`(min-width: 768px) and (max-width: ${config.mobileMax}px)`).matches) {
+        return { ...config, ...config.tablet };
+    }
+
     return config.mobile && window.matchMedia(`(max-width: ${config.mobileMax}px)`).matches ? { ...config, ...config.mobile } : config;
 }
 

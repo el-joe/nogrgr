@@ -1267,7 +1267,8 @@
         width: calc(var(--sqb-w) * var(--sqb-n));
         max-width: none;
         padding-block: 0 !important;
-        overflow: visible;
+        /* !important: Swiper's unlayered overflow:hidden cut the card bottoms when the fan is fitted above 1. */
+        overflow: visible !important;
         clip-path: inset(-80px -100vw -80px 0);
     }
 
@@ -1294,7 +1295,7 @@
         display: none;
     }
 
-    /* Deal Card 1:83151 at 295.45 (= 160 x 1.8466): 160 x 183.14 photo (not square), the card
+    /* Deal Card 1:83151 at 295.45 (= 160 x 1.8466), square photo box (#146): the card
        clips its content, 0 0 17.5 rgba(0,0,0,.12) shadow; every card full colour. */
     [data-theme-variant='4'] .sq-home .sq-best-spotlight .sq-pc {
         --sqt-k: 1.8466;
@@ -1303,7 +1304,7 @@
     }
 
     [data-theme-variant='4'] .sq-home .sq-best-spotlight .sq-pc .sq-pc-media {
-        aspect-ratio: 160 / 183.14;
+        aspect-ratio: 1;
     }
 
     /* Price row of 1:83151 at the Figma sizes (QA-SQH-005 undone here): price 16, struck price 10,
@@ -1381,6 +1382,30 @@
         [data-theme-variant='4'] .sq-home .sq-best-spotlight .sq-heading-title {
             font-size: 18px;
             font-weight: 500;
+        }
+    }
+
+    /* No tablet frame: five Figma steps of a 220 card, fitted to the width by spotlight.js
+       (about 185 at 768, 245 at 1023); desktop band, heading between the two sizes. */
+    @media (min-width: 768px) and (max-width: 1023px) {
+        [data-theme-variant='4'] .sq-home .sq-best-spotlight {
+            --sqb-w: 220px;
+            --sqb-n: 5;
+            padding-block: 22px;
+            background-image: url('../../images/souqify/home-v4/best-band.avif');
+        }
+
+        [data-theme-variant='4'] .sq-home .sq-best-spotlight .sq-pc {
+            --sqt-k: 1.375;
+        }
+
+        [data-theme-variant='4'] .sq-home .sq-best-spotlight .sq-heading-title {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        [data-theme-variant='4'] .sq-home .sq-best-spotlight .sq-see-all {
+            font-size: 16px;
         }
     }
 
