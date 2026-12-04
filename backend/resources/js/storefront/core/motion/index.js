@@ -42,7 +42,7 @@ function initSwipers(root) {
         }
 
         elements.forEach((element) => (element.dataset.motionReady = ''));
-        load().then((module) => elements.forEach((element) => module[name](element)));
+        load().then((module) => elements.forEach((element) => { try { module[name](element); } catch (error) { console.error('motion init', selector, error); } }));
     });
 }
 

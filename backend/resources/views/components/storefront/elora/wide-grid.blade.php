@@ -5,16 +5,16 @@
 @props(['cards' => [], 'rows' => 1, 'v2' => false])
 @php
     $columns = array_chunk($cards, max(1, (int) $rows));
-    /* Phone Trending v2: one card per swipe (no free mode), 12px gap, bullet dots; tablet/desktop keep the free-mode rail. */
+    /* Trending v2: one card per swipe (no free mode) on phones (gap 12) and tablets (2 cards, gap 24), bullet dots; desktop keeps the free-mode rail. */
     $rail = json_encode($v2
-        ? ['spaceBetween' => 24, 'paginationType' => 'bullets', 'breakpoints' => ['0' => ['spaceBetween' => 12, 'freeMode' => ['enabled' => false]], '768' => ['spaceBetween' => 24, 'freeMode' => ['enabled' => true, 'sticky' => true, 'momentumRatio' => 0.6, 'momentumBounceRatio' => 0.4]]]]
+        ? ['spaceBetween' => 24, 'paginationType' => 'bullets', 'breakpoints' => ['0' => ['spaceBetween' => 12, 'freeMode' => ['enabled' => false]], '768' => ['spaceBetween' => 24, 'freeMode' => ['enabled' => false]], '1024' => ['spaceBetween' => 24, 'freeMode' => ['enabled' => true, 'sticky' => true, 'momentumRatio' => 0.6, 'momentumBounceRatio' => 0.4]]]]
         : ['spaceBetween' => 24]);
 @endphp
 <div {{ $attributes->class(['elo-rail relative']) }}>
-    <div class="swiper !overflow-visible lg:!overflow-hidden" data-rail="{{ $rail }}">
+    <div @class(['swiper !overflow-visible', 'lg:!overflow-hidden' => ! $v2, 'md:!overflow-hidden' => $v2]) data-rail="{{ $rail }}">
         <div class="swiper-wrapper">
             @foreach ($columns as $column)
-                <div class="swiper-slide !h-auto !w-[310px] lg:!w-[461px]" data-reveal="fade-up">
+                <div @class(['swiper-slide !h-auto', '!w-[310px] lg:!w-[461px]' => ! $v2, '!w-[calc((100%-24px)/2)] lg:!w-[461px]' => $v2]) data-reveal="fade-up">
                     <div class="grid gap-4">
                         @foreach ($column as $card)
                             <x-sf::elora.product-card :card="$card" variant="wide" :v2="$v2" />

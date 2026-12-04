@@ -150,6 +150,11 @@ function renderSeats(swiper, config) {
     const spot = position(swiper);
     const last = config.seats.length - 1;
 
+    /* A fan that is display:none (the other breakpoint's copy) has no size yet: nothing to place. */
+    if (!Number.isFinite(spot)) {
+        return;
+    }
+
     swiper.slides.forEach((slide, index) => {
         const distance = index - spot;
         const near = Math.abs(distance);

@@ -1658,3 +1658,56 @@
         object-fit: contain;
     }
 }
+
+/* Trending rail on tablets (768-1023): exactly two full cards per view (gap 24), no peek, one card per swipe, bullet dots. */
+@media (min-width: 768px) and (max-width: 1023px) {
+    .elo-rail-one .swiper {
+        overflow: hidden !important;
+        margin-block: -6px;
+        padding-block: 6px;
+        cursor: grab;
+    }
+
+    .elo-rail-one .swiper-slide {
+        width: calc((100% - 24px) / 2) !important;
+    }
+
+    .elo-card-wide.elo-card-v2 .elo-card-body {
+        min-width: 0;
+        overflow: hidden;
+    }
+
+    .elo-card-v2 .elo-card-name {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        white-space: normal;
+    }
+
+    .elo-dots {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 6px;
+        margin-top: 12px;
+    }
+
+    .elo-dots .swiper-pagination-bullet {
+        display: block;
+        width: 6px;
+        height: 6px;
+        margin: 0;
+        padding: 0;
+        border-radius: 3px;
+        background: #d9d9d9;
+        opacity: 1;
+        cursor: pointer;
+        transition: width var(--motion-base) var(--ease-out), background-color var(--motion-base) var(--ease-out);
+    }
+
+    .elo-dots .swiper-pagination-bullet-active {
+        width: 18px;
+        background: #8a38f5;
+    }
+}

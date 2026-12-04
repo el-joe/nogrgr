@@ -850,7 +850,7 @@
     transform-origin: center center;
 }
 
-.bloom-best-fan .v1-card {
+.bloom-best-fan .swiper-slide > .v1-card {
     --u: calc(var(--bw) / 296.112);
     height: calc(486.79 * var(--u));
     border-radius: calc(17.946 * var(--u));
