@@ -1549,10 +1549,6 @@
             margin-bottom: 12px;
         }
 
-        [data-theme-variant='6'] .sq-home .sq-section:has(.sq-pc-wide) .swiper-slide {
-            width: 100% !important;
-        }
-
         [data-theme-variant='6'] .sq-home .sq-section:has(.sq-pc-wide) .swiper-slide > .grid {
             gap: 10px;
         }
