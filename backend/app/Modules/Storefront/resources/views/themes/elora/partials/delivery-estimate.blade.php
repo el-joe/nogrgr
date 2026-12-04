@@ -17,6 +17,8 @@
                 <dt class="bg-[#ededed] px-2 py-1.5">{{ __st('product.courier_label') }}</dt>
                 <dd class="px-3 py-1.5">{{ $page->delivery['company'] }}</dd>
             @endif
+            <dt class="bg-[#ededed] px-2 py-1.5">{{ __st('elora_pages.product.delivery_cost') }}</dt>
+            <dd class="px-3 py-1.5">{{ ($page->delivery['cost'] ?? null) === null ? __st('elora_pages.product.cost_at_checkout') : ($page->delivery['cost']['free'] ? __st('elora_pages.product.cost_free') : $page->delivery['cost']['label']) }}</dd>
         </dl>
         @if ($page->delivery['location'] ?? null)
             <div class="flex items-center gap-2 rounded-lg bg-elo-soft px-3 py-2.5 text-sm">

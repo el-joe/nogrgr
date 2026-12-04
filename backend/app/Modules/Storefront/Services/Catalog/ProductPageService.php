@@ -11,6 +11,7 @@ use App\Modules\Catalog\Models\StoreProductVariant;
 use App\Modules\Catalog\Services\Vendor\StoreCatalogReader;
 use App\Modules\Commerce\Support\ProductWeight;
 use App\Modules\Engagement\Services\Reviews\ReviewSummaryReader;
+use App\Modules\Shipping\DTOs\ShippingQuoteRequest;
 use App\Modules\Shipping\Services\DeliveryEstimateService;
 use App\Modules\Shipping\Services\DeliveryPopupService;
 use App\Modules\Shipping\Services\ShippingQuoteService;
@@ -122,7 +123,7 @@ class ProductPageService
             category: $category,
             bestSelling: $this->isBestSelling($view->id(), (int) $view->product->sold_count),
             soldCount: max((int) $view->product->sold_count, (int) ($view->central->sold_count ?? 0)),
-            delivery: $this->delivery($countryId),
+            delivery: $this->delivery($countryId, (int) $view->weightGrams),
             deliveryDays: $this->settings->get()->showDeliveryPopup ? $this->popup->forStorefront($countryId) : [],
             freeShippingGrams: $this->shipping->freeShippingThreshold($countryId),
             reviews: $this->reviews($view->id()),
@@ -251,7 +252,7 @@ class ProductPageService
     /**
      * @return array{label: string, min_date: string, max_date: string, company: string|null, cutoff_minutes: int|null, location: string|null}|null
      */
-    private function delivery(int $countryId): ?array
+    private function delivery(int $countryId, int $weightGrams): ?array
     {
         $settings = $this->settings->get();
 
@@ -269,7 +270,12 @@ class ProductPageService
             $cutoff = $at->isFuture() ? (int) CarbonImmutable::now()->diffInMinutes($at) : null;
         }
 
+        // Cost row of the delivery sheet: the shipping module's quote for this product alone;
+        // null (destination not served / no band) = "calculated at checkout".
+        $quote = $this->shipping->quote(ShippingQuoteRequest::forWeight($countryId, $weightGrams));
+
         return [
+            'cost' => $quote->available ? ['free' => $quote->amount->isZero(), 'label' => $this->context->formatMoney($quote->amount)] : null,
             'label' => $label,
             'min_date' => $estimate->minDate->toDateString(),
             'max_date' => $estimate->maxDate->toDateString(),
