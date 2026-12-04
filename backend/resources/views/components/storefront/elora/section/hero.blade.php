@@ -2,9 +2,9 @@
     Elora hero banners (merged BannerCatalog 'home.hero'). style="contained" (v1 1:15432:
     1200-wide rounded slide, round prev / next buttons outside) or "full" (v2–v6: full-width
     543 tall slide with the banner title / subtitle / CTA over it, pill dots under it). split (Velvet 1:28994 / m 1:25995): every slide is the accent panel (badge,
-    title, subtitle, button) beside the photo; fields a banner leaves empty use the store's texts.
-    Standard hero box in every variant (decision #214): 540 tall, phone 208 (x-sf::banner-media; the
-    Velvet photo panel keeps its width and shows the art whole). Swiper hero: autoplay + progress, no zoom or parallax on the photo, swipe / drag, keys, RTL; hidden when empty.
+    title, subtitle, button) over the full-section photo; fields a banner leaves empty use the store's texts.
+    Standard hero box (decision #214): 540 tall, phone 208 (x-sf::banner-media); the Velvet box takes
+    the art's own ratio instead, so the whole art fills it. Swiper hero: autoplay + progress, no zoom or parallax on the photo, swipe / drag, keys, RTL; hidden when empty.
 --}}
 @props(['banners' => [], 'style' => 'full', 'accent' => false, 'split' => false])
 @if ($banners !== [])
@@ -17,7 +17,7 @@
                     @php($tag = $href ? 'a' : 'div')
                     <div class="swiper-slide" role="group" aria-roledescription="slide" aria-label="{{ $index + 1 }} / {{ count($banners) }}">
                         <{{ $tag }} @if ($href) href="{{ $href }}" @endif class="elo-hero-slide sf-bx sf-bx-hero">
-                            <x-sf::banner-media :banner="$banner" size="hero" :eager="$index === 0" :fit="$split ? 'contain' : 'auto'" :mirror="! $split && $style === 'full'" :alt="$banner->title && ($banner->alt === null || $banner->alt === $banner->title) ? '' : ($banner->alt ?? $banner->title ?? '')" />
+                            <x-sf::banner-media :banner="$banner" size="hero" :eager="$index === 0" :fit="$split ? 'contain' : 'auto'" :mirror="$style === 'full'" :alt="$banner->title && ($banner->alt === null || $banner->alt === $banner->title) ? '' : ($banner->alt ?? $banner->title ?? '')" />
                             @if ($split)
                                 <span class="elo-hero-copy">
                                     <span class="elo-hero-badge">{{ __st('elora.home.hero_badge') }}</span>

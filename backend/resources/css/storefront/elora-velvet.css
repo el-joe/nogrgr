@@ -124,23 +124,8 @@
 .velvet-home .elo-hero-full .elo-hero-slide {
     position: relative;
     display: block;
-    height: 527px;
     overflow: hidden;
     background: var(--nog-primary);
-}
-
-.velvet-home .elo-hero-full picture {
-    position: absolute;
-    inset-block: 0;
-    inset-inline-end: 0;
-    width: 61.94%;
-    overflow: hidden;
-}
-
-.velvet-home .elo-hero-slide img {
-    width: 100%;
-    height: 100%;
-    object-fit: fill;
 }
 
 .velvet-home .elo-hero-full .elo-hero-copy {
@@ -155,8 +140,13 @@
     width: 38.06%;
     gap: 0;
     padding-inline: 20px;
-    background: var(--nog-primary);
+    /* accent panel fades out over the art instead of hiding it */
+    background: linear-gradient(to right, var(--nog-primary) 55%, color-mix(in srgb, var(--nog-primary) 70%, transparent) 80%, transparent);
     font-family: var(--elo-font-inter);
+}
+
+[dir='rtl'] .velvet-home .elo-hero-full .elo-hero-copy {
+    background: linear-gradient(to left, var(--nog-primary) 55%, color-mix(in srgb, var(--nog-primary) 70%, transparent) 80%, transparent);
 }
 
 .velvet-home .elo-hero-badge {
@@ -1212,9 +1202,7 @@
 
 /* ---------- Tablet (768 - 1023) ---------- */
 @media (min-width: 768px) and (max-width: 1023px) {
-    .velvet-home .elo-hero-full .elo-hero-slide { height: 340px; }
     .velvet-home .elo-hero-full .elo-hero-copy { width: 46%; }
-    .velvet-home .elo-hero-full picture { width: 54%; }
     .velvet-home .elo-hero-badge { margin-bottom: 10px; padding: 3px 10px; border-radius: 6px; font-size: 16px; letter-spacing: 1.3px; line-height: 22px; }
     .velvet-home .elo-hero-full .elo-hero-title { font-size: 34px; line-height: 38px; }
     .velvet-home .elo-hero-full .elo-hero-sub { font-size: 16px; line-height: 24px; }
@@ -1236,9 +1224,7 @@
 
 /* ---------- Phone (<= 767) ---------- */
 @media (max-width: 767px) {
-    .velvet-home .elo-hero-full .elo-hero-slide { height: 210px; }
     .velvet-home .elo-hero-full .elo-hero-copy { width: 62.13%; padding-inline: 20px; }
-    .velvet-home .elo-hero-full picture { width: 37.87%; }
     .velvet-home .elo-hero-badge { margin-bottom: 8px; padding: 2px 8px; border-radius: 4px; font-size: 12px; letter-spacing: 1px; line-height: 16px; }
     .velvet-home .elo-hero-full .elo-hero-title { -webkit-line-clamp: 3; font-size: 26px; line-height: 28.6px; }
     .velvet-home .elo-hero-full .elo-hero-sub { padding-top: 4px; font-size: 11px; line-height: 16.5px; }
@@ -1261,8 +1247,17 @@
     .vlv-best-page .brz-card:nth-child(3) { --tilt: 3.4deg; }
     .vlv-best-page .brz-card:nth-child(4) { --tilt: -2.4deg; margin-top: 26px; }
 
+    /* Taller tiles and bigger photos than m 1:26050 (client request). */
     .vlv-cats { --c: 0.515; }
-    .vlv-cats .vlv-heading { margin-bottom: 24px; }
+    .vlv-cats .vlv-heading { margin-bottom: 36px; }
+    .vlv-cat-slide.swiper-slide { min-width: 88px; }
+    .vlv-cat-art { width: 88px; height: 62px; border-end-start-radius: 42px; border-start-end-radius: 42px; }
+    .vlv-cat-img { inset-block-start: -28px; width: 82px; height: 82px; }
+    .vlv-cat-name { max-width: 104px; font-size: 13px; }
+
+    /* Trending rows: ~110px tall instead of m 1:26268's 90, so photo and text grow with --s (client request). */
+    .vlv-trend .noir-wc-vlv-mob { --s: 0.74; }
+    .vlv-trend .noir-wc-vlv-mob .noir-wc-media { max-width: 42%; }
 
     .vlv-new-tall.swiper-slide { width: 126.08px; }
     .vlv-new-tall .brz-card { --s: 0.5132; }

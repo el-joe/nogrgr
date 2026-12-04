@@ -179,21 +179,16 @@
     }
 }
 
-/* ---------- Velvet (elora-6) split hero: the photo panel keeps its Figma width, the art is contained in it ---------- */
-.velvet-home .elo-hero-full .elo-hero-slide > .sf-bm {
-    inset-inline-start: auto;
-    width: 61.94%;
+/* ---------- Velvet (elora-6) hero: the art fills the whole section, so the box takes the art's ratio
+   (8:3 desktop, 15:8 phone image) and contain neither crops nor letterboxes. Other shapes get the blur. ---------- */
+.velvet-home .elo-hero-full .elo-hero-slide.sf-bx-hero {
+    height: auto !important;
+    aspect-ratio: 8 / 3 !important;
 }
 
-@media (min-width: 768px) and (max-width: 1023px) {
-    .velvet-home .elo-hero-full .elo-hero-slide > .sf-bm {
-        width: 54%;
-    }
-}
-
-@media (max-width: 767px) {
-    .velvet-home .elo-hero-full .elo-hero-slide > .sf-bm {
-        width: 37.87%;
+@media (max-width: 639px) {
+    .velvet-home .elo-hero-full .elo-hero-slide.sf-bx-hero {
+        aspect-ratio: 15 / 8 !important;
     }
 }
 
