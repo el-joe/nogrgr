@@ -16,5 +16,6 @@ return [
         'already_reviewed' => 'You have already reviewed this product.',
         'line_not_found' => 'This item is not part of the order.',
         'product_not_found' => 'This product is not available.',
+        'review_not_found' => 'This review was not found.',
     ],
 ];

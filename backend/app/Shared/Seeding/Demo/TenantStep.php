@@ -27,6 +27,7 @@ use App\Modules\Storefront\Services\Pages\StorePageService;
 use App\Shared\Media\BannerSize;
 use App\Shared\Money\Money;
 use App\Shared\Tenancy\CentralDomains;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -160,6 +161,7 @@ final class TenantStep
             $customers = $this->customers($tenant);
             $this->orders($tenant, $customers);
             $this->favorites($customers);
+            $this->accountExtras($customers);
         });
     }
 
@@ -432,6 +434,40 @@ final class TenantStep
         }
 
         DB::table('customer_favorites')->insertOrIgnore(array_values($rows));
+    }
+
+    /**
+     * Account menu demo data: browsing history for everyone, store credit for every 3rd customer,
+     * a saved card (token reference only) for every 2nd.
+     *
+     * @param  list<array{id: int, name: string, email: string, locale: string, country_id: int|null}>  $customers
+     */
+    private function accountExtras(array $customers): void
+    {
+        $ids = DB::table('store_products')->orderBy('id')->limit(600)->pluck('id')->all();
+
+        if ($ids === [] || DB::table('customer_browsing_history')->exists()) {
+            return;
+        }
+
+        foreach ($customers as $index => $customer) {
+            for ($v = 0; $v < 3 + $index % 5; $v++) {
+                DB::table('customer_browsing_history')->insertOrIgnore(['customer_id' => $customer['id'], 'store_product_id' => $ids[crc32("view-{$index}-{$v}") % count($ids)], 'viewed_at' => now()->subHours($v * 7 + $index)]);
+            }
+
+            if ($index % 3 === 0) {
+                $balance = 0;
+
+                foreach ([['refund', 1850, 'Refund for a returned item'], ['promotion', 1000, 'Welcome gift'], ['order_payment', -700, null]] as $step => [$type, $amount, $note]) {
+                    $balance += $amount;
+                    DB::table('customer_credit_entries')->insert(['customer_id' => $customer['id'], 'type' => $type, 'amount_minor' => $amount, 'balance_after_minor' => $balance, 'note' => $note, 'created_at' => now()->subDays(9 - $step * 3)]);
+                }
+            }
+
+            if ($index % 2 === 0) {
+                DB::table('customer_payment_methods')->insert(['customer_id' => $customer['id'], 'gateway_code' => 'stripe', 'provider_reference' => Crypt::encryptString('pm_demo_'.$customer['id']), 'brand' => $index % 4 === 0 ? 'visa' : 'mastercard', 'last4' => $index % 4 === 0 ? '4242' : '4444', 'exp_month' => 8, 'exp_year' => 2029, 'is_default' => true, 'created_at' => now(), 'updated_at' => now()]);
+            }
+        }
     }
 
     /** Primary photo of a central product as the order line keeps it (checkout copies the card photo). */

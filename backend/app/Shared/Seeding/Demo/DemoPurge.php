@@ -54,7 +54,9 @@ final class DemoPurge
         }
 
         $customers = DB::table('customers')->where('email', 'like', 'demo.customer%@example.com')->pluck('id')->all();
-        DB::table('customer_favorites')->whereIn('customer_id', $customers)->delete();
+        foreach (['customer_favorites', 'customer_browsing_history', 'customer_credit_entries', 'customer_payment_methods'] as $table) {
+            DB::table($table)->whereIn('customer_id', $customers)->delete();
+        }
         DB::table('customer_addresses')->whereIn('customer_id', $customers)->delete();
         DB::table('customers')->whereIn('id', $customers)->delete();
         DB::table('store_banners')->where('image_path', 'like', '%/demo-store-%')->delete();

@@ -16,6 +16,11 @@
         'support' => ['route' => 'storefront.support.index', 'icon' => 'lifebuoy', 'label' => 'support.tickets.nav'],
         'addresses' => ['route' => 'storefront.account.addresses', 'icon' => 'map', 'label' => 'identity::account.nav.addresses'],
         'profile' => ['route' => 'storefront.account.profile', 'icon' => 'users', 'label' => 'identity::account.nav.profile'],
+        'reviews' => ['route' => 'storefront.account.reviews', 'icon' => 'message', 'label' => 'menu.nav.reviews'],
+        'credit' => ['route' => 'storefront.account.credit', 'icon' => 'credit-card', 'label' => 'menu.nav.credit'],
+        'coupons' => ['route' => 'storefront.account.coupons', 'icon' => 'percent', 'label' => 'menu.nav.coupons'],
+        'history' => ['route' => 'storefront.account.history', 'icon' => 'clock', 'label' => 'menu.nav.history'],
+        'payments' => ['route' => 'storefront.account.payment-methods', 'icon' => 'wallet', 'label' => 'menu.nav.payments'],
         'inbox' => ['route' => 'storefront.account.inbox', 'icon' => 'bell', 'label' => 'account.nav.inbox'],
         'notifications' => ['route' => 'storefront.account.notifications', 'icon' => 'settings', 'label' => 'identity::account.nav.notifications'],
     ])->filter(fn ($link) => Route::has($link['route']));

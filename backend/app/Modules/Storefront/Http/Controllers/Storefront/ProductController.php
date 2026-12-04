@@ -2,6 +2,7 @@
 
 namespace App\Modules\Storefront\Http\Controllers\Storefront;
 
+use App\Modules\Engagement\Services\BrowsingHistoryService;
 use App\Modules\Storefront\Events\ProductViewed;
 use App\Modules\Storefront\Services\Catalog\HomeService;
 use App\Modules\Storefront\Services\Catalog\ProductPageService;
@@ -42,6 +43,10 @@ class ProductController extends Controller
 
         if (tenancy()->initialized && ! self::isPrefetch($request)) {
             ProductViewed::dispatch((int) tenant()->getTenantKey(), $product, $page->name);
+
+            if (($customer = $request->user('customer')) !== null) {
+                app(BrowsingHistoryService::class)->record($customer, $product);
+            }
         }
 
         return StorefrontView::make('pages.product', [

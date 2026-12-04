@@ -16,5 +16,6 @@ return [
         'already_reviewed' => 'لقد قيّمت هذا المنتج من قبل.',
         'line_not_found' => 'هذا المنتج ليس ضمن الطلب.',
         'product_not_found' => 'هذا المنتج غير متاح.',
+        'review_not_found' => 'لم يتم العثور على هذا التقييم.',
     ],
 ];

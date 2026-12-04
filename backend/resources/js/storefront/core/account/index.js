@@ -12,6 +12,7 @@ import { initCheckoutSteps } from './checkout';
 import { initOrders } from './orders';
 import { initReturns } from './returns';
 import { initVerify } from './verify';
+import { initMenuPages } from './menu-pages';
 
 export function initAccount(root = document) {
     initAccountForms(root);
@@ -30,4 +31,5 @@ export function initAccount(root = document) {
     initOrders(root);
     initReturns(root);
     initVerify(root);
+    initMenuPages(root);
 }
