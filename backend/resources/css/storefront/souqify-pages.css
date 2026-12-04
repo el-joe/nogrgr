@@ -558,6 +558,23 @@
         }
     }
 
+    /* Dynamic columns: 2 phone, 3 tablet, 4 wide tablet (no sidebar), 3 with sidebar (Figma desktop), 4 on very wide screens */
+    @media (min-width: 900px) and (max-width: 1023px) {
+        .sqp-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+    }
+
+    @media (min-width: 1600px) {
+        .sqp-main {
+            max-width: 1400px;
+        }
+
+        .sqp-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+    }
+
     /* ---------- Listing card (1:75691 / m 1:76327): square photo box, photo 100% x 100% ---------- */
     .sqp-card {
         display: grid;

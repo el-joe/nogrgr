@@ -20,3 +20,20 @@ Inner pages (listing 1:17172 / m 1:21453 / filters m 1:22799, product 1:16245 / 
 Icons: the three empty-state illustrations were exported from Figma (nodes 1:23545, 1:23279, 1:23317) into `resources/svg/icons/elo-empty-*.svg`.
 Tablet: no separate Figma frame; listing 3 columns, cart lines + summary / payment cards side by side, checkout stacked (existing breakpoints, unchanged).
 Known leftovers: order details / tracking not visually verified with data; Ecommet/Souqify are covered in their own sections.
+
+
+## Souqify
+
+Inner pages (category 1:75532 / m 1:76311, product 1:74583 / m 1:77427, cart 1:75039 / m 1:76392, checkout 1:75299 / m 1:76569, favorites 1:75718 / m 1:76864, orders 1:75734 / m 1:77130, order details 1:75862 / m 1:80745, tracking 1:75976 / m 1:80856, empty orders 1:76132 / m 1:77298). Checked in Chrome (own tab, souqify.localhost:8000, QA shopper) at 390, 700-950, 1100, 1440 and 1700 widths through same-origin iframes (the extension cannot resize the window). Earlier passes had already matched the layouts; this pass compared again and checked overflow and image fit on every page.
+
+| Page | Logic / behaviour: old system vs new | What was missing / changed |
+|---|---|---|
+| Category | Old: server-rendered filters, page reload. New: filters + sort via fragment, quick-filter pills, chips; sidebar only from 1024px. | Grid was 3 columns from 640px up with a fixed 1101px cap. Now 2 (phone), 3 (tablet), 4 (900-1023px, no sidebar), 3 (1024-1599px with sidebar, Figma desktop), 4 (1600px+, main cap 1400px). Cards square, object-contain, verified. Figma weight "200g", "Trending Now" label, "1200 items" copy and sort names (New Arrivals / Top Rated) differ: the store shows its own data (sort keys, delivery badge). |
+| Product | Old: one template with tabs. New: Figma flow, rails hidden when empty. | No overflow at 390/820/1440; not re-compared pixel by pixel. |
+| Cart | Old: reload per change. New: Store API + fragments, coupon, rails. | No overflow at 390/820/1440; rails render only with recommendations. |
+| Checkout | Old: multi-step. New: single page, address modal, gateways from DB. | No overflow at 390/820/1440. |
+| Favorites / Profile | Old: wishlist table, profile form. New: card grid, account sidebar. | Matches; no overflow. |
+| Orders list / empty | Old: table with filters. New: status tabs, search, cards. | Empty state matches Figma 1:76132 (illustration, copy, dark Continue Shopping). Sidebar also lists Refunded and Settings groups (extra vs Figma, functional). |
+| Order details / tracking | Old: details page only. New: details + tracking timeline. | Not verified with data: the QA shopper has no orders. |
+
+Known leftovers: order details / tracking with data, product/cart/checkout pixel compare at tablet.
