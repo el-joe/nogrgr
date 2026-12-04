@@ -122,13 +122,13 @@
         flex: 1 1 auto;
     }
 
-    /* Ecommet: the store name may take at most a third of the bar, so the search field keeps its room. */
-    .eco-mbar > a:first-child {
-        max-width: 34%;
+    /* Ecommet: row 1 (logo + actions) gives the store name the room the actions leave; row 2 is the full-width search. */
+    .eco-mbar-row > a:first-child {
+        max-width: 52%;
     }
 
     .noir-mhead-row > :first-child > a[aria-label]:not([data-sheet-open]),
-    .eco-mbar > a:first-child,
+    .eco-mbar-row > a:first-child,
     .brz-mhead-row > a:first-child,
     .sq-mobile-head > div:first-child > a[aria-label]:not([data-sheet-open]) {
         flex-shrink: 1 !important; /* beats the logo's shrink-0 utility */
@@ -137,7 +137,7 @@
     }
 
     .noir-mhead-row > :first-child > a[aria-label]:not([data-sheet-open]) > span,
-    .eco-mbar > a:first-child > span,
+    .eco-mbar-row > a:first-child > span,
     .brz-mhead-row > a:first-child > span,
     .sq-mobile-head > div:first-child > a[aria-label]:not([data-sheet-open]) > span {
         unicode-bidi: plaintext; /* fit (size, second line, ellipsis): .sf-logo-fit, decision #208 */

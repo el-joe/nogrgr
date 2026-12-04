@@ -2,7 +2,7 @@
     Ecommet header (Figma 1:411 desktop, 1:2764 mobile): dark promise bar 56 + red nav 80
     (logo, Best-Selling / 5-Star Rated / New In / Categories mega-dropdown, search with
     autocomplete, locale → preferences panel, account, cart with count). Desktop keeps the
-    red nav sticky; phones get the white bar (logo, search pill, locale, notifications bell, menu) that hides on
+    red nav sticky; phones get the white bar (row 1: logo, locale, notifications bell, menu; row 2: full-width search pill) that hides on
     scroll down. Account-style pages pass $mobileTitle: same bar, then "‹ Title" as the first content line.
 --}}
 @props(['mobileTitle' => null, 'back' => null])
@@ -95,14 +95,16 @@
     {{-- Phones / tablets --}}
     {{-- The same bar on every page (search always in it); title pages put "‹ Title" as the first line under it (316:24936). --}}
     <div class="lg:hidden">
-        <div class="eco-mbar flex h-[60px] items-center gap-3 bg-white px-4 shadow-[0_2px_6px_rgba(0,0,0,0.06)]">
+        <div class="eco-mbar bg-white px-4 pb-3 pt-2 shadow-[0_2px_6px_rgba(0,0,0,0.06)]">
+          <div class="eco-mbar-row flex h-10 items-center justify-between gap-3">
             <x-sf::logo size="sm" />
-            <x-sf::header.search variant="ecommet-mobile" class="min-w-0 flex-1" />
             <div class="flex shrink-0 items-center gap-2" data-sf-top-actions>
                 <x-sf::locale-button tone="dark" compact />
                 <x-sf::bell look="head" class="sf-hbtn-plain eco-bell" />
                 <a href="{{ route('storefront.categories.index') }}" class="grid size-8 shrink-0 place-items-center text-eco-black" aria-label="{{ __st('shell.nav.categories') }}" data-sheet-open="sf-cat-drawer" aria-haspopup="dialog" aria-controls="sf-cat-drawer" aria-expanded="false"><x-ui::icon name="menu" :size="24" /></a>
             </div>
+          </div>
+          <x-sf::header.search variant="ecommet-mobile" class="mt-2" />
         </div>
     </div>
 </header>

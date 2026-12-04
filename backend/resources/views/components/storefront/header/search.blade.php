@@ -16,9 +16,10 @@
                 <button type="submit" class="eco-search-btn mo-press" aria-label="{{ __st('shell.search_submit') }}"><x-ui::icon name="search" :size="16" /></button>
             </div>
         @elseif ($variant === 'ecommet-mobile')
-            <div class="flex h-8 items-center gap-2 rounded-full bg-[#f1f1f1] px-3">
-                <input id="{{ $id }}" type="search" name="q" value="{{ request()->routeIs('storefront.search') ? request()->query('q') : '' }}" placeholder="{{ __st('shell.search') }}" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="{{ $id }}-panel" class="min-w-0 flex-1 bg-transparent text-xs tracking-[0.5px] text-eco-black outline-none placeholder:text-eco-gray" data-search-input>
-                @if ($imageSearch)<button type="button" class="grid size-6 shrink-0 place-items-center text-eco-gray" aria-label="{{ __st('search.image.open') }}" title="{{ __st('search.image.open') }}" data-image-search-open><x-ui::icon name="camera" :size="16" /></button>@endif
+            <div class="flex h-10 items-center gap-2 rounded-full bg-[#f1f1f1] ps-3 pe-2">
+                <button type="submit" class="grid size-6 shrink-0 place-items-center text-eco-gray" aria-label="{{ __st('shell.search_submit') }}"><x-ui::icon name="search" :size="18" /></button>
+                <input id="{{ $id }}" type="search" name="q" value="{{ request()->routeIs('storefront.search') ? request()->query('q') : '' }}" placeholder="{{ __st('shell.search') }}" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="{{ $id }}-panel" class="min-w-0 flex-1 bg-transparent text-sm tracking-[0.5px] text-eco-black outline-none placeholder:text-eco-gray" data-search-input>
+                @if ($imageSearch)<button type="button" class="grid size-8 shrink-0 place-items-center text-eco-gray" aria-label="{{ __st('search.image.open') }}" title="{{ __st('search.image.open') }}" data-image-search-open><x-ui::icon name="camera" :size="16" /></button>@endif
             </div>
         @elseif (str_starts_with($variant, 'elora'))
             {{-- Elora search pill (1:20867: 54 tall, #F4F4F4; phone 1:21125: white pill on the orange header). --}}
