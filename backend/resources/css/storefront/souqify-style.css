@@ -1077,6 +1077,21 @@
             box-shadow: 0 0 17.5px rgb(0 0 0 / 0.12);
         }
 
+        /* Tablet (client): the fan was phone-sized in a wide page; bigger cards (240, texts x 1.5), still centred. */
+        @media (min-width: 640px) {
+            [data-theme-variant='6'] .sq-home .sq-flash-spotlight {
+                --sqb-w: 240px;
+            }
+
+            [data-theme-variant='6'] .sq-home .sq-flash-spotlight .sq-spot {
+                margin-inline-start: max(0px, calc((100% - 1.997 * var(--sqb-w)) / 2));
+            }
+
+            [data-theme-variant='6'] .sq-home .sq-flash-spotlight .sq-pc {
+                --sqt-k: 1.5;
+            }
+        }
+
         [data-theme-variant='6'] .sq-home .sq-flash-spotlight .sq-pc .sq-pc-media {
             aspect-ratio: 160 / 183.14;
         }
