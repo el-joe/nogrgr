@@ -10,7 +10,7 @@
     $isChecked = $old !== null ? in_array((string) $value, array_map('strval', (array) $old), true) : $checked;
     $hasHiddenFallback = ! $url && $uncheckedValue !== null && $uncheckedValue !== false && ! str_ends_with($name, '[]');
 @endphp
-<label for="{{ $id }}" {{ $attributes->only('class')->class(['inline-flex items-center gap-2.5 text-sm', 'cursor-not-allowed text-ink-muted' => $disabled, 'cursor-pointer text-ink' => ! $disabled]) }}>
+<label for="{{ $id }}" {{ $attributes->only('class')->class(['inline-flex items-center gap-2.5 text-sm', 'shrink-0' => ! $description, 'cursor-not-allowed text-ink-muted' => $disabled, 'cursor-pointer text-ink' => ! $disabled]) }}>
     @if ($hasHiddenFallback)
         <input type="hidden" name="{{ $name }}" value="{{ $uncheckedValue }}">
     @endif
