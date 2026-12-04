@@ -733,6 +733,16 @@
         }
     }
 
+    /* Phone + tablet: bigger than m 1:79092 (client request), same proportions x2.2. */
+    @media (max-width: 1023px) {
+        [data-theme-variant='4'] .sq-home .sq-cats-arch .sq-hcat-slide { width: 108px !important; }
+        [data-theme-variant='4'] .sq-home .sq-cats-arch .sq-hcat-art { width: 90px; height: 106px; }
+        [data-theme-variant='4'] .sq-home .sq-cats-arch .sq-hcat-shape { inset: 0 auto auto 4px; width: 79px; height: 81px; border-radius: 114px 114px 0 11px; }
+        [dir='rtl'] [data-theme-variant='4'] .sq-home .sq-cats-arch .sq-hcat-shape { inset: 0 4px auto auto; border-radius: 114px 114px 11px 0; }
+        [data-theme-variant='4'] .sq-home .sq-cats-arch .sq-hcat-img { width: 86px; height: 86px; }
+        [data-theme-variant='4'] .sq-home .sq-cats-arch .sq-hcat-name { font-size: 14px; }
+    }
+
     /* ---------- Flash Sale 1:82942 (m 1:79118): baked ring band, vertical countdown, card fan ---------- */
     .sq-flash-bolt {
         display: inline-block;

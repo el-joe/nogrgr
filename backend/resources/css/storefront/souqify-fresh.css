@@ -368,7 +368,6 @@
         [dir='rtl'] [data-theme-variant='2'] .sq-home .sq-cats-cutout .sq-hcat-shape,
         [data-theme-variant='2'][dir='rtl'] .sq-home .sq-cats-cutout .sq-hcat-shape { inset: 28px 28px 0 0; border-radius: 54px 0 0 0; }
         [data-theme-variant='2'] .sq-home .sq-cats-cutout .sq-hcat-img { width: 92px; height: 92px; }
-        [data-theme-variant='2'] .sq-home .sq-cats-cutout .sq-hcat-img img { background: transparent; }
         [data-theme-variant='2'] .sq-home .sq-cats-cutout .sq-hcat-name { font-size: 14px; }
     }
 

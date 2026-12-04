@@ -1949,7 +1949,6 @@
 
     .sq-cats-squares {
         padding-block: 16px 32px;
-        background: #fff;
     }
 
     .sq-hcat-slide {
@@ -1978,7 +1977,17 @@
         height: 100%;
         overflow: hidden;
         border-radius: 8px;
-        background: #f6f6f6;
+    }
+
+    /* Category photos are cutouts: no backdrop behind them (overrides .sq-fill). */
+    .sq-hcat-img .sq-fill,
+    .sq-shop-img .sq-fill,
+    .sq-tile .sq-fill {
+        background: transparent;
+    }
+
+    .sq-home .sq-hcat-img .eco-cat-ph {
+        background: transparent;
     }
 
     .sq-hcat-img .eco-cat-ph,
@@ -1992,7 +2001,6 @@
         padding: 0.8px;
         border: 0.8px solid #f3f4f6;
         border-radius: 14px;
-        background: #f9fafb;
     }
 
     .sq-hcat-name {
@@ -2572,7 +2580,6 @@
     .sq-shop {
         margin-top: 64px;
         padding-block: 32px;
-        background: #fff;
     }
 
     .sq-shop-title {
@@ -2597,7 +2604,6 @@
         display: block;
         overflow: hidden;
         border-radius: 8px;
-        background: #f6f6f6;
     }
 
     .sq-tile-name {
