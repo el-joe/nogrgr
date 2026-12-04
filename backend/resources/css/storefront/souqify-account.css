@@ -1088,6 +1088,11 @@
             font-size: 16px;
         }
 
+        .sqa-appbar .sqt-pill {
+            gap: 4px;
+            font-size: 11px;
+        }
+
         .sqa-appbar > .sqa-round {
             width: 34px;
             height: 34px;
