@@ -1550,7 +1550,7 @@
         }
 
         [data-theme-variant='6'] .sq-home .sq-section:has(.sq-pc-wide) .swiper-slide {
-            width: 285.29px !important;
+            width: 100% !important;
         }
 
         [data-theme-variant='6'] .sq-home .sq-section:has(.sq-pc-wide) .swiper-slide > .grid {
