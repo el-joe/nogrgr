@@ -127,21 +127,6 @@
         background: #f6f5f5;
     }
 
-    .sq-search-scope {
-        flex-shrink: 0;
-        width: 127px;
-        height: 38px;
-        padding-inline-end: 8px;
-        border: 0;
-        border-inline-end: 1px solid #8f8f8f;
-        background: transparent;
-        color: #464646;
-        font-size: 14px;
-        letter-spacing: 0.5px;
-        outline: none;
-        cursor: pointer;
-    }
-
     .sq-search:focus-within {
         box-shadow: 0 0 0 2px color-mix(in srgb, var(--sf-accent) 35%, transparent);
     }
