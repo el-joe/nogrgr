@@ -1760,6 +1760,12 @@
     .sqd-col-name { overflow: hidden; color: var(--sq-ink); font-size: 16px; line-height: 24px; white-space: nowrap; text-overflow: ellipsis; }
     .sqd-col-price { color: #434655; font-size: 14px; line-height: 20px; }
 
+    /* Tablet: the single-column gallery would be a full-width square; keep it a comfortable height. */
+    @media (min-width: 640px) and (max-width: 1023.98px) {
+        .sqd-main .swiper-zoom-container > img,
+        .sqd-main [data-gallery-video-slide] :is(video, img) { max-height: 520px; }
+    }
+
     @media (min-width: 768px) {
         .sqd-collection { display: block; }
         .sqd .sqd-slide { width: 240px !important; }
