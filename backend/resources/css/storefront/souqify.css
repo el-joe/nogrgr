@@ -2771,11 +2771,6 @@
         color: var(--sq-best-ink);
     }
 
-    .sq-best-groups .sq-heading-light .sq-heading-title,
-    .sq-best-groups .sq-heading-light .sq-see-all {
-        color: #121212;
-    }
-
     .sq-best-rail {
         background: var(--sq-best-bg), url('../../images/storefront-demo/sq-band-teal.avif') center / 100% 100% no-repeat;
         background-blend-mode: soft-light;

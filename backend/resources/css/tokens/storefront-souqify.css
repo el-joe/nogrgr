@@ -139,7 +139,7 @@
     --sq-flash-bg: #0d0013;
     --sq-flash-ink: #ffffff;
     --sq-new-bg: linear-gradient(120deg, #6a0396 0%, #9834c5 45%, #6d06a0 100%);
-    --sq-best-bg: linear-gradient(110deg, #ff7ce2 0%, #f9c9ff 45%, #b993ff 75%, #8cc9ff 100%);
+    --sq-best-bg: var(--sq-accent);
     --sq-mhead: linear-gradient(150deg, #a020d8 0%, #5d0289 100%);
     --sq-hero-word: #8b03bd;
     --sq-footer: #3b3b3b;

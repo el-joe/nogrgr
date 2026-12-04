@@ -364,8 +364,8 @@
         }
     }
 
-    /* Phones: bigger than m 1:78335 (client request), photos with no backdrop of their own. */
-    @media (max-width: 767px) {
+    /* Phone + tablet: bigger than m 1:78335 (client request), photos with no backdrop of their own. */
+    @media (max-width: 1023px) {
         [data-theme-variant='2'] .sq-home .sq-cats-cutout .sq-hcat-slide { width: 112px !important; }
         [data-theme-variant='2'] .sq-home .sq-cats-cutout .sq-hcat { gap: 6px; }
         [data-theme-variant='2'] .sq-home .sq-cats-cutout .sq-hcat-art { width: 108px; height: 100px; }
@@ -536,22 +536,15 @@
         padding-block: 24px;
     }
 
-    .sq-best-slide {
-        width: 476px !important;
-    }
-
+    /* Desktop (the desktop swiper is hidden below lg): two groups per view. */
     .sq-best-group {
         display: grid;
-        grid-template-columns: minmax(0, 178fr) minmax(0, 285fr);
-        gap: 12px;
         height: 100%;
     }
 
     .sq-best-list {
         display: grid;
         align-content: start;
-        gap: 8px;
-        --sqf-wide-h: 90px;
     }
 
     @media (min-width: 1024px) {
@@ -568,6 +561,81 @@
             gap: 11.3px;
             --sqf-wide-h: 126.7px;
         }
+    }
+
+    /* Phone 376:11001 / tablet 376:11477: fixed sizes; the next slide peeks to the screen edge. */
+    @media (max-width: 1023px) {
+        [data-theme-variant='2'] .sq-best-groups { padding-block: 16px; overflow-x: clip; }
+        [data-theme-variant='2'] .sq-home .sq-best-m { height: 340px !important; }
+        [data-theme-variant='2'] .sq-home .sq-best-m-big { width: 224px !important; }
+        /* !important: Swiper's unlayered slide CSS beats the components layer. */
+        /* The 4px padding makes the gap between groups (Swiper owns the slide margins). */
+        [data-theme-variant='2'] .sq-home .sq-best-m-list { display: flex !important; width: 328px !important; flex-direction: column; gap: 8px; padding-inline-end: 4px; --sqf-wide-h: 166px; }
+        [data-theme-variant='2'] .sq-home .sq-best-m-list:last-child { width: 324px !important; padding-inline-end: 0; }
+        [data-theme-variant='2'] .sq-best-m-dots { margin-top: 14px; }
+        [data-theme-variant='2'] .sq-best-m-dots .swiper-pagination-bullet { margin: 0 2px !important; opacity: 1; background: rgb(255 255 255 / 0.6); }
+        [data-theme-variant='2'] .sq-best-m-dots .swiper-pagination-bullet-active { width: 24px; background: #ffdb4c; }
+
+        [data-theme-variant='2'] .sq-home .sq-best-m .sq-pc { --sq-pc-name: 15px !important; --sq-pc-price: 16px !important; border-radius: 6px; }
+        [data-theme-variant='2'] .sq-home .sq-best-m-big .sq-pc { --sq-pc-name: 17px !important; --sq-pc-price: 20px !important; height: 100%; background: #fff; }
+        [data-theme-variant='2'] .sq-home .sq-best-m .sq-pc .sq-pc-name { display: -webkit-box; overflow: hidden; min-width: 0; white-space: normal; line-height: 1.25; letter-spacing: 0; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+        [data-theme-variant='2'] .sq-home .sq-best-m .sq-pc .sq-pc-body > p:has(.sq-pc-price) .sq-pc-compare { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+        /* Large card: square photo + 116px info. */
+        [data-theme-variant='2'] .sq-home .sq-best-m-big .sq-pc .sq-pc-media { flex: none; }
+        [data-theme-variant='2'] .sq-home .sq-best-m-big .sq-pc .sq-pc-tag { height: auto; max-width: calc(100% - 56px); padding: 6px 12px; border-end-end-radius: 14px; background: #8b03bd; font-size: 13px; line-height: 17px; }
+        [data-theme-variant='2'] .sq-home .sq-best-m-big .sq-pc .sq-pc-heart { top: 8px; inset-inline-end: 8px; width: 40px; height: 40px; }
+        [data-theme-variant='2'] .sq-home .sq-best-m-big .sq-pc .sq-pc-heart svg { width: 22px; height: 22px; }
+        [data-theme-variant='2'] .sq-home .sq-best-m-big .sq-pc .sq-pc-cart { width: 44px; height: 44px; inset-inline-end: 8px; bottom: 32px; border-radius: 8px; }
+        [data-theme-variant='2'] .sq-home .sq-best-m-big .sq-pc .sq-pc-cart .sq-ico { --s: 28px; }
+        [data-theme-variant='2'] .sq-home .sq-best-m-big .sq-pc .sq-pc-strip { height: auto; max-width: 92%; padding: 5px 10px; border-start-end-radius: 14px; font-size: 12px; line-height: 15px; }
+        [data-theme-variant='2'] .sq-home .sq-best-m-big .sq-pc .sq-pc-body { align-content: center; gap: 6px; overflow: hidden; padding: 0 10px; }
+        [data-theme-variant='2'] .sq-home .sq-best-m-big .sq-pc .sq-pc-weight { color: #ff4d00; font-size: 14px; font-weight: 600; }
+        [data-theme-variant='2'] .sq-home .sq-best-m-big .sq-pc .sq-pc-rating { font-size: 13px; }
+        [data-theme-variant='2'] .sq-home .sq-best-m-big .sq-pc .eco-stars svg { width: 14.4px; height: 14.4px; }
+        [data-theme-variant='2'] .sq-home .sq-best-m-big .sq-pc .sq-pc-body > p:has(.sq-pc-price) { flex-wrap: nowrap !important; column-gap: 6px !important; }
+        [data-theme-variant='2'] .sq-home .sq-best-m-big .sq-pc .sq-pc-compare { font-size: 12px; }
+        [data-theme-variant='2'] .sq-home .sq-best-m-big .sq-pc .sq-chip { height: auto; flex-shrink: 0; margin-inline-start: auto; padding: 3px 6px; border-radius: 2px; background: #ffb00a; color: #121212; font-size: 12px; }
+
+        /* Horizontal cards: square photo, then the info column. */
+        [data-theme-variant='2'] .sq-home .sq-best-m .sq-pc-wide { gap: 0; }
+        [data-theme-variant='2'] .sq-home .sq-best-m .sq-pc-wide .sq-pc-media { flex: none; border-radius: 0; }
+        [data-theme-variant='2'] .sq-home .sq-best-m .sq-pc-wide .sq-pc-heart { top: 6px; inset-inline-start: 6px; width: 30px; height: 30px; }
+        [data-theme-variant='2'] .sq-home .sq-best-m .sq-pc-wide .sq-pc-heart svg { width: 17px; height: 17px; }
+        [data-theme-variant='2'] .sq-home .sq-best-m .sq-pc-wide .sq-pc-sold { max-width: calc(100% - 42px); padding: 3px 6px; font-size: 11px; letter-spacing: 0; }
+        [data-theme-variant='2'] .sq-home .sq-best-m .sq-pc-wide .sq-pc-cart { width: 40px !important; height: 32px !important; inset-inline-end: 6px; bottom: 6px; border-radius: 10px; }
+        [data-theme-variant='2'] .sq-home .sq-best-m .sq-pc-wide .sq-pc-cart .sq-ico { --s: 20px; }
+        [data-theme-variant='2'] .sq-home .sq-best-m .sq-pc-wide .sq-pc-body { min-width: 0; flex: 1; align-content: center; gap: 4px; padding: 0 10px; }
+        [data-theme-variant='2'] .sq-home .sq-best-m .sq-pc-wide .sq-pc-weight { color: #8b03bd; font-size: 12px; font-weight: 500; }
+        [data-theme-variant='2'] .sq-home .sq-best-m .sq-pc-wide .sq-pc-summary { font-size: 12px; letter-spacing: 0; color: #707070; }
+        [data-theme-variant='2'] .sq-home .sq-best-m .sq-pc-wide .sq-pc-rating { font-size: 12px; letter-spacing: 0; }
+        [data-theme-variant='2'] .sq-home .sq-best-m .sq-pc-wide .eco-stars svg { width: 12px; height: 12px; }
+        [data-theme-variant='2'] .sq-home .sq-best-m .sq-pc-wide .sq-pc-body > p:has(.sq-pc-price) { column-gap: 5px !important; row-gap: 0 !important; }
+        [data-theme-variant='2'] .sq-home .sq-best-m .sq-pc-wide .sq-pc-compare { font-size: 11px; }
+        [data-theme-variant='2'] .sq-home .sq-best-m .sq-pc-wide .sq-pc-body > p:has(.sq-pc-price) > span:last-child:not(.sq-pc-price, .sq-pc-compare) { font-size: 11px; }
+        [data-theme-variant='2'] .sq-home .sq-best-m .sq-pc-wide .sq-pc-delivery { gap: 4px; white-space: normal; font-size: 11px; font-weight: 500; line-height: 1.25; }
+        [data-theme-variant='2'] .sq-home .sq-best-m .sq-pc-delivery .sq-ico { flex-shrink: 0; }
+    }
+
+    @media (min-width: 768px) and (max-width: 1023px) {
+        [data-theme-variant='2'] .sq-best-groups { padding-block: 24px; }
+        [data-theme-variant='2'] .sq-home .sq-best-m { height: 420px !important; }
+        [data-theme-variant='2'] .sq-home .sq-best-m-big { width: 300px !important; }
+        [data-theme-variant='2'] .sq-home .sq-best-m-list { width: 420px !important; gap: 12px; --sqf-wide-h: 204px; }
+        [data-theme-variant='2'] .sq-home .sq-best-m-list:last-child { width: 416px !important; }
+        [data-theme-variant='2'] .sq-best-m-dots { margin-top: 18px; }
+        [data-theme-variant='2'] .sq-home .sq-best-m .sq-pc { --sq-pc-name: 17px !important; --sq-pc-price: 18px !important; }
+        [data-theme-variant='2'] .sq-home .sq-best-m-big .sq-pc { --sq-pc-name: 20px !important; --sq-pc-price: 23px !important; }
+        [data-theme-variant='2'] .sq-home .sq-best-m-big .sq-pc .sq-pc-tag { font-size: 14px; }
+        [data-theme-variant='2'] .sq-home .sq-best-m-big .sq-pc .sq-pc-strip { font-size: 13px; }
+        [data-theme-variant='2'] .sq-home .sq-best-m-big .sq-pc .sq-pc-weight { font-size: 17px; }
+        [data-theme-variant='2'] .sq-home .sq-best-m-big .sq-pc .sq-pc-rating { font-size: 14px; }
+        [data-theme-variant='2'] .sq-home .sq-best-m-big .sq-pc .eco-stars svg { width: 15.6px; height: 15.6px; }
+        [data-theme-variant='2'] .sq-home .sq-best-m-big .sq-pc .sq-pc-compare, [data-theme-variant='2'] .sq-home .sq-best-m-big .sq-pc .sq-chip { font-size: 13px; }
+        [data-theme-variant='2'] .sq-home .sq-best-m .sq-pc-wide .sq-pc-body { gap: 8px; }
+        [data-theme-variant='2'] .sq-home .sq-best-m .sq-pc-wide .sq-pc-weight, [data-theme-variant='2'] .sq-home .sq-best-m .sq-pc-wide .sq-pc-summary, [data-theme-variant='2'] .sq-home .sq-best-m .sq-pc-wide .sq-pc-rating { font-size: 13px; }
+        [data-theme-variant='2'] .sq-home .sq-best-m .sq-pc-wide .eco-stars svg { width: 13px; height: 13px; }
+        [data-theme-variant='2'] .sq-home .sq-best-m .sq-pc-wide .sq-pc-delivery { font-size: 12px; }
     }
 
     /* Deal Card price row (1:82053): price, struck compare and the "% off" chip on one line,

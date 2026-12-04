@@ -1,6 +1,6 @@
 {{--
     Souqify "Best Seller" band (v2–v6).
-      groups     v2: gradient band — slides of [large card + three wide cards], pill pagination
+      groups     v2: gradient band — slides of [large card + three wide cards] (below lg: [large card] [two wide cards]), pill pagination
       rail       v3: teal band — centred title, card rail, "Explore all"
       spotlight  v4: green band — progressive left spotlight slider, pagination
       fan        v5 (Kids 1:83907 / m 1:79643): the Figma scalloped orange band (local SVG), the
@@ -30,9 +30,28 @@
                         $groups[] = array_splice($rest, 0, 4);
                     }
                 @endphp
-                <div class="relative">
-                    {{-- Fresh 1:82089 / m 1:78489: a 251 card + a column of three 401 wide cards per group, two groups per view (phone: 178 + 285, one group and a peek). --}}
-                    <div class="swiper !overflow-visible lg:!overflow-hidden" data-rail='{"spaceBetween":12,"paginationType":"bullets","breakpoints":{"1024":{"spaceBetween":18}}}' aria-label="{{ $title }}">
+                {{-- Phone + tablet (Figma 376:11001 / 376:11477): per three cards a large card slide and a slide of two wide
+                     cards. Phones snap to each slide, tablets to the pair. --}}
+                <div class="relative lg:hidden">
+                    <div class="swiper !overflow-visible" data-rail='{"spaceBetween":8,"freeMode":false,"paginationType":"bullets","breakpoints":{"768":{"spaceBetween":12,"slidesPerGroup":2}}}' aria-label="{{ $title }}">
+                        <div class="swiper-wrapper">
+                            @foreach (array_chunk($cards, 3) as $group)
+                                <div class="swiper-slide sq-best-m sq-best-m-big" data-reveal="fade-up">
+                                    <x-sf::souqify.product-card :card="$group[0]" />
+                                </div>
+                                @if (count($group) > 1)
+                                    <div class="swiper-slide sq-best-m sq-best-m-list" data-reveal="fade-up">
+                                        @foreach (array_slice($group, 1) as $card)<x-sf::souqify.product-card :card="$card" variant="wide" />@endforeach
+                                    </div>
+                                @endif
+                            @endforeach
+                        </div>
+                    </div>
+                    <div class="sq-dots sq-best-m-dots"><div class="swiper-pagination !static" data-motion-pagination></div></div>
+                </div>
+                <div class="relative max-lg:hidden">
+                    {{-- Fresh 1:82089: a 251 card + a column of three 401 wide cards per group, two groups per view (desktop only). --}}
+                    <div class="swiper" data-rail='{"spaceBetween":18,"paginationType":"bullets"}' aria-label="{{ $title }}">
                         <div class="swiper-wrapper">
                             @foreach ($groups as $group)
                                 <div class="swiper-slide !h-auto sq-best-slide" data-reveal="fade-up">
