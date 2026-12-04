@@ -1905,3 +1905,65 @@
         transition: none;
     }
 }
+
+/*
+ * Phone bottom sheets (Figma 1:23053 delivery, 1:23152 / 1:21580 Why choose Elora): taller
+ * radius, no grabber, a white close circle that straddles the top edge, 24px medium title.
+ * The panel no longer scrolls itself: the body part does, so the circle is not clipped.
+ */
+@media (max-width: 639.98px) {
+    [data-theme-family='elora'] .mo-sheet:not([data-sheet-mode]) .mo-sheet-panel {
+        overflow: visible;
+        border-start-start-radius: 24px;
+        border-start-end-radius: 24px;
+    }
+
+    [data-theme-family='elora'] .mo-sheet:not([data-sheet-mode]) .mo-sheet-panel > div:last-child {
+        max-height: calc(90vh - 72px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    [data-theme-family='elora'] .mo-sheet:not([data-sheet-mode]) .mo-sheet-grabber {
+        display: none;
+    }
+
+    [data-theme-family='elora'] .mo-sheet:not([data-sheet-mode]) [data-sheet-handle] {
+        padding-block-start: 20px;
+    }
+
+    [data-theme-family='elora'] .mo-sheet:not([data-sheet-mode]) [data-modal-title] {
+        font-size: 24px;
+        font-weight: 500;
+        line-height: 32px;
+    }
+
+    [data-theme-family='elora'] .mo-sheet:not([data-sheet-mode]) [data-sheet-handle] button[data-sheet-close] {
+        position: absolute;
+        inset-block-start: -22px;
+        inset-inline-end: 12px;
+        width: 44px;
+        height: 44px;
+        background-color: #fff;
+        box-shadow: 0 1px 6px rgb(0 0 0 / 0.12);
+    }
+}
+
+/* "Why choose {store}" (1:23152 / 1:21580): centred title led by the green shield-check. */
+[data-theme-family='elora'] #elo-privacy [data-modal-title] {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+[data-theme-family='elora'] #elo-privacy [data-modal-title]::before {
+    width: 30px;
+    height: 30px;
+    flex: none;
+    background-color: var(--color-elo-green, #16a34a);
+    content: '';
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z'/%3E%3Cpath d='m8.5 12 2.5 2.5 4.5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z'/%3E%3Cpath d='m8.5 12 2.5 2.5 4.5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
