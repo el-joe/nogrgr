@@ -635,37 +635,49 @@
         font-weight: 500;
     }
 
+    /* Client request: photos bigger than Figma, same arch composition (arch toward the end, photo
+       toward the start and in front). Sizes per width come from the --cat-* values; photos share a baseline. */
+    [data-theme-variant='6'] .sq-home .sq-cats-outline {
+        --cat-w: 150px;
+        --cat-h: 158px;
+        --cat-img: 136px;
+        --cat-img-x: 4px;
+        --cat-arch-w: 100px;
+        --cat-arch-h: 118px;
+        --cat-arch-x: 46px;
+    }
+
     [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat-slide {
-        width: auto !important;
-        min-width: 94.45px;
+        width: var(--cat-w) !important;
     }
 
     [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat {
-        gap: 8.04px;
+        gap: 8px;
+        align-content: start;
+        transition: scale var(--motion-base) var(--ease-out);
     }
 
-    /* Group 53: the arch (70.33 x 84.4, 8.04 stroke) 18.09 after the photo's start, the 78.37 photo 16.08 lower. */
+    [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat:active {
+        scale: 0.96;
+    }
+
     [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat-art {
-        margin-top: 7.12px;
         display: block;
-        width: 88.42px;
-        height: 94.45px;
+        width: var(--cat-w);
+        height: var(--cat-h);
+        margin-top: 4px;
         aspect-ratio: auto;
-        overflow: visible;
     }
 
     [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat-shape {
-        inset: -4.02px auto auto 14.07px;
-        width: 78.37px;
-        height: 92.44px;
+        inset-block: 0 auto;
+        inset-inline: var(--cat-arch-x) auto;
+        width: var(--cat-arch-w);
+        height: var(--cat-arch-h);
         border: 0;
         border-radius: 0;
         background: url('../../images/souqify/style/cat-arch.svg') center / 100% 100% no-repeat;
         transition: transform var(--motion-base) var(--ease-out);
-    }
-
-    [dir='rtl'] [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat-shape {
-        inset: -4.02px 14.07px auto auto;
     }
 
     [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat:hover .sq-hcat-shape {
@@ -674,17 +686,28 @@
 
     [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat-img {
         position: absolute;
-        inset: 16.08px auto auto 0;
+        inset-block: auto 0;
+        inset-inline: var(--cat-img-x) auto;
         z-index: 1;
-        width: 78.37px;
-        height: 78.37px;
+        width: var(--cat-img);
+        height: var(--cat-img);
+        overflow: visible;
         border-radius: 0;
         background: transparent;
         box-shadow: none;
+        transition: translate var(--motion-base) var(--ease-out);
     }
 
-    [dir='rtl'] [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat-img {
-        inset: 16.08px 0 auto auto;
+    [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat:hover .sq-hcat-img {
+        translate: 0 -4px;
+    }
+
+    [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        object-position: bottom;
+        transform-origin: bottom;
     }
 
     [data-theme-variant='6'] .sq-home .sq-cats-outline .eco-cat-ph {
@@ -692,18 +715,43 @@
     }
 
     [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat-name {
-        max-width: 160px;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
         overflow: hidden;
+        max-width: 100%;
         color: #000;
-        font-size: 24.12px;
+        font-size: 22px;
         font-weight: 600;
-        line-height: 1.5;
-        letter-spacing: 1px;
-        white-space: nowrap;
-        text-overflow: ellipsis;
+        line-height: 1.35;
+        letter-spacing: 0.5px;
+        white-space: normal;
+        overflow-wrap: break-word;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat,
+        [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat-shape,
+        [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat-img,
+        [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat-img img {
+            translate: none !important;
+            scale: none !important;
+            transform: none !important;
+            transition: none !important;
+        }
     }
 
     @media (max-width: 1023px) {
+        [data-theme-variant='6'] .sq-home .sq-cats-outline {
+            --cat-w: 116px;
+            --cat-h: 120px;
+            --cat-img: 106px;
+            --cat-img-x: 3px;
+            --cat-arch-w: 76px;
+            --cat-arch-h: 90px;
+            --cat-arch-x: 35px;
+        }
+
         [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hwrap {
             padding-inline: 16px;
         }
@@ -716,44 +764,29 @@
             font-size: 18px;
         }
 
-        [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat-slide {
-            min-width: 47px;
-        }
-
         [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat {
-            gap: 4px;
-        }
-
-        /* m 1:79827: the arch 35 x 42 (stroke 4) 9 after the 39 photo's start, the photo 8 lower. */
-        [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat-art {
-            width: 44px;
-            height: 47px;
-        }
-
-        [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat-shape {
-            inset: -2px auto auto 7px;
-            width: 39px;
-            height: 46px;
-        }
-
-        [dir='rtl'] [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat-shape {
-            inset: -2px 7px auto auto;
-        }
-
-        [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat-img {
-            inset: 8px auto auto 0;
-            width: 39px;
-            height: 39px;
-        }
-
-        [dir='rtl'] [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat-img {
-            inset: 8px 0 auto auto;
+            gap: 6px;
         }
 
         [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat-name {
-            max-width: 90px;
+            font-size: 16px;
+        }
+    }
+
+    /* m 1:79820: four tiles across a 375 screen. */
+    @media (max-width: 639px) {
+        [data-theme-variant='6'] .sq-home .sq-cats-outline {
+            --cat-w: 80px;
+            --cat-h: 82px;
+            --cat-img: 74px;
+            --cat-img-x: 1px;
+            --cat-arch-w: 52px;
+            --cat-arch-h: 62px;
+            --cat-arch-x: 26px;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-cats-outline .sq-hcat-name {
             font-size: 12px;
-            letter-spacing: 0.5px;
         }
     }
 

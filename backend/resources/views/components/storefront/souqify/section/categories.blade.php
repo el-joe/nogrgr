@@ -23,7 +23,7 @@
             @else
                 <x-sf::souqify.heading id="sq-cats-title" :title="__st('souqify.home.categories')" :more="$all" class="mb-5 max-lg:mb-3" />
             @endif
-            <div class="swiper !overflow-visible" id="sq-cats-rail" data-rail='{"spaceBetween":{{ ['squares' => 16, 'outline' => 44][$style] ?? 24 }},"breakpoints":{"0":{"spaceBetween":{{ ['squares' => 16, 'outline' => 28][$style] ?? 24 }}},"1024":{"spaceBetween":{{ ['squares' => 16, 'outline' => 44][$style] ?? 24 }}}}}'>
+            <div class="swiper !overflow-visible" id="sq-cats-rail" data-rail='{"spaceBetween":{{ ['squares' => 16, 'outline' => 20][$style] ?? 24 }},"breakpoints":{"0":{"spaceBetween":{{ ['squares' => 16, 'outline' => 8][$style] ?? 24 }}},"640":{"spaceBetween":{{ ['squares' => 16, 'outline' => 20][$style] ?? 24 }}}}}'>
                 <div class="swiper-wrapper">
                     @foreach ($categories as $category)
                         <div class="swiper-slide !h-auto sq-hcat-slide" data-reveal="zoom">
