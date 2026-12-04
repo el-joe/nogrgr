@@ -69,7 +69,7 @@
                             @endphp
                             <div class="swiper-slide" @if (! $deck) role="group" aria-roledescription="slide" aria-label="{{ $index + 1 }} / {{ count($banners) }}" @endif>
                                 <{{ $tag }} @if ($banner->url) href="{{ $banner->url }}" @endif class="sq-hero-slide sf-bx sf-bx-hero">
-                                    <x-sf::banner-media :banner="$banner" size="hero" :eager="$index === 0" :fit="$deck && $tiles !== [] ? 'contain-desktop' : 'auto'" :mirror="! in_array($style, ['fresh', 'tech', 'center'], true)" />
+                                    <x-sf::banner-media :banner="$banner" size="hero" :eager="$index === 0" :fit="$deck && $tiles !== [] ? 'contain-desktop' : 'auto'" :mirror="! in_array($style, ['tech', 'center'], true)" />
                                     @if ($banner->title || $banner->ctaLabel)
                                         <span class="sq-hero-copy">
                                             @if ($chip)<span class="sq-hero-chip">{{ $banner->subtitle }}</span>@endif
