@@ -53,7 +53,7 @@
     </div>
     <div class="sqp-body">
         <div class="sqp-head">
-            <a href="{{ $card->url }}" class="sqp-name" title="{{ $card->name }}" dir="auto">{{ $card->name }}</a>
+            <a href="{{ $card->url }}" class="sqp-name sf-card-link" title="{{ $card->name }}" dir="auto">{{ $card->name }}</a>
             @if ($card->weight)<span class="sqp-name-weight" dir="ltr">{{ $card->weight }}</span>@endif
         </div>
         <div class="sqp-rating">

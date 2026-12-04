@@ -52,7 +52,7 @@
     <div class="v1-card-body">
         <div class="v1-card-head">
             <div class="v1-card-row">
-                <a href="{{ $card->url }}" class="v1-card-name" dir="auto" title="{{ $card->name }}">{{ $card->name }}</a>
+                <a href="{{ $card->url }}" class="v1-card-name sf-card-link" dir="auto" title="{{ $card->name }}">{{ $card->name }}</a>
                 @if ($card->weight)<span class="v1-card-weight" dir="ltr">{{ $card->weight }}</span>@endif
             </div>
             @if (! $tight || $card->summary)<p class="v1-card-summary" dir="auto">{{ $card->summary }}</p>@endif

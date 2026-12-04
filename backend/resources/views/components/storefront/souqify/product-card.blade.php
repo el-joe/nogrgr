@@ -64,7 +64,7 @@
         </div>
         <div class="sq-side-body">
             @if ($kidsLabel)<span class="sq-side-label" dir="auto">{{ $kidsLabel }}</span>@endif
-            <a href="{{ $card->url }}" dir="auto" class="sq-side-name" title="{{ $card->name }}">{{ $card->name }}</a>
+            <a href="{{ $card->url }}" dir="auto" class="sq-side-name sf-card-link" title="{{ $card->name }}">{{ $card->name }}</a>
             <p class="flex flex-wrap items-baseline gap-x-1 whitespace-nowrap">
                 <span class="sq-side-price"><span class="sr-only">{{ __st('catalog.card.now') }}</span>{{ $card->price }}</span>
                 @if ($card->compare)<span class="text-xs tracking-[0.5px] text-[#99a1af] line-through"><span class="sr-only">{{ __st('catalog.card.was') }}</span>{{ $card->compare }}</span>@endif
@@ -147,7 +147,7 @@
         </div>
         <div class="sq-pc-body">
             <div class="flex min-w-0 items-start justify-between gap-2">
-                <a href="{{ $card->url }}" dir="auto" class="sq-pc-name" title="{{ $card->name }}">{{ $card->name }}</a>
+                <a href="{{ $card->url }}" dir="auto" class="sq-pc-name sf-card-link" title="{{ $card->name }}">{{ $card->name }}</a>
                 @if ($card->weight)<span class="sq-pc-weight">{{ $card->weight }}</span>@endif
             </div>
             @if ($freshWide && $card->summary)

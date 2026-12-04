@@ -28,7 +28,7 @@
         @endif
     </div>
     <div class="brz-tile-body">
-        <a href="{{ $card->url }}" class="brz-tile-name" dir="auto" title="{{ $card->name }}">{{ $card->name }}</a>
+        <a href="{{ $card->url }}" class="brz-tile-name sf-card-link" dir="auto" title="{{ $card->name }}">{{ $card->name }}</a>
         <p class="brz-tile-prices">
             <span class="brz-tile-price"><span class="sr-only">{{ __st('catalog.card.now') }}</span>{{ $card->price }}</span>
             @if ($card->compare)<span class="brz-tile-compare"><span class="sr-only">{{ __st('catalog.card.was') }}</span>{{ $card->compare }}</span>@endif

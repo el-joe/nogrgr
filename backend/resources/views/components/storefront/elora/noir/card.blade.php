@@ -50,7 +50,7 @@
     <div class="noir-wc-body">
         <div class="noir-wc-head">
             <div class="noir-wc-row">
-                <a href="{{ $card->url }}" class="noir-wc-name" dir="auto" title="{{ $card->name }}">{{ $card->name }}</a>
+                <a href="{{ $card->url }}" class="noir-wc-name sf-card-link" dir="auto" title="{{ $card->name }}">{{ $card->name }}</a>
                 @if ($card->weight)<span class="noir-wc-weight" dir="ltr">{{ $card->weight }}</span>@endif
             </div>
             @if ($card->summary)<p class="noir-wc-summary" dir="auto">{{ $card->summary }}</p>@endif

@@ -1371,3 +1371,36 @@
         line-height: 1.1;
     }
 }
+
+/*
+ * Whole product card opens the product: the card's product link stretches over the card
+ * (.sf-card-link::after); card actions sit above it. The ::after only reaches the card when
+ * nothing between the link and the <article> is positioned or transformed.
+ */
+@layer base {
+    :where(article:has(.sf-card-link)),
+    :where(article:has(.sf-card-link) :is(button, a[data-variant-picker], a.sf-btn)) {
+        position: relative;
+    }
+}
+
+/* Keeps the z-indexes below inside the card (never over a sticky header). */
+article:has(.sf-card-link) {
+    isolation: isolate;
+}
+
+/* Native link dragging would steal the mouse-drag from the Swiper rails. */
+article:has(.sf-card-link) a {
+    -webkit-user-drag: none;
+}
+
+.sf-card-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 10; /* above badges and strips, so they never swallow the click */
+}
+
+article:has(.sf-card-link) :is(button, a[data-variant-picker], a.sf-btn) {
+    z-index: 11;
+}

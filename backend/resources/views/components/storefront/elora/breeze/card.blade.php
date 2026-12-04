@@ -49,7 +49,7 @@
     <div class="brz-card-body">
         <div class="brz-card-head">
             <div class="brz-card-row">
-                <a href="{{ $card->url }}" class="brz-card-name" dir="auto" title="{{ $card->name }}">{{ $card->name }}</a>
+                <a href="{{ $card->url }}" class="brz-card-name sf-card-link" dir="auto" title="{{ $card->name }}">{{ $card->name }}</a>
                 @if ($card->weight)<span class="brz-card-weight" dir="ltr">{{ $card->weight }}</span>@endif
             </div>
             <p class="brz-card-summary" dir="auto">{{ $card->summary }}</p>

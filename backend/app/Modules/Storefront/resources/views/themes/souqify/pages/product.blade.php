@@ -423,7 +423,7 @@
                                         @if ($favoriteUrl)
                                             <button type="button" class="sqd-col-heart sqd-heart" data-favorite data-favorite-url="{{ $favoriteUrl }}" data-product-id="{{ $card->id }}" aria-pressed="{{ $card->favorited ? 'true' : 'false' }}" aria-label="{{ __st('souqify.card.favorite', ['name' => $card->name]) }}"><span class="sqp-ico sqp-ico-heart" aria-hidden="true"></span></button>
                                         @endif
-                                        <a href="{{ $card->url }}" dir="auto" class="sqd-col-name">{{ $card->name }}</a>
+                                        <a href="{{ $card->url }}" dir="auto" class="sqd-col-name sf-card-link">{{ $card->name }}</a>
                                         <p class="sqd-col-price">{{ $card->price }}</p>
                                     </article>
                                 </li>

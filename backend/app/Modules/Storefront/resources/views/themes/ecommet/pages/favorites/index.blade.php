@@ -27,7 +27,7 @@
                     @endunless
                 </a>
                 <div class="flex flex-1 flex-col gap-1 p-2.5">
-                    <a href="{{ $card->url }}" class="truncate text-sm font-medium leading-5 text-sf-ink hover:underline" title="{{ $card->name }}">{{ $card->name }}</a>
+                    <a href="{{ $card->url }}" class="truncate text-sm font-medium leading-5 text-sf-ink hover:underline sf-card-link" title="{{ $card->name }}">{{ $card->name }}</a>
                     <p class="flex flex-wrap items-baseline gap-x-1.5 whitespace-nowrap">
                         <span class="text-sm font-medium text-sf-accent">{{ $card->price }}</span>
                         @if ($card->compare)<span class="text-[11px] text-sf-muted line-through"><span class="sr-only">{{ __st('account.wishlist.was') }}</span>{{ $card->compare }}</span>@endif

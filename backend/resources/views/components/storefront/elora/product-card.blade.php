@@ -61,7 +61,7 @@
     <div class="elo-card-body">
         <div class="elo-card-group grid min-w-0 gap-1">
             <div class="elo-card-head flex min-w-0 items-center justify-between gap-2">
-                <a href="{{ $card->url }}" class="elo-card-name" title="{{ $card->name }}">{{ $card->name }}</a>
+                <a href="{{ $card->url }}" class="elo-card-name sf-card-link" title="{{ $card->name }}">{{ $card->name }}</a>
                 @if ($card->weight)<span class="elo-card-weight">{{ $card->weight }}</span>@endif
             </div>
         </div>

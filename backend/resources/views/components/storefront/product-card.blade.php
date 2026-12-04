@@ -74,7 +74,7 @@
                 @if ($card->reviewCount > 0)<span class="text-xs tracking-[0.5px] text-eco-gray">{{ $card->reviewCount }}</span>@endif
             </div>
         @else
-            <a href="{{ $card->url }}" class="eco-card-name" title="{{ $card->name }}">{{ $card->name }}</a>
+            <a href="{{ $card->url }}" class="eco-card-name sf-card-link" title="{{ $card->name }}">{{ $card->name }}</a>
             <p class="flex flex-wrap items-center gap-x-2 whitespace-nowrap">
                 @if ($card->compare)<span class="eco-compare"><span class="sr-only">{{ __st('catalog.card.was') }}</span>{{ $card->compare }}</span>@endif
                 <span class="eco-price"><span class="sr-only">{{ __st('catalog.card.now') }}</span>{{ $card->price }}</span>

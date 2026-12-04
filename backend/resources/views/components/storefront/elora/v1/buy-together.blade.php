@@ -23,7 +23,7 @@
                         @endif
                     </a>
                     <div class="v1-pair-body">
-                        <a href="{{ $card->url }}" class="v1-pair-name" dir="auto">{{ $card->name }}</a>
+                        <a href="{{ $card->url }}" class="v1-pair-name sf-card-link" dir="auto">{{ $card->name }}</a>
                         @if ($card->weight)<span class="v1-pair-weight" dir="ltr">{{ $card->weight }}</span>@endif
                         <p class="v1-pair-prices"><span>{{ $card->price }}</span>@if ($card->discount)<span class="v1-pair-off">{{ __st('elora.card.off', ['percent' => $card->discount]) }}</span>@endif</p>
                         @if ($card->reviewCount > 0)<p class="v1-pair-rating"><span aria-hidden="true">★</span> {{ number_format($card->rating, 1) }} (+{{ $card->reviewCount }})</p>@endif
