@@ -45,7 +45,7 @@
                 </div>
             @endif
             <div class="elo-empty eac-empty" data-wishlist-empty @if ($total > 0) hidden @endif data-reveal="fade-up">
-                <span class="elo-empty-icon"><x-ui::icon name="heart" :size="40" /></span>
+                <span class="elo-empty-icon"><x-ui::icon name="elo-empty-heart" :size="59" /></span>
                 <h2>{{ __st('elora_pages.favorites.empty_title') }}</h2>
                 <p>{{ __st('elora_pages.favorites.empty_body') }}</p>
                 <a href="{{ route('storefront.home') }}" class="elo-btn elo-btn-ink mo-press mt-2 px-6">{{ __st('elora_pages.cart.continue') }}<x-ui::icon name="chevron-right" :size="16" class="rtl:-scale-x-100" /></a>

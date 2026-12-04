@@ -1,7 +1,7 @@
 {{-- Elora account empty state (Figma 1:19347 / m 1:23542): round art, title, text, dark pill CTA. --}}
-@props(['icon' => 'box', 'title', 'text' => null, 'action' => null, 'href' => null])
+@props(['icon' => 'elo-empty-box', 'title', 'text' => null, 'action' => null, 'href' => null])
 <div {{ $attributes->class(['elo-empty eac-empty']) }}>
-    <span class="elo-empty-icon"><x-ui::icon :name="$icon" :size="40" /></span>
+    <span class="elo-empty-icon"><x-ui::icon :name="$icon" :size="$icon === 'elo-empty-box' ? 65 : 40" /></span>
     <h2>{{ $title }}</h2>
     @if ($text)<p>{{ $text }}</p>@endif
     @if ($action && $href)

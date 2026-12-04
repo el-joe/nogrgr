@@ -94,7 +94,7 @@
             @if ($filtered && filled($search))
                 <x-sf::elora.account.empty icon="search" :title="__st('orders.no_results_title')" :text="__st('orders.no_results_text')" :action="__st('orders.clear_search')" :href="route('storefront.orders.index', array_filter(['status' => $tab === 'all' ? null : $tab]))" data-reveal="fade-up" />
             @else
-                <x-sf::elora.account.empty :title="__st('orders.empty_title')" :text="__st('orders.empty_text')" :action="__st('orders.start_shopping')" :href="$shop" data-reveal="fade-up" />
+                <x-sf::elora.account.empty :title="__st('elora_pages.orders.empty_title')" :text="__st('elora_pages.orders.empty_body')" :action="__st('elora_pages.cart.continue')" :href="$shop" data-reveal="fade-up" />
             @endif
         @endforelse
 

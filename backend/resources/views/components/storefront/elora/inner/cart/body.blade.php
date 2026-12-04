@@ -15,7 +15,7 @@
 <div class="elo-cart-body" data-cart-body data-items-count="{{ $cart['items_count'] }}">
     @if ($count === 0)
         <div class="elo-empty elo-cart-empty min-h-[50vh] content-center" data-reveal="fade-up">
-            <span class="elo-empty-icon"><x-ui::icon name="cart" :size="44" /></span>
+            <span class="elo-empty-icon"><x-ui::icon name="elo-empty-cart" :size="58" /></span>
             <h2>{{ __st('elora_pages.cart.empty_title') }}</h2>
             <p>{{ __st('elora_pages.cart.empty_body') }}</p>
             <a href="{{ route('storefront.home') }}" class="elo-btn elo-btn-ink mo-press mt-2 px-7 text-base">{{ __st('elora_pages.cart.continue') }}<x-ui::icon name="chevron-right" :size="18" class="rtl:-scale-x-100" /></a>

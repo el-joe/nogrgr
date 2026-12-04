@@ -95,7 +95,7 @@ return [
         'recommended' => 'Recommended products:',
         'you_save' => 'you save :amount',
         'check_out' => 'Check out',
-        'empty_title' => 'No products yet!?',
+        'empty_title' => 'No products yet !?',
         'empty_body' => 'You don’t have any products at the moment.',
         'continue' => 'Continue Shopping',
         'added' => 'Added to your cart',
@@ -118,10 +118,14 @@ return [
         'delivery_label' => 'Estimated delivery',
         'total_due' => 'Total due',
     ],
+    'orders' => [
+        'empty_title' => 'No Orders yet !?',
+        'empty_body' => 'You don’t have any orders at the moment.',
+    ],
     'favorites' => [
         'title' => 'My Favorite',
         'search' => 'Search in Favorites…',
-        'empty_title' => 'No Favorites products yet!?',
+        'empty_title' => 'No Favorites products yet !?',
         'empty_body' => 'You don’t have any favorites at the moment.',
     ],
     'success' => [

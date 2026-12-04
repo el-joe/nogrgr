@@ -341,7 +341,7 @@
     }
 
     .elo-cart-pay h2 { color: #242424; font-size: 20px; font-weight: 500; line-height: normal; }
-    .elo-cart-pay ul { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; padding: 8px; }
+    .elo-cart-pay ul { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 12px; padding: 8px; }
     .elo-cart-pay li { display: grid; width: 56px; height: 37px; place-items: center; overflow: hidden; color: #121212; font-size: 10px; text-align: center; }
     .elo-cart-pay img { width: 56px; height: 37px; object-fit: contain; }
 }

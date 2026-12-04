@@ -15,7 +15,7 @@
 <div class="grid gap-4" data-cart-body data-items-count="{{ $cart['items_count'] }}">
     @if ($lines === [])
         <div class="elo-empty py-10">
-            <span class="elo-empty-icon size-20"><x-ui::icon name="cart" :size="36" /></span>
+            <span class="elo-empty-icon size-20"><x-ui::icon name="elo-empty-cart" :size="44" /></span>
             <h2>{{ __st('elora_pages.cart.empty_title') }}</h2>
             <p>{{ __st('elora_pages.cart.empty_body') }}</p>
             <a href="{{ route('storefront.home') }}" class="elo-btn elo-btn-ink mo-press mt-2 w-full">{{ __st('elora_pages.cart.continue') }}</a>

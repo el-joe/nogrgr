@@ -948,8 +948,8 @@
 
     .elo-empty-icon {
         display: grid;
-        width: 92px;
-        height: 92px;
+        width: 96px;
+        height: 96px;
         place-items: center;
         border-radius: 999px;
         background: var(--elo-tint-strong);
