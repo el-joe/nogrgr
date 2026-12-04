@@ -567,6 +567,8 @@
     color: #373737;
 }
 
+.coral-best-mobile { display: none; }
+
 .coral-best-rail .swiper-wrapper {
     align-items: flex-start;
 }
@@ -931,4 +933,56 @@
     .noir-wc-coral-flash .noir-wc-weight, .noir-wc-coral-flash .noir-wc-summary, .noir-wc-coral-flash .noir-wc-compare, .noir-wc-coral-flash .noir-wc-off, .noir-wc-coral-flash .noir-wc-line { font-size: 12px; }
     .noir-wc-coral-flash .noir-wc-rating { font-size: 11px; }
     .noir-wc-coral-flash .noir-wc-price { font-size: 18px; }
+}
+
+/* ---------- Best Seller below 1024 (Figma 366:10147): big card + one flat rail of full-size small cards ---------- */
+@media (max-width: 1023px) {
+    .coral-best-desktop { display: none; }
+    .coral-best-mobile { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 9px; }
+    .coral-best-mobile > .coral-best-big { flex: 0 0 177.5px; width: 177.5px; }
+    .coral-best .coral-best-mrail { flex: 1 1 0; min-width: 0; margin-block: -12px; margin-inline: 0 -16px; padding-block: 12px; }
+    .coral-best-mrail .swiper-slide { width: 148px; height: auto; }
+    .coral-best-dots { flex: 0 0 100%; display: flex; align-items: center; justify-content: center; gap: 3px; margin-top: 14px; }
+    .coral-best-dots .swiper-pagination-bullet { width: 8px; height: 8px; margin: 0; border-radius: 4px; background: #f0f0f0; opacity: 1; transition: width var(--motion-base) var(--ease-out); }
+    .coral-best-dots .swiper-pagination-bullet-active { width: 24px; background: #ffd428; }
+
+    .coral-best .v1-card.coral-best-sm { width: 148px; height: auto; min-height: 289px; zoom: 1; border-radius: 12px; background: #fff; overflow: hidden; }
+    .coral-best .coral-best-sm .v1-card-media { position: static; height: 148px; aspect-ratio: auto; border-radius: 0; background: #f5f5f5; }
+    .coral-best .coral-best-sm .v1-card-media > img:not([data-hover-image]) { position: absolute; inset: 0; width: 100%; height: 148px; object-fit: contain; border-radius: 0; }
+    .coral-best .coral-best-sm .v1-card-heart { inset-block-start: 6px; inset-inline-start: 6px; width: 32px; height: 32px; opacity: 1; pointer-events: auto; }
+    .coral-best .coral-best-sm .v1-card-heart svg { width: 18px; height: 18px; }
+    .coral-best .coral-best-sm .v1-card-pill { position: absolute; inset-block-start: 122px; inset-inline-start: 6px; z-index: 2; padding: 3px 8px; border-radius: 10px; background: #ffd428; color: #1a1a1a; font-size: 11px; font-weight: 700; line-height: 14px; white-space: nowrap; }
+    .coral-best .coral-best-sm .v1-card-body { gap: 8px; padding: 10px; }
+    .coral-best .coral-best-sm :is(.v1-card-head, .v1-card-meta) { gap: 4px; }
+    .coral-best .coral-best-sm .v1-card-row { display: block; line-height: 18px; }
+    .coral-best .coral-best-sm .v1-card-name { overflow: hidden; font-size: 13px; font-weight: 700; color: #1a1a1a; text-overflow: ellipsis; }
+    .coral-best .coral-best-sm .v1-card-weight, .coral-best .coral-best-sm .v1-card-off { display: none; }
+    .coral-best .coral-best-sm .v1-card-summary { height: 14px; overflow: hidden; font-size: 11px; line-height: 14px; color: #8a8a8a; text-overflow: ellipsis; white-space: nowrap; }
+    .coral-best .coral-best-sm .v1-card-rating { font-size: 11px; line-height: 14px; color: #8a8a8a; }
+    .coral-best .coral-best-sm .v1-card-prices { display: flex; align-items: center; gap: 4px; min-height: 32px; padding-inline-end: 38px; line-height: 18px; }
+    .coral-best .coral-best-sm .v1-card-price { font-size: 15px; font-weight: 700; color: #1d1bd8; }
+    .coral-best .coral-best-sm .v1-card-compare { font-size: 11px; line-height: 14px; color: #9a9a9a; }
+    .coral-best .coral-best-sm .v1-card-line { margin-top: auto; height: 14px; font-size: 11px; font-weight: 500; line-height: 14px; color: #1c8b4c; }
+    .coral-best .coral-best-sm .v1-card-line .v1-ico { width: 14px; height: 14px; }
+    .coral-best .coral-best-sm .v1-card-cart { inset-block-end: 32px; inset-inline-end: 10px; width: 32px; height: 32px; border: 1px solid #e2e2e2; border-radius: 10px; }
+    .coral-best .coral-best-sm .v1-card-cart .v1-ico { width: 18px; height: 18px; }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+    .coral-best-mobile { column-gap: 12px; }
+    .coral-best-mrail .swiper-slide, .coral-best .v1-card.coral-best-sm { width: 168px; }
+}
+
+/* Best Seller photos: 100% x 100% of the photo box, contained (never stretched or cropped). Beats the .coral-home `fill` rule above. */
+.coral-home .coral-best :is(.v1-card-media > img, .noir-wc-img, .noir-wc-media > img) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* Tablet: square photo box (168 x 168) so a square product photo has no side gaps. */
+@media (min-width: 768px) and (max-width: 1023px) {
+    .coral-best .coral-best-sm .v1-card-media { height: 168px; }
+    .coral-best .coral-best-sm .v1-card-media > img:not([data-hover-image]) { height: 168px; }
+    .coral-best .coral-best-sm .v1-card-pill { inset-block-start: 142px; }
 }

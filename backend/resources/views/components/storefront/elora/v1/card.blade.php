@@ -5,7 +5,7 @@
     "Recommended for You" band). The favourite heart appears on hover / focus only, so the
     resting card stays as designed. JS hooks: [data-add-to-cart], [data-favorite].
 --}}
-@props(['card', 'size' => 'card', 'delivery' => null, 'eager' => false, 'badges' => true, 'tight' => false])
+@props(['card', 'size' => 'card', 'delivery' => null, 'eager' => false, 'badges' => true, 'tight' => false, 'pill' => null])
 @php
     /** @var \App\Modules\Storefront\DTOs\Catalog\ProductCardData $card */
     $favoriteUrl = $size !== 'mini' && Route::has('storefront.favorites.toggle') ? route('storefront.favorites.toggle') : null;
@@ -25,6 +25,7 @@
         @if ($badges && $card->badge)
             <span class="v1-card-badge" data-badge="{{ $card->badgeType }}" dir="auto" title="{{ $card->badge }}">{{ $card->badge }}</span>
         @endif
+        @if ($pill)<span class="v1-card-pill" dir="auto">{{ $pill }}</span>@endif
         @if ($favoriteUrl)
             <button type="button" class="v1-card-heart" data-favorite data-favorite-url="{{ $favoriteUrl }}" data-product-id="{{ $card->id }}" aria-pressed="{{ $card->favorited ? 'true' : 'false' }}" aria-label="{{ __st('elora.card.favorite', ['name' => $card->name]) }}">
                 <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path class="mo-heart-fill" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12.6 20.3a1.3 1.3 0 0 1-1.2 0C8.7 18.9 3 15.3 3 9.6A4.9 4.9 0 0 1 7.9 4.7c1.7 0 3.2.8 4.1 2.1a4.9 4.9 0 0 1 4.1-2.1A4.9 4.9 0 0 1 21 9.6c0 5.7-5.7 9.3-8.4 10.7Z"/></svg>
