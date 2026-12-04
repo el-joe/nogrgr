@@ -908,6 +908,12 @@
             --sqt-k: 1.25;
         }
 
+        /* Long price rows (Arabic currency) must shrink inside the card, not push past it. */
+        [data-theme-variant='3'] .sq-home .sq-fstack-m-big .sq-pc-body {
+            grid-template-columns: minmax(0, 1fr);
+            min-width: 0;
+        }
+
         [data-theme-variant='3'] .sq-home .sq-fstack-m-list {
             display: flex !important;
             flex-direction: column;
