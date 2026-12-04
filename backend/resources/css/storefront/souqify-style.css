@@ -1161,6 +1161,13 @@
         }
     }
 
+    /* Phone: the rail is overflow-visible, so the next slide (100% + gap) showed in the page gutter; clip it so one column shows. */
+    @media (max-width: 767px) {
+        [data-theme-variant='6'] .sq-home .sq-section:has(.sq-pc-wide) .swiper {
+            overflow-x: clip !important;
+        }
+    }
+
     @media (min-width: 768px) and (max-width: 1023px) {
         [data-theme-variant='6'] .sq-home .sq-section:has(.sq-pc-wide) .swiper-slide {
             width: calc(50% - 6px) !important;
