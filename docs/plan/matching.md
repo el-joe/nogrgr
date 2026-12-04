@@ -22,6 +22,18 @@ Tablet: no separate Figma frame; listing 3 columns, cart lines + summary / payme
 Known leftovers: order details / tracking not visually verified with data; Ecommet/Souqify are covered in their own sections.
 
 
+### Elora follow-up pass (2026-12-04, with data)
+
+QA data: the QA shopper (qa-be-shopper@example.test) now has three orders in each QA store (shipped, processing, delivered; cloned from the demo orders, with item photos, a saved shipping address, carrier FedEx / TRK123456789 and three tracking events on the shipped one). Checked in Chrome (own tab, elora.localhost:8000) at desktop width and through a 375px same-origin iframe.
+
+- Orders list (1:18739), order details (1:18987), tracking (1:19981): layout, buttons, status pills, orange Download invoice, Payment Summary, Shipping Information, "Current Status" card on the active step and the product / live tracking / help cards all match with real data. Stacked two-tile thumbnail matches.
+- Tracking timeline: Figma shows a description line under each step title ("Your order has been placed successfully"); the page only shows the location, because the event model has no description field (not changed: needs PHP, outside this design-only pass).
+- Mobile filters (1:22799): drawer structure matches (logo, close, accordions, orange show / reset). Figma's Brand / Size / Colour / Fabric facets do not appear because the dev catalogue has no brand or attribute data for them; the store only lists facets it has.
+- Mobile product: the platform label ("Fast Delivery") overlaps the yellow promo bar on the gallery's bottom edge. A fix (`.sf-plabel-gallery.epd-label-raised`, raised 44px) is already in the working tree of `elora-pdp.css` from another change but is not in the built assets yet; it needs a Vite build to show. Not committed here.
+- Bottom sheets 1:21580 (Why choose Elora) and 1:23152 / 1:23053 (delivery): not opened on the live page in this pass.
+- Tablet and RTL not re-checked in this pass.
+
+
 ## Souqify
 
 Inner pages (category 1:75532 / m 1:76311, product 1:74583 / m 1:77427, cart 1:75039 / m 1:76392, checkout 1:75299 / m 1:76569, favorites 1:75718 / m 1:76864, orders 1:75734 / m 1:77130, order details 1:75862 / m 1:80745, tracking 1:75976 / m 1:80856, empty orders 1:76132 / m 1:77298). Checked in Chrome (own tab, souqify.localhost:8000, QA shopper) at 390, 700-950, 1100, 1440 and 1700 widths through same-origin iframes (the extension cannot resize the window). Earlier passes had already matched the layouts; this pass compared again and checked overflow and image fit on every page.
@@ -56,3 +68,13 @@ Scope: inner pages of the Ecommet theme against Figma `2wXSYbP5gQSJHiVQWJJpSf` (
 Missing in the theme before this pass: account shell still used the Elora-style customer card + stacked menu card; checkout kept a card around the summary and a theme-coloured pay button; order details used a 2-column layout; order chips were dark-bordered pills.
 
 Icons: account menu document / user / like-tag exported from Figma nodes 1:834 / 1:838 / 1:841 (`components/storefront/ecommet/account-icon.blade.php`). Other menu items keep the shared icon set (no Figma icon exists for them).
+
+### Souqify follow-up pass (2026-12-04, with data)
+
+Same QA data as above (orders on souqify.localhost:8000). Product page was also given a description, summary and 250 g weight on store product 7 (store override) to see the Description tab; the override was not picked up by the page, so the empty-description card still shows "The store has not added a description yet" (copy and layout of the card match Figma 1:74707).
+
+- Product 1:74583: desktop compared section by section (info column, free-shipping box, four tiles, add to cart, tabs with yellow Free Delivery / Easy Returns card, User Reviews summary + bars, "Complete the Collection" rail with arrows). Layout matches. Gaps are data only: Figma's vertical thumbnail column, "Only 4 left", struck price and weight need a product with several images / a discount (the QA demo products have one image). The payment logos in the yellow card follow the store's configured badges (Visa / Mastercard), Figma shows Visa / Tabby / Tamara.
+- Checkout 1:75299 compared with the live page: shipping card, delivery options, payment details, order summary, Pay button, Delivery / Easy Returns tiles all in the same order and size. The Stripe card form is the gateway's own element.
+- Order details 1:75862 and tracking 1:75976 with data: same structure (items card, shipping information with carrier / tracking number, payment summary, Track Order / Reorder / Download invoice, stepper, tracking history, map placeholder card, shipping address, package details). The map is a placeholder card until a carrier reports a position.
+- Phone product (1:77427): top bar plus back / favourite / share row, gallery, price, stock, buy bar above the tab bar (the earlier pass followed 316:27078 for the bar above the tab bar).
+- Not re-compared in this pass: cart 1:75039 / 1:76392 pixel by pixel, checkout 1:76569 and profile frames (1:76864, 1:77130, 1:77354, 1:77298, 1:80745, 1:80856, 1:75718, 1:75734, 1:75862 mobile, 1:76132), tablet widths and RTL.
