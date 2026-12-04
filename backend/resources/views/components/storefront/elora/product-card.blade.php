@@ -10,7 +10,7 @@
     hover image cross-fade (mo-card / data-hover-image). :badges="false" drops the corner label
     (badge / rank tag) and keeps the heart, cart, prices and discount text.
 --}}
-@props(['card', 'variant' => 'card', 'eager' => false, 'rank' => null, 'badges' => true, 'v2' => false])
+@props(['card', 'variant' => 'card', 'eager' => false, 'rank' => null, 'badges' => true, 'v2' => false, 'delivery' => null])
 @php
     $cardTheme = app(\App\Modules\Storefront\Services\StorefrontContext::class)->theme();
 @endphp
@@ -86,6 +86,7 @@
                 @if ($v2)<x-sf::elora.card-cart :card="$card" class="elo-card-cart-v2 elo-v2-only" />@endif
             </p>
         </div>
+        @if ($v2 && $delivery)<p class="elo-card-delivery elo-v2-only">{{ __st('elora.card.delivered_by', ['date' => $delivery]) }}</p>@endif
         @if ($low)
             <p @class(['flex items-center gap-1.5 text-xs font-medium text-[#ff3b30]', 'elo-v2-hide' => $v2])><x-ui::icon name="cart" :size="16" />{{ __st('elora.card.only_left', ['count' => $low]) }}</p>
         @elseif ($card->starSeller)

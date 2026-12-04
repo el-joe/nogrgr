@@ -1636,6 +1636,70 @@
     }
 }
 
+/* Trending 2-row phone column (Figma 359:10506): .elo-rows-2 only, so the 1-row Bloom card (172px) is untouched. Card 144 high,
+   image 144 square flush at the start edge, one column of two cards per swipe (slide = 100% of the rail), quick-add border visible. */
+@media (max-width: 767px) {
+    .elo-rows-2 .elo-card-wide.elo-card-v2 {
+        height: 144px;
+    }
+
+    .elo-rows-2 .elo-card-wide.elo-card-v2 .elo-card-media {
+        width: 144px;
+        height: 144px;
+    }
+
+    .elo-rows-2 .elo-card-media > img:first-child {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    .elo-rows-2 .elo-card-wide.elo-card-v2 .elo-card-body {
+        padding: 12px;
+        gap: 6px;
+        /* clip stays hidden for the text, but the quick-add border is inside the 12px padding so it is never cut. */
+    }
+
+    .elo-rows-2 .elo-card-v2 .elo-card-head {
+        flex-direction: row;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+    }
+
+    .elo-rows-2 .elo-card-v2 .elo-card-name {
+        display: block;
+        flex: 0 1 auto;
+        min-width: 0;
+        width: auto;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .elo-rows-2 .elo-card-v2 .elo-card-weight {
+        flex: none;
+    }
+
+    .elo-rows-2 .elo-card-wide.elo-card-v2 .elo-card-desc {
+        -webkit-line-clamp: 1;
+    }
+
+    .elo-rows-2 .elo-card-v2 .elo-card-delivery {
+        font-size: 11px;
+        line-height: 14px;
+        color: #1f9d55;
+    }
+
+    .elo-rows-2 .swiper {
+        cursor: grab;
+    }
+
+    .elo-rows-2 .swiper:active {
+        cursor: grabbing;
+    }
+}
+
 /* Trending wide card, tablet and desktop (>=768): square image box flush to the card edge, as tall as the card, photo contained
    on the photo grey (no side bars); the width follows the card height. Ribbon, heart and quick-add overlays stay as they are. */
 @media (min-width: 768px) {

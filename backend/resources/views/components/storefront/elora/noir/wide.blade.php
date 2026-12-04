@@ -15,7 +15,11 @@
     <section @class(['noir-wide', 'noir-wide-new elo-band-new' => $isNew, 'noir-wide-trend' => ! $isNew]) aria-label="{{ $title }}">
         <div class="elo-home-wrap">
             <x-sf::elora.heading :title="$title" :more="$more" class="noir-heading" />
-            <div class="noir-wide-railwrap">
+            @unless ($isNew)
+                {{-- Phones (<768): the v2 two-row Trending column rail (Figma 359:10506); tablet/desktop keep the Noir rail below. --}}
+                <x-sf::elora.wide-grid class="elo-rail-one md:hidden" :cards="$cards" :rows="$rows" :v2="true" :delivery="$delivery" />
+            @endunless
+            <div @class(['noir-wide-railwrap', 'max-md:hidden' => ! $isNew])>
                 <div class="swiper noir-wide-rail !overflow-visible" data-rail='{"spaceBetween":16}'>
                     <div class="swiper-wrapper">
                         @foreach ($columns as $column)
