@@ -86,8 +86,9 @@
                 }
             @endphp
             {{-- Tech 1:82442 / m 1:78693: the head is the Figma block turned a quarter (title + "Ends in"
-                 + boxes) at the start; phones keep it upright above the rail. Groups of a Deal Card and
-                 three wide cards (phones too, the next group peeking). --}}
+                 + boxes) at the start, upright above the rail below lg. Desktop: groups of a Deal Card and
+                 three wide cards. Below lg (as Best Seller 372:10147): a Deal Card slide, then a slide of
+                 two wide cards; phones snap to each slide, tablets to the pair. --}}
             <div class="sq-hwrap sq-fstack">
                 <div class="sq-fstack-head" data-reveal="fade">
                     <div class="sq-fstack-turn">
@@ -98,8 +99,25 @@
                         </div>
                     </div>
                 </div>
-                <div class="min-w-0">
-                    <div class="swiper !overflow-visible" data-rail='{"spaceBetween":12,"breakpoints":{"1024":{"spaceBetween":21}}}' aria-label="{{ $title }}">
+                <div class="min-w-0 lg:hidden">
+                    <div class="swiper !overflow-visible" data-rail='{"spaceBetween":8,"freeMode":false,"paginationType":"bullets","breakpoints":{"768":{"spaceBetween":12,"slidesPerGroup":2}}}' aria-label="{{ $title }}">
+                        <div class="swiper-wrapper">
+                            @foreach (array_chunk($deals, 3) as $group)
+                                <div class="swiper-slide sq-fstack-m sq-fstack-m-big" data-reveal="fade-up">
+                                    <x-sf::souqify.product-card :card="$group[0]" class="h-full" />
+                                </div>
+                                @if (count($group) > 1)
+                                    <div class="swiper-slide sq-fstack-m sq-fstack-m-list" data-reveal="fade-up">
+                                        @foreach (array_slice($group, 1) as $card)<x-sf::souqify.product-card :card="$card" variant="wide" />@endforeach
+                                    </div>
+                                @endif
+                            @endforeach
+                        </div>
+                    </div>
+                    <div class="sq-dots sq-fstack-m-dots"><div class="swiper-pagination !static" data-motion-pagination></div></div>
+                </div>
+                <div class="min-w-0 max-lg:hidden">
+                    <div class="swiper !overflow-visible" data-rail='{"spaceBetween":21}' aria-label="{{ $title }}">
                         <div class="swiper-wrapper">
                             @foreach ($groups as $group)
                                 <div class="swiper-slide !h-auto sq-fstack-slide" data-reveal="fade-up">

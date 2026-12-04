@@ -21,11 +21,11 @@
     /* Figma icons of the Fresh strip (delivery-truck, headphones, shopping-bag, package). */
     $fresh = ['shipping' => 'truck', 'support' => 'headphones', 'secure' => 'bag', 'money_back' => 'package'];
 @endphp
-<section @class(['sq-features mo-marquee', 'sq-features-icons' => $style === 'icons', 'sq-features-fresh' => $line, 'sq-features-tech' => $style === 'tech', 'sq-features-home' => $style === 'home', 'sq-features-kids' => $style === 'kids', 'sq-features-style' => $style === 'style']) data-marquee='{"speed":34}' aria-label="{{ __st('souqify.features.label') }}">
+<section @class(['sq-features mo-marquee', 'sq-features-icons' => $style === 'icons', 'sq-features-fresh' => $line, 'sq-features-tech' => $style === 'tech', 'sq-features-home' => $style === 'home', 'sq-features-kids' => $style === 'kids', 'sq-features-style' => $style === 'style']) data-marquee='{{ $style === 'tech' ? '{"speed":34,"hold":3000}' : '{"speed":34}' }}' aria-label="{{ __st('souqify.features.label') }}">
     <div class="mo-marquee-lane">
-        <ul @class(['flex shrink-0 items-center', 'gap-12 pe-12 max-lg:gap-6 max-lg:pe-6' => $style === 'icons', 'gap-[120px] pe-[120px] max-lg:gap-8 max-lg:pe-8' => $style === 'marquee', 'gap-[52px] pe-[52px] max-lg:gap-8 max-lg:pe-8' => $line]) role="list" data-marquee-track>
+        <ul @class(['flex shrink-0 items-center', 'gap-12 pe-12 max-lg:gap-6 max-lg:pe-6' => $style === 'icons', 'gap-[120px] pe-[120px] max-lg:gap-8 max-lg:pe-8' => $style === 'marquee', 'gap-[52px] pe-[52px]' => $line, 'max-lg:gap-8 max-lg:pe-8' => $line && $style !== 'tech', 'max-lg:gap-0 max-lg:pe-0' => $style === 'tech']) role="list" data-marquee-track>
             @foreach ($items as [$icon, $key])
-                <li @class(['flex shrink-0 items-center', 'gap-3 max-lg:gap-1' => $style === 'icons', 'gap-4 max-lg:gap-2' => $style === 'marquee', 'gap-[26px] max-lg:gap-4' => $line])>
+                <li @class(['flex shrink-0 items-center', 'gap-3 max-lg:gap-1' => $style === 'icons', 'gap-4 max-lg:gap-2' => $style === 'marquee', 'gap-[26px]' => $line, 'max-lg:gap-4' => $line && $style !== 'tech', 'max-lg:gap-2' => $style === 'tech'])>
                     @if ($style === 'icons')
                         <span class="sq-fico sq-fico-{{ $key }}" aria-hidden="true"></span>
                     @elseif ($line)

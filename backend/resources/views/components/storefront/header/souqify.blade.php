@@ -150,7 +150,7 @@
                 </nav>
             @endif
         @elseif ($themeBar)
-            <div @class(['sq-mobile-head px-4 pb-5 pt-4', 'sq-mobile-head-fresh' => $fresh, 'sq-mobile-head-tech' => $tech, 'sq-mobile-head-style' => $style])>
+            <div @class(['sq-mobile-head px-4 pt-4', 'pb-5' => ! $tech, 'pb-3' => $tech, 'sq-mobile-head-fresh' => $fresh, 'sq-mobile-head-tech' => $tech, 'sq-mobile-head-style' => $style])>
                 <div class="mb-4 flex items-center gap-3 text-white">
                     @if ($fresh)
                         <x-sf::logo tone="light" size="md" />

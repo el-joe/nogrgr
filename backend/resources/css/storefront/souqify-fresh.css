@@ -253,11 +253,6 @@
         opacity: 1;
     }
 
-    .sq-ico-fresh-truck { --ico: url('../../images/souqify/fresh/feat-truck.svg'); --s: 39px; }
-    .sq-ico-fresh-headphones { --ico: url('../../images/souqify/fresh/feat-headphones.svg'); --s: 37px; --sh: 39px; }
-    .sq-ico-fresh-bag { --ico: url('../../images/souqify/fresh/feat-bag.svg'); --s: 31px; --sh: 39px; }
-    .sq-ico-fresh-package { --ico: url('../../images/souqify/fresh/feat-package.svg'); --s: 36px; --sh: 39px; }
-
     [data-theme-variant='2'] .sq-features-fresh .sq-ico {
         color: #000;
     }

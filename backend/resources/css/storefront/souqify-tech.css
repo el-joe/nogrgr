@@ -212,14 +212,13 @@
         }
     }
 
-    /* ---------- Phone head m 1:78600: patterned teal band, the pill overlapping it ---------- */
+    /* ---------- Phone head m 1:78600: patterned teal band behind the whole search pill (client: not overlapping) ---------- */
     @media (max-width: 1023px) {
         [data-theme-variant='3'] .sq-mobile-head-tech {
             position: relative;
             z-index: 3;
-            padding-bottom: 12px;
             background:
-                url('../../images/souqify/tech/head-band.avif') center top / 100% calc(100% - 39px) no-repeat,
+                url('../../images/souqify/tech/head-band.avif') center top / 100% 100% no-repeat,
                 var(--sq-page);
             box-shadow: 0 4px 2px rgb(180 180 180 / 0.15);
         }
@@ -296,6 +295,13 @@
         [data-theme-variant='3'] .sq-home .sq-features-tech {
             margin-top: 16px;
             padding-block: 8px;
+            container-type: inline-size;
+        }
+
+        /* One centred item per screen (m 1:78657); marquee.js "hold" pages through them. */
+        [data-theme-variant='3'] .sq-features-tech li {
+            justify-content: center;
+            width: 100cqw;
         }
 
         [data-theme-variant='3'] .sq-features-tech .sq-features-title {
@@ -367,6 +373,12 @@
         box-shadow: none;
     }
 
+    /* The category photos are transparent cut-outs: no shared media backdrop over the pinwheel. */
+    [data-theme-variant='3'] .sq-home .sq-cats-pinwheel .sq-hcat-img .sq-fill {
+        object-fit: contain;
+        background-color: transparent;
+    }
+
     [data-theme-variant='3'] .sq-home .sq-cats-pinwheel .sq-hcat-name {
         color: #000;
         font-size: 24px;
@@ -382,37 +394,68 @@
     }
 
     @media (max-width: 1023px) {
+        /* Client: far bigger than the 344px Figma strip (m 1:78663), same proportions. */
         [data-theme-variant='3'] .sq-home .sq-cats-pinwheel .sq-hcat-slide {
-            width: 68px !important;
+            width: 128px !important;
         }
 
         [data-theme-variant='3'] .sq-cats-pinwheel .sq-hcat {
-            gap: 8px;
+            gap: 10px;
         }
 
         [data-theme-variant='3'] .sq-cats-pinwheel .sq-hcat-art {
-            width: 50px;
-            height: 45.7px;
+            width: 122px;
+            height: 112px;
         }
 
         [data-theme-variant='3'] .sq-home .sq-cats-pinwheel .sq-hcat-shape {
-            width: 45.3px;
-            height: 45.3px;
+            width: 111px;
+            height: 111px;
         }
 
         [data-theme-variant='3'] .sq-home .sq-cats-pinwheel .sq-hcat-img {
-            inset-inline-start: 11.2px;
-            width: 39px;
-            height: 39px;
+            inset-inline-start: 26px;
+            width: 96px;
+            height: 96px;
         }
 
         [data-theme-variant='3'] .sq-home .sq-cats-pinwheel .sq-hcat-name {
-            font-size: 12px;
+            font-size: 15px;
             letter-spacing: 0.5px;
         }
 
         [data-theme-variant='3'] .sq-home .sq-cats-pinwheel .sq-heading-title {
+            font-size: 20px;
+        }
+    }
+
+    @media (min-width: 768px) and (max-width: 1023px) {
+        [data-theme-variant='3'] .sq-home .sq-cats-pinwheel .sq-hcat-slide {
+            width: 172px !important;
+        }
+
+        [data-theme-variant='3'] .sq-cats-pinwheel .sq-hcat-art {
+            width: 164px;
+            height: 150px;
+        }
+
+        [data-theme-variant='3'] .sq-home .sq-cats-pinwheel .sq-hcat-shape {
+            width: 149px;
+            height: 149px;
+        }
+
+        [data-theme-variant='3'] .sq-home .sq-cats-pinwheel .sq-hcat-img {
+            inset-inline-start: 36px;
+            width: 128px;
+            height: 128px;
+        }
+
+        [data-theme-variant='3'] .sq-home .sq-cats-pinwheel .sq-hcat-name {
             font-size: 18px;
+        }
+
+        [data-theme-variant='3'] .sq-home .sq-cats-pinwheel .sq-heading-title {
+            font-size: 26px;
         }
     }
 
@@ -852,22 +895,60 @@
             letter-spacing: 0.5px;
         }
 
-        [data-theme-variant='3'] .sq-fstack-slide {
-            width: 476px !important;
+        /* !important: Swiper's unlayered slide CSS beats the components layer. */
+        [data-theme-variant='3'] .sq-home .sq-fstack-m {
+            height: 296px !important;
         }
 
-        [data-theme-variant='3'] .sq-fstack-group {
-            grid-template-columns: minmax(0, 178.7fr) minmax(0, 285fr);
-            gap: 12px;
+        [data-theme-variant='3'] .sq-home .sq-fstack-m-big {
+            width: 200px !important;
         }
 
-        [data-theme-variant='3'] .sq-fstack-group > .sq-pc {
-            --sqt-k: 1.117;
+        [data-theme-variant='3'] .sq-home .sq-fstack-m-big > .sq-pc {
+            --sqt-k: 1.25;
         }
 
-        [data-theme-variant='3'] .sq-fstack-list {
+        [data-theme-variant='3'] .sq-home .sq-fstack-m-list {
+            display: flex !important;
+            flex-direction: column;
             gap: 8px;
-            --sqt-wr: 0.559;
+            width: 320px !important;
+            --sqt-wr: 0.65;
+        }
+
+        [data-theme-variant='3'] .sq-home .sq-fstack-m-list .sq-pc-wide {
+            height: calc(50% - 4px);
+        }
+
+        [data-theme-variant='3'] .sq-home .sq-fstack-m-list .sq-pc-wide .sq-pc-media {
+            width: 140px;
+            height: 100%;
+        }
+
+        [data-theme-variant='3'] .sq-home .sq-fstack-m-list .sq-pc-wide .sq-pc-body {
+            min-width: 0;
+            flex: 1;
+            align-content: center;
+        }
+
+        /* The band's white ink would hide the summary on the white card. */
+        [data-theme-variant='3'] .sq-home .sq-fstack-m-list .sq-pc-summary {
+            color: #707070;
+        }
+
+        [data-theme-variant='3'] .sq-fstack-m-dots {
+            margin-top: 14px;
+        }
+
+        [data-theme-variant='3'] .sq-fstack-m-dots .swiper-pagination-bullet {
+            margin: 0 2px !important;
+            opacity: 1;
+            background: rgb(255 255 255 / 0.6);
+        }
+
+        [data-theme-variant='3'] .sq-fstack-m-dots .swiper-pagination-bullet-active {
+            width: 24px;
+            background: #ffd428;
         }
 
         [data-theme-variant='3'] .sq-fstack-more .sq-pill-btn {
@@ -875,6 +956,34 @@
             min-width: 0;
             height: 38px;
             font-size: 14px;
+        }
+    }
+
+    @media (min-width: 768px) and (max-width: 1023px) {
+        [data-theme-variant='3'] .sq-home .sq-fstack-m {
+            height: 430px !important;
+        }
+
+        [data-theme-variant='3'] .sq-home .sq-fstack-m-big {
+            width: 294px !important;
+        }
+
+        [data-theme-variant='3'] .sq-home .sq-fstack-m-big > .sq-pc {
+            --sqt-k: 1.84;
+        }
+
+        [data-theme-variant='3'] .sq-home .sq-fstack-m-list {
+            gap: 12px;
+            width: 420px !important;
+            --sqt-wr: 0.85;
+        }
+
+        [data-theme-variant='3'] .sq-home .sq-fstack-m-list .sq-pc-wide {
+            height: calc(50% - 6px);
+        }
+
+        [data-theme-variant='3'] .sq-home .sq-fstack-m-list .sq-pc-wide .sq-pc-media {
+            width: 190px;
         }
     }
 

@@ -7,7 +7,8 @@
  * The track is cloned once for a seamless loop and moved with transform only. It can
  * be dragged (mouse / touch, vertical scroll untouched), pauses on hover, focus,
  * touch, when off-screen and via the pause button; direction mirrors in RTL; static
- * with reduced motion.
+ * with reduced motion. With "hold" (ms), items as wide as the strip are paged one by
+ * one, resting centred on each.
  */
 import { autoPause, isRtl, options, prefersReducedMotion, watchVisibility, capture } from './utils';
 
@@ -33,6 +34,7 @@ export function initMarquee(element) {
     let width = track.getBoundingClientRect().width;
     let dragging = null;
     let still = false;
+    let restUntil = last + (config.hold ?? 0);
 
     /* fit = "static": nothing to scroll while the track fits its container. */
     const settle = () => {
@@ -59,8 +61,17 @@ export function initMarquee(element) {
         last = now;
 
         if (running && !dragging && !still) {
-            offset += (config.speed * elapsed) / 1000;
-            apply();
+            const page = config.hold ? track.firstElementChild.offsetWidth : 0;
+
+            if (!page || page < element.clientWidth - 1) {
+                offset += (config.speed * elapsed) / 1000;
+                apply();
+            } else if (now >= restUntil) {
+                const next = (Math.floor((offset + 0.01) / page) + 1) * page;
+                offset = Math.min(next, offset + page * (elapsed / 500));
+                restUntil = offset === next ? now + config.hold : 0;
+                apply();
+            }
         }
 
         if (element.isConnected) {
