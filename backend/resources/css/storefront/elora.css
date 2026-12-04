@@ -1443,21 +1443,23 @@
     }
 
     .elo-card-wide.elo-card-v2 .elo-card-tag-v2 {
-        display: grid;
-        top: 8px;
-        inset-inline-end: 8px;
+        display: block;
+        top: 0;
+        inset-inline-end: 0;
         z-index: 2;
-        height: 15.4px;
+        height: 22px;
         max-width: calc(100% - 44px);
-        padding: 3.3px;
+        padding: 0 8px;
+        overflow: hidden;
         border-radius: 0;
-        border-start-end-radius: 4.4px;
-        border-end-start-radius: 4.4px;
+        border-start-end-radius: 6px;
+        border-end-start-radius: 6px;
         background: #ffd428;
         color: #242424;
-        font-size: 7.7px;
-        line-height: normal;
+        font-size: 11px;
+        line-height: 22px;
         letter-spacing: 0.2755px;
+        text-overflow: ellipsis;
         white-space: nowrap;
     }
 
