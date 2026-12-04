@@ -380,7 +380,8 @@
         [data-theme-variant='4'] .sq-mobile-head-home {
             position: relative;
             z-index: 3;
-            background: linear-gradient(#fff, #fff) top / 100% calc(100% - 39px) no-repeat;
+            padding-bottom: 16px;
+            background: linear-gradient(#fff, #fff) top / 100% 100% no-repeat;
             filter: drop-shadow(0 4px 2px rgb(180 180 180 / 0.15));
         }
 

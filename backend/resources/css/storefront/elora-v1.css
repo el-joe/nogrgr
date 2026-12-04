@@ -1612,14 +1612,14 @@
 /* Phone home header (m 1:21411). */
 .v1-mhead {
     position: relative;
-    padding: 12px 16px 0;
+    padding: 12px 16px 16px;
     color: #fdfdfd;
 }
 
 .v1-mhead::before {
     content: '';
     position: absolute;
-    inset: 0 0 24px;
+    inset: 0;
     background: var(--v1-grad);
 }
 

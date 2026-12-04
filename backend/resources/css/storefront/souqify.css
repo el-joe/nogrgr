@@ -211,10 +211,8 @@
     }
 
     [data-theme-variant='1'] .sq-mobile-head {
-        padding-bottom: 0;
-        background:
-            linear-gradient(var(--sq-page), var(--sq-page)) bottom / 100% 33px no-repeat,
-            linear-gradient(250deg, #002562 2%, #144aa6 34%, #0d3c8d 73%, #003387 93%);
+        padding-bottom: 16px;
+        background: linear-gradient(250deg, #002562 2%, #144aa6 34%, #0d3c8d 73%, #003387 93%);
     }
 
     .sq-mobile-head .sq-search-pill {

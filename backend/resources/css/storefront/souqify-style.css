@@ -507,8 +507,8 @@
         [data-theme-variant='6'] .sq-mobile-head-style {
             position: relative;
             z-index: 3;
-            padding-bottom: 12px !important;
-            background: #fff top / 100% calc(100% - 42px) no-repeat;
+            padding-bottom: 16px !important;
+            background: #fff top / 100% 100% no-repeat;
             background-image: linear-gradient(#fff, #fff);
             background-color: transparent;
             filter: drop-shadow(0 4px 2px rgb(180 180 180 / 0.15));
