@@ -24,8 +24,8 @@ use App\Modules\Storefront\Enums\BannerPlacement;
 use App\Modules\Storefront\Models\StoreBanner;
 use App\Modules\Storefront\Services\Banners\BannerImageStore;
 use App\Modules\Storefront\Services\Pages\StorePageService;
+use App\Shared\Media\BannerSize;
 use App\Shared\Media\ImageOptimizer;
-use App\Shared\Media\ImagePlacement;
 use App\Shared\Money\Money;
 use App\Shared\Tenancy\CentralDomains;
 use Illuminate\Support\Facades\DB;
@@ -188,23 +188,29 @@ final class TenantStep
             'hero-home-1' => ['Make your home yours', 'اجعل منزلك أجمل', 'home-furniture'], 'hero-home-2' => ['Kitchen upgrades', 'تحديثات المطبخ', 'kitchen-dining'], 'hero-home-3' => ['Cozy bedrooms', 'غرف نوم مريحة', 'bedding-bath'],
             'hero-market-1' => ['Fresh every day', 'طازج كل يوم', 'grocery'], 'hero-market-2' => ['Weekly savings', 'توفير أسبوعي', 'grocery'], 'hero-market-3' => ['Something for everyone', 'شيء للجميع', 'gifts-occasions'],
         ];
-        $store = app(BannerImageStore::class);
+        $art = new BannerArt($this->ctx, app(ImageOptimizer::class));
         $sort = 20;
 
         foreach ($sets[$index % 2] as $key) {
             $name = 'demo-store-'.$key;
+            $existing = StoreBanner::query()->where('image_path', BannerImageStore::DIRECTORY.'/'.$name.'.avif')->first();
+            $stored = $art->store($key, BannerSize::Hero, BannerImageStore::DIRECTORY, $name);
 
-            if (! $this->ctx->pack->has('banners/'.$key.'-desktop.avif') || StoreBanner::query()->where('image_path', BannerImageStore::DIRECTORY.'/'.$name.'.avif')->exists()) {
+            if ($existing instanceof StoreBanner) {
+                if ($existing->mobile_image_path === null && $stored !== null && $stored['mobile_image_path'] !== null) {
+                    $existing->forceFill($stored)->save();
+                }
+
                 continue;
             }
 
-            $image = $store->storeLocal($this->ctx->pack->absolute('banners/'.$key.'-desktop.avif'), ImagePlacement::Banner, $name);
-            $mobile = $this->ctx->pack->has('banners/'.$key.'-phone.avif') ? $store->storeLocal($this->ctx->pack->absolute('banners/'.$key.'-phone.avif'), ImagePlacement::BannerMobile, $name.'-mobile') : null;
+            if ($stored === null) {
+                continue;
+            }
+
             [$en, $ar, $category] = $copy[$key];
             StoreBanner::query()->create([
-                'placement' => BannerPlacement::HomeHero, 'title' => ['en' => $en, 'ar' => $ar], 'subtitle' => null, 'cta_label' => ['en' => 'Shop now', 'ar' => 'تسوق الآن'],
-                'image_path' => $image['path'], 'image_width' => $image['width'], 'image_height' => $image['height'],
-                'mobile_image_path' => $mobile['path'] ?? null, 'mobile_image_width' => $mobile['width'] ?? null, 'mobile_image_height' => $mobile['height'] ?? null,
+                'placement' => BannerPlacement::HomeHero, 'title' => ['en' => $en, 'ar' => $ar], 'subtitle' => null, 'cta_label' => ['en' => 'Shop now', 'ar' => 'تسوق الآن'], ...$stored,
                 'link_url' => '/category/'.$category, 'sort_order' => $sort++, 'is_active' => true,
             ]);
         }
@@ -225,13 +231,8 @@ final class TenantStep
             return;
         }
 
-        $banner = [];
-        $file = 'banners/flash-'.(($index % 4) + 1).'.avif';
-
-        if ($this->ctx->pack->has($file)) {
-            $stored = app(ImageOptimizer::class)->storeLocal($this->ctx->pack->absolute($file), 'promotions/flash-sales', 'public', ImagePlacement::FlashSale, 'demo-store-flash-'.(($index % 4) + 1));
-            $banner = ['banner_path' => $stored->path, 'banner_width' => $stored->width, 'banner_height' => $stored->height];
-        }
+        $flashKey = 'flash-'.(($index % 4) + 1);
+        $banner = (new BannerArt($this->ctx, app(ImageOptimizer::class)))->flash($flashKey, 'promotions/flash-sales', 'demo-store-'.$flashKey) ?? [];
 
         $sale = StoreFlashSale::query()->create([
             'title' => ['en' => $title, 'ar' => 'عروض المتجر الأسبوعية'], 'discount_percentage' => 15,

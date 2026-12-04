@@ -10,8 +10,8 @@ use App\Modules\Commerce\Services\Promotions\FlashSaleService;
 use App\Modules\Storefront\Enums\BannerPlacement;
 use App\Modules\Storefront\Models\Banner;
 use App\Modules\Storefront\Services\Banners\BannerImageStore;
+use App\Shared\Media\BannerSize;
 use App\Shared\Media\ImageOptimizer;
-use App\Shared\Media\ImagePlacement;
 use App\Shared\Money\Money;
 use Illuminate\Support\Facades\DB;
 
@@ -80,20 +80,20 @@ final class PromotionStep
 
     private function banners(): int
     {
-        $store = app(BannerImageStore::class);
+        $art = new BannerArt($this->ctx, app(ImageOptimizer::class));
         $added = 0;
         $sort = 1;
 
         foreach (self::HEROES as $key => [$titleEn, $titleAr, $subEn, $subAr, $ctaEn, $ctaAr, $category]) {
-            $added += $this->banner($store, BannerPlacement::HomeHero, $key, $key.'-desktop', $key.'-phone', ['en' => $titleEn, 'ar' => $titleAr], ['en' => $subEn, 'ar' => $subAr], ['en' => $ctaEn, 'ar' => $ctaAr], '/category/'.$category, $sort++);
+            $added += $this->banner($art, BannerPlacement::HomeHero, BannerSize::Hero, $key, ['en' => $titleEn, 'ar' => $titleAr], ['en' => $subEn, 'ar' => $subAr], ['en' => $ctaEn, 'ar' => $ctaAr], '/category/'.$category, $sort++);
         }
 
         foreach (self::SIDES as $key => [$titleEn, $titleAr, $category]) {
-            $added += $this->banner($store, BannerPlacement::HomeSide, $key, $key, null, ['en' => $titleEn, 'ar' => $titleAr], null, ['en' => 'Shop now', 'ar' => 'تسوق الآن'], '/category/'.$category, $sort++);
+            $added += $this->banner($art, BannerPlacement::HomeSide, BannerSize::Side, $key, ['en' => $titleEn, 'ar' => $titleAr], null, ['en' => 'Shop now', 'ar' => 'تسوق الآن'], '/category/'.$category, $sort++);
         }
 
         foreach (self::PROMOS as $key => [$titleEn, $titleAr, $subEn, $subAr, $category]) {
-            $added += $this->banner($store, BannerPlacement::HomePromo, $key, $key, null, ['en' => $titleEn, 'ar' => $titleAr], ['en' => $subEn, 'ar' => $subAr], ['en' => 'Discover', 'ar' => 'اكتشف'], '/category/'.$category, $sort++);
+            $added += $this->banner($art, BannerPlacement::HomePromo, BannerSize::Promo, $key, ['en' => $titleEn, 'ar' => $titleAr], ['en' => $subEn, 'ar' => $subAr], ['en' => 'Discover', 'ar' => 'اكتشف'], '/category/'.$category, $sort++);
         }
 
         return $added;
@@ -104,23 +104,27 @@ final class PromotionStep
      * @param  array<string, string>|null  $subtitle
      * @param  array<string, string>  $cta
      */
-    private function banner(BannerImageStore $store, BannerPlacement $placement, string $key, string $desktop, ?string $phone, array $title, ?array $subtitle, array $cta, string $link, int $sort): int
+    private function banner(BannerArt $art, BannerPlacement $placement, BannerSize $size, string $key, array $title, ?array $subtitle, array $cta, string $link, int $sort): int
     {
         $name = 'demo-'.$key;
+        $existing = Banner::query()->where('image_path', BannerImageStore::DIRECTORY.'/'.$name.'.avif')->first();
 
-        if (! $this->ctx->pack->has('banners/'.$desktop.'.avif') || Banner::query()->where('image_path', BannerImageStore::DIRECTORY.'/'.$name.'.avif')->exists()) {
+        if ($existing instanceof Banner) {
+            if ($existing->mobile_image_path === null && ($stored = $art->store($key, $size, BannerImageStore::DIRECTORY, $name)) !== null && $stored['mobile_image_path'] !== null) {
+                $existing->forceFill(array_diff_key($stored, ['image_path' => 0, 'image_width' => 0, 'image_height' => 0]))->save();
+            }
+
             return 0;
         }
 
-        $image = $store->storeLocal($this->ctx->pack->absolute('banners/'.$desktop.'.avif'), ImagePlacement::Banner, $name);
-        $mobile = $phone !== null && $this->ctx->pack->has('banners/'.$phone.'.avif')
-            ? $store->storeLocal($this->ctx->pack->absolute('banners/'.$phone.'.avif'), ImagePlacement::BannerMobile, $name.'-mobile')
-            : null;
+        $stored = $art->store($key, $size, BannerImageStore::DIRECTORY, $name);
+
+        if ($stored === null) {
+            return 0;
+        }
 
         Banner::query()->create([
-            'placement' => $placement, 'title' => $title, 'subtitle' => $subtitle, 'cta_label' => $cta,
-            'image_path' => $image['path'], 'image_width' => $image['width'], 'image_height' => $image['height'],
-            'mobile_image_path' => $mobile['path'] ?? null, 'mobile_image_width' => $mobile['width'] ?? null, 'mobile_image_height' => $mobile['height'] ?? null,
+            'placement' => $placement, 'title' => $title, 'subtitle' => $subtitle, 'cta_label' => $cta, ...$stored,
             'link_url' => $link, 'sort_order' => $sort, 'is_active' => true, 'store_scope' => PromotionScope::AllStores,
         ]);
 
@@ -142,6 +146,10 @@ final class PromotionStep
             $existing = FlashSale::query()->where('title->en', $titleEn)->first();
 
             if ($existing instanceof FlashSale) {
+                if ($existing->mobile_banner_path === null && ($banner = (new BannerArt($this->ctx, $optimizer))->flash('flash-'.($index + 1), FlashSaleService::BANNER_DIRECTORY, 'demo-flash-'.($index + 1))) !== null) {
+                    $existing->forceFill($banner)->save();
+                }
+
                 if ($existing->products()->doesntExist()) {
                     $existing->products()->sync($this->saleProducts($parents, $index));
                 }
@@ -149,13 +157,7 @@ final class PromotionStep
                 continue;
             }
 
-            $banner = [];
-            $file = 'banners/flash-'.($index + 1).'.avif';
-
-            if ($this->ctx->pack->has($file)) {
-                $stored = $optimizer->storeLocal($this->ctx->pack->absolute($file), FlashSaleService::BANNER_DIRECTORY, 'public', ImagePlacement::FlashSale, 'demo-flash-'.($index + 1));
-                $banner = ['banner_path' => $stored->path, 'banner_width' => $stored->width, 'banner_height' => $stored->height];
-            }
+            $banner = (new BannerArt($this->ctx, $optimizer))->flash('flash-'.($index + 1), FlashSaleService::BANNER_DIRECTORY, 'demo-flash-'.($index + 1)) ?? [];
 
             $sale = FlashSale::query()->create([
                 'title' => ['en' => $titleEn, 'ar' => $titleAr], 'discount_percentage' => $percent,
