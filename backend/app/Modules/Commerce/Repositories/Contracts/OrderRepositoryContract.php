@@ -83,6 +83,12 @@ interface OrderRepositoryContract extends RepositoryContract
     public function stats(): array;
 
     /**
+     * Own-products orders (merchant fulfilled) that are paid / processing and not shipped
+     * yet: the vendor "All orders" sidebar badge (tenant context).
+     */
+    public function countAwaitingStoreFulfilment(): int;
+
+    /**
      * Order with items, history and tracking events.
      */
     public function findDetailed(string $uuid): ?Order;

@@ -49,6 +49,11 @@ class AffiliateRepository extends BaseRepository implements AffiliateRepositoryC
         ];
     }
 
+    public function countPending(): int
+    {
+        return Affiliate::withoutTenantScope()->where('status', AccountStatus::Pending->value)->count();
+    }
+
     public function findById(int $id): ?Affiliate
     {
         return Affiliate::withoutTenantScope()->find($id);

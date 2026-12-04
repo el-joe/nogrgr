@@ -22,6 +22,7 @@
         :role="$shell['role']"
         :tag="$shell['tag']"
         :home-url="$shell['homeUrl']"
+        :badges-url="$shell['badgesUrl']"
     />
 
     <div class="ui-shell-main flex min-h-screen flex-col">

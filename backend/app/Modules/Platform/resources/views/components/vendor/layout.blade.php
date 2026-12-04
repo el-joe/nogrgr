@@ -33,6 +33,7 @@
         :sections="$shell['sections']"
         :counts="$shell['counts']"
         :home-url="$shell['homeUrl']"
+        :badges-url="$shell['badgesUrl']"
         :store-name="$store?->name"
         :logo-url="$logoUrl"
         :logo-text="$logoText"

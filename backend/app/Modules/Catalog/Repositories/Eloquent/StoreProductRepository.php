@@ -530,6 +530,33 @@ class StoreProductRepository extends BaseRepository implements StoreProductRepos
             ->get(['id', 'source', 'central_product_id', 'category_ids', 'store_category_ids', 'badge_ids', 'sort_order', 'is_active']);
     }
 
+    public function placementData(): array
+    {
+        $decode = static function (mixed $json): ?array {
+            if ($json === null) {
+                return null;
+            }
+
+            $value = json_decode((string) $json, true);
+
+            return is_array($value) ? $value : null;
+        };
+        $rows = [];
+
+        foreach ($this->query()->toBase()->orderBy('sort_order')->orderBy('id')->get(['id', 'source', 'central_product_id', 'category_ids', 'store_category_ids', 'badge_ids']) as $row) {
+            $rows[(int) $row->id] = [
+                'id' => (int) $row->id,
+                'source' => (string) $row->source,
+                'central_product_id' => $row->central_product_id !== null ? (int) $row->central_product_id : null,
+                'category_ids' => $decode($row->category_ids),
+                'store_category_ids' => $decode($row->store_category_ids),
+                'badge_ids' => $decode($row->badge_ids),
+            ];
+        }
+
+        return $rows;
+    }
+
     public function centralCategoryMap(array $centralIds): array
     {
         return $this->pivotMap('category_product', 'category_id', $centralIds, static fn ($query) => $query

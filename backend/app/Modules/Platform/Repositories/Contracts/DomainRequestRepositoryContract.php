@@ -2,6 +2,7 @@
 
 namespace App\Modules\Platform\Repositories\Contracts;
 
+use App\Modules\Platform\Enums\DomainRequestStatus;
 use App\Modules\Platform\Models\DomainRequest;
 use App\Shared\Repositories\Contracts\RepositoryContract;
 use Illuminate\Database\Eloquent\Builder;
@@ -36,4 +37,6 @@ interface DomainRequestRepositoryContract extends RepositoryContract
      * @return array<string, int> status value => count
      */
     public function countsByStatus(): array;
+
+    public function countByStatus(DomainRequestStatus $status): int;
 }

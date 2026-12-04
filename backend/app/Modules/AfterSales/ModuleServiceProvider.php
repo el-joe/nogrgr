@@ -15,6 +15,7 @@ use App\Modules\AfterSales\Repositories\Eloquent\ReturnRequestRepository;
 use App\Modules\AfterSales\Support\GatewayRefundWebhooks;
 use App\Modules\AfterSales\Support\RefundLedger;
 use App\Modules\AfterSales\Support\ReturnsBadgeCounter;
+use App\Modules\AfterSales\Support\VendorReturnsBadgeCounter;
 use App\Modules\Commerce\Contracts\GatewayRefundUpdates;
 use App\Modules\Commerce\Contracts\OrderRefundLedger;
 use App\Modules\Commerce\Events\OrderCancelled;
@@ -41,7 +42,7 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
     {
         parent::register();
 
-        $this->app->tag([ReturnsBadgeCounter::class], PanelBadgeCounter::TAG);
+        $this->app->tag([ReturnsBadgeCounter::class, VendorReturnsBadgeCounter::class], PanelBadgeCounter::TAG);
     }
 
     public function boot(): void

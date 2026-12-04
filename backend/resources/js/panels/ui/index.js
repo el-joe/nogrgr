@@ -8,6 +8,7 @@ import { useConfirmDialog } from '../../core/notify';
 import { initDropdowns } from './dropdown';
 import { initTabs } from './tabs';
 import { initSidebar } from './sidebar';
+import { initSidebarBadges } from './sidebar-badges';
 import { initFields } from './fields';
 import { initUploads } from './upload';
 import { initBannerImages } from './banner-image';
@@ -23,11 +24,13 @@ export { openOverlay, closeOverlay } from './overlays';
 export { confirmDialog } from './confirm';
 export { activateTab } from './tabs';
 export { toggleSidebar } from './sidebar';
+export { applySidebarBadges } from './sidebar-badges';
 export { notifyChanged } from './live';
 
 export function initUi(root = document) {
     useConfirmDialog(confirmDialog);
     initSidebar();
+    initSidebarBadges();
     initOverlays(root);
     initConfirm();
     initDropdowns();

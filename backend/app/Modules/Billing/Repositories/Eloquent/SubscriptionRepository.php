@@ -64,6 +64,11 @@ class SubscriptionRepository extends BaseRepository implements SubscriptionRepos
             ->lazyById();
     }
 
+    public function countPastDue(array $scope = []): int
+    {
+        return $this->applyFilters(Subscription::query(), [...$scope, 'status' => SubscriptionStatus::PastDue->value])->count();
+    }
+
     public function countsByStatus(): array
     {
         /** @var array<string, int> $counts */

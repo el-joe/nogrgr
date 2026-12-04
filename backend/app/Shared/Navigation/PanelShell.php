@@ -2,7 +2,6 @@
 
 namespace App\Shared\Navigation;
 
-use App\Shared\Navigation\Contracts\PanelBadgeCounter;
 use App\Shared\Navigation\Contracts\PanelNotificationFeed;
 use App\Shared\Support\Ui;
 use Illuminate\Contracts\Auth\Access\Authorizable;
@@ -14,7 +13,7 @@ use Illuminate\Support\Str;
 /**
  * Everything the panel layout (<x-layouts.panel>) needs for its shell: the signed-in
  * user of the surface's guard, the filtered sidebar sections, the command-palette
- * entries, live counts, the surface tag and the notification bell (PanelNotificationFeed,
+ * entries, live badge counts (PanelBadges) + their refresh URL, the surface tag and the notification bell (PanelNotificationFeed,
  * bound by the Notifications module; empty when no module binds it).
  *
  * @phpstan-import-type NavSection from NavigationBuilder
@@ -26,10 +25,13 @@ final class PanelShell
      */
     private const GUARDS = ['admin' => 'admin', 'vendor' => 'vendor', 'affiliate' => 'affiliate', 'owner' => 'owner'];
 
-    public function __construct(private readonly NavigationBuilder $builder) {}
+    public function __construct(
+        private readonly NavigationBuilder $builder,
+        private readonly PanelBadges $badges,
+    ) {}
 
     /**
-     * @return array{user: ?Authenticatable, role: ?string, sections: list<NavSection>, commands: list<array{label: string, group: ?string, url: string}>, counts: array<string, int>, tag: string, homeUrl: ?string, notifications: array<string, mixed>}
+     * @return array{user: ?Authenticatable, role: ?string, sections: list<NavSection>, commands: list<array{label: string, group: ?string, url: string}>, counts: array<string, int>, badgesUrl: ?string, tag: string, homeUrl: ?string, notifications: array<string, mixed>}
      */
     public function for(string $surface): array
     {
@@ -55,29 +57,12 @@ final class PanelShell
             'role' => $role,
             'sections' => $sections,
             'commands' => $this->builder->flatten($sections),
-            'counts' => $user !== null ? $this->counts($surface, $user) : [],
+            'counts' => $this->badges->for($surface, $user),
+            'badgesUrl' => $user !== null ? $this->url($surface, 'panel.badges') : null,
             'tag' => (string) __('ui.tags.'.$surface),
             'homeUrl' => $this->url($surface, 'dashboard'),
             'notifications' => $this->feed()->for($surface, $user),
         ];
-    }
-
-    /**
-     * Sidebar badge counts from every PanelBadgeCounter of the surface (tagged services).
-     *
-     * @return array<string, int>
-     */
-    private function counts(string $surface, Authenticatable $user): array
-    {
-        $counts = [];
-
-        foreach (app()->tagged(PanelBadgeCounter::TAG) as $counter) {
-            if ($counter instanceof PanelBadgeCounter && $counter->surface() === $surface) {
-                $counts = [...$counts, ...$counter->counts($user)];
-            }
-        }
-
-        return $counts;
     }
 
     private function feed(): PanelNotificationFeed

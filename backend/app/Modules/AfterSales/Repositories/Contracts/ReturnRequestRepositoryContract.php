@@ -69,6 +69,11 @@ interface ReturnRequestRepositoryContract extends RepositoryContract
 
     public function openCount(): int;
 
+    /**
+     * A store's return requests waiting for its review (status pending).
+     */
+    public function countPendingForTenant(int $tenantId): int;
+
     public function lock(ReturnRequest $return): ReturnRequest;
 
     /**

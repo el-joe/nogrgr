@@ -22,6 +22,7 @@ use App\Modules\Localization\Services\CountryService;
 use App\Modules\Platform\Models\Tenant;
 use App\Modules\Shipping\Services\FixedShippingCostService;
 use App\Shared\Money\Money;
+use App\Shared\Support\RequestMemo;
 use Illuminate\Support\Collection;
 
 /**
@@ -74,7 +75,8 @@ class StoreProductPricingService
             return new Collection;
         }
 
-        return $this->countries->active($selling)->values();
+        // Asked once per variant while pricing a catalog (storefront index): one query per request and store.
+        return RequestMemo::remember('pricing-countries:'.implode(',', $selling), fn (): Collection => $this->countries->active($selling)->values());
     }
 
     /**
@@ -233,7 +235,16 @@ class StoreProductPricingService
      */
     public function unitFor(StoreProduct $product, ?int $variantId, int $countryId): ?UnitPrice
     {
-        $view = $this->reader->view($product);
+        return $this->unitForView($this->reader->view($product), $variantId, $countryId);
+    }
+
+    /**
+     * unitFor() on an already read product view: callers pricing every variant of a product
+     * (storefront ProductIndex) read the view once instead of once per variant.
+     */
+    public function unitForView(StoreProductView $view, ?int $variantId, int $countryId): ?UnitPrice
+    {
+        $product = $view->product;
         $central = $view->central;
 
         if ($central === null || $view->isOwn()) {

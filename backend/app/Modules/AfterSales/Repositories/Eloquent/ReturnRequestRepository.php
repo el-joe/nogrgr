@@ -128,6 +128,11 @@ class ReturnRequestRepository extends BaseRepository implements ReturnRequestRep
         return $this->query()->whereIn('status', ReturnStatus::openValues())->count();
     }
 
+    public function countPendingForTenant(int $tenantId): int
+    {
+        return ReturnRequest::withoutTenantScope()->where('tenant_id', $tenantId)->where('status', ReturnStatus::Pending->value)->count();
+    }
+
     public function lock(ReturnRequest $return): ReturnRequest
     {
         /** @var ReturnRequest $locked */

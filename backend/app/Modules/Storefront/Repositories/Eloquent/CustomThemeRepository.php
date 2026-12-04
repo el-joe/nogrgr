@@ -90,6 +90,11 @@ class CustomThemeRepository extends BaseRepository implements CustomThemeReposit
             ->whereIn('status', [CustomThemeVersionStatus::PendingReview->value, CustomThemeVersionStatus::Approved->value, CustomThemeVersionStatus::Rejected->value]);
     }
 
+    public function countPendingReview(): int
+    {
+        return CustomThemeVersion::withoutTenantScope()->where('status', CustomThemeVersionStatus::PendingReview->value)->count();
+    }
+
     public function createVersion(CustomTheme $theme, array $attributes): CustomThemeVersion
     {
         $version = CustomThemeVersion::query()->create($attributes + ['tenant_id' => $theme->tenant_id, 'custom_theme_id' => $theme->id]);

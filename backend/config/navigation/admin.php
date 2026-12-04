@@ -59,10 +59,10 @@ return [
         'label' => 'navigation.sections.sales',
         'items' => [
             ['key' => 'orders', 'label' => 'navigation.admin.orders', 'icon' => 'cart', 'route' => 'admin.orders.index', 'permission' => 'orders.view', 'badge' => 'orders'],
-            ['key' => 'shipping-queue', 'label' => 'navigation.admin.shipping_queue', 'icon' => 'truck', 'route' => 'admin.shipping-queue.index', 'permission' => 'shipping-queue.view'],
-            ['key' => 'returns', 'label' => 'navigation.admin.returns_refunds', 'icon' => 'return', 'badge' => 'returns', 'children' => [
-                ['key' => 'returns.index', 'label' => 'navigation.admin.return_requests', 'route' => 'admin.returns.index', 'permission' => 'returns.view'],
-                ['key' => 'refunds.index', 'label' => 'navigation.admin.refunds', 'route' => 'admin.refunds.index', 'permission' => 'refunds.view'],
+            ['key' => 'shipping-queue', 'label' => 'navigation.admin.shipping_queue', 'icon' => 'truck', 'route' => 'admin.shipping-queue.index', 'permission' => 'shipping-queue.view', 'badge' => 'shipping-queue'],
+            ['key' => 'returns', 'label' => 'navigation.admin.returns_refunds', 'icon' => 'return', 'children' => [
+                ['key' => 'returns.index', 'label' => 'navigation.admin.return_requests', 'route' => 'admin.returns.index', 'permission' => 'returns.view', 'badge' => 'returns'],
+                ['key' => 'refunds.index', 'label' => 'navigation.admin.refunds', 'route' => 'admin.refunds.index', 'permission' => 'refunds.view', 'badge' => 'refunds'],
             ]],
             ['key' => 'promotions', 'label' => 'navigation.admin.promotions', 'icon' => 'percent', 'children' => [
                 ['key' => 'coupons.index', 'label' => 'navigation.admin.coupons', 'route' => 'admin.promotions.coupons.index', 'permission' => 'coupons.view'],
@@ -89,15 +89,15 @@ return [
         'key' => 'vendors',
         'label' => 'navigation.sections.vendors',
         'items' => [
-            ['key' => 'vendors', 'label' => 'navigation.admin.vendors', 'icon' => 'store', 'badge' => 'vendors', 'children' => [
-                ['key' => 'vendors.index', 'label' => 'navigation.admin.all_vendors', 'route' => 'admin.vendors.index', 'permission' => 'vendors.view', 'active' => ['admin.vendors.index', 'admin.vendors.create', 'admin.vendors.show']],
-                ['key' => 'vendors.pending', 'label' => 'navigation.admin.pending_registrations', 'route' => 'admin.vendors.pending', 'permission' => 'vendors.view', 'active' => 'admin.vendors.pending*'],
-                ['key' => 'vendors.compliance', 'label' => 'navigation.admin.compliance_kyc', 'route' => 'admin.vendors.compliance.index', 'permission' => 'vendors.kyc.view', 'active' => 'admin.vendors.compliance.*'],
-                ['key' => 'vendors.domains', 'label' => 'navigation.admin.domains_dns', 'route' => 'admin.vendors.domains.index', 'permission' => 'vendors.domains.view', 'active' => 'admin.vendors.domains.*'],
+            ['key' => 'vendors', 'label' => 'navigation.admin.vendors', 'icon' => 'store', 'children' => [
+                ['key' => 'vendors.index', 'label' => 'navigation.admin.all_vendors', 'route' => 'admin.vendors.index', 'permission' => 'vendors.view', 'badge' => 'vendors.index', 'active' => ['admin.vendors.index', 'admin.vendors.create', 'admin.vendors.show']],
+                ['key' => 'vendors.pending', 'label' => 'navigation.admin.pending_registrations', 'route' => 'admin.vendors.pending', 'permission' => 'vendors.view', 'badge' => 'vendors.pending', 'active' => 'admin.vendors.pending*'],
+                ['key' => 'vendors.compliance', 'label' => 'navigation.admin.compliance_kyc', 'route' => 'admin.vendors.compliance.index', 'permission' => 'vendors.kyc.view', 'badge' => 'vendors.compliance', 'active' => 'admin.vendors.compliance.*'],
+                ['key' => 'vendors.domains', 'label' => 'navigation.admin.domains_dns', 'route' => 'admin.vendors.domains.index', 'permission' => 'vendors.domains.view', 'badge' => 'vendors.domains', 'active' => 'admin.vendors.domains.*'],
                 ['key' => 'vendors.shoppers', 'label' => 'navigation.admin.shoppers', 'route' => 'admin.vendors.shoppers.index', 'permission' => 'vendors.shoppers.view', 'active' => 'admin.vendors.shoppers.*'],
             ]],
             ['key' => 'plans', 'label' => 'navigation.admin.plans', 'icon' => 'star', 'route' => 'admin.plans.index', 'permission' => 'plans.view'],
-            ['key' => 'subscriptions', 'label' => 'navigation.admin.subscriptions', 'icon' => 'credit-card', 'route' => 'admin.billing.subscriptions.index', 'permission' => 'subscriptions.view'],
+            ['key' => 'subscriptions', 'label' => 'navigation.admin.subscriptions', 'icon' => 'credit-card', 'route' => 'admin.billing.subscriptions.index', 'permission' => 'subscriptions.view', 'badge' => 'subscriptions'],
         ],
     ],
     [
@@ -107,15 +107,15 @@ return [
             ['key' => 'finance', 'label' => 'navigation.admin.finance', 'icon' => 'wallet', 'children' => [
                 ['key' => 'finance.ledger', 'label' => 'navigation.admin.ledger', 'route' => 'admin.finance.ledger.index', 'permission' => 'finance.ledger.view'],
                 ['key' => 'finance.settlements', 'label' => 'navigation.admin.settlements', 'route' => 'admin.finance.settlements.index', 'permission' => 'finance.settlements.view'],
-                ['key' => 'finance.payouts', 'label' => 'navigation.admin.payouts', 'route' => 'admin.finance.payouts.index', 'permission' => 'finance.payouts.view'],
+                ['key' => 'finance.payouts', 'label' => 'navigation.admin.payouts', 'route' => 'admin.finance.payouts.index', 'permission' => 'finance.payouts.view', 'badge' => 'finance.payouts'],
                 ['key' => 'finance.transactions', 'label' => 'navigation.admin.transactions', 'route' => 'admin.finance.transactions.index', 'permission' => 'finance.transactions.view'],
                 ['key' => 'finance.invoices', 'label' => 'navigation.admin.invoices', 'route' => 'admin.finance.invoices.index', 'permission' => 'finance.invoices.view'],
                 ['key' => 'finance.payment-logs', 'label' => 'navigation.admin.payment_logs', 'route' => 'admin.finance.payment-logs.index', 'permission' => 'finance.payment-logs.view'],
             ]],
             ['key' => 'affiliates', 'label' => 'navigation.admin.affiliates', 'icon' => 'gift', 'children' => [
-                ['key' => 'affiliates.accounts', 'label' => 'navigation.admin.affiliate_accounts', 'route' => 'admin.affiliates.index', 'permission' => 'affiliates.view'],
+                ['key' => 'affiliates.accounts', 'label' => 'navigation.admin.affiliate_accounts', 'route' => 'admin.affiliates.index', 'permission' => 'affiliates.view', 'badge' => 'affiliates.accounts'],
                 ['key' => 'affiliates.conversions', 'label' => 'navigation.admin.conversions', 'route' => 'admin.affiliates.conversions.index', 'permission' => 'affiliates.conversions.view'],
-                ['key' => 'affiliates.payouts', 'label' => 'navigation.admin.affiliate_payouts', 'route' => 'admin.affiliates.payouts.index', 'permission' => 'affiliates.payouts.view'],
+                ['key' => 'affiliates.payouts', 'label' => 'navigation.admin.affiliate_payouts', 'route' => 'admin.affiliates.payouts.index', 'permission' => 'affiliates.payouts.view', 'badge' => 'affiliates.payouts'],
                 ['key' => 'affiliates.promo-codes', 'label' => 'navigation.admin.promo_codes', 'route' => 'admin.affiliates.promo-codes.index', 'permission' => 'affiliates.promo-codes.view'],
                 ['key' => 'affiliates.settings', 'label' => 'navigation.admin.program_settings', 'route' => 'admin.affiliates.settings.edit', 'permission' => 'affiliates.settings.manage'],
             ]],
@@ -129,7 +129,7 @@ return [
             ['key' => 'storefront', 'label' => 'navigation.admin.storefront', 'icon' => 'palette', 'children' => [
                 ['key' => 'storefront.themes', 'label' => 'navigation.admin.themes', 'route' => 'admin.storefront.themes.index', 'permission' => 'storefront.themes.view'],
                 ['key' => 'storefront.home-sections', 'label' => 'navigation.admin.home_sections', 'route' => 'admin.storefront.home-sections.index', 'permission' => 'storefront.themes.view'],
-                ['key' => 'storefront.theme-review', 'label' => 'navigation.admin.theme_review_queue', 'route' => 'admin.storefront.theme-reviews.index', 'permission' => 'storefront.theme-reviews.view'],
+                ['key' => 'storefront.theme-review', 'label' => 'navigation.admin.theme_review_queue', 'route' => 'admin.storefront.theme-reviews.index', 'permission' => 'storefront.theme-reviews.view', 'badge' => 'storefront.theme-review'],
                 ['key' => 'storefront.banners', 'label' => 'navigation.admin.banners', 'route' => 'admin.storefront.banners.index', 'permission' => 'storefront.banners.view'],
                 ['key' => 'storefront.return-policy', 'label' => 'navigation.admin.return_policy', 'route' => 'admin.storefront.return-policy.edit', 'permission' => 'storefront.return-policy.manage'],
             ]],

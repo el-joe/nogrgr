@@ -26,6 +26,14 @@ interface InvoiceRepositoryContract extends RepositoryContract
     public function countsByStatus(): array;
 
     /**
+     * Unpaid invoices (they wait for the store to pay), optionally scoped by the listing
+     * filters owner_id / tenant_id.
+     *
+     * @param  array{owner_id?: int, tenant_id?: int}  $scope
+     */
+    public function countUnpaid(array $scope = []): int;
+
+    /**
      * Paid store invoices (all stores, or the given ones), oldest first — the ledger back-fill source.
      *
      * @param  list<int>|null  $tenantIds

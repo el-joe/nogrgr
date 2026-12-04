@@ -59,6 +59,18 @@ class ComplianceProfileRepository extends BaseRepository implements CompliancePr
         return $counts;
     }
 
+    public function countByStatus(ComplianceStatus $status): int
+    {
+        return $this->query()->where('status', $status->value)->count();
+    }
+
+    public function statusForTenant(int $tenantId): ?ComplianceStatus
+    {
+        $status = $this->query()->where('tenant_id', $tenantId)->value('status');
+
+        return $status instanceof ComplianceStatus ? $status : ComplianceStatus::tryFrom((string) $status);
+    }
+
     public function findDocument(ComplianceProfile $profile, int $documentId): ?ComplianceDocument
     {
         return ComplianceDocument::query()->withoutGlobalScopes()->where('compliance_profile_id', $profile->id)->whereKey($documentId)->first();

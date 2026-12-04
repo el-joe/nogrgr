@@ -42,5 +42,16 @@ interface OrderFactRepositoryContract extends RepositoryContract
      */
     public function queueCounts(): array;
 
+    /**
+     * Platform-fulfilled (catalog) orders that are paid and not yet processed: the admin
+     * "Orders" sidebar badge.
+     */
+    public function countAwaitingProcessing(): int;
+
+    /**
+     * Shipping queue "To ship" tab (pending / packed catalog orders): the sidebar badge.
+     */
+    public function countToShip(): int;
+
     public function findFact(int $id): ?OrderFact;
 }

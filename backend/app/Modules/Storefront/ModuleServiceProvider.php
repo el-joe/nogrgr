@@ -52,7 +52,9 @@ use App\Modules\Storefront\Services\CustomThemes\CustomTwigThemeRenderer;
 use App\Modules\Storefront\Services\StorefrontContext;
 use App\Modules\Storefront\Services\Themes\ThemePageService;
 use App\Modules\Storefront\Support\CustomThemes\CustomThemeCsp;
+use App\Modules\Storefront\Support\ThemeReviewBadgeCounter;
 use App\Shared\Modules\ModuleServiceProvider as BaseModuleServiceProvider;
+use App\Shared\Navigation\Contracts\PanelBadgeCounter;
 use App\Shared\Routing\ModuleRouteRegistry;
 use App\Shared\Routing\Surface;
 use Illuminate\Support\Facades\Event;
@@ -79,6 +81,8 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
     public function register(): void
     {
         parent::register();
+
+        $this->app->tag([ThemeReviewBadgeCounter::class], PanelBadgeCounter::TAG);
 
         // One storefront context per request (country, currency, theme).
         $this->app->scoped(StorefrontContext::class);

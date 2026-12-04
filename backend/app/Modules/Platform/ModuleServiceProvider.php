@@ -5,7 +5,9 @@ namespace App\Modules\Platform;
 use App\Modules\Billing\Events\PaymentCaptured;
 use App\Modules\Billing\Events\PaymentFailed;
 use App\Modules\Commerce\Events\StorePaymentRequirementChecked;
+use App\Modules\Identity\Models\Admin;
 use App\Modules\Identity\Models\Owner;
+use App\Modules\Identity\Models\VendorStaff;
 use App\Modules\Platform\Console\SeedDemoCommand;
 use App\Modules\Platform\Console\SeedLiveCommand;
 use App\Modules\Platform\Contracts\CertificateInspector;
@@ -52,8 +54,11 @@ use App\Modules\Platform\Support\PartialMigrationCleaner;
 use App\Modules\Platform\Support\SetupBadgeCounter;
 use App\Modules\Platform\Support\StreamCertificateInspector;
 use App\Modules\Platform\Support\SystemDnsResolver;
+use App\Modules\Platform\Support\VendorComplianceBadgeCounter;
+use App\Modules\Platform\Support\VendorsBadgeCounter;
 use App\Shared\Modules\ModuleServiceProvider as BaseModuleServiceProvider;
 use App\Shared\Navigation\Contracts\PanelBadgeCounter;
+use App\Shared\Navigation\PanelBadges;
 use Illuminate\Database\Events\MigrationFailed;
 use Illuminate\Database\Events\MigrationStarted;
 use Illuminate\Support\Facades\Blade;
@@ -93,7 +98,7 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
     {
         parent::boot();
 
-        $this->app->tag([SetupBadgeCounter::class], PanelBadgeCounter::TAG);
+        $this->app->tag([SetupBadgeCounter::class, VendorsBadgeCounter::class, VendorComplianceBadgeCounter::class], PanelBadgeCounter::TAG);
         Blade::anonymousComponentPath(__DIR__.'/resources/views/components/vendor', 'vendor');
 
         if ($this->app->runningInConsole()) {
@@ -117,6 +122,9 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
         Gate::define('owner.portal', [OwnerStorePolicy::class, 'portal']);
         Gate::define('owner.stores.manage', [OwnerStorePolicy::class, 'manageStore']);
         Gate::define('owner.domains.manage', [OwnerStorePolicy::class, 'manageDomain']);
+
+        // Sidebar badge JSON endpoints: any admin / store member (counters check permissions).
+        Gate::define(PanelBadges::ABILITY, static fn (mixed $user): bool => $user instanceof Admin || $user instanceof VendorStaff);
 
         // Vendor UI kit (VEN-093, #116): impersonating admins + the internal ui-kit.view.
         Gate::define(VendorUiKitPolicy::ABILITY, [VendorUiKitPolicy::class, 'view']);

@@ -32,8 +32,12 @@ use App\Modules\Billing\Repositories\Eloquent\PlanLimitOverrideRepository;
 use App\Modules\Billing\Repositories\Eloquent\PlanRepository;
 use App\Modules\Billing\Repositories\Eloquent\SubscriptionRepository;
 use App\Modules\Billing\Repositories\Eloquent\TenantPayoutRepository;
+use App\Modules\Billing\Support\BillingBadgeCounter;
+use App\Modules\Billing\Support\OwnerBillingBadgeCounter;
+use App\Modules\Billing\Support\VendorBillingBadgeCounter;
 use App\Modules\Commerce\Events\SettlementPaid;
 use App\Shared\Modules\ModuleServiceProvider as BaseModuleServiceProvider;
+use App\Shared\Navigation\Contracts\PanelBadgeCounter;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Event;
@@ -60,6 +64,8 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+
+        $this->app->tag([BillingBadgeCounter::class, VendorBillingBadgeCounter::class, OwnerBillingBadgeCounter::class], PanelBadgeCounter::TAG);
 
         // Stable invoice "billable" types (never class names in the DB).
         Relation::morphMap([

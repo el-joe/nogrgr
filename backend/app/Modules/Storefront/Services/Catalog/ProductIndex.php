@@ -26,6 +26,7 @@ use App\Modules\Commerce\Services\Stock\StockReservationService;
 use App\Modules\Engagement\Services\Reviews\ReviewSummaryReader;
 use App\Modules\Localization\Services\StoreCountries;
 use App\Modules\Storefront\DTOs\Catalog\IndexEntry;
+use App\Modules\Storefront\Jobs\RebuildProductIndex;
 use App\Modules\Storefront\Repositories\Contracts\StorefrontCatalogRepositoryContract;
 use App\Modules\Storefront\Services\StorefrontContext;
 use App\Modules\Storefront\Support\StoreAssetOrigin;
@@ -63,6 +64,23 @@ class ProductIndex
     private const BUILD_LOCK_SECONDS = 60;
 
     private const BUILD_WAIT_SECONDS = 20;
+
+    /**
+     * How long a built index stays readable after it stops being fresh (TTL / flash boundary
+     * reached, or a newer version after bump()): shoppers read it while one rebuild runs after
+     * RebuildProductIndex on the long queue (stale-while-revalidate), so no request waits for a build of a large catalog.
+     */
+    public const STALE_TTL = 86400;
+
+    /**
+     * Logical key => key whose slices this request reads (the last build while a new one is pending).
+     *
+     * @var array<string, string>
+     */
+    private array $readFrom = [];
+
+    /** @var array<string, true> rebuilds already scheduled by this request */
+    private array $refreshing = [];
 
     /**
      * Per-request memo per index key: the head, loaded slices and (once every slice is read) all entries.
@@ -154,7 +172,10 @@ class ProductIndex
         }
 
         $store->forget($key.':meta');
+        $store->forget($key.':fresh');
+        $store->forget($this->lastKey());
         $this->memo = [];
+        $this->readFrom = [];
     }
 
     /**
@@ -196,7 +217,22 @@ class ProductIndex
         $meta = $this->validMeta($store->get($key.':meta'));
 
         if ($meta !== null) {
+            if (! $store->has($key.':fresh')) {
+                $this->queueRebuild($key, $countryId);
+            }
+
             return $this->memo[$key]['meta'] = $meta;
+        }
+
+        // No build of this version yet (bump() or first visit after a deploy): read the store's last
+        // build for this country and language while the new one is built after the response.
+        $last = $store->get($this->lastKey());
+
+        if (is_string($last) && $last !== $key && ($stale = $this->validMeta($store->get($last.':meta'))) !== null) {
+            $this->readFrom[$key] = $last;
+            $this->queueRebuild($key, $countryId);
+
+            return $this->memo[$key]['meta'] = $stale;
         }
 
         $build = function () use ($store, $key, $countryId): array {
@@ -228,11 +264,12 @@ class ProductIndex
             return $this->memo[$key]['chunks'][$chunk];
         }
 
-        $cached = app('cache')->store()->get($key.':c'.$chunk);
+        $cached = app('cache')->store()->get(($this->readFrom[$key] ?? $key).':c'.$chunk);
 
         if (! is_array($cached) || array_filter($cached, 'is_array') !== $cached) {
             // Slice evicted before its head: rebuild everything once, then read the fresh slice.
             $this->memo = [];
+            unset($this->readFrom[$key]);
             $countryId = (int) $this->context->countryId();
             $this->memo[$key]['meta'] = $this->buildAndStore($key, $countryId);
             $cached = app('cache')->store()->get($key.':c'.$chunk);
@@ -272,16 +309,70 @@ class ProductIndex
 
             // Host-independent in the cache (decision #192); this request reads the same form as every other one.
             $cached = array_map(static fn (IndexEntry $entry): array => $entry->toCache(), $slice);
-            $store->put($key.':c'.$number, $cached, $ttl);
+            $store->put($key.':c'.$number, $cached, self::STALE_TTL);
             $entries += $this->memo[$key]['chunks'][$number] = array_map(static fn (array $entry): IndexEntry => IndexEntry::fromCache($entry, $origin), $cached);
         }
 
         $meta = ['ids' => $ids, 'chunks' => count($slices), 'attributes' => $built['attributes'], 'categories' => array_keys($categories)];
-        // The head is written last: a reader that finds it finds every slice.
-        $store->put($key.':meta', $meta, $ttl);
+        // The head is written last: a reader that finds it finds every slice. It stays readable for
+        // STALE_TTL; `:fresh` says until when it is current (TTL, capped at the next flash sale boundary).
+        $store->put($key.':meta', $meta, self::STALE_TTL);
+        $store->put($key.':fresh', true, $ttl);
+        $store->put($this->lastKey(), $key, self::STALE_TTL);
+        unset($this->readFrom[$key]);
         $this->memo[$key]['entries'] = $entries;
 
         return $meta;
+    }
+
+    /**
+     * Queues one rebuild of this index (unique per store, country, visibility country and
+     * language) on the long queue; the shopper keeps reading the previous build meanwhile.
+     */
+    private function queueRebuild(string $key, int $countryId): void
+    {
+        if (isset($this->refreshing[$key]) || ! tenancy()->initialized) {
+            return;
+        }
+
+        $this->refreshing[$key] = true;
+
+        RebuildProductIndex::dispatch((int) tenant()?->getTenantKey(), $countryId, $this->context->visibilityCountryId(), app()->getLocale());
+    }
+
+    /**
+     * Builds the current index unless a fresh build exists (RebuildProductIndex); another worker
+     * holding the build lock means the build is already running.
+     */
+    public function rebuildIfStale(): void
+    {
+        $key = $this->key();
+        $countryId = $this->context->countryId();
+        $store = app('cache')->store();
+
+        if ($countryId === null || ! $this->countries->isAvailable($countryId) || $store->has($key.':fresh')) {
+            return;
+        }
+
+        $rebuild = function () use ($store, $key, $countryId): void {
+            if (! $store->has($key.':fresh')) {
+                $this->buildAndStore($key, $countryId);
+            }
+        };
+
+        $store->getStore() instanceof LockProvider
+            ? $store->lock($key.':build', self::BUILD_LOCK_SECONDS)->get($rebuild)
+            : $rebuild();
+    }
+
+    /**
+     * Pointer to the newest build of this store, country, visibility country and language (any version).
+     */
+    private function lastKey(): string
+    {
+        $tenant = tenancy()->initialized ? (string) tenant()?->getTenantKey() : 'central';
+
+        return 'sf:index:v7:last:'.$tenant.':'.($this->context->countryId() ?? 0).':'.($this->context->visibilityCountryId() ?? 0).':'.app()->getLocale();
     }
 
     /**
@@ -459,7 +550,7 @@ class ProductIndex
             $targets = $view->variants === [] ? [null] : $view->variants;
 
             foreach ($targets as $variant) {
-                $unit = $this->pricing->unitFor($view->product, $variant?->id(), $countryId);
+                $unit = $this->pricing->unitForView($view, $variant?->id(), $countryId);
 
                 if ($unit === null) {
                     continue;

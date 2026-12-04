@@ -24,6 +24,11 @@ interface AffiliateRepositoryContract extends RepositoryContract
      */
     public function counts(): array;
 
+    /**
+     * Partner sign-ups waiting for an admin to activate them (status pending).
+     */
+    public function countPending(): int;
+
     public function findById(int $id): ?Affiliate;
 
     public function findActiveByCode(string $code): ?Affiliate;

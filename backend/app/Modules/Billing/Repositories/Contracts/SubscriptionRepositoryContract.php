@@ -46,6 +46,13 @@ interface SubscriptionRepositoryContract extends RepositoryContract
     public function countsByStatus(): array;
 
     /**
+     * Past-due subscriptions (a renewal payment failed), optionally scoped by owner_id.
+     *
+     * @param  array{owner_id?: int, tenant_id?: int}  $scope
+     */
+    public function countPastDue(array $scope = []): int;
+
+    /**
      * Active + past-due subscriptions as monthly amounts (yearly / 12), USD minor units.
      */
     public function monthlyRecurringMinor(): int;

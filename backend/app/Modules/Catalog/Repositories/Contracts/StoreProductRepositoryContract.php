@@ -192,6 +192,14 @@ interface StoreProductRepositoryContract extends RepositoryContract
     public function placementRows(): Collection;
 
     /**
+     * placementRows() as plain arrays (no models; JSON lists decoded), keyed by id in store order:
+     * the storefront reads every product's placement on each page.
+     *
+     * @return array<int, array{id: int, source: string, central_product_id: int|null, category_ids: list<int|string>|null, store_category_ids: list<int|string>|null, badge_ids: list<int|string>|null}>
+     */
+    public function placementData(): array;
+
+    /**
      * Central categories of central products: central product id => category ids.
      *
      * @param  list<int>  $centralIds

@@ -27,6 +27,12 @@ interface RefundRepositoryContract extends RepositoryContract
     public function findForTenant(int $id, ?int $tenantId = null): ?Refund;
 
     /**
+     * Refunds waiting on a person (pending or failed; processing ones are with the gateway).
+     * With a store: only that store's refunds it may act on (money it collected itself).
+     */
+    public function countNeedingAction(?int $tenantId = null): int;
+
+    /**
      * @return Collection<int, Refund>
      */
     public function forOrder(int $tenantId, string $orderUuid): Collection;

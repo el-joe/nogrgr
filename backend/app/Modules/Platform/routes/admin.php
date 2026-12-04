@@ -4,6 +4,8 @@ use App\Modules\Platform\Http\Controllers\Admin\CheckoutDemoController;
 use App\Modules\Platform\Http\Controllers\Admin\DashboardController;
 use App\Modules\Platform\Http\Controllers\Admin\MotionDemoController;
 use App\Modules\Platform\Http\Controllers\Admin\UiKitController;
+use App\Modules\Platform\Http\Controllers\PanelBadgeController;
+use App\Shared\Navigation\PanelBadges;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -14,6 +16,9 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth:admin', 'permission:dashboard.view,admin'])->group(function (): void {
     Route::get('/', DashboardController::class)->name('dashboard');
 });
+
+/* Sidebar badge counts (live refresh); each counter checks the admin's own permissions. */
+Route::get('panel/badges', [PanelBadgeController::class, 'admin'])->middleware(['auth:admin', 'can:'.PanelBadges::ABILITY, 'throttle:60,1'])->name('panel.badges');
 
 Route::middleware(['auth:admin', 'permission:system.ui-kit.view,admin'])->group(function (): void {
     Route::get('ui-kit', [UiKitController::class, 'show'])->name('ui-kit');

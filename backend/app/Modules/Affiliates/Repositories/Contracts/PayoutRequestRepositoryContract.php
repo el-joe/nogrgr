@@ -24,5 +24,10 @@ interface PayoutRequestRepositoryContract extends RepositoryContract
      */
     public function counts(): array;
 
+    /**
+     * Payout requests waiting for an admin (status pending).
+     */
+    public function countPending(): int;
+
     public function lock(int $id): AffiliatePayoutRequest;
 }

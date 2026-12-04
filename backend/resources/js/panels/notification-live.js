@@ -10,6 +10,7 @@
  */
 import { http } from '../core/http';
 import { notify } from '../core/notify';
+import { initNotificationSound, ringNotification } from './notification-sound';
 
 let bell = null;
 let config = null;
@@ -144,6 +145,7 @@ function connect(attempt = 0) {
 
             if (item) {
                 prepend(item);
+                ringNotification();
                 notify.info(item.title, item.meta || '');
                 window.dispatchEvent(new CustomEvent('panel-notifications:received', { detail: item }));
             }
@@ -163,6 +165,7 @@ export function initNotificationBell() {
         return;
     }
 
+    initNotificationSound();
     const island = bell.querySelector('script[data-notification-realtime]');
     config = island ? JSON.parse(island.textContent || '{}') : null;
     bell.dataset.unread = String(Number(bell.querySelector('[data-notification-count]')?.textContent?.replace('+', '') || 0));

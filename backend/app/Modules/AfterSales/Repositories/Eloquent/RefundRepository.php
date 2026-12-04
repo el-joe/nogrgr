@@ -7,6 +7,7 @@ use App\Modules\AfterSales\Enums\RefundStatus;
 use App\Modules\AfterSales\Models\Refund;
 use App\Modules\AfterSales\Models\RefundAttempt;
 use App\Modules\AfterSales\Repositories\Contracts\RefundRepositoryContract;
+use App\Modules\Commerce\Enums\PaymentSource;
 use App\Shared\Repositories\BaseRepository;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -56,6 +57,16 @@ class RefundRepository extends BaseRepository implements RefundRepositoryContrac
             'failed_count' => $counts[RefundStatus::Failed->value] ?? 0,
             'counts' => $counts,
         ];
+    }
+
+    public function countNeedingAction(?int $tenantId = null): int
+    {
+        return Refund::withoutTenantScope()
+            ->whereIn('status', [RefundStatus::Pending->value, RefundStatus::Failed->value])
+            ->when($tenantId !== null, static fn (Builder $query) => $query
+                ->where('tenant_id', $tenantId)
+                ->where(static fn (Builder $source) => $source->whereNull('payment_source')->orWhere('payment_source', '!=', PaymentSource::Central->value)))
+            ->count();
     }
 
     public function findForTenant(int $id, ?int $tenantId = null): ?Refund

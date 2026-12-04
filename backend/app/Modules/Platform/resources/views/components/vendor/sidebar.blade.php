@@ -12,14 +12,15 @@
     Collapsed rail (80, 1024–1279 or the bottom toggle): icons only, the children list
     becomes a flyout with the group title. < 1024: 304 px drawer with scrim.
 --}}
-@props(['sections' => [], 'counts' => [], 'homeUrl' => null, 'storeName' => null, 'logoUrl' => null, 'logoText' => null])
+@props(['sections' => [], 'counts' => [], 'homeUrl' => null, 'storeName' => null, 'logoUrl' => null, 'logoText' => null, 'badgesUrl' => null])
 @php
-    $count = fn (?string $key) => $key !== null ? (int) ($counts[$key] ?? 0) : 0;
-    $display = fn (int $value) => $value > 99 ? '99+' : (string) $value;
+    // A group without its own badge key sums its children (NavigationBuilder "badges");
+    // <x-ui::nav-badge> slots + :badges-url feed the live refresh (panels/ui/sidebar-badges.js).
+    $sum = fn (array $keys) => array_sum(array_map(fn (string $key): int => (int) ($counts[$key] ?? 0), $keys));
     $logoutUrl = app(\App\Shared\Navigation\PanelShell::class)->url('vendor', 'logout');
     $brand = fn (string $file) => \Illuminate\Support\Facades\Vite::asset('resources/images/vendor/brand/'.$file);
 @endphp
-<aside id="app-sidebar" class="ui-sidebar vnd-sidebar" data-sidebar-root data-nav-multi aria-label="{{ __('ui.sidebar.label') }}">
+<aside id="app-sidebar" class="ui-sidebar vnd-sidebar" data-sidebar-root data-nav-multi aria-label="{{ __('ui.sidebar.label') }}" @if ($badgesUrl) data-badges-url="{{ $badgesUrl }}" @endif data-badge-label="{{ __('ui.sidebar.badge_pending', ['count' => ':count']) }}">
     <div class="ui-sidebar-head vnd-sidebar-head">
         <a @if ($homeUrl) href="{{ $homeUrl }}" @endif class="vnd-logo" dir="ltr" aria-label="{{ __('ui.sidebar.home') }}">
             <img src="{{ $brand('mark.avif') }}" alt="" width="39" height="40" class="vnd-logo-mark">
@@ -36,7 +37,7 @@
             <ul class="vnd-nav-list" role="list" @if ($section['label']) aria-label="{{ $section['label'] }}" @endif>
                 @foreach ($section['items'] as $item)
                     @php
-                        $itemCount = $count($item['badge']);
+                        $itemCount = $sum($item['badges']);
                         $isGroup = $item['children'] !== [];
                         $listId = 'nav-sub-'.\Illuminate\Support\Str::slug($item['key']);
                     @endphp
@@ -47,8 +48,8 @@
                                 <span class="vnd-nav-pill">
                                     @if ($item['icon'])<x-ui::icon :name="$item['icon']" :size="24" />@endif
                                     <span class="ui-nav-label min-w-0 flex-1 truncate">{{ $item['label'] }}</span>
-                                    @if ($itemCount > 0)
-                                        <span class="ui-nav-count vnd-nav-count" data-nav-badge="{{ $item['badge'] }}">{{ $display($itemCount) }}</span>
+                                    @if ($item['badges'] !== [])
+                                        <x-ui::nav-badge :keys="$item['badges']" :count="$itemCount" badge-class="ui-nav-count vnd-nav-count" />
                                     @endif
                                     <x-ui::icon name="tp-chevron-down" :size="16" class="ui-nav-chevron vnd-nav-chevron" />
                                 </span>
@@ -58,15 +59,14 @@
                                     <p class="vnd-flyout-title" aria-hidden="true">{{ $item['label'] }}</p>
                                     <ul role="list" aria-label="{{ $item['label'] }}">
                                         @foreach ($item['children'] as $child)
-                                            @php $childCount = $count($child['badge']); @endphp
                                             <li>
                                                 <a href="{{ $child['url'] }}" @class(['ui-nav-link vnd-nav-child', 'is-active' => $child['active']]) @if ($child['active']) aria-current="page" @endif>
                                                     <span class="vnd-nav-guide" aria-hidden="true"></span>
                                                     <span class="vnd-nav-child-pill">
                                                         <span class="vnd-nav-dot" aria-hidden="true"></span>
                                                         <span class="min-w-0 flex-1 truncate">{{ $child['label'] }}</span>
-                                                        @if ($childCount > 0)
-                                                            <span class="vnd-nav-child-count" data-nav-badge="{{ $child['badge'] }}">{{ $display($childCount) }}</span>
+                                                        @if ($child['badges'] !== [])
+                                                            <x-ui::nav-badge :keys="$child['badges']" :count="$sum($child['badges'])" badge-class="vnd-nav-child-count" />
                                                         @endif
                                                     </span>
                                                 </a>
@@ -83,8 +83,8 @@
                                 <span class="vnd-nav-pill">
                                     @if ($item['icon'])<x-ui::icon :name="$item['icon']" :size="24" />@endif
                                     <span class="ui-nav-label min-w-0 flex-1 truncate">{{ $item['label'] }}</span>
-                                    @if ($itemCount > 0)
-                                        <span class="ui-nav-count vnd-nav-count" data-nav-badge="{{ $item['badge'] }}">{{ $display($itemCount) }}</span>
+                                    @if ($item['badges'] !== [])
+                                        <x-ui::nav-badge :keys="$item['badges']" :count="$itemCount" badge-class="ui-nav-count vnd-nav-count" />
                                     @endif
                                 </span>
                             </a>

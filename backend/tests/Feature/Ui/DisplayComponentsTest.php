@@ -149,7 +149,20 @@ it('renders dropdown menus, row actions and the notification dropdown', function
         ->assertSee(trans_choice('ui.notifications.new', 1, ['count' => 1]));
 
     $this->blade('<x-ui::notification-dropdown :items="[]" />')
-        ->assertSee(__('ui.notifications.empty_title'));
+        ->assertSee(__('ui.notifications.empty_title'))
+        ->assertDontSee('data-notification-sound-toggle', false);
+});
+
+it('shows the notification sound toggle only on a live (realtime) bell', function (): void {
+    $realtime = ['key' => 'k', 'host' => 'localhost', 'port' => 8080, 'tls' => false, 'channel' => 'private-x', 'authUrl' => '/auth', 'event' => 'panel.notification', 'icons' => []];
+
+    $this->blade('<x-ui::notification-dropdown :items="[]" :realtime="$realtime" />', ['realtime' => $realtime])
+        ->assertSee('data-notification-sound-toggle', false)
+        ->assertSee('aria-pressed="true"', false)
+        ->assertSee(__('ui.notifications.sound'))
+        ->assertSee(__('ui.notifications.sound_off'))
+        ->assertSee('data-icon="volume-on"', false)
+        ->assertSee('data-icon="volume-off"', false);
 });
 
 it('renders the data table shell with selection, states, pagination and bulk bar', function (): void {

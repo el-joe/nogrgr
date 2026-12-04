@@ -177,6 +177,9 @@ return [
         'empty_description' => 'New orders, requests and alerts will appear here.',
         'unread' => 'Unread',
         'view_all' => 'View all notifications',
+        'sound' => 'Notification sound',
+        'sound_on' => 'Sound on: click to mute new-notification alerts',
+        'sound_off' => 'Sound off: click to hear new-notification alerts',
     ],
     'sidebar' => [
         'label' => 'Sidebar',
@@ -185,6 +188,7 @@ return [
         'toggle' => 'Collapse or expand the sidebar',
         'open_menu' => 'Open the menu',
         'close_menu' => 'Close the menu',
+        'badge_pending' => ':count pending',
     ],
     'search' => [
         'label' => 'Search',

@@ -16,7 +16,7 @@ use App\Modules\Reporting\Repositories\Contracts\AfterSalesReportRepositoryContr
 use App\Modules\Reporting\Repositories\Contracts\ReportFactRepositoryContract;
 use App\Modules\Reporting\Support\ReportFormat;
 use App\Modules\Reporting\Support\ReportMath;
-use App\Shared\Navigation\Contracts\PanelBadgeCounter;
+use App\Shared\Navigation\PanelBadges;
 use App\Shared\Services\BaseService;
 use App\Shared\Support\Locale;
 use Carbon\CarbonImmutable;
@@ -42,6 +42,7 @@ class AdminDashboardService extends BaseService
         private readonly ComplianceProfileRepositoryContract $compliance,
         private readonly TenantPayoutRepositoryContract $payouts,
         private readonly CountryService $countries,
+        private readonly PanelBadges $panelBadges,
     ) {}
 
     /**
@@ -192,7 +193,7 @@ class AdminDashboardService extends BaseService
     private function attention(?Authenticatable $admin): array
     {
         $url = static fn (string $route): ?string => Route::has($route) ? route($route) : null;
-        $badges = $this->badges($admin);
+        $badges = $this->panelBadges->for('admin', $admin);
         $kyc = $this->compliance->countsByStatus();
 
         return [
@@ -201,26 +202,8 @@ class AdminDashboardService extends BaseService
             ['key' => 'returns_to_inspect', 'icon' => 'return', 'count' => $this->afterSales->awaitingInspection(), 'tone' => 'warning', 'url' => $url('admin.returns.index')],
             ['key' => 'kyc_to_review', 'icon' => 'shield', 'count' => (int) ($kyc[ComplianceStatus::NeedsReview->value] ?? 0), 'tone' => 'info', 'url' => $url('admin.vendors.compliance.index')],
             ['key' => 'failed_payouts', 'icon' => 'credit-card', 'count' => $this->payouts->stats()['cancelled'], 'tone' => 'danger', 'url' => $url('admin.finance.payouts.index')],
-            ['key' => 'unanswered_tickets', 'icon' => 'lifebuoy', 'count' => (int) ($badges['tickets'] ?? 0), 'tone' => 'warning', 'url' => $url('admin.tickets.index')],
+            ['key' => 'unanswered_tickets', 'icon' => 'lifebuoy', 'count' => (int) ($badges['support'] ?? 0), 'tone' => 'warning', 'url' => $url('admin.support.tickets.index')],
         ];
-    }
-
-    /**
-     * Sidebar badge counts of the admin surface (same numbers as the menu).
-     *
-     * @return array<string, int>
-     */
-    private function badges(?Authenticatable $admin): array
-    {
-        $counts = [];
-
-        foreach (app()->tagged(PanelBadgeCounter::TAG) as $counter) {
-            if ($counter instanceof PanelBadgeCounter && $counter->surface() === 'admin') {
-                $counts = [...$counts, ...$counter->counts($admin)];
-            }
-        }
-
-        return $counts;
     }
 
     /**

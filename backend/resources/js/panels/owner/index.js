@@ -1,3 +1,5 @@
+import { initNotificationBell } from '../notification-live.js';
+
 /**
  * Store-owner portal page modules, lazy-loaded per [data-page].
  */
@@ -13,6 +15,7 @@ const pages = {
 };
 
 export function initOwner() {
+    initNotificationBell();
     const page = document.querySelector('[data-page]')?.dataset.page ?? '';
     pages[page]?.().then((module) => module.default?.(document));
 }

@@ -5,6 +5,7 @@ namespace App\Modules\Commerce\Repositories\Eloquent;
 use App\Modules\Catalog\Enums\StoreProductSource;
 use App\Modules\Commerce\Enums\ActorType;
 use App\Modules\Commerce\Enums\FulfilmentStatus;
+use App\Modules\Commerce\Enums\OrderKind;
 use App\Modules\Commerce\Enums\OrderStatus;
 use App\Modules\Commerce\Enums\PaymentStatus;
 use App\Modules\Commerce\Models\Order;
@@ -223,6 +224,14 @@ class OrderRepository extends BaseRepository implements OrderRepositoryContract
             'processing' => $this->query()->whereIn('status', [OrderStatus::Paid->value, OrderStatus::Processing->value])->count(),
             'collected' => (int) $this->query()->whereIn('status', $paid)->where('payment_status', PaymentStatus::Paid->value)->sum('grand_total'),
         ];
+    }
+
+    public function countAwaitingStoreFulfilment(): int
+    {
+        return $this->query()
+            ->whereIn('status', [OrderStatus::Paid->value, OrderStatus::Processing->value])
+            ->where('kind', OrderKind::Own->value)
+            ->count();
     }
 
     public function findDetailed(string $uuid): ?Order

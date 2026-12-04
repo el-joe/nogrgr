@@ -17,9 +17,11 @@ use Illuminate\Support\Str;
  *  - active / open flags come from the current route name (and, for items with a
  *    `query`, the matching query string; `query_default` = also active without it);
  *  - a `type` => 'group' item with a single visible child renders as that child, with
- *    the group's icon and label (a leaf: no one-entry dropdown).
+ *    the group's icon and label (a leaf: no one-entry dropdown);
+ *  - `badges` = the badge keys an item shows: its own `badge`, or else the sum of its
+ *    visible children's keys (a group without its own key rolls its children up).
  *
- * @phpstan-type NavItem array{key: string, label: string, icon: ?string, url: ?string, route: ?string, badge: ?string, active: bool, open: bool, children: list<array<string, mixed>>}
+ * @phpstan-type NavItem array{key: string, label: string, icon: ?string, url: ?string, route: ?string, badge: ?string, badges: list<string>, active: bool, open: bool, children: list<array<string, mixed>>}
  * @phpstan-type NavSection array{key: string, label: ?string, items: list<NavItem>}
  */
 final class NavigationBuilder
@@ -128,12 +130,15 @@ final class NavigationBuilder
         }
 
         if ($hasChildren && ($item['type'] ?? null) === 'group' && count($children) === 1) {
+            $badge = $children[0]['badge'] ?? (isset($item['badge']) ? (string) $item['badge'] : null);
+
             return [
                 ...$children[0],
                 'key' => (string) ($item['key'] ?? $children[0]['key']),
                 'label' => (string) __((string) ($item['label'] ?? '')),
                 'icon' => isset($item['icon']) ? (string) $item['icon'] : $children[0]['icon'],
-                'badge' => $children[0]['badge'] ?? (isset($item['badge']) ? (string) $item['badge'] : null),
+                'badge' => $badge,
+                'badges' => $badge !== null ? [$badge] : [],
             ];
         }
 
@@ -152,6 +157,7 @@ final class NavigationBuilder
             'url' => $hasChildren ? null : $this->url((string) $route).($query !== [] ? '?'.http_build_query($query) : ''),
             'route' => $route,
             'badge' => isset($item['badge']) ? (string) $item['badge'] : null,
+            'badges' => isset($item['badge']) ? [(string) $item['badge']] : array_values(array_unique(array_merge(...array_column($children, 'badges')))),
             'active' => $active,
             'open' => $hasChildren && $active,
             'children' => $children,

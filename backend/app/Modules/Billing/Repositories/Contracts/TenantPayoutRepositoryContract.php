@@ -31,6 +31,11 @@ interface TenantPayoutRepositoryContract extends RepositoryContract
     public function openTotal(?int $tenantId = null): int;
 
     /**
+     * Open (scheduled + processing) payouts of every store: still to be paid by the platform.
+     */
+    public function countOpen(): int;
+
+    /**
      * @return array{scheduled: int, processing: int, paid: int, cancelled: int, open_amount: int}
      */
     public function stats(): array;

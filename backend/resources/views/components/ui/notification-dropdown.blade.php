@@ -5,6 +5,8 @@
     then it scrolls; footer "View all". Optional links render only when given.
     Live: with realtime (Reverb channel config) resources/js/panels/notification-live.js
     prepends pushed rows and bumps the count; latest-url re-reads the feed after actions.
+    With realtime the header also shows a speaker toggle (notification-sound.js) that mutes
+    the live-push chime per viewer (localStorage, default on).
     trigger-icon / trigger-icon-size swap the bell glyph (vendor topbar uses the client tp-bell).
     :items="[['title' => …, 'meta' => …, 'time' => '2m', 'icon' => 'cart', 'tone' => 'brand', 'unread' => true, 'url' => …]]"
 --}}
@@ -27,12 +29,20 @@
             <span data-notification-new @if ($unread === 0) hidden @endif>
                 <x-ui::badge tone="brand"><span data-notification-new-label>{{ trans_choice('ui.notifications.new', $unread, ['count' => $unread]) }}</span></x-ui::badge>
             </span>
-            @if ($markAllUrl)
-                <form method="POST" action="{{ $markAllUrl }}" class="ms-auto" data-ajax novalidate data-notification-mark-all @if ($unread === 0) hidden @endif>
-                    @csrf
-                    <button type="submit" class="text-xs font-medium text-ink-brand hover:underline">{{ __('ui.notifications.mark_all') }}</button>
-                </form>
-            @endif
+            <div class="ms-auto flex items-center gap-2">
+                @if ($markAllUrl)
+                    <form method="POST" action="{{ $markAllUrl }}" data-ajax novalidate data-notification-mark-all @if ($unread === 0) hidden @endif>
+                        @csrf
+                        <button type="submit" class="text-xs font-medium text-ink-brand hover:underline">{{ __('ui.notifications.mark_all') }}</button>
+                    </form>
+                @endif
+                @if ($realtime)
+                    <button type="button" data-notification-sound-toggle aria-pressed="true" aria-label="{{ __('ui.notifications.sound') }}" title="{{ __('ui.notifications.sound_on') }}" data-label-on="{{ __('ui.notifications.sound_on') }}" data-label-off="{{ __('ui.notifications.sound_off') }}" class="group grid size-7 shrink-0 place-items-center rounded-control text-ink-secondary hover:bg-subtle hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                        <x-ui::icon name="volume-on" :size="16" class="group-data-muted:hidden" />
+                        <x-ui::icon name="volume-off" :size="16" class="hidden group-data-muted:block" />
+                    </button>
+                @endif
+            </div>
         </header>
         <div data-notification-empty @if (count($items) > 0) hidden @endif>
             <x-ui::empty-state compact icon="bell" :title="__('ui.notifications.empty_title')" :description="__('ui.notifications.empty_description')" />

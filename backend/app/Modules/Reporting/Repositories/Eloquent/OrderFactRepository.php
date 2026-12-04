@@ -2,6 +2,8 @@
 
 namespace App\Modules\Reporting\Repositories\Eloquent;
 
+use App\Modules\Commerce\Enums\OrderKind;
+use App\Modules\Commerce\Enums\OrderStatus;
 use App\Modules\Reporting\Models\OrderFact;
 use App\Modules\Reporting\Repositories\Contracts\OrderFactRepositoryContract;
 use App\Shared\Repositories\BaseRepository;
@@ -93,6 +95,20 @@ class OrderFactRepository extends BaseRepository implements OrderFactRepositoryC
         }
 
         return $counts;
+    }
+
+    public function countAwaitingProcessing(): int
+    {
+        return $this->query()->where('status', OrderStatus::Paid->value)->where('kind', '!=', OrderKind::Own->value)->count();
+    }
+
+    public function countToShip(): int
+    {
+        return $this->query()
+            ->where('kind', '!=', OrderKind::Own->value)
+            ->whereIn('status', self::QUEUE_ORDER_STATUSES)
+            ->whereIn('fulfilment_status', self::QUEUE_TABS['to_ship'])
+            ->count();
     }
 
     public function findFact(int $id): ?OrderFact

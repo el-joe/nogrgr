@@ -17,6 +17,7 @@ use App\Modules\Storefront\Services\StorefrontContext;
 use App\Modules\Storefront\Support\SwatchColor;
 use BackedEnum;
 use Carbon\CarbonImmutable;
+use Closure;
 
 /**
  * Listings, search and home rails over the ProductIndex (all sellable in the shopping
@@ -81,7 +82,7 @@ class ProductListing
     {
         $entries = array_values(array_filter($this->index->entries(), static fn (IndexEntry $entry): bool => $entry->flash !== null));
         // A live sale always shows its products: sold-out ones go last (their card says so).
-        usort($entries, static fn (IndexEntry $a, IndexEntry $b): int => [! $a->inStock, $a->flash['ends_at'] ?? '', -$a->soldCount] <=> [! $b->inStock, $b->flash['ends_at'] ?? '', -$b->soldCount]);
+        $entries = self::sortByKey($entries, static fn (IndexEntry $entry): array => [! $entry->inStock, $entry->flash['ends_at'] ?? '', -$entry->soldCount]);
 
         return array_slice($entries, 0, $limit);
     }
@@ -94,7 +95,7 @@ class ProductListing
     public function inSale(string $saleKey, int $limit): array
     {
         $entries = array_values(array_filter($this->index->entries(), static fn (IndexEntry $entry): bool => ($entry->flash['key'] ?? null) === $saleKey));
-        usort($entries, static fn (IndexEntry $a, IndexEntry $b): int => [! $a->inStock, -$a->soldCount, $a->id] <=> [! $b->inStock, -$b->soldCount, $b->id]);
+        $entries = self::sortByKey($entries, static fn (IndexEntry $entry): array => [! $entry->inStock, -$entry->soldCount, $entry->id]);
 
         return array_slice($entries, 0, $limit);
     }
@@ -107,7 +108,7 @@ class ProductListing
     public function clearance(int $limit): array
     {
         $entries = array_values(array_filter($this->index->entries(), static fn (IndexEntry $entry): bool => $entry->flash === null && $entry->discount() !== null && $entry->inStock));
-        usort($entries, static fn (IndexEntry $a, IndexEntry $b): int => ($b->discount() ?? 0) <=> ($a->discount() ?? 0));
+        $entries = self::sortByKey($entries, static fn (IndexEntry $entry): array => [-($entry->discount() ?? 0)]);
 
         return array_slice($entries, 0, $limit);
     }
@@ -211,9 +212,7 @@ class ProductListing
     {
         if ($positions !== []) {
             /* Category pages: the store's category order first (decision #74 positions), then Recommended. */
-            usort($entries, static fn (IndexEntry $a, IndexEntry $b): int => [$positions[$a->id] ?? PHP_INT_MAX, $b->featured, $a->sortOrder, $b->soldCount] <=> [$positions[$b->id] ?? PHP_INT_MAX, $a->featured, $b->sortOrder, $a->soldCount]);
-
-            return $entries;
+            return self::sortByKey($entries, static fn (IndexEntry $entry): array => [$positions[$entry->id] ?? PHP_INT_MAX, ! $entry->featured, $entry->sortOrder, -$entry->soldCount]);
         }
 
         $sold = $query->sort === ListingSort::BestSelling ? $this->soldIn($query->period) : [];
@@ -224,18 +223,36 @@ class ProductListing
         // A pinned badge list (New in, Recommended) leads in its own order; the rest keeps the sort.
         $pin = $query->pin !== null ? array_flip(app(BadgeShelves::class)->typeIds($query->pin)) : [];
 
-        usort($entries, fn (IndexEntry $a, IndexEntry $b): int => ($pin[$a->id] ?? PHP_INT_MAX) <=> ($pin[$b->id] ?? PHP_INT_MAX) ?: match ($query->sort) {
-            ListingSort::Recommended => [$b->featured, $a->sortOrder, $b->soldCount] <=> [$a->featured, $b->sortOrder, $a->soldCount],
-            ListingSort::Relevance => [$this->relevance($b, (string) $term), $b->soldCount] <=> [$this->relevance($a, (string) $term), $a->soldCount],
-            ListingSort::BestSelling => [$badgePos[$a->id] ?? PHP_INT_MAX, $sold[$b->id] ?? 0, $b->soldCount, $b->rating, $b->createdAt] <=> [$badgePos[$b->id] ?? PHP_INT_MAX, $sold[$a->id] ?? 0, $a->soldCount, $a->rating, $a->createdAt],
-            ListingSort::Newest => [$b->createdAt, $b->id] <=> [$a->createdAt, $a->id],
-            ListingSort::PriceAsc => [$a->price, $a->id] <=> [$b->price, $b->id],
-            ListingSort::PriceDesc => [$b->price, $a->id] <=> [$a->price, $b->id],
-            ListingSort::Rating => [$b->rating, $b->reviewCount] <=> [$a->rating, $a->reviewCount],
-            ListingSort::Discount => [$b->discount() ?? 0, $b->flash !== null] <=> [$a->discount() ?? 0, $a->flash !== null],
-        });
+        // Ascending key per entry (descending fields negated), computed once instead of per comparison.
+        $key = match ($query->sort) {
+            ListingSort::Recommended => static fn (IndexEntry $entry): array => [! $entry->featured, $entry->sortOrder, -$entry->soldCount],
+            ListingSort::Relevance => fn (IndexEntry $entry): array => [-$this->relevance($entry, (string) $term), -$entry->soldCount],
+            ListingSort::BestSelling => static fn (IndexEntry $entry): array => [$badgePos[$entry->id] ?? PHP_INT_MAX, -($sold[$entry->id] ?? 0), -$entry->soldCount, -$entry->rating, -$entry->createdAt],
+            ListingSort::Newest => static fn (IndexEntry $entry): array => [-$entry->createdAt, -$entry->id],
+            ListingSort::PriceAsc => static fn (IndexEntry $entry): array => [$entry->price, $entry->id],
+            ListingSort::PriceDesc => static fn (IndexEntry $entry): array => [-$entry->price, $entry->id],
+            ListingSort::Rating => static fn (IndexEntry $entry): array => [-$entry->rating, -$entry->reviewCount],
+            ListingSort::Discount => static fn (IndexEntry $entry): array => [-($entry->discount() ?? 0), $entry->flash === null],
+        };
 
-        return $entries;
+        return self::sortByKey($entries, static fn (IndexEntry $entry): array => [$pin[$entry->id] ?? PHP_INT_MAX, ...$key($entry)]);
+    }
+
+    /**
+     * Stable sort on a key computed once per entry (decorate–sort–undecorate): the old comparators
+     * rebuilt two key arrays on every comparison, ~70k times per sort of a 5,000-product store.
+     *
+     * @param  list<IndexEntry>  $entries
+     * @param  Closure(IndexEntry): array<int, mixed>  $key  compared ascending, element by element
+     * @return list<IndexEntry>
+     */
+    private static function sortByKey(array $entries, Closure $key): array
+    {
+        $keys = array_map($key, $entries);
+        $order = array_keys($entries);
+        usort($order, static fn (int $a, int $b): int => $keys[$a] <=> $keys[$b]);
+
+        return array_map(static fn (int $index): IndexEntry => $entries[$index], $order);
     }
 
     /**

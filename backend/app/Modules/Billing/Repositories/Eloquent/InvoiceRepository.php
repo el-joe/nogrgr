@@ -26,6 +26,11 @@ class InvoiceRepository extends BaseRepository implements InvoiceRepositoryContr
         return $this->applyFilters(Invoice::query()->select('invoices.*')->with('tenant'), $filters);
     }
 
+    public function countUnpaid(array $scope = []): int
+    {
+        return $this->applyFilters(Invoice::query(), [...$scope, 'status' => InvoiceStatus::Unpaid->value])->count();
+    }
+
     public function findWithItems(int $id): Invoice
     {
         return Invoice::query()->with(['items', 'tenant'])->findOrFail($id);

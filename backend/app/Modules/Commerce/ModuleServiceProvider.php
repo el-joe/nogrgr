@@ -38,8 +38,11 @@ use App\Modules\Commerce\Repositories\Eloquent\StoreCouponRepository;
 use App\Modules\Commerce\Repositories\Eloquent\StoreFlashSaleRepository;
 use App\Modules\Commerce\Repositories\Eloquent\StorePaymentGatewayRepository;
 use App\Modules\Commerce\Support\MoneyPresenter;
+use App\Modules\Commerce\Support\OrdersBadgeCounter;
 use App\Modules\Commerce\Support\TenantRunner;
+use App\Modules\Commerce\Support\VendorOrdersBadgeCounter;
 use App\Shared\Modules\ModuleServiceProvider as BaseModuleServiceProvider;
+use App\Shared\Navigation\Contracts\PanelBadgeCounter;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
 
@@ -73,6 +76,7 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
 
         $this->app->scoped(MoneyPresenter::class);
         $this->app->singleton(TenantRunner::class);
+        $this->app->tag([OrdersBadgeCounter::class, VendorOrdersBadgeCounter::class], PanelBadgeCounter::TAG);
     }
 
     public function boot(): void

@@ -61,6 +61,9 @@ class StorefrontContext
 
     private bool $countryResolved = false;
 
+    /** Visibility country fixed by pinCountries() (background index rebuilds have no visitor). */
+    private ?int $pinnedVisibilityCountryId = null;
+
     private ?Country $switcherCountry = null;
 
     private bool $switcherCountryResolved = false;
@@ -178,6 +181,10 @@ class StorefrontContext
      */
     public function visibilityCountryId(): ?int
     {
+        if ($this->pinnedVisibilityCountryId !== null) {
+            return $this->pinnedVisibilityCountryId;
+        }
+
         return $this->countries->findByIso2($this->detectedIso2() ?? Locale::visitorCountry())->id ?? $this->countryId();
     }
 
@@ -360,6 +367,17 @@ class StorefrontContext
      * `X-Currency` (only one the store offers). Missing / unknown values fall back to the
      * normal resolution (visitor → store default).
      */
+    /**
+     * Fixes the shopping and visibility country for work done without a visitor (a queued
+     * storefront index rebuild reproduces the request that asked for it).
+     */
+    public function pinCountries(int $countryId, ?int $visibilityCountryId): void
+    {
+        $this->country = $this->countries->find($countryId);
+        $this->countryResolved = true;
+        $this->pinnedVisibilityCountryId = $visibilityCountryId;
+    }
+
     public function useApiPreferences(?string $countryIso2, ?string $currencyCode): void
     {
         $this->countryResolved = false;

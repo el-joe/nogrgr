@@ -28,7 +28,7 @@ use App\Modules\Catalog\Support\StoreCategoryRef;
  */
 class StoreTaxonomyReader
 {
-    /** @var array{rows: array<int, StoreProduct>, categories: array<int, list<int>>, badges: array<int, list<int>>}|null */
+    /** @var array{rows: array<int, array{id: int, source: string, central_product_id: int|null, category_ids: array<array-key, mixed>|null, store_category_ids: array<array-key, mixed>|null, badge_ids: array<array-key, mixed>|null}>, categories: array<int, list<int>>, badges: array<int, list<int>>}|null */
     private ?array $snapshot = null;
 
     /** Request + store the snapshot was built for (controllers are reused across requests in tests / Octane). */
@@ -53,8 +53,16 @@ class StoreTaxonomyReader
     /** @var array<int, array{category: Category, depth: int, path: string}>|null */
     private ?array $centralFlat = null;
 
+    /** @var array<int, array{admin: list<int>, store: list<int>}>|null badge id => members, one pass over the snapshot */
+    private ?array $badgeMembers = null;
+
+    /** @var array<int, array{own_badges: list<int>|null, central_badges: list<int>, categories: list<int>, store_categories: list<int>}>|null */
+    private ?array $placement = null;
+
     public function flush(): void
     {
+        $this->badgeMembers = null;
+        $this->placement = null;
         $this->centralFlat = null;
         $this->badgeOrder = null;
         $this->snapshot = null;
@@ -197,11 +205,11 @@ class StoreTaxonomyReader
     {
         $hidden = [];
 
-        foreach ($this->snapshot()['rows'] as $product) {
-            if ($product->badge_ids !== null
-                && in_array($badge->id, $this->centralBadgeIds($product), true)
-                && ! in_array($badge->id, $this->badgeIds($product), true)) {
-                $hidden[] = $product->id;
+        foreach ($this->placement() as $id => $row) {
+            if ($row['own_badges'] !== null
+                && in_array($badge->id, $row['central_badges'], true)
+                && ! in_array($badge->id, $row['own_badges'], true)) {
+                $hidden[] = $id;
             }
         }
 
@@ -216,21 +224,26 @@ class StoreTaxonomyReader
      */
     public function badgeMembers(ProductBadge $badge): array
     {
-        $admin = [];
-        $store = [];
+        // Every badge's members in one pass (snapshot order); a storefront home asks for several badges.
+        if ($this->badgeMembers === null) {
+            $members = [];
 
-        foreach ($this->snapshot()['rows'] as $product) {
-            if (! in_array($badge->id, $this->badgeIds($product), true)) {
-                continue;
+            foreach ($this->placement() as $id => $row) {
+                $side = $row['own_badges'] === null ? 'admin' : 'store';
+
+                foreach (array_unique($row['own_badges'] ?? $row['central_badges']) as $badgeId) {
+                    $members[$badgeId][$side][] = $id;
+                }
             }
 
-            $product->badge_ids === null ? $admin[] = $product->id : $store[] = $product->id;
+            $this->badgeMembers = $members;
         }
 
         $this->badgeOrder ??= $this->badgePositions->allPositions();
         $positions = $this->badgeOrder[(int) $badge->id] ?? [];
+        $members = $this->badgeMembers[(int) $badge->id] ?? [];
 
-        return ['admin' => $admin, 'store' => $this->sortByPositions($store, $positions)];
+        return ['admin' => $members['admin'] ?? [], 'store' => $this->sortByPositions($members['store'] ?? [], $positions)];
     }
 
     /**
@@ -242,8 +255,8 @@ class StoreTaxonomyReader
     {
         $counts = [];
 
-        foreach ($this->snapshot()['rows'] as $product) {
-            foreach ($this->badgeIds($product) as $badgeId) {
+        foreach ($this->placement() as $row) {
+            foreach ($row['own_badges'] ?? $row['central_badges'] as $badgeId) {
                 $counts[$badgeId] = ($counts[$badgeId] ?? 0) + 1;
             }
         }
@@ -270,17 +283,48 @@ class StoreTaxonomyReader
     {
         $members = [];
 
-        foreach ($this->snapshot()['rows'] as $product) {
-            foreach ($this->centralCategoryIds($product) as $id) {
-                $members[StoreCategoryRef::central($id)->key()][] = $product->id;
+        foreach ($this->placement() as $productId => $row) {
+            foreach ($row['categories'] as $id) {
+                $members[StoreCategoryRef::central($id)->key()][] = $productId;
             }
 
-            foreach (array_map('intval', $product->store_category_ids ?? []) as $id) {
-                $members[StoreCategoryRef::store($id)->key()][] = $product->id;
+            foreach ($row['store_categories'] as $id) {
+                $members[StoreCategoryRef::store($id)->key()][] = $productId;
             }
         }
 
         return $members;
+    }
+
+    /**
+     * Placement of every snapshot row as plain arrays (badges, central and store categories),
+     * read from the models once per request: the category tree, badge lists and counts loop over
+     * every store product several times, and Eloquent attribute casts dominated those loops.
+     *
+     * @return array<int, array{own_badges: list<int>|null, central_badges: list<int>, categories: list<int>, store_categories: list<int>}>
+     */
+    private function placement(): array
+    {
+        $snapshot = $this->snapshot();
+
+        if ($this->placement !== null) {
+            return $this->placement;
+        }
+
+        $placement = [];
+
+        foreach ($snapshot['rows'] as $id => $row) {
+            $central = $row['source'] === StoreProductSource::Central->value ? (int) $row['central_product_id'] : null;
+
+            $placement[$id] = [
+                'own_badges' => $row['badge_ids'] !== null ? array_values(array_map('intval', $row['badge_ids'])) : null,
+                'central_badges' => $central !== null ? ($snapshot['badges'][$central] ?? []) : [],
+                'categories' => $row['category_ids'] !== null ? array_values(array_map('intval', $row['category_ids'])) : ($central !== null ? ($snapshot['categories'][$central] ?? []) : []),
+                'store_categories' => array_map('intval', $row['store_category_ids'] ?? []),
+            ];
+        }
+
+        return $this->placement = $placement;
     }
 
     /**
@@ -362,13 +406,16 @@ class StoreTaxonomyReader
         $this->positions = null;
         $this->badgeOrder = null;
         $this->centralFlat = null;
+        $this->badgeMembers = null;
+        $this->placement = null;
 
-        $rows = $this->products->placementRows()->keyBy('id')->all();
+        // Plain rows, not models: every storefront page reads the placement of every store product.
+        $rows = $this->products->placementData();
         $centralIds = [];
 
-        foreach ($rows as $product) {
-            if ($product->source === StoreProductSource::Central && $product->central_product_id !== null) {
-                $centralIds[] = (int) $product->central_product_id;
+        foreach ($rows as $row) {
+            if ($row['source'] === StoreProductSource::Central->value && $row['central_product_id'] !== null) {
+                $centralIds[] = $row['central_product_id'];
             }
         }
 

@@ -60,6 +60,13 @@ class TenantPayoutRepository extends BaseRepository implements TenantPayoutRepos
             ->sum('amount');
     }
 
+    public function countOpen(): int
+    {
+        return TenantPayout::withoutTenantScope()
+            ->whereIn('status', [PayoutStatus::Scheduled->value, PayoutStatus::Processing->value])
+            ->count();
+    }
+
     public function stats(): array
     {
         $counts = TenantPayout::withoutTenantScope()->selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status');

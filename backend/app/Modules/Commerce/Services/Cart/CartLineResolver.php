@@ -135,7 +135,7 @@ class CartLineResolver
             $input = OrderLineInput::own($item->lineKey(), $sell, $quantity, $flashPct, $flash?->source);
             $display = $sell;
         } else {
-            $unit = $this->pricing->unitFor($view->product, $variantId, $priceCountryId ?? $countryId) ?? $this->pricing->unitFor($view->product, $variantId, $countryId);
+            $unit = $this->pricing->unitForView($view, $variantId, $priceCountryId ?? $countryId) ?? $this->pricing->unitForView($view, $variantId, $countryId);
 
             if ($unit === null) {
                 return $make(CartLineIssue::NotSoldInCountry);

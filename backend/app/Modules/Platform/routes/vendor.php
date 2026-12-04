@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Identity\Http\Controllers\Vendor\ImpersonationController;
+use App\Modules\Platform\Http\Controllers\PanelBadgeController;
 use App\Modules\Platform\Http\Controllers\Vendor\ComplianceController;
 use App\Modules\Platform\Http\Controllers\Vendor\DashboardController;
 use App\Modules\Platform\Http\Controllers\Vendor\DomainSettingsController;
@@ -8,6 +9,7 @@ use App\Modules\Platform\Http\Controllers\Vendor\GeneralSettingsController;
 use App\Modules\Platform\Http\Controllers\Vendor\OnboardingController;
 use App\Modules\Platform\Http\Controllers\Vendor\SetupWizardController;
 use App\Modules\Platform\Http\Controllers\Vendor\UiKitController;
+use App\Shared\Navigation\PanelBadges;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -26,6 +28,9 @@ Route::middleware(['auth:vendor', 'permission:dashboard.view,vendor'])->group(fu
     Route::post('onboarding/checklist/hide', [OnboardingController::class, 'hideChecklist'])->middleware('throttle:30,1')->name('onboarding.checklist.hide');
     Route::post('onboarding/checklist/show', [OnboardingController::class, 'showChecklist'])->middleware('throttle:30,1')->name('onboarding.checklist.show');
 });
+
+/* Sidebar badge counts (live refresh); each counter checks the member's own permissions. */
+Route::get('panel/badges', [PanelBadgeController::class, 'vendor'])->middleware(['auth:vendor', 'can:'.PanelBadges::ABILITY, 'throttle:60,1'])->name('panel.badges');
 
 /* Setup checklist "Default pages reviewed" (decision #159), from Store › Pages. */
 Route::middleware(['auth:vendor', 'permission:store.pages.manage,vendor', 'throttle:30,1'])

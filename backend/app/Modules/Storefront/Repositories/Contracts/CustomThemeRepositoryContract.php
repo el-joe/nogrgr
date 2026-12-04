@@ -58,6 +58,11 @@ interface CustomThemeRepositoryContract extends RepositoryContract
     public function reviewQuery(): Builder;
 
     /**
+     * Custom theme versions waiting in the admin review queue (status pending_review).
+     */
+    public function countPendingReview(): int;
+
+    /**
      * @param  array<string, mixed>  $attributes
      */
     public function createVersion(CustomTheme $theme, array $attributes): CustomThemeVersion;

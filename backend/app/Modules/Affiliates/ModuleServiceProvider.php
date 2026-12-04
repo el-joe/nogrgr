@@ -26,12 +26,14 @@ use App\Modules\Affiliates\Repositories\Eloquent\PayoutRequestRepository;
 use App\Modules\Affiliates\Repositories\Eloquent\PortalStatsRepository;
 use App\Modules\Affiliates\Repositories\Eloquent\PromoCodeRepository;
 use App\Modules\Affiliates\Repositories\Eloquent\SsoTokenRepository;
+use App\Modules\Affiliates\Support\AffiliatesBadgeCounter;
 use App\Modules\Billing\Events\AffiliateConversionReversalRequested;
 use App\Modules\Billing\Events\PaymentCaptured;
 use App\Modules\Identity\Models\Affiliate;
 use App\Modules\Platform\Events\RegistrationCompleted;
 use App\Modules\Platform\Events\TenantProvisioned;
 use App\Shared\Modules\ModuleServiceProvider as BaseModuleServiceProvider;
+use App\Shared\Navigation\Contracts\PanelBadgeCounter;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Broadcast;
@@ -65,6 +67,8 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
         $this->app->make(Router::class)->aliasMiddleware('affiliate.referral', TrackAffiliateReferral::class);
 
         parent::boot();
+
+        $this->app->tag([AffiliatesBadgeCounter::class], PanelBadgeCounter::TAG);
 
         Event::listen(RegistrationCompleted::class, RecordReferralOnRegistration::class);
         Event::listen(PaymentCaptured::class, ApproveConversionOnPayment::class);

@@ -57,6 +57,11 @@ class DomainRequestRepository extends BaseRepository implements DomainRequestRep
             ->exists();
     }
 
+    public function countByStatus(DomainRequestStatus $status): int
+    {
+        return $this->query()->where('status', $status->value)->count();
+    }
+
     public function countsByStatus(): array
     {
         /** @var array<string, int> $counts */

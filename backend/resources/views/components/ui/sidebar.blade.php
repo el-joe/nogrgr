@@ -4,13 +4,14 @@
     Brand header 64 + scrolling nav + user footer with the collapse chevron.
     :sections come from App\Shared\Navigation\NavigationBuilder (routes that do not exist
     and items without permission are already removed). :counts = ['orders' => 8, …].
+    Every row with badge keys renders <x-ui::nav-badge> (a group without its own key sums its
+    children); :badges-url feeds the live refresh (resources/js/panels/ui/sidebar-badges.js).
 --}}
-@props(['sections' => [], 'counts' => [], 'user' => null, 'role' => null, 'tag' => null, 'homeUrl' => null])
+@props(['sections' => [], 'counts' => [], 'user' => null, 'role' => null, 'tag' => null, 'homeUrl' => null, 'badgesUrl' => null])
 @php
-    $count = fn (?string $key) => $key !== null ? (int) ($counts[$key] ?? 0) : 0;
-    $display = fn (int $value) => $value > 99 ? '99+' : (string) $value;
+    $sum = fn (array $keys) => array_sum(array_map(fn (string $key): int => (int) ($counts[$key] ?? 0), $keys));
 @endphp
-<aside id="app-sidebar" class="ui-sidebar" data-sidebar-root aria-label="{{ __('ui.sidebar.label') }}">
+<aside id="app-sidebar" class="ui-sidebar" data-sidebar-root aria-label="{{ __('ui.sidebar.label') }}" @if ($badgesUrl) data-badges-url="{{ $badgesUrl }}" @endif data-badge-label="{{ __('ui.sidebar.badge_pending', ['count' => ':count']) }}">
     <div class="ui-sidebar-head flex h-16 shrink-0 items-center justify-between gap-2 px-5">
         @if ($homeUrl)
             <a href="{{ $homeUrl }}" class="rounded-control" aria-label="{{ __('ui.sidebar.home') }}"><x-ui::logo :tag="$tag" /></a>
@@ -31,7 +32,9 @@
             <ul class="grid gap-0.5" role="list">
                 @foreach ($section['items'] as $item)
                     @php
-                        $itemCount = $count($item['badge']);
+                        $itemCount = $sum($item['badges']);
+                        $countClass = 'ui-nav-count inline-flex h-4 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-medium leading-4 '.($item['active'] ? 'bg-surface text-ink-brand' : 'bg-primary text-on-primary');
+                        $dotClass = 'ui-nav-dot absolute end-1.5 top-1.5 hidden size-2 rounded-full bg-primary ring-2 ring-sidebar';
                         $pill = 'bg-sidebar-active text-sidebar-ink-active font-medium';
                         $linkBase = 'ui-nav-link group/link relative flex h-10 w-full items-center gap-3 rounded-control px-3 text-start text-sm transition-colors';
                     @endphp
@@ -40,24 +43,21 @@
                             <a href="{{ $item['url'] }}" @class([$linkBase, $pill => $item['active'], 'text-sidebar-ink hover:bg-sidebar-hover hover:text-sidebar-ink-active' => ! $item['active']]) @if ($item['active']) aria-current="page" @endif title="{{ $item['label'] }}">
                                 @if ($item['icon'])<x-ui::icon :name="$item['icon']" :size="20" />@endif
                                 <span class="ui-nav-label min-w-0 flex-1 truncate">{{ $item['label'] }}</span>
-                                @if ($itemCount > 0)
-                                    <span @class(['ui-nav-count inline-flex h-4 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-medium leading-4', 'bg-surface text-ink-brand' => $item['active'], 'bg-primary text-on-primary' => ! $item['active']])>{{ $display($itemCount) }}</span>
-                                    <span class="ui-nav-dot absolute end-1.5 top-1.5 hidden size-2 rounded-full bg-primary ring-2 ring-sidebar" aria-hidden="true"></span>
+                                @if ($item['badges'] !== [])
+                                    <x-ui::nav-badge :keys="$item['badges']" :count="$itemCount" :badge-class="$countClass" :dot-class="$dotClass" />
                                 @endif
                             </a>
                         </li>
                     @else
                         @php
                             $groupId = 'nav-group-'.\Illuminate\Support\Str::slug($item['key']);
-                            $groupCount = $itemCount;
                         @endphp
                         <li class="ui-nav-group" data-nav-group="{{ $item['key'] }}" @if ($item['open']) data-open @endif>
                             <button type="button" data-nav-group-toggle aria-expanded="{{ $item['open'] ? 'true' : 'false' }}" aria-controls="{{ $groupId }}" @class([$linkBase, $pill => $item['active'], 'text-sidebar-ink hover:bg-sidebar-hover hover:text-sidebar-ink-active' => ! $item['active']]) title="{{ $item['label'] }}">
                                 @if ($item['icon'])<x-ui::icon :name="$item['icon']" :size="20" />@endif
                                 <span class="ui-nav-label min-w-0 flex-1 truncate">{{ $item['label'] }}</span>
-                                @if ($groupCount > 0)
-                                    <span @class(['ui-nav-count inline-flex h-4 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-medium leading-4', 'bg-surface text-ink-brand' => $item['active'], 'bg-primary text-on-primary' => ! $item['active']])>{{ $display($groupCount) }}</span>
-                                    <span class="ui-nav-dot absolute end-1.5 top-1.5 hidden size-2 rounded-full bg-primary ring-2 ring-sidebar" aria-hidden="true"></span>
+                                @if ($item['badges'] !== [])
+                                    <x-ui::nav-badge :keys="$item['badges']" :count="$itemCount" :badge-class="$countClass" :dot-class="$dotClass" />
                                 @endif
                                 <x-ui::icon name="chevron-down" :size="16" @class(['ui-nav-chevron', 'text-sidebar-ink-active' => $item['active'], 'text-sidebar-muted' => ! $item['active']]) />
                             </button>
@@ -71,8 +71,8 @@
                                         ]) @if ($child['active']) aria-current="page" @endif>
                                             <span @class(['size-1.5 shrink-0 rounded-full', 'bg-primary' => $child['active'], 'bg-sidebar-muted' => ! $child['active']]) aria-hidden="true"></span>
                                             <span class="min-w-0 flex-1 truncate">{{ $child['label'] }}</span>
-                                            @if ($count($child['badge']) > 0)
-                                                <span class="inline-flex h-4 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-medium leading-4 text-on-primary">{{ $display($count($child['badge'])) }}</span>
+                                            @if ($child['badges'] !== [])
+                                                <x-ui::nav-badge :keys="$child['badges']" :count="$sum($child['badges'])" badge-class="inline-flex h-4 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-medium leading-4 text-on-primary" />
                                             @endif
                                         </a>
                                     </li>

@@ -3,6 +3,7 @@
 namespace App\Modules\Platform\Repositories\Contracts;
 
 use App\Modules\Platform\Enums\ComplianceDocumentType;
+use App\Modules\Platform\Enums\ComplianceStatus;
 use App\Modules\Platform\Models\ComplianceDocument;
 use App\Modules\Platform\Models\ComplianceProfile;
 use App\Shared\Repositories\Contracts\RepositoryContract;
@@ -29,6 +30,13 @@ interface ComplianceProfileRepositoryContract extends RepositoryContract
      * @return array<string, int> status value => count
      */
     public function countsByStatus(): array;
+
+    public function countByStatus(ComplianceStatus $status): int;
+
+    /**
+     * Status of a store's compliance profile (null: never started), without its documents.
+     */
+    public function statusForTenant(int $tenantId): ?ComplianceStatus;
 
     public function findDocument(ComplianceProfile $profile, int $documentId): ?ComplianceDocument;
 

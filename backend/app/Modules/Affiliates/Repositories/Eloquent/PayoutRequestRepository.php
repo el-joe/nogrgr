@@ -42,6 +42,11 @@ class PayoutRequestRepository extends BaseRepository implements PayoutRequestRep
         return $result;
     }
 
+    public function countPending(): int
+    {
+        return AffiliatePayoutRequest::query()->where('status', PayoutRequestStatus::Pending->value)->count();
+    }
+
     public function lock(int $id): AffiliatePayoutRequest
     {
         /** @var AffiliatePayoutRequest $request */
