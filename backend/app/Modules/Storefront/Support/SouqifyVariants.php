@@ -75,7 +75,7 @@ final class SouqifyVariants
             ['type' => 'categories', 'style' => [2 => 'cutout', 3 => 'pinwheel', 4 => 'arch', 5 => 'dots', 6 => 'outline'][$variant]],
             ['type' => 'flash', 'style' => [2 => 'rail', 3 => 'stack', 4 => 'fan', 5 => 'cards', 6 => 'spotlight'][$variant]],
             in_array($variant, [2, 5], true)
-                ? ['type' => 'wide', 'data' => 'newRail', 'title' => 'souqify.home.new_in', 'rows' => '3', 'band' => 'new', 'more' => 'storefront.new-in', ...($variant === 5 ? ['gap' => '17'] : [])]
+                ? ['type' => 'wide', 'data' => 'newRail', 'title' => 'souqify.home.new_in', 'rows' => '3', 'band' => 'new', 'more' => 'storefront.new-in', ...($variant === 5 ? ['gap' => '17', 'compact_rows' => '2'] : [])]
                 : ['type' => 'rail', 'data' => 'newRail', 'title' => 'souqify.home.new_in', 'band' => $variant === 3 ? null : 'new', 'more' => 'storefront.new-in', ...($variant === 6 ? ['gap' => '19.96'] : [])],
             in_array($variant, [2, 5], true)
                 ? ['type' => 'rail', 'data' => 'trending', 'title' => 'souqify.home.trending_now', 'more' => 'storefront.best-sellers', ...($variant === 5 ? ['gap' => '12'] : [])]

@@ -1161,6 +1161,23 @@
         [data-theme-variant='5'] .sq-home .sq-hband-new .swiper-slide {
             width: 100% !important;
         }
+
+        /* Client: two taller cards per column here (the Figma phone has three at scale 1). */
+        [data-theme-variant='5'] .sq-home .sq-hband-new .sq-rail {
+            --sqk-w: 1.4;
+        }
+
+        /* The strip is a block (for the ellipsis), so its flex gap never applied (1:79558). */
+        [data-theme-variant='5'] .sq-home .sq-hband-new .sq-pc-delivery .sq-ico {
+            margin-inline-end: calc(4px * var(--sqk-w));
+        }
+    }
+
+    /* Tablet: two columns side by side. */
+    @media (min-width: 768px) and (max-width: 1023px) {
+        [data-theme-variant='5'] .sq-home .sq-hband-new .swiper-slide {
+            width: calc(50% - 6px) !important;
+        }
     }
 
     /* ---------- Trending Now 1:83794 (m 1:79607): Deal Card rail, 226 cards 12 apart ---------- */
