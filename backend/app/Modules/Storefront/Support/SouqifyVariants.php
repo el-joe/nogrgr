@@ -79,7 +79,7 @@ final class SouqifyVariants
                 : ['type' => 'rail', 'data' => 'newRail', 'title' => 'souqify.home.new_in', 'band' => $variant === 3 ? null : 'new', 'more' => 'storefront.new-in', ...($variant === 6 ? ['gap' => '19.96'] : [])],
             in_array($variant, [2, 5], true)
                 ? ['type' => 'rail', 'data' => 'trending', 'title' => 'souqify.home.trending_now', 'more' => 'storefront.best-sellers', ...($variant === 5 ? ['gap' => '12'] : [])]
-                : ['type' => 'wide', 'data' => 'trending', 'title' => 'souqify.home.trending_now', 'rows' => $variant === 4 ? '1' : '2', 'progress' => $variant === 4 ? '1' : '', 'more' => 'storefront.best-sellers', ...($variant === 3 ? ['step' => '1'] : [])],
+                : ['type' => 'wide', 'data' => 'trending', 'title' => 'souqify.home.trending_now', 'rows' => $variant === 4 ? '1' : '2', 'progress' => $variant === 4 ? '1' : '', 'more' => 'storefront.best-sellers', ...($variant === 3 ? ['step' => '1'] : []), ...($variant === 4 ? ['step' => '1', 'gap' => '16', 'space' => '16', 'slide' => 'sq-trend-slide'] : [])],
             ['type' => 'shop-categories', 'style' => [2 => 'mosaic', 3 => 'slanted', 4 => 'arch', 5 => 'dots', 6 => 'outline'][$variant]],
             ['type' => 'best', 'style' => [2 => 'groups', 3 => 'rail', 4 => 'spotlight', 5 => 'fan', 6 => 'stagger'][$variant], 'data' => 'best', 'more' => 'storefront.best-sellers'],
             ['type' => 'recommended', 'style' => 'grid'],

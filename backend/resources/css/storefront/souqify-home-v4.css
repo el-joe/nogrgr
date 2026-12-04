@@ -208,112 +208,6 @@
         --sh: calc(12px * var(--sqt-k));
     }
 
-    /* ---------- Wide card 1:82459 (Trending Now 1:82985): square photo at the start (--sqt-wr) ---------- */
-    [data-theme-variant='4'] .sq-home .sq-pc-wide {
-        min-height: 0;
-        height: calc(161px * var(--sqt-wr));
-        gap: calc(5.37px * var(--sqt-wr));
-        border-radius: calc(10.74px * var(--sqt-wr));
-        background: #fdfdfd;
-    }
-
-    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-media {
-        width: calc(161px * var(--sqt-wr));
-        height: calc(161px * var(--sqt-wr));
-        margin: 0;
-        align-self: stretch;
-        border-radius: calc(9px * var(--sqt-wr));
-        background: #f3f3fe;
-    }
-
-    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-heart {
-        top: calc(6.75px * var(--sqt-wr));
-        inset-inline-start: calc(6.75px * var(--sqt-wr));
-        width: calc(36px * var(--sqt-wr));
-        height: calc(36px * var(--sqt-wr));
-    }
-
-    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-heart svg {
-        width: calc(22.5px * var(--sqt-wr));
-        height: calc(22.5px * var(--sqt-wr));
-    }
-
-    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-cart {
-        width: calc(64px * var(--sqt-wr)) !important;
-        height: calc(50.6px * var(--sqt-wr)) !important;
-        bottom: calc(5.6px * var(--sqt-wr));
-        inset-inline-end: calc(6.75px * var(--sqt-wr));
-        border-radius: calc(18px * var(--sqt-wr));
-        background: #fdfdfd;
-    }
-
-    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-cart .sq-ico {
-        --s: calc(27px * var(--sqt-wr));
-    }
-
-    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-sold {
-        padding: calc(5.9px * var(--sqt-wr));
-        border-radius: 0 calc(7.9px * var(--sqt-wr)) 0 calc(7.9px * var(--sqt-wr));
-        font-size: calc(13.8px * var(--sqt-wr));
-        line-height: 1;
-        letter-spacing: 0.49px;
-    }
-
-    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-body {
-        gap: calc(4.5px * var(--sqt-wr));
-        padding: calc(7.16px * var(--sqt-wr));
-        overflow: hidden;
-        --sq-pc-name: calc(21.48px * var(--sqt-wr));
-        --sq-pc-price: calc(21.48px * var(--sqt-wr));
-    }
-
-    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-name {
-        color: #121212;
-        letter-spacing: 0.56px;
-    }
-
-    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-weight {
-        color: #132092;
-        font-size: calc(17.9px * var(--sqt-wr));
-        font-weight: 400;
-    }
-
-    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-summary {
-        font-size: calc(17.9px * var(--sqt-wr));
-    }
-
-    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-rating {
-        font-size: calc(14.32px * var(--sqt-wr));
-        letter-spacing: 0.56px;
-    }
-
-    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-body .eco-stars svg {
-        width: calc(11.25px * var(--sqt-wr));
-        height: calc(11.25px * var(--sqt-wr));
-    }
-
-    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-compare {
-        color: #adadad;
-        font-size: max(9px, calc(15.75px * var(--sqt-wr)));
-        font-weight: 300;
-    }
-
-    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-body > p:has(.sq-pc-price) {
-        column-gap: calc(9px * var(--sqt-wr));
-    }
-
-    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-body > p:has(.sq-pc-price) > span:last-child:not(.sq-pc-price, .sq-pc-compare) {
-        /* !important: beats the span's text-xs utility (utilities layer). */
-        color: #ff522c !important;
-        font-size: calc(14.32px * var(--sqt-wr)) !important;
-    }
-
-    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-delivery {
-        color: #2aaf2f;
-        font-size: calc(14.32px * var(--sqt-wr));
-    }
-
-
     /* Figma frame rhythm (1:82796): 48 between sections, 59 above the footer. */
     [data-theme-variant='4'] .sq-home {
         padding-bottom: 59px;
@@ -993,41 +887,163 @@
         }
     }
 
-    /* ---------- Trending Now 1:82980 (m 1:79150): one row of wide cards 463.8 x 205.5 ---------- */
-    [data-theme-variant='4'] .sq-home {
-        --sqt-wr: 1.2761;
+    /* ---------- Trending Now v2 378:26158 (tablet 378:26268, phone 378:26378): 2.5 cards in view from lg,
+       one below. Every size is the desktop card's (518.4 x 230) scaled by the slide width (--u). ---------- */
+    [data-theme-variant='4'] .sq-home .sq-trend-slide {
+        width: 100%;
+        container-type: inline-size;
     }
 
-    @media (max-width: 1023px) {
-        [data-theme-variant='4'] .sq-home {
-            --sqt-wr: 0.8696;
-        }
-    }
-
-    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-media {
-        width: calc(161px * var(--sqt-wr));
-        height: calc(161px * var(--sqt-wr));
+    [data-theme-variant='4'] .sq-home .sq-rail:has(.sq-trend-slide) > .swiper {
+        /* No peek past the rail edge; the 8px keeps the hover lift unclipped. !important beats the !overflow-visible utility. */
+        overflow: hidden !important;
+        margin-block: -8px;
+        padding-block: 8px;
     }
 
     [data-theme-variant='4'] .sq-home .sq-pc-wide {
-        height: calc(161px * var(--sqt-wr));
-        background: #fff;
+        --u: calc(100cqw / 518.4);
+        min-height: 0;
+        height: calc(230 * var(--u));
+        gap: 0;
+        border-radius: calc(9.84 * var(--u));
+        background: #fdfdfd;
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-media {
+        width: calc(230 * var(--u));
+        height: calc(230 * var(--u));
+        margin: 0;
+        padding: 0;
+        border-radius: calc(8.25 * var(--u));
+        background: transparent;
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-media > img {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        object-fit: contain;
+        background: transparent;
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-heart {
+        top: 0;
+        inset-inline-start: 0;
+        width: calc(33 * var(--u));
+        height: calc(33 * var(--u));
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-heart svg {
+        width: calc(20.62 * var(--u));
+        height: calc(20.62 * var(--u));
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-cart {
+        width: calc(58.78 * var(--u)) !important;
+        height: calc(46.4 * var(--u)) !important;
+        bottom: 0;
+        inset-inline-end: 0;
+        border-radius: calc(16.5 * var(--u));
+        background: #fdfdfd;
+        color: #242424;
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-cart .sq-ico {
+        --s: calc(24.75 * var(--u));
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-sold {
+        height: calc(25.31 * var(--u));
+        padding: 0 calc(5.42 * var(--u));
+        border-radius: 0;
+        border-end-start-radius: calc(7.23 * var(--u));
+        border-start-end-radius: calc(7.23 * var(--u));
+        color: #242424;
+        font-size: calc(12.66 * var(--u));
+        line-height: calc(25.31 * var(--u));
+        letter-spacing: calc(0.45 * var(--u));
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-body {
+        flex: 1;
+        justify-content: flex-start;
+        gap: calc(13.12 * var(--u));
+        padding: calc(6.56 * var(--u)) calc(13.12 * var(--u));
+        overflow: hidden;
+        line-height: 1.26;
+        --sq-pc-name: calc(22.97 * var(--u));
+        --sq-pc-price: calc(26.25 * var(--u));
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-body > * {
+        flex-shrink: 0;
+        min-width: 0;
+        line-height: 1.26;
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-name {
+        color: #121212;
+        line-height: 1.26;
+        letter-spacing: calc(0.52 * var(--u));
     }
 
     [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-weight {
         color: #5a9b00;
+        font-size: calc(24.61 * var(--u));
+        font-weight: 400;
+        line-height: 1.05;
     }
 
-    /* One-line price row: price, struck compare, "% Off" (the compare gives way first). */
-    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-body > p:has(.sq-pc-price) {
-        flex-wrap: nowrap !important;
-        min-width: 0;
-    }
-
-    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-body > p:has(.sq-pc-price) .sq-pc-compare {
-        min-width: 0;
+    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-summary {
+        margin-top: calc(-9 * var(--u));
         overflow: hidden;
+        color: #adadad;
+        font-size: calc(19.69 * var(--u));
+        white-space: nowrap;
         text-overflow: ellipsis;
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-body > div:has(> .sq-bar) {
+        gap: calc(1.64 * var(--u));
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-body .sq-bar {
+        height: calc(8.2 * var(--u));
+        background: #d9d9d9;
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-body .sq-bar > span {
+        background: #5a9b00;
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-body .sq-bar + span {
+        /* !important: beats the text-xs / text-sf-accent utilities. */
+        color: #5a9b00 !important;
+        font-size: calc(16.4 * var(--u)) !important;
+        line-height: 1.26 !important;
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-body > div:has(.eco-stars) {
+        gap: calc(8.25 * var(--u));
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-body .eco-stars svg {
+        width: calc(12 * var(--u));
+        height: calc(12 * var(--u));
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-rating {
+        color: #adadad;
+        font-size: calc(19.69 * var(--u));
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-body > p:has(.sq-pc-price) {
+        margin-top: calc(-9 * var(--u));
+        flex-wrap: nowrap !important;
+        align-items: baseline !important;
+        column-gap: calc(8.25 * var(--u)) !important;
     }
 
     [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-body > p:has(.sq-pc-price) > * {
@@ -1036,61 +1052,42 @@
 
     [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-body > p:has(.sq-pc-price) > .sq-pc-compare {
         flex-shrink: 1;
+        min-width: 0;
+        overflow: hidden;
+        color: #adadad;
+        font-size: calc(14.44 * var(--u));
+        font-weight: 300;
+        text-overflow: ellipsis;
+    }
+
+    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-body > p:has(.sq-pc-price) > span:last-child:not(.sq-pc-price, .sq-pc-compare) {
+        /* !important: beats the span's text-xs utility. */
+        color: #ff522c !important;
+        font-size: calc(19.69 * var(--u)) !important;
     }
 
     [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-delivery {
+        display: flex;
+        align-items: center;
+        gap: calc(6.56 * var(--u));
         overflow: hidden;
+        color: #2aaf2f;
+        font-size: calc(13.12 * var(--u));
+        font-weight: 500;
         white-space: nowrap;
         text-overflow: ellipsis;
     }
 
-    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-cart {
-        color: #5a9b00;
+    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-delivery .sq-ico {
+        --s: calc(19.69 * var(--u));
+        --sh: calc(19.69 * var(--u));
     }
 
-    /* Text sizes of the Figma Trending card 1:82994 (desktop 463.8 wide; phone m 1:79164 = x 0.6815).
-       The 161-photo base scaled by --sqt-wr made the name / price 27px and the struck price 20px,
-       so an EGP price pushed the struck price out of the row (QA-SQH-003). */
-    [data-theme-variant='4'] .sq-home {
-        --sqh-wf: 1;
-    }
-
-    @media (max-width: 1023px) {
-        [data-theme-variant='4'] .sq-home {
-            --sqh-wf: 0.6815;
+    @media (min-width: 1024px) {
+        [data-theme-variant='4'] .sq-home .sq-trend-slide {
+            /* !important: beats swiper.css (unlayered .swiper-slide width). */
+            width: calc((100% - 32px) / 2.5) !important;
         }
-    }
-
-    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-body {
-        --sq-pc-name: calc(20.55px * var(--sqh-wf));
-        --sq-pc-price: calc(21px * var(--sqh-wf));
-    }
-
-    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-weight {
-        font-size: calc(22px * var(--sqh-wf));
-    }
-
-    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-summary,
-    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-rating {
-        font-size: calc(17.61px * var(--sqh-wf));
-    }
-
-    /* Price, struck price and "% Off" step down from the Figma 23.5 / 12.9 / 17.6 so an EGP price, its struck
-       price and the chip share the one line of the (narrower, square-photo) card. */
-    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-compare {
-        font-size: max(9px, calc(10.5px * var(--sqh-wf)));
-    }
-
-    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-body > p:has(.sq-pc-price) {
-        column-gap: calc(4px * var(--sqh-wf)) !important;
-    }
-
-    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-body > p:has(.sq-pc-price) > span:last-child:not(.sq-pc-price, .sq-pc-compare) {
-        font-size: calc(14px * var(--sqh-wf)) !important;
-    }
-
-    [data-theme-variant='4'] .sq-home .sq-pc-wide .sq-pc-delivery {
-        font-size: calc(11.74px * var(--sqh-wf));
     }
 
     /* ---------- Shop by Category 1:83072 (m 1:79213): arch tiles 175.5 x 245 over the conic accent ---------- */
