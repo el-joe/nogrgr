@@ -159,3 +159,16 @@ it('ships a self-hosted font file for every logo font (old project list: 11 Arab
         expect(base_path($font->cssEntry()))->toBeFile();
     }
 });
+
+it('starts a new store with a text logo of its name, which never overwrites the owner choice', function (): void {
+    $this->tenant->run(fn () => app(StoreSettingsService::class)->useDefaultTextLogo('Nova'));
+
+    expect(($this->style)())->toMatchArray(['type' => LogoType::Text->value, 'text' => ['en' => 'Nova']])
+        ->and(($this->logoStepDone)())->toBeTrue()
+        ->and($this->tenant->run(fn () => app(StoreSettingsService::class)->logoView('Nova', 'ar', 'rtl')->text))->toBe('Nova');
+
+    $this->tenant->run(fn () => app(StoreSettingsService::class)->saveLogoSettings(new LogoSettingsData(type: LogoType::Image)));
+    $this->tenant->run(fn () => app(StoreSettingsService::class)->useDefaultTextLogo('Nova'));
+
+    expect(($this->style)()['type'])->toBe(LogoType::Image->value);
+});

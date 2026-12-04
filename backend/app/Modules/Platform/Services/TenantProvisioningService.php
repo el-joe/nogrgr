@@ -47,6 +47,7 @@ use Throwable;
  *                then queues ProvisionTenant on the "provisioning" queue.
  *   run()        (the job) pending|failed → provisioning → active | failed:
  *                create/migrate/seed DB → enable ar/en → copy storefront static texts → owner account (role owner) →
+ *                default roles → text logo with the store name (until the owner changes it) →
  *                plan via Billing → active + TenantProvisioned. Any error → failed +
  *                TenantProvisioningFailed. Every step is idempotent.
  *   retry()      failed / pending / stale provisioning → queues the job again.
@@ -81,6 +82,7 @@ class TenantProvisioningService extends BaseService
         private readonly StaticTextSyncService $staticTexts,
         private readonly ComplianceProfileRepositoryContract $complianceProfiles,
         private readonly PermissionSyncService $permissions,
+        private readonly StoreSettingsService $storeSettings,
     ) {}
 
     public function provision(ProvisionTenantData $data): Tenant
@@ -191,6 +193,7 @@ class TenantProvisioningService extends BaseService
                 $this->staticTexts->syncCurrentTenant();
                 $this->ensureOwner($tenant, $payload);
                 $this->permissions->tenantDefaultRoles();
+                $this->storeSettings->useDefaultTextLogo((string) $tenant->name);
             });
 
             $this->ensurePlan($tenant, $payload);

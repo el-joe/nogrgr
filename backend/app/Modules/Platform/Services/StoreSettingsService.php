@@ -57,6 +57,22 @@ class StoreSettingsService extends BaseService
     }
 
     /**
+     * New store default: a text logo with the store name in the default style, so the
+     * store has a logo from day one. Only when no logo style was ever saved, so provisioning
+     * re-runs never overwrite the owner's choice; the owner changes it in Appearance › Logo.
+     */
+    public function useDefaultTextLogo(string $storeName): void
+    {
+        $storeName = trim($storeName);
+
+        if ($storeName === '' || $this->settings->get(StoreSettingKey::LogoStyle) !== null) {
+            return;
+        }
+
+        $this->saveLogoSettings(new LogoSettingsData(type: LogoType::Text, text: LogoSettingsData::cleanText(['en' => $storeName])));
+    }
+
+    /**
      * Switches between the image and the text logo, keeping the other one's data.
      */
     public function useLogoType(LogoType $type): void
