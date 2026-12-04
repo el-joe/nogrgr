@@ -9,6 +9,8 @@
     @php
         $more = route('storefront.offers', ['flash' => 1]);
         $columns = array_chunk(array_values($deals), 3);
+        /* Below 1024: one column per swipe, no peek, dots; desktop keeps the free-mode rail. */
+        $rail = json_encode(['spaceBetween' => 12, 'paginationType' => 'bullets', 'slidesPerView' => 1, 'slidesPerGroup' => 1, 'freeMode' => ['enabled' => false], 'breakpoints' => ['0' => ['spaceBetween' => 16], '768' => ['spaceBetween' => 24], '1024' => ['slidesPerView' => 'auto', 'slidesPerGroup' => 1, 'spaceBetween' => 20, 'freeMode' => ['enabled' => true, 'sticky' => true, 'momentumRatio' => 0.6, 'momentumBounceRatio' => 0.4]]]]);
     @endphp
     <section class="coral-flash" aria-labelledby="coral-flash-title">
         <div class="coral-flash-inner">
@@ -17,7 +19,7 @@
                 <a href="{{ $more }}" class="elo-see-all elo-heading-link">{{ __st('elora.home.see_all') }}</a>
             </div>
             <div class="coral-flash-railwrap" data-reveal="fade-up">
-                <div class="swiper coral-flash-rail" data-rail='{"spaceBetween":12,"breakpoints":{"1024":{"spaceBetween":20}}}' aria-label="{{ __st('elora.flash.title') }}">
+                <div class="swiper coral-flash-rail" data-rail="{{ $rail }}" aria-label="{{ __st('elora.flash.title') }}">
                     <div class="swiper-wrapper">
                         @foreach ($columns as $column)
                             <div class="swiper-slide coral-flash-col">
@@ -28,6 +30,7 @@
                         @endforeach
                     </div>
                 </div>
+                <div class="coral-flash-dots" data-motion-pagination></div>
                 <button type="button" class="elo-round-btn coral-arrow coral-arrow-prev" data-motion-prev aria-label="{{ __st('catalog.rail.previous') }}"><x-ui::icon name="chevron-left" :size="20" class="rtl:-scale-x-100" /></button>
                 <button type="button" class="elo-round-btn coral-arrow coral-arrow-next" data-motion-next aria-label="{{ __st('catalog.rail.next') }}"><x-ui::icon name="chevron-right" :size="20" class="rtl:-scale-x-100" /></button>
             </div>
