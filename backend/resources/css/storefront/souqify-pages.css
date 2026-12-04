@@ -1677,6 +1677,8 @@
     .sqd-buy { display: inline-flex; min-width: 0; flex: 1; align-items: center; justify-content: center; gap: 12px; height: 56px; padding-inline: 12px; border-radius: 12px; background: var(--sf-cta); color: #fdfdfd; font-size: 16px; font-weight: 500; transition: background-color var(--motion-fast) ease-out, box-shadow var(--motion-base) var(--ease-out), transform var(--motion-fast) ease-out; }
     .sqd-buy:hover { background: var(--sf-cta-hover); box-shadow: 0 10px 24px color-mix(in srgb, var(--sf-cta) 30%, transparent); }
     .sqd-buy:disabled { background: #c3c6d7; box-shadow: none; cursor: not-allowed; }
+    /* Narrow phones: longer labels (ar) keep the price visible. */
+    @media (max-width: 420px) { .sqd-buy { gap: 8px; font-size: 14px; } }
     .sqd-qty { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; width: 96px; height: 56px; padding-inline: 6px; border-radius: 8px; background: #f0f0f0; }
     .sqd-qty button { display: grid; width: 30px; height: 44px; place-items: center; color: var(--sf-accent); transition: transform var(--motion-fast) ease-out; }
     .sqd-qty button:active { transform: scale(0.85); }
