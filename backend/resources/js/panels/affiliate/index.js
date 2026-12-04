@@ -1,5 +1,3 @@
-import { initNotificationBell } from '../notification-live.js';
-
 /**
  * Affiliate panel page modules, lazy-loaded per [data-page].
  */
@@ -9,7 +7,9 @@ const pages = {
 };
 
 export function initAffiliate() {
-    initNotificationBell();
+    if (document.querySelector('[data-notification-bell]')) {
+        import('../notification-live.js').then(({ initNotificationBell }) => initNotificationBell());
+    }
     const page = document.querySelector('[data-page]')?.dataset.page ?? '';
     pages[page]?.().then((module) => module.default?.(document));
 }

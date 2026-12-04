@@ -4,12 +4,9 @@
 import Alpine from 'alpinejs';
 import { boot, initReveal } from '../core/index.js';
 import { initThemeToggle } from '../core/theme';
-import { initSelect2 } from './select2';
-import { initDataTables } from './datatable';
+import { initSelect2, initDataTables } from './lazy-libs';
 import { initUi } from './ui/index.js';
 
-export { initSelect2 } from './select2';
-export { initDataTable, initDataTables, reloadDataTable } from './datatable';
 export { initUi, openOverlay, closeOverlay, confirmDialog, activateTab } from './ui/index.js';
 
 /** Lazy heavy libraries: only loaded on pages that use them. */
@@ -30,11 +27,12 @@ export function bootPanel(callback) {
     window.Alpine = Alpine;
     Alpine.start();
 
-    boot(() => {
+    boot(async () => {
         initThemeToggle(document);
         initUi(document);
-        initSelect2(document);
-        initDataTables(document);
+        /* Same order as before: widgets are ready before the page module runs. */
+        await initSelect2(document);
+        await initDataTables(document);
         initReveal(document);
         initStripeCards(document);
         callback?.();

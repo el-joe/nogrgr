@@ -8,6 +8,7 @@ use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Repositories\Contracts\CategoryRepositoryContract;
 use App\Shared\Repositories\BaseRepository;
+use App\Shared\Support\RequestMemo;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -15,6 +16,9 @@ use Illuminate\Database\Eloquent\Collection;
  */
 class CategoryRepository extends BaseRepository implements CategoryRepositoryContract
 {
+    /** RequestMemo key of activeTopLevel(); every category write forgets it (model events, savePositions). */
+    public const TOP_LEVEL_MEMO = 'catalog-top-categories';
+
     protected function model(): string
     {
         return Category::class;
@@ -31,12 +35,15 @@ class CategoryRepository extends BaseRepository implements CategoryRepositoryCon
 
     public function activeTopLevel(): Collection
     {
-        return $this->query()
+        $load = fn (): Collection => $this->query()
             ->whereNull('parent_id')
             ->where('status', RecordStatus::Active)
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get(['id', 'name']);
+
+        // Remembered per HTTP request only (a vendor page asks ~10 times); commands, jobs and seeders always read.
+        return app()->runningInConsole() ? $load() : RequestMemo::remember(self::TOP_LEVEL_MEMO, $load);
     }
 
     public function idsWithPublishedProducts(): array
@@ -67,6 +74,8 @@ class CategoryRepository extends BaseRepository implements CategoryRepositoryCon
                 'sort_order' => $position['sort_order'],
             ]);
         }
+
+        RequestMemo::forget(self::TOP_LEVEL_MEMO);
     }
 
     public function nextSortOrder(?int $parentId): int

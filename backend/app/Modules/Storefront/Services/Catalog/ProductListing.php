@@ -55,7 +55,7 @@ class ProductListing
             total: count($sorted),
             page: $query->page,
             perPage: $query->perPage,
-            facets: $this->facets($scoped, $category),
+            facets: fn (): array => $this->facets($scoped, $category),
         );
     }
 

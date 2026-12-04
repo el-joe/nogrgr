@@ -13,6 +13,7 @@ use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\ProductOverride;
 use App\Modules\Catalog\Models\StoreCategory;
 use App\Modules\Catalog\Models\VariantOverride;
+use App\Modules\Catalog\Services\Vendor\StoreTaxonomyReader;
 use App\Modules\Commerce\Events\PromotionsChanged;
 use App\Modules\Engagement\Models\ProductReview;
 use App\Modules\Platform\Events\TenantProvisioned;
@@ -107,6 +108,12 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
         $this->app->scoped(LabelValues::class);
         $this->app->scoped(ProductListing::class);
         $this->app->scoped(ProductCards::class);
+
+        // Storefront and Store API requests read the store taxonomy snapshot (13 queries) from the cache, keyed
+        // by the product index version so every ProductIndex::bump() refreshes it; panels keep reading it live.
+        $this->app->afterResolving(StoreTaxonomyReader::class, static function (StoreTaxonomyReader $reader): void {
+            $reader->cacheSnapshot(static fn (): ?string => request()->routeIs('storefront.*', 'store-api.*') ? ProductIndex::versionedKey('taxonomy:v1') : null, ProductIndex::TTL);
+        });
 
         // Store appearance read model (promo bar, links, fonts) memoised per request (VEN-034).
         $this->app->scoped(StorefrontAppearance::class);

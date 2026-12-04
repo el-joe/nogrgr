@@ -38,17 +38,17 @@
             </div>
         </div>
         <div class="eco-nav">
-            <div class="eco-container flex h-full items-center gap-4 xl:gap-6">
+            <div class="eco-container relative min-[1400px]:static flex h-full items-center gap-4 xl:gap-6">
                 <x-sf::logo tone="light" />
                 <nav class="flex items-center gap-4" aria-label="{{ __st('shell.main_nav') }}">
                     @foreach ($links as $link)
                         <a href="{{ route($link['route']) }}" class="eco-nav-link" @if ($current === Str::after($link['route'], '.') || $current === $link['route']) aria-current="page" @endif>
-                            @if ($link['icon'])<x-ui::icon :name="$link['icon']" :size="20" />@endif{{ __st($link['label']) }}
+                            @if ($link['icon'])<x-ui::icon :name="$link['icon']" :size="20" />@endif<span @class(['max-xl:sr-only' => $link['icon']])>{{ __st($link['label']) }}</span>
                         </a>
                     @endforeach
                     @if ($menu !== [])
                         {{-- The ::after bridges the 22px gap to the open panel so the pointer never leaves the menu. --}}
-                        <div class="relative after:absolute after:start-0 after:top-full after:hidden after:h-[22px] after:w-[240px] has-[[aria-expanded=true]]:after:block" data-mega>
+                        <div class="min-[1400px]:relative after:absolute after:start-0 after:top-full after:hidden after:h-[22px] after:w-[240px] has-[[aria-expanded=true]]:after:block" data-mega>
                             <button type="button" class="eco-nav-link" aria-expanded="false" aria-controls="sf-mega" data-mega-toggle>
                                 {{ __st('shell.nav.categories') }}<x-ui::icon name="chevron-down" :size="20" class="transition-transform duration-200 [[aria-expanded=true]_&]:rotate-180" />
                             </button>

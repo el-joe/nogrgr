@@ -24,13 +24,7 @@ class EffectivePlanLimits extends BaseService
 
     public function for(PlanLimit $limit, int $tenantId): ?int
     {
-        $overrides = $this->overrides->valuesFor($tenantId);
-
-        if (array_key_exists($limit->value, $overrides)) {
-            return $overrides[$limit->value];
-        }
-
-        return $this->subscriptions->currentFor($tenantId)?->plan?->limit($limit);
+        return $this->resolve($limit, $tenantId)[0];
     }
 
     /**
@@ -40,8 +34,25 @@ class EffectivePlanLimits extends BaseService
      */
     public function governs(PlanLimit $limit, int $tenantId): bool
     {
-        return array_key_exists($limit->value, $this->overrides->valuesFor($tenantId))
-            || $this->subscriptions->currentFor($tenantId)?->plan !== null;
+        return $this->resolve($limit, $tenantId)[1];
+    }
+
+    /**
+     * for() and governs() of one quota from a single read of the store's overrides and subscription.
+     *
+     * @return array{0: int|null, 1: bool}
+     */
+    public function resolve(PlanLimit $limit, int $tenantId): array
+    {
+        $overrides = $this->overrides->valuesFor($tenantId);
+
+        if (array_key_exists($limit->value, $overrides)) {
+            return [$overrides[$limit->value], true];
+        }
+
+        $plan = $this->subscriptions->currentFor($tenantId)?->plan;
+
+        return [$plan?->limit($limit), $plan !== null];
     }
 
     /**

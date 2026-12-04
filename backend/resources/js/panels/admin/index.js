@@ -1,5 +1,3 @@
-import { initNotificationBell } from '../notification-live.js';
-
 /**
  * admin panel page modules, loaded lazily per [data-page] so each page ships only
  * what it needs.
@@ -38,7 +36,9 @@ const pages = {
 };
 
 export function initAdmin() {
-    initNotificationBell();
+    if (document.querySelector('[data-notification-bell]')) {
+        import('../notification-live.js').then(({ initNotificationBell }) => initNotificationBell());
+    }
     document.querySelectorAll('[data-page]').forEach((element) => {
         pages[element.dataset.page]?.().then((module) => module.default?.(element));
     });

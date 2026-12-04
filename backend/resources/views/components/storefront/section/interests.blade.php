@@ -5,7 +5,7 @@
 --}}
 @props(['tabs' => [], 'result', 'kicker' => null])
 {{-- Always shown, as on the old Ecommet home: an empty-state line replaces the grid without products. --}}
-    <section {{ $attributes->class(['grid gap-6']) }} aria-labelledby="sf-interests-title" data-home-tabs>
+    <section {{ $attributes->class(['grid grid-cols-[minmax(0,1fr)] gap-6']) }} aria-labelledby="sf-interests-title" data-home-tabs>
         <div class="grid gap-1 text-center" data-reveal="fade-up">
             @if ($kicker)<p class="text-2xl font-medium leading-[30px] text-eco-red">{{ $kicker }}</p>@endif
             <h2 id="sf-interests-title" class="text-2xl font-medium uppercase leading-[30px] text-eco-black">{{ __st('catalog.home.explore') }}</h2>

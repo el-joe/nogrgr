@@ -18,7 +18,8 @@
 import { http } from '../../../core/http';
 import { notify } from '../../../core/notify';
 import { $ } from '../../../core/select2-lib.js';
-import { closeOverlay, confirmDialog, initSelect2, initUi, loadSortable, openOverlay } from '../../core.js';
+import { closeOverlay, confirmDialog, initUi, loadSortable, openOverlay } from '../../core.js';
+import { initSelect2 } from '../../select2';
 import { subscribePrivate } from '../../realtime-channel';
 import { createPlayer, dragScroll } from './player.js';
 

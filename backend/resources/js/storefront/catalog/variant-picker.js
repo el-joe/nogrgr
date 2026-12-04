@@ -304,6 +304,16 @@ async function load(id, fallbackUrl) {
 }
 
 let bound = false;
+let lastId = null;
+let lastUrl = null;
+
+/** Opens the sheet for a card trigger (also called by variant-picker-lazy.js for a click held while this module loaded). */
+export function openVariantPicker(trigger) {
+    lastId = Number(trigger.dataset.productId);
+    lastUrl = trigger.getAttribute('href');
+    openSheet(modal);
+    load(lastId, lastUrl);
+}
 
 export function initVariantPicker() {
     modal = document.querySelector('[data-variant-modal]');
@@ -331,9 +341,6 @@ export function initVariantPicker() {
         texts = {};
     }
 
-    let lastId = null;
-    let lastUrl = null;
-
     document.addEventListener('click', (event) => {
         const trigger = event.target.closest('[data-variant-picker]');
 
@@ -342,10 +349,7 @@ export function initVariantPicker() {
         }
 
         event.preventDefault();
-        lastId = Number(trigger.dataset.productId);
-        lastUrl = trigger.getAttribute('href');
-        openSheet(modal);
-        load(lastId, lastUrl);
+        openVariantPicker(trigger);
     });
 
     modal.querySelector('[data-variant-retry]')?.addEventListener('click', () => {

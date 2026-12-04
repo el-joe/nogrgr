@@ -9,7 +9,7 @@
  *   <form data-validate-blur>      (x-ui::form) checks a field's native constraints when it
  *                                  loses focus and shows / clears its inline error.
  */
-import { reloadDataTable } from '../datatable';
+import { reloadDataTable } from '../lazy-libs';
 import { clearFieldError, errorKey } from '../../core/form-errors';
 
 function validateOnBlur(field) {

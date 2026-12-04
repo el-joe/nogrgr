@@ -688,6 +688,21 @@ class ProductIndex
         $cache->put($key, ((int) $cache->get($key, 0)) + 1, 86400 * 30);
     }
 
+    /**
+     * Cache key of other storefront data of the current store that every bump() must refresh
+     * (the taxonomy snapshot); null outside a store.
+     */
+    public static function versionedKey(string $name): ?string
+    {
+        if (! tenancy()->initialized) {
+            return null;
+        }
+
+        $tenant = (string) tenant()?->getTenantKey();
+
+        return 'sf:'.$name.':'.self::version($tenant).':'.$tenant;
+    }
+
     private static function version(string $tenant): string
     {
         $cache = app('cache')->store();

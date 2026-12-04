@@ -20,6 +20,7 @@ use App\Modules\Catalog\Listeners\NotifyStoresOfOfferedProduct;
 use App\Modules\Catalog\Listeners\Requests\SendRequestNotifications;
 use App\Modules\Catalog\Listeners\Requests\SettleRequestPayment;
 use App\Modules\Catalog\Listeners\SyncCatalogOnStoreProvisioned;
+use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Requests\BrandRequest;
 use App\Modules\Catalog\Models\Requests\ManufacturingRequest;
 use App\Modules\Catalog\Models\Requests\ProductRequest;
@@ -78,6 +79,7 @@ use App\Modules\Identity\Models\VendorStaff;
 use App\Modules\Platform\Events\TenantProvisioned;
 use App\Shared\Modules\ModuleServiceProvider as BaseModuleServiceProvider;
 use App\Shared\Navigation\Contracts\PanelBadgeCounter;
+use App\Shared\Support\RequestMemo;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Broadcast;
@@ -138,6 +140,10 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
         Event::listen(StoreProductsChanged::class, ForgetNewProductsCount::class);
         Event::listen(SubscriptionPlanChanging::class, KeepCategoriesOnPlanChange::class);
         Event::listen(TenantProvisioned::class, SyncCatalogOnStoreProvisioned::class);
+
+        // CategoryRepository::activeTopLevel() is remembered per request: a category write forgets it.
+        Category::saved(static fn () => RequestMemo::forget(CategoryRepository::TOP_LEVEL_MEMO));
+        Category::deleted(static fn () => RequestMemo::forget(CategoryRepository::TOP_LEVEL_MEMO));
 
         $this->bootRequests();
 

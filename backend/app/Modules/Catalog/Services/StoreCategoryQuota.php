@@ -78,7 +78,9 @@ class StoreCategoryQuota
      */
     public function includesAll(Tenant $tenant): bool
     {
-        return $this->limitFor($tenant) === null && $this->limits->governs(PlanLimit::Categories, (int) $tenant->id);
+        [$limit, $governs] = $this->limits->resolve(PlanLimit::Categories, (int) $tenant->id);
+
+        return self::normalizeLimit($limit) === null && $governs;
     }
 
     /**

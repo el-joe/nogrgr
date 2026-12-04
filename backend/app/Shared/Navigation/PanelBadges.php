@@ -3,6 +3,7 @@
 namespace App\Shared\Navigation;
 
 use App\Shared\Navigation\Contracts\PanelBadgeCounter;
+use App\Shared\Support\RequestMemo;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Container\Container;
 
@@ -30,14 +31,17 @@ final class PanelBadges
             return [];
         }
 
-        $counts = [];
+        // Once per request: the shell and a dashboard showing the same counts both ask.
+        return RequestMemo::remember('panel-badges:'.$surface.':'.$user::class.':'.$user->getAuthIdentifier(), function () use ($surface, $user): array {
+            $counts = [];
 
-        foreach ($this->container->tagged(PanelBadgeCounter::TAG) as $counter) {
-            if ($counter instanceof PanelBadgeCounter && $counter->surface() === $surface) {
-                $counts = [...$counts, ...array_map('intval', $counter->counts($user))];
+            foreach ($this->container->tagged(PanelBadgeCounter::TAG) as $counter) {
+                if ($counter instanceof PanelBadgeCounter && $counter->surface() === $surface) {
+                    $counts = [...$counts, ...array_map('intval', $counter->counts($user))];
+                }
             }
-        }
 
-        return $counts;
+            return $counts;
+        });
     }
 }

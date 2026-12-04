@@ -1,4 +1,3 @@
-import { initNotificationBell } from '../notification-live.js';
 import { initImpersonationBanner } from './impersonation.js';
 
 /**
@@ -41,7 +40,9 @@ const pages = {
 };
 
 export function initVendor() {
-    initNotificationBell();
+    if (document.querySelector('[data-notification-bell]')) {
+        import('../notification-live.js').then(({ initNotificationBell }) => initNotificationBell());
+    }
     initImpersonationBanner(document);
     document.querySelectorAll('[data-page]').forEach((element) => {
         pages[element.dataset.page]?.().then((module) => module.default?.(element));

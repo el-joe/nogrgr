@@ -18,7 +18,7 @@
  * the modal, for page scripts that wire the fragment.
  */
 import { initUi, openOverlay, closeOverlay, notifyChanged } from './ui/index.js';
-import { initSelect2 } from './select2';
+import { initSelect2 } from './lazy-libs';
 
 async function load(modal, url) {
     const loading = modal.querySelector('[data-remote-loading]');
@@ -74,7 +74,7 @@ async function load(modal, url) {
     // data-submit-disabled on the fragment root: nothing to submit (e.g. no missing keys).
     submit?.toggleAttribute('disabled', root?.hasAttribute('data-submit-disabled') ?? false);
     initUi(body);
-    initSelect2(body);
+    await initSelect2(body);
 
     body.querySelectorAll('form').forEach((form) => {
         form.addEventListener('input', () => (form.dataset.dirty = ''));

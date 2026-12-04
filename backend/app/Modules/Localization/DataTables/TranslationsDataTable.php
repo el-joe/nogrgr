@@ -5,9 +5,9 @@ namespace App\Modules\Localization\DataTables;
 use App\Modules\Localization\Enums\TranslationKeyStatus;
 use App\Modules\Localization\Services\Translations\TranslationEditorService;
 use App\Modules\Localization\Support\TranslationFile;
+use App\Shared\DataTables\RenderedCollectionDataTable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Collection;
-use Yajra\DataTables\CollectionDataTable;
 
 /**
  * Admin › Localization › Translations (ADM-092 / 093) rows of one file in one language,
@@ -25,15 +25,13 @@ final class TranslationsDataTable
         $canLock = (bool) auth('admin')->user()?->can('localization.key-locks.manage');
         $context = ['file' => $file, 'locale' => $locale, 'canManage' => $canManage, 'canLock' => $canLock];
 
-        return CollectionDataTable::create($rows->all())
-            ->filter(static fn (): null => null)
-            ->editColumn('key', fn (array $row): string => view('localization::admin.translations._key-cell', ['row' => $row] + $context)->render())
-            ->editColumn('source', fn (array $row): string => view('localization::admin.translations._value-cell', ['value' => $row['source'], 'locale' => 'en'])->render())
-            ->editColumn('value', fn (array $row): string => view('localization::admin.translations._value-cell', ['value' => $row['value'], 'locale' => $locale, 'status' => $row['status']])->render())
-            ->addColumn('lock', fn (array $row): string => view('localization::admin.translations._lock-cell', ['row' => $row] + $context)->render())
-            ->addColumn('actions', fn (array $row): string => view('localization::admin.translations._actions-cell', ['row' => $row] + $context)->render())
-            ->rawColumns(['key', 'source', 'value', 'lock', 'actions'])
-            ->toJson();
+        return RenderedCollectionDataTable::toJson($rows, [
+            'key' => fn (array $row): string => view('localization::admin.translations._key-cell', ['row' => $row] + $context)->render(),
+            'source' => fn (array $row): string => view('localization::admin.translations._value-cell', ['value' => $row['source'], 'locale' => 'en'])->render(),
+            'value' => fn (array $row): string => view('localization::admin.translations._value-cell', ['value' => $row['value'], 'locale' => $locale, 'status' => $row['status']])->render(),
+            'lock' => fn (array $row): string => view('localization::admin.translations._lock-cell', ['row' => $row] + $context)->render(),
+            'actions' => fn (array $row): string => view('localization::admin.translations._actions-cell', ['row' => $row] + $context)->render(),
+        ]);
     }
 
     /**

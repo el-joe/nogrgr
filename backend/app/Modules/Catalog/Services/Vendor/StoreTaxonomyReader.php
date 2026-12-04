@@ -14,6 +14,7 @@ use App\Modules\Catalog\Repositories\Contracts\StoreCategoryRepositoryContract;
 use App\Modules\Catalog\Repositories\Contracts\StoreProductRepositoryContract;
 use App\Modules\Catalog\Services\CategoryService;
 use App\Modules\Catalog\Support\StoreCategoryRef;
+use Closure;
 
 /**
  * Read side of the store taxonomy (decision #74) for the vendor pages and the storefront.
@@ -33,6 +34,11 @@ class StoreTaxonomyReader
 
     /** Request + store the snapshot was built for (controllers are reused across requests in tests / Octane). */
     private ?string $snapshotRequest = null;
+
+    /** @var (Closure(): (string|null))|null cache key of the snapshot, null = read live (only the storefront sets it) */
+    private ?Closure $snapshotKey = null;
+
+    private int $snapshotTtl = 0;
 
     public function __construct(
         private readonly StoreProductRepositoryContract $products,
@@ -59,8 +65,22 @@ class StoreTaxonomyReader
     /** @var array<int, array{own_badges: list<int>|null, central_badges: list<int>, categories: list<int>, store_categories: list<int>}>|null */
     private ?array $placement = null;
 
+    /**
+     * Storefront only: the snapshot (store product placement + the central category and badge
+     * maps) is read from the plain cache under the key `$key` returns (null = live). The vendor
+     * pages never call this, and after a write (flush) the request reads live again.
+     *
+     * @param  Closure(): (string|null)  $key
+     */
+    public function cacheSnapshot(Closure $key, int $ttl): void
+    {
+        $this->snapshotKey = $key;
+        $this->snapshotTtl = $ttl;
+    }
+
     public function flush(): void
     {
+        $this->snapshotKey = null;
         $this->badgeMembers = null;
         $this->placement = null;
         $this->centralFlat = null;
@@ -409,20 +429,25 @@ class StoreTaxonomyReader
         $this->badgeMembers = null;
         $this->placement = null;
 
-        // Plain rows, not models: every storefront page reads the placement of every store product.
-        $rows = $this->products->placementData();
-        $centralIds = [];
+        $load = function (): array {
+            // Plain rows, not models: every storefront page reads the placement of every store product.
+            $rows = $this->products->placementData();
+            $centralIds = [];
 
-        foreach ($rows as $row) {
-            if ($row['source'] === StoreProductSource::Central->value && $row['central_product_id'] !== null) {
-                $centralIds[] = $row['central_product_id'];
+            foreach ($rows as $row) {
+                if ($row['source'] === StoreProductSource::Central->value && $row['central_product_id'] !== null) {
+                    $centralIds[] = $row['central_product_id'];
+                }
             }
-        }
 
-        return $this->snapshot = [
-            'rows' => $rows,
-            'categories' => $this->products->centralCategoryMap($centralIds),
-            'badges' => $this->products->centralBadgeMap($centralIds),
-        ];
+            return [
+                'rows' => $rows,
+                'categories' => $this->products->centralCategoryMap($centralIds),
+                'badges' => $this->products->centralBadgeMap($centralIds),
+            ];
+        };
+        $key = $this->snapshotKey !== null ? ($this->snapshotKey)() : null;
+
+        return $this->snapshot = $key === null ? $load() : app('cache')->store()->remember($key, $this->snapshotTtl, $load);
     }
 }

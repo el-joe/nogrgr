@@ -14,7 +14,8 @@
 import { $ } from '../vendor-libs';
 import { http } from '../../core/http.js';
 import { confirmAction } from '../../core/notify.js';
-import { loadSortable, initSelect2 } from '../core.js';
+import { loadSortable } from '../core.js';
+import { initSelect2 } from '../select2';
 import initContent from '../admin/content.js';
 
 const SAVE_DELAY = 700;

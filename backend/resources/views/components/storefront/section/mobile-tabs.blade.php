@@ -7,7 +7,7 @@
 --}}
 @props(['tabs' => []])
 @if (array_filter($tabs, fn ($tab) => ! $tab['result']->isEmpty()) !== [])
-    <section {{ $attributes->class(['grid gap-3']) }} data-tabs-swipe aria-label="{{ __st('catalog.home.products_label') }}">
+    <section {{ $attributes->class(['grid grid-cols-[minmax(0,1fr)] gap-3']) }} data-tabs-swipe aria-label="{{ __st('catalog.home.products_label') }}">
         <div class="flex justify-between gap-4 overflow-x-auto px-4 [scrollbar-width:none]" role="tablist">
             @foreach ($tabs as $index => $tab)
                 <button type="button" role="tab" class="eco-tab eco-tab-red eco-tab-short gap-1 text-sm font-normal tracking-[0.5px] [--eco-tab-line:71px]" aria-selected="{{ $index === 0 ? 'true' : 'false' }}" tabindex="{{ $index === 0 ? 0 : -1 }}" aria-controls="sf-mtab-{{ $tab['key'] }}" id="sf-mtab-btn-{{ $tab['key'] }}">
