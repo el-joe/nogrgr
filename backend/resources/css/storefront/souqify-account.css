@@ -1075,6 +1075,23 @@
         body:has(.sqa-appbar) .sq-header {
             display: none;
         }
+
+        /* Six controls share the bar: tighter buttons keep the order number readable (1:80745). */
+        .sqa-appbar {
+            --sf-topbtn-size: 34px;
+            gap: 6px;
+            padding-inline: 12px;
+            margin-inline: -16px;
+        }
+
+        .sqa-appbar-title {
+            font-size: 16px;
+        }
+
+        .sqa-appbar > .sqa-round {
+            width: 34px;
+            height: 34px;
+        }
     }
 
     @media (min-width: 640px) and (max-width: 1023.98px) {
