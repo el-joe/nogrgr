@@ -214,6 +214,14 @@
         }
     }
 
+    /* Phones: the pill sits inside the gradient, not over the hero (client request). */
+    @media (max-width: 767px) {
+        [data-theme-variant='2'] .sq-mobile-head-fresh {
+            padding-bottom: 16px;
+            background-size: 100% 100%;
+        }
+    }
+
     @media (min-width: 768px) and (max-width: 1023px) {
         [data-theme-variant='2'] .sq-mobile-head-fresh {
             background-size: 100% 100%;
@@ -354,6 +362,19 @@
             font-size: 12px;
             letter-spacing: 0.5px;
         }
+    }
+
+    /* Phones: bigger than m 1:78335 (client request), photos with no backdrop of their own. */
+    @media (max-width: 767px) {
+        [data-theme-variant='2'] .sq-home .sq-cats-cutout .sq-hcat-slide { width: 112px !important; }
+        [data-theme-variant='2'] .sq-home .sq-cats-cutout .sq-hcat { gap: 6px; }
+        [data-theme-variant='2'] .sq-home .sq-cats-cutout .sq-hcat-art { width: 108px; height: 100px; }
+        [data-theme-variant='2'] .sq-home .sq-cats-cutout .sq-hcat-shape { inset: 28px 0 0 28px; width: 80px; height: 72px; border-radius: 0 54px 0 0; }
+        [dir='rtl'] [data-theme-variant='2'] .sq-home .sq-cats-cutout .sq-hcat-shape,
+        [data-theme-variant='2'][dir='rtl'] .sq-home .sq-cats-cutout .sq-hcat-shape { inset: 28px 28px 0 0; border-radius: 54px 0 0 0; }
+        [data-theme-variant='2'] .sq-home .sq-cats-cutout .sq-hcat-img { width: 92px; height: 92px; }
+        [data-theme-variant='2'] .sq-home .sq-cats-cutout .sq-hcat-img img { background: transparent; }
+        [data-theme-variant='2'] .sq-home .sq-cats-cutout .sq-hcat-name { font-size: 14px; }
     }
 
     /* ---------- Product cards: Figma rail widths (Flash 241.6, Trending 236) ---------- */
