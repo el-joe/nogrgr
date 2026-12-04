@@ -2,20 +2,18 @@
 
 namespace App\Modules\Ai\Services\Tools;
 
-use App\Modules\Ai\Enums\AiAction;
-use App\Modules\Ai\Services\Providers\AiClientFactory;
 use Illuminate\Support\Facades\Route;
 
 /**
  * Storefront flag kept under its historical name because theme templates call it:
- * "search by image" is offered when the route exists and the image-search action can run
- * (AiClientFactory::availability, decision #187). Everything else that lived here moved
+ * "search by image" is offered whenever the route exists (client: every theme header shows the camera). Everything else that lived here moved
  * to Services\Providers (AiActionRunner, AiClientFactory).
  */
 class OpenAiTools
 {
     public static function storefrontImageSearch(): bool
     {
-        return Route::has('storefront.search.image') && app(AiClientFactory::class)->available(AiAction::ImageSearch);
+        // Always offered: the modal shows its own 'unavailable' state when no provider is set up (ImageSearchController answers 503).
+        return Route::has('storefront.search.image');
     }
 }
