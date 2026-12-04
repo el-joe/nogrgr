@@ -1118,6 +1118,44 @@
         }
     }
 
+    /* Phone / tablet (client): one card per row spanning its column, taller card (Figma m 1:79880 is 90 tall) with a square
+       photo and bigger text; every size scales with --sqt-wr. Phone one column, tablet two columns of two stacked cards. */
+    @media (max-width: 1023px) {
+        [data-theme-variant='6'] .sq-home .sq-section:has(.sq-pc-wide) {
+            --sqt-wr: 0.8;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-section:has(.sq-pc-wide) .swiper-slide {
+            width: 100% !important;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-section:has(.sq-pc-wide) .swiper-slide > .grid {
+            gap: 12px;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-pc-wide .sq-pc-media {
+            background: none;
+            padding: 0;
+        }
+
+        [data-theme-variant='6'] .sq-home .sq-pc-wide .sq-pc-media > img:first-child {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        /* The strip is a block (for the ellipsis), so its flex gap never applied. */
+        [data-theme-variant='6'] .sq-home .sq-pc-wide .sq-pc-delivery .sq-ico {
+            margin-inline-end: calc(5px * var(--sqt-wr) / 0.559 * 0.7);
+        }
+    }
+
+    @media (min-width: 768px) and (max-width: 1023px) {
+        [data-theme-variant='6'] .sq-home .sq-section:has(.sq-pc-wide) .swiper-slide {
+            width: calc(50% - 6px) !important;
+        }
+    }
+
     /* ---------- Shop by Category 1:84235 (m 1:79977): photo over the Figma accent arch, outlined title ---------- */
     [data-theme-variant='6'] .sq-home .sq-shop-outline {
         --sqs-s: 1;
