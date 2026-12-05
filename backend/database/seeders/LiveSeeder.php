@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Modules\Billing\Database\Seeders\PlanSeeder;
 use App\Modules\Catalog\Database\Seeders\CatalogDefaultsSeeder;
+use App\Modules\Catalog\Database\Seeders\ProductLabelSeeder;
 use App\Modules\Content\Database\Seeders\ContentStarterSeeder;
 use App\Modules\Identity\Database\Seeders\CentralPermissionSeeder;
 use App\Modules\Integrations\Database\Seeders\IntegrationDefaultsSeeder;
@@ -13,6 +14,7 @@ use App\Modules\Localization\Database\Seeders\CountrySeeder;
 use App\Modules\Localization\Database\Seeders\CurrencySeeder;
 use App\Modules\Localization\Database\Seeders\LanguageSeeder;
 use App\Modules\Notifications\Database\Seeders\EmailTemplateSeeder;
+use App\Modules\Shipping\Database\Seeders\FixedShippingCostSeeder;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -21,8 +23,8 @@ use Illuminate\Support\Facades\Schema;
  * Production defaults of a fresh install (`php artisan nogrgr:seed-live`), nothing else:
  * permissions and roles, countries, cities, currencies, languages (ar / en), the default
  * branch, central website starter content (pages, FAQs, blog) + the theme catalogue,
- * subscription plans, notification e-mail templates, product badges, business settings
- * defaults and the payment gateway registry. No users, products or demo content.
+ * subscription plans, notification e-mail templates, product badges and starter labels,
+ * fixed shipping rates, business settings defaults and the payment gateway registry. No users, products or demo content.
  *
  * Idempotent and safe on production: every step upserts or creates only what is missing,
  * and never overwrites a value the admin changed (rates, prices, settings, edited content).
@@ -45,6 +47,8 @@ class LiveSeeder extends Seeder
         'Website content & theme catalogue' => [ContentStarterSeeder::class, ['pages', 'faqs', 'blog_posts', 'themes', 'theme_categories']],
         'Subscription plans' => [PlanSeeder::class, ['plans']],
         'Product badges' => [CatalogDefaultsSeeder::class, ['product_badges']],
+        'Product labels' => [ProductLabelSeeder::class, ['product_labels']],
+        'Fixed shipping rates' => [FixedShippingCostSeeder::class, ['shipping_fixed_costs']],
         'E-mail templates' => [EmailTemplateSeeder::class, ['email_templates']],
         'Settings defaults & payment gateways' => [IntegrationDefaultsSeeder::class, ['integration_settings', 'payment_gateways']],
     ];

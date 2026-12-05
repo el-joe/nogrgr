@@ -19,7 +19,7 @@ PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
 ReadWritePaths=/var/www/nogrgr/python/models
-MemoryMax=2G
+MemoryMax=1400M
 
 [Install]
 WantedBy=multi-user.target
