@@ -2581,7 +2581,14 @@
         position: relative;
         display: block;
         overflow: hidden;
-        border-radius: 8px;
+        border-radius: 11px;
+        background: #fff;
+    }
+
+    /* Category cutouts sit whole on the white tile, clear of the name tab (Figma 1:82062 / m 1:78472). */
+    .sq-tile .sq-fill {
+        object-fit: contain;
+        padding: 12px 12px 48px;
     }
 
     .sq-tile-name {
@@ -2589,8 +2596,9 @@
         inset-inline-start: 0;
         bottom: 0;
         min-width: 58%;
-        padding: 6px 24px;
-        border-start-end-radius: 24px;
+        padding: 8px 24px;
+        border-start-end-radius: 36px;
+        line-height: 32px;
         background: var(--sf-accent);
         color: #fff;
         font-size: 20px;
@@ -2749,8 +2757,19 @@
             font-size: 14px;
         }
 
+        .sq-tile {
+            border-radius: 8px;
+        }
+
+        .sq-tile .sq-fill {
+            padding: 8px 8px 35px;
+        }
+
         .sq-tile-name {
-            padding: 4px 14px;
+            padding: 6px 14px;
+            border-start-end-radius: 26px;
+            font-size: 16px;
+            line-height: 23px;
         }
     }
 
