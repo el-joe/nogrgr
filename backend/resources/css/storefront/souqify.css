@@ -31,7 +31,7 @@
     }
 
     .sq-section {
-        margin-top: 64px;
+        margin-top: 32px;
     }
 
     .sq-hband {
@@ -49,7 +49,7 @@
             url('../../images/souqify/bg/offers-waves.avif') center / 100% 100% no-repeat,
             var(--sq-offers-bg);
         background-blend-mode: screen, normal;
-        padding-block: 64px;
+        padding-block: 40px;
         color: #fff;
     }
 
@@ -1835,7 +1835,7 @@
 
     /* v1 (1:73210): 58px amber bar, 3D icons; phone (m 1:77915): blue wave band, line icons. */
     .sq-features-icons {
-        margin-top: 64px;
+        margin-top: 32px;
         padding-block: 5.5px;
     }
 
@@ -1927,7 +1927,7 @@
     }
 
     .sq-cats-squares {
-        margin-top: 64px;
+        margin-top: 32px;
     }
 
     .sq-cats-squares {
@@ -2105,8 +2105,8 @@
 
     /* ---------- Flash sale ---------- */
     .sq-flash {
-        margin-top: 64px;
-        padding-block: 64px;
+        margin-top: 32px;
+        padding-block: 40px;
         background: var(--sq-flash-bg);
         color: var(--sq-flash-ink);
     }
@@ -2556,7 +2556,7 @@
 
     /* ---------- Shop by Category ---------- */
     .sq-shop {
-        margin-top: 64px;
+        margin-top: 32px;
         padding-block: 32px;
     }
 
@@ -2854,6 +2854,134 @@
 
         .sq-pc-tag,
         .sq-mega {
+            animation: none;
+        }
+    }
+}
+
+/* Home sections touch each other (no page-background strip between them): the breathing room is padding inside
+   each section / band. Unlayered so it wins over every themed margin rule above (all six variants, desktop + phone). */
+.sq-home > :is(.sq-section, .sq-cats, .sq-shop, .sq-flash, .sq-features, .sq-hband):not(.sr-only) {
+    margin-top: 0;
+}
+
+.sq-home > :is(.sq-section, .sq-cats, .sq-shop):not(.sq-hband) {
+    padding-block: 16px;
+}
+
+@media (max-width: 1023px) {
+    .sq-home > :is(.sq-section, .sq-cats, .sq-shop):not(.sq-hband) {
+        padding-block: 12px;
+    }
+}
+
+.sq-home {
+    padding-bottom: 0;
+}
+
+/* Content never touches a band, the header or the footer: plain sections keep the 16 / 12px above on every side;
+   text-label rows (categories) get a little more underneath. */
+.sq-home > :is(.sq-cats, .sq-shop):not(.sq-hband) {
+    padding-bottom: 20px;
+}
+
+@media (max-width: 1023px) {
+    .sq-home > :is(.sq-cats, .sq-shop):not(.sq-hband) {
+        padding-bottom: 16px;
+    }
+}
+
+/* The features bar gets a small gap on both sides (the section under it already has its own top padding). */
+.sq-home > .sq-features:not(.sr-only) {
+    margin-block: 16px 8px;
+}
+
+@media (max-width: 1023px) {
+    .sq-home > .sq-features:not(.sr-only) {
+        margin-block: 12px 4px;
+    }
+}
+
+/* The end note / empty state of the last section keeps its own room, the section itself has none under it. */
+.sq-recommended .sq-rec-end {
+    padding-bottom: 8px;
+}
+
+/* "Recommended For You" states on every Souqify variant: skeleton while a page loads, end note, empty state. */
+@layer components {
+    .sq-rec-skeleton {
+        display: none !important;
+        margin-top: 24px;
+    }
+
+    .sq-recommended[aria-busy='true'] .sq-rec-skeleton {
+        display: grid !important;
+    }
+
+    .sq-rec-ghost {
+        display: grid;
+        gap: 8px;
+        padding-bottom: 12px;
+        overflow: hidden;
+        border-radius: 12px;
+        background: #fff;
+    }
+
+    .sq-rec-ghost-media,
+    .sq-rec-ghost-line {
+        display: block;
+        background: linear-gradient(100deg, #ececec 40%, #f7f7f7 50%, #ececec 60%) 0 0 / 300% 100%;
+        animation: sqf-shimmer 1.2s linear infinite;
+    }
+
+    .sq-rec-ghost-media {
+        aspect-ratio: 1;
+    }
+
+    .sq-rec-ghost-line {
+        height: 14px;
+        margin-inline: 8px;
+        border-radius: 4px;
+    }
+
+    .sq-rec-ghost-short {
+        width: 55%;
+    }
+
+    .sq-rec-end {
+        display: grid;
+        justify-items: center;
+        gap: 12px;
+        margin-top: 32px;
+        color: #636363;
+        font-size: 14px;
+        text-align: center;
+    }
+
+    .sq-rec-end[hidden] {
+        display: none;
+    }
+
+    .sq-rec-empty {
+        display: grid;
+        justify-items: center;
+        gap: 16px;
+        padding: 48px 16px;
+        border-radius: 12px;
+        background: #fff;
+        color: #636363;
+        text-align: center;
+    }
+
+    @keyframes sqf-shimmer {
+        to {
+            background-position: -300% 0;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .sq-rec-ghost-media,
+        .sq-rec-ghost-line {
             animation: none;
         }
     }

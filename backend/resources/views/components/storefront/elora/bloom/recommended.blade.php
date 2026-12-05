@@ -9,10 +9,12 @@
     shadow (no lift), so rows stay aligned.
 --}}
 @props(['cards' => [], 'next' => null, 'delivery' => null, 'badges' => true])
-@if ($cards !== [])
     <section class="elo-section bloom-rec" aria-labelledby="bloom-rec-title">
         <div class="elo-home-wrap">
             <x-sf::elora.heading id="bloom-rec-title" :title="__st('elora.home.recommended')" :more="Route::has('storefront.new-in') ? route('storefront.new-in') : null" class="mb-6 max-lg:mb-4" />
+            @if ($cards === [])
+                <p class="py-10 text-center text-sm text-sf-muted" data-reveal="fade" role="status">{{ __st('catalog.recommended_empty') }}</p>
+            @else
             <div class="bloom-rec-grid" id="bloom-rec-grid" data-reveal-stagger>
                 @foreach ($cards as $card)
                     <div class="min-w-0" data-reveal="fade-up"><x-sf::elora.product-card :card="$card" :delivery="$delivery" :badges="$badges" /></div>
@@ -25,6 +27,7 @@
                     </a>
                 </div>
             @endif
+            <x-sf::section.load-end :visible="! $next" />
+            @endif
         </div>
     </section>
-@endif

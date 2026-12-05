@@ -59,9 +59,8 @@
                         @break
                     @case('rail')
                         @if ($section['data'] === 'recommended')
-                            <x-sf::elora.v1.product-section :cards="$section['cards'] ?? $recommendedCards" :section="['more' => null] + $section" :delivery="$delivery" class="v1-rec-rail max-lg:hidden" />
+                            {{-- The phone band stays where the theme puts it; the infinite grid closes the page (below). --}}
                             <x-sf::elora.v1.recommended-band :cards="$section['cards'] ?? array_slice($gridCards, 0, 10)" :title="$section['title_text'] ?? __st('elora.home.recommended_band')" class="v1-m-band lg:hidden" />
-                            <x-sf::elora.v1.recommended-grid :cards="$section['cards'] ?? $gridCards" :title="$section['title_text'] ?? __st($section['title'])" :more="route('storefront.new-in')" :delivery="$delivery" class="v1-m-grid lg:hidden" />
                         @else
                             <x-sf::elora.v1.product-section :cards="$section['cards'] ?? $rails[$section['data']]" :section="$section" :delivery="$delivery" :class="'v1-rail-'.strtolower($section['data'])" />
                         @endif
@@ -78,12 +77,21 @@
                         @endforeach
                         @break
                     @case('promo-rail')
-                        @php($promoCards = $rails['offers'] !== [] ? $rails['offers'] : $rails['topRated'])
+                        @php
+                            $promoCards = $rails['offers'] !== [] ? $rails['offers'] : $rails['topRated'];
+                        @endphp
                         <x-sf::elora.v1.promo-rail :cards="$promoCards" :weight="$freeShippingWeight ?? null" :always="$freeShippingAlways ?? false" :delivery="$delivery" class="max-lg:hidden" />
                         <x-sf::elora.v1.buy-together :cards="count($rails['offers']) >= 2 ? $rails['offers'] : $rails['best']" class="v1-m-together lg:hidden" />
                         @break
                 @endswitch
             @endforeach
+            {{-- "Recommended For You" always closes the page, right above the footer: infinite scroll (home.tab). --}}
+            @php
+                $recommendedSection = collect($sections)->first(static fn (array $section): bool => ($section['data'] ?? null) === 'recommended');
+            @endphp
+            @if ($recommendedSection !== null)
+                <x-sf::elora.v1.recommended-grid :cards="$recommendedSection['cards'] ?? ($recommendedPage ?? $gridCards)" :next="isset($recommendedSection['cards']) ? null : ($recommendedNext ?? null)" :title="$recommendedSection['title_text'] ?? __st($recommendedSection['title'])" :more="route('storefront.new-in')" :delivery="$delivery" class="v1-m-grid" />
+            @endif
         </div>
     @endif
 </x-sf::layout>

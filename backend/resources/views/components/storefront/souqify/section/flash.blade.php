@@ -35,8 +35,9 @@
                 </div>
                 @php
                     $featured = $deals[0];
-                    $start = array_slice($deals, 1, 3);
-                    $end = array_slice($deals, 4, 3);
+                    $perSide = min(3, (int) ceil((count($deals) - 1) / 2)); // few deals: split across both sides, no empty column
+                    $start = array_slice($deals, 1, $perSide);
+                    $end = array_slice($deals, 1 + $perSide, 3);
                 @endphp
                 <div class="grid items-center gap-8 max-lg:hidden lg:grid-cols-[minmax(0,472fr)_minmax(0,368fr)_minmax(0,472fr)]">
                     <div class="grid gap-5" data-reveal-stagger>

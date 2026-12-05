@@ -28,6 +28,12 @@ export function initAutoMore(root) {
         link.addEventListener('click', () => {
             failed = false;
         });
+        /* A tab switch swapped the grid under a link that may already be on screen. */
+        link.addEventListener('auto:recheck', () => {
+            failed = false;
+            watch.unobserve(link);
+            watch.observe(link);
+        });
         watch.observe(link);
     });
 }

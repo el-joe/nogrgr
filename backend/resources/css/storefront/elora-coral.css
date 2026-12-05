@@ -66,7 +66,7 @@
 .coral-home .elo-hero-dots {
     position: relative;
     gap: 0;
-    padding: 24px 0 0;
+    padding: 24px 0 14px;
 }
 
 .coral-home .elo-hero-dots .swiper-pagination-bullet {
@@ -89,7 +89,7 @@
 
 /* ---------- Trust strip 1:27477 (88 tall; phone 63): white icon over the title ---------- */
 .coral-features {
-    margin-top: 43.5px;
+    margin-top: 0;
     background: var(--elo-features-bg);
     color: #fff;
 }
@@ -127,7 +127,8 @@
 
 /* ---------- Categories 1:27510 ---------- */
 .coral-cats {
-    margin-top: 48.7px;
+    margin-top: 0;
+    padding-block: 24px;
 }
 
 .coral-cats .coral-heading {
@@ -182,7 +183,7 @@
 
 /* ---------- Flash 1:27547 (phone m 1:24948) ---------- */
 .coral-flash {
-    margin-top: 47.4px;
+    margin-top: 0;
     position: relative;
     overflow: hidden;
     background: var(--nog-primary);
@@ -404,7 +405,7 @@
 
 /* ---------- New In 1:27785 ---------- */
 .coral-new {
-    margin-top: 17.4px;
+    margin-top: 0;
     padding-block: 24px;
     background: var(--elo-new-bg);
 }
@@ -427,8 +428,8 @@
 
 /* ---------- Trending Now 1:27876 ---------- */
 .coral-trend {
-    padding-block: 20.4px 0;
-    margin-bottom: 51.7px;
+    padding-block: 24px;
+    margin-bottom: 0;
 }
 
 .coral-trend .coral-heading {
@@ -554,7 +555,7 @@
 
 /* ---------- Best Seller 1:27986 ---------- */
 .coral-best {
-    margin-top: 54px;
+    margin-top: 0;
     padding-block: 32px;
     background: var(--elo-best-bg);
 }
@@ -614,8 +615,8 @@
 
 /* ---------- Recommended For You 1:27795: the Essence section, prices black / weights orange ---------- */
 .coral-home .bloom-rec {
-    margin-top: 16px;
-    padding-block: 12px 86px;
+    margin-top: 0;
+    padding-block: 24px;
     --elo-price: #121212;
     --elo-weight: #ff4d00;
 }
@@ -697,25 +698,25 @@
     .coral-home .elo-hero-full .elo-hero-copy { width: 70%; gap: 12px; padding-inline: 18px; }
     .coral-home .elo-hero-full .elo-hero-title { font-size: 24px; letter-spacing: 0.3px; }
     .coral-home .elo-hero-full .elo-hero-cta { width: 149px; height: 38px; border-radius: 19px; font-size: 16px; line-height: 20px; }
-    .coral-home .elo-hero-dots { padding-top: 8px; }
+    .coral-home .elo-hero-dots { padding-block: 8px 10px; }
     .coral-home .elo-hero-dots .swiper-pagination-bullet { width: 8px; height: 8px; margin: 0 1.5px !important; }
     .coral-home .elo-hero-dots .swiper-pagination-bullet-active { width: 24px; }
     .coral-home .elo-hero-dots [data-motion-pause] { inset-inline-end: 16px; inset-block-start: 2px; }
 
-    .coral-features { margin-top: 16px; }
+    .coral-features { margin-top: 0; }
     .coral-features-track { gap: 24px; height: 63px; padding-block-start: 8px; padding-inline-end: 24px; }
     .coral-feature { gap: 8px; width: auto; padding-inline: 8px; }
     .coral-feature .nz-ico { --s: 24px; }
     .coral-feature-title { font-size: 12px; letter-spacing: 0.3px; line-height: 15px; }
 
-    .coral-cats { margin-top: 16px; }
+    .coral-cats { margin-top: 0; padding-block: 16px; }
     .coral-cats .coral-heading { margin-bottom: 16px; }
     .coral-cat.swiper-slide { min-width: 96px; }
     .coral-cat-link { height: 116px; gap: 6px; padding: 10px 12px; border-width: 1px; border-radius: 12px; }
     .coral-cat-art { width: 68px; height: 68px; }
     .coral-cat-name { margin-top: 0; font-size: 12px; letter-spacing: 0.5px; line-height: 18px; }
 
-    .coral-flash { margin-top: 11px; }
+    .coral-flash { margin-top: 0; }
     .coral-flash-inner { gap: 12px; padding: 12px 0; }
     .coral-flash-head { padding-inline: 16px; }
     .coral-flash-head .elo-heading-title { gap: 8px; font-size: 18px; line-height: 25px; }
@@ -730,11 +731,11 @@
     .coral-countdown .elo-countdown-box { width: 46px; height: 44px; border-radius: 7px; font-size: 24px; border-width: 1px; }
     .coral-flash-more { height: 38px; border-radius: 34px; font-size: 16px; letter-spacing: 0.5px; }
 
-    .coral-new { margin-top: 16px; padding-block: 12px; }
+    .coral-new { margin-top: 0; padding-block: 12px; }
     .coral-new .coral-heading { margin-bottom: 12px; }
     .coral-new-slide.swiper-slide { width: 192px; }
 
-    .coral-trend { padding-block-start: 11px; margin-bottom: 11px; }
+    .coral-trend { padding-block: 12px; margin-bottom: 0; }
     .coral-trend .coral-heading { margin-bottom: 12px; }
     .coral-trend-slide.swiper-slide { width: 316px; }
     @media (max-width: 767px) {
@@ -752,7 +753,7 @@
     .coral-shop-name { font-size: 15px; letter-spacing: 0.5px; }
     .coral-shop-more { width: 121px; height: 38px; border-radius: 34px; font-size: 16px; }
 
-    .coral-best { margin-top: 16px; padding-block: 18px; background: var(--elo-best-bg-m, var(--elo-best-bg)); }
+    .coral-best { margin-top: 0; padding-block: 18px; background: var(--elo-best-bg-m, var(--elo-best-bg)); }
     .coral-best .coral-heading { margin-bottom: 17px; }
     .coral-best .coral-heading .elo-heading-title { color: #fff; }
     .coral-best .elo-see-all { color: #ffd428; }
@@ -760,7 +761,7 @@
     .coral-best-col.swiper-slide { width: 232px; gap: 10px; }
     .coral-best-pair { gap: 9px; }
 
-    .coral-home .bloom-rec { margin-top: 11px; padding-block: 0 24px; }
+    .coral-home .bloom-rec { margin-top: 0; padding-block: 12px 24px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -30,6 +30,10 @@
         }
     @endphp
     <h1 class="sr-only">{{ $store }}</h1>
+    {{-- "Explore your interests" (recommended, infinite scroll) always closes the page, right above the footer. --}}
+    @php
+        $groups = collect($groups)->sortBy(static fn (array $group): bool => $group[0] === 'interests')->values()->all();
+    @endphp
     @foreach ($groups as [$group, $members])
         @php
             $section = $members[0];
@@ -42,7 +46,7 @@
                 <x-sf::section.hero :banners="$section['banners'] ?? $hero" :fallback="$store" />
                 @break
             @case('pair')
-                <div class="eco-container mt-4 grid grid-cols-1 gap-6 max-lg:px-0 lg:mt-6">
+                <div class="eco-container mt-4 grid grid-cols-1 gap-6 pb-6 max-lg:px-0 lg:mt-6">
                     @foreach ($members as $member)
                         @if ($member['type'] === 'why-choose')
                             <x-sf::section.why-choose :store="$store" class="hidden lg:block" />
@@ -53,19 +57,19 @@
                 </div>
                 @break
             @case('interests')
-                <x-sf::section.interests :tabs="$tabs" :result="$interests" :kicker="$flash?->title ?: __st('catalog.home.interests_kicker')" class="eco-wide mt-16 hidden lg:grid" />
+                <x-sf::section.interests :tabs="$tabs" :result="$interests" :kicker="$flash?->title ?: __st('catalog.home.interests_kicker')" :next="$interests->hasMore() ? route('storefront.home.tab', ['tab' => 'recommended', 'page' => 2]) : null" class="eco-wide mt-0 pb-6 pt-6" />
                 @break
             @case('flash-band')
-                <x-sf::section.flash-band :sale="$flash" class="mt-6 lg:mx-auto lg:mt-10 lg:max-w-[1320px]" />
+                <x-sf::section.flash-band :sale="$flash" class="mt-0 lg:mx-auto lg:max-w-[1320px]" />
                 @break
             @case('best-grid')
-                <x-sf::section.product-grid :result="$best" id="sf-best-grid" :title="$section['title_text'] ?? __st('catalog.home.best_selling')" icon="award" ribbon :more-url="$bestMore" :empty="__st('catalog.home.best_empty')" class="eco-wide mb-16 mt-10 hidden lg:grid" />
+                <x-sf::section.product-grid :result="$best" id="sf-best-grid" :title="$section['title_text'] ?? __st('catalog.home.best_selling')" icon="award" ribbon :more-url="$bestMore" :empty="__st('catalog.home.best_empty')" class="eco-wide mb-0 mt-0 hidden py-6 lg:grid" />
                 @break
             @case('promos')
-                <x-sf::section.promo-banner :banners="$section['banners'] ?? $promo" class="mb-10 mt-2 lg:mb-16" />
+                <x-sf::section.promo-banner :banners="$section['banners'] ?? $promo" class="mb-6 mt-0 pt-6" />
                 @break
             @case('mobile-tabs')
-                <x-sf::section.mobile-tabs class="mb-6 mt-6 lg:hidden" :tabs="[
+                <x-sf::section.mobile-tabs class="mb-0 mt-0 py-6 lg:hidden" :tabs="[
                     ['key' => 'best', 'label' => __st('shell.nav.best_sellers'), 'icon' => 'award', 'result' => $best, 'more' => $bestMore, 'ribbon' => true, 'empty' => __st('catalog.home.best_empty')],
                     ['key' => 'rated', 'label' => __st('shell.nav.top_rated'), 'icon' => 'star', 'result' => $rated, 'more' => route('storefront.top-rated', ['page' => 2, 'per' => \App\Modules\Storefront\Services\Catalog\HomeService::ECOMMET_PAGE]), 'empty' => __st('catalog.home.rated_empty')],
                     ['key' => 'new', 'label' => __st('shell.nav.new_in'), 'icon' => 'sparkles', 'result' => $newest, 'more' => route('storefront.new-in', ['page' => 2, 'per' => \App\Modules\Storefront\Services\Catalog\HomeService::ECOMMET_PAGE]), 'tag' => 'new', 'empty' => __st('catalog.home.new_empty')],

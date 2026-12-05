@@ -31,7 +31,15 @@ function skeletons(grid, count = 5) {
     return () => nodes.forEach((node) => node.remove());
 }
 
+const STALE = Symbol('stale');
+
 async function loadInto(grid, href, { replace = false, button = null } = {}) {
+    /* A chip switch bumps the generation: a page still in flight for the previous chip is dropped, never mixed in. */
+    if (replace) {
+        grid.dataset.gen = String(Number(grid.dataset.gen ?? 0) + 1);
+    }
+
+    const gen = grid.dataset.gen ?? '0';
     const clear = skeletons(grid, replace ? 10 : 5);
 
     if (replace) {
@@ -43,6 +51,11 @@ async function loadInto(grid, href, { replace = false, button = null } = {}) {
     try {
         const payload = await http.get(fragmentUrl(href), null, { toast: false });
         clear();
+
+        if ((grid.dataset.gen ?? '0') !== gen) {
+            return STALE;
+        }
+
         const template = document.createElement('template');
         template.innerHTML = payload.html ?? '';
         const added = [...template.content.children];
@@ -57,6 +70,15 @@ async function loadInto(grid, href, { replace = false, button = null } = {}) {
         throw error;
     } finally {
         grid.removeAttribute('aria-busy');
+    }
+}
+
+/** Last page reached: the "that's all" line of the section shows (hidden while more pages follow). */
+function toggleEnd(link, done) {
+    const end = link.closest('section')?.querySelector('[data-load-end]');
+
+    if (end) {
+        end.hidden = !done;
     }
 }
 
@@ -80,10 +102,15 @@ function bindLoadMore(link) {
         try {
             const next = await loadInto(grid, link.href);
 
+            if (next === STALE) {
+                return;
+            }
+
             if (next) {
                 link.href = next;
             } else {
                 link.closest('div').hidden = true;
+                toggleEnd(link, true);
             }
         } catch {
             if (label) {
@@ -111,8 +138,18 @@ function bindHomeTabs(section) {
 
         tabs.forEach((other) => other.setAttribute('aria-selected', String(other === tab)));
 
+        /* No auto-load with the previous chip's link while this one is in flight. */
+        if (more) {
+            more.closest('div').hidden = true;
+            toggleEnd(more, false);
+        }
+
         try {
             const next = await loadInto(grid, tab.dataset.tabUrl, { replace: true });
+
+            if (next === STALE) {
+                return;
+            }
             const empty = section.querySelector('[data-interests-empty]');
 
             if (empty) {
@@ -123,9 +160,11 @@ function bindHomeTabs(section) {
 
             if (more) {
                 more.closest('div').hidden = !next;
+                toggleEnd(more, !next && grid.children.length > 0);
 
                 if (next) {
                     more.href = next;
+                    more.dispatchEvent(new Event('auto:recheck'));
                 }
             }
         } catch {

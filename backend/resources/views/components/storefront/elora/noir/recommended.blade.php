@@ -5,7 +5,6 @@
     (elora/home.js initAutoMore), the "See more" link stays a real link. Not a slider.
 --}}
 @props(['cards' => [], 'next' => null, 'delivery' => null])
-@if ($cards !== [])
     <section class="noir-rec" aria-labelledby="noir-rec-title">
         <div class="elo-home-wrap">
             <div class="noir-rec-head" data-reveal="fade-up">
@@ -15,6 +14,9 @@
                 </h2>
                 @if (Route::has('storefront.new-in'))<a href="{{ route('storefront.new-in') }}" class="elo-see-all">{{ __st('elora.home.see_all') }}</a>@endif
             </div>
+            @if ($cards === [])
+                <p class="py-10 text-center text-sm text-sf-muted" data-reveal="fade" role="status">{{ __st('catalog.recommended_empty') }}</p>
+            @else
             <div class="noir-rec-grid" id="noir-rec-grid" data-reveal-stagger>
                 @foreach ($cards as $card)
                     <div class="min-w-0" data-reveal="fade-up"><x-sf::elora.product-card :card="$card" :badges="false" :delivery="$delivery" /></div>
@@ -27,6 +29,7 @@
                     </a>
                 </div>
             @endif
+            <x-sf::section.load-end :visible="! $next" />
+            @endif
         </div>
     </section>
-@endif

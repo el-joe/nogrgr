@@ -1,9 +1,10 @@
 {{--
     "Explore your interests" (Ecommet 1:1110): small red promo line, title, swipeable
     category chips (Recommended + store categories) switching the 5-column grid via the
-    home.tab fragment (no See More button). Desktop / tablet layout of the home page.
+    home.tab fragment. It closes the home page: the next pages of the active chip load on scroll
+    (auto-more), then a "that's all" line. Every width.
 --}}
-@props(['tabs' => [], 'result', 'kicker' => null])
+@props(['tabs' => [], 'result', 'kicker' => null, 'next' => null])
 {{-- Always shown, as on the old Ecommet home: an empty-state line replaces the grid without products. --}}
     <section {{ $attributes->class(['grid grid-cols-[minmax(0,1fr)] gap-6']) }} aria-labelledby="sf-interests-title" data-home-tabs>
         <div class="grid gap-1 text-center" data-reveal="fade-up">
@@ -28,4 +29,9 @@
             @include(\App\Modules\Storefront\Support\StorefrontView::resolve('partials.card-grid-items'), ['cards' => $result->cards])
         </div>
         <p class="py-10 text-center text-sm text-eco-gray" data-interests-empty @unless ($result->isEmpty()) hidden @endunless>{{ __st('catalog.home.interests_empty') }}</p>
+        {{-- Next pages load as this link nears the viewport (a real link without JS); catalog/listing.js moves it between chips. --}}
+        <div class="flex justify-center" @unless ($next) hidden @endunless>
+            <a href="{{ $next ?? '#' }}" class="eco-pill-dark eco-see-more mo-press" data-load-more data-auto data-target="#sf-interests-grid" data-loading-text="{{ __st('catalog.loading') }}" data-error-text="{{ __st('catalog.load_error') }}" rel="next"><span data-load-more-label>{{ __st('catalog.see_more') }}</span><span class="sr-only"> {{ __st('catalog.see_more_products') }}</span></a>
+        </div>
+        <x-sf::section.load-end :visible="! $next && ! $result->isEmpty()" />
     </section>

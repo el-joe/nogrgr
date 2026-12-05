@@ -206,7 +206,7 @@
 
 /* ---------- Trust strip 1:28069 (84 tall; phone 39) ---------- */
 .brz-features {
-    margin-top: 48px;
+    margin-top: 0;
     background: var(--elo-features-bg);
     color: #fff;
 }
@@ -249,7 +249,8 @@
 
 /* ---------- Categories 1:28159 ---------- */
 .brz-cats {
-    margin-top: 48px;
+    margin-top: 0;
+    padding-block: 24px;
 }
 
 .brz-cats .brz-heading {
@@ -325,7 +326,7 @@
 /* ---------- Flash Sale 1:28196 (phone m 1:25547) ---------- */
 .brz-flash {
     position: relative;
-    margin-top: 48px;
+    margin-top: 0;
     border-radius: 16px 16px 0 0;
     overflow: hidden;
     background:
@@ -610,8 +611,8 @@
 .brz-new {
     position: relative;
     isolation: isolate;
-    margin-top: 48px;
-    padding-block: 12px;
+    margin-top: 0;
+    padding-block: 24px;
     background:
         radial-gradient(ellipse 42% 60% at 0% 0%, #ff6b6b, transparent 70%),
         radial-gradient(ellipse 36% 50% at 67% 0%, #ffd16b, transparent 70%),
@@ -972,8 +973,8 @@
 
 /* ---------- Trending Now 1:28612 ---------- */
 .brz-trend {
-    margin-top: 48px;
-    padding-block: 28px;
+    margin-top: 0;
+    padding-block: 24px;
 }
 
 .brz-trend-slide.swiper-slide {
@@ -987,7 +988,7 @@
 
 /* ---------- Shop by Category 1:28791 (phone m 1:25838: accent band) ---------- */
 .brz-shop {
-    margin-top: 48px;
+    margin-top: 0;
     padding-block: 32px;
     background: #fff;
 }
@@ -1101,8 +1102,8 @@
 .brz-best {
     position: relative;
     isolation: isolate;
-    margin-top: 48px;
-    padding-block: 18px;
+    margin-top: 0;
+    padding-block: 24px;
     background: var(--elo-best-bg, var(--nog-primary));
 }
 
@@ -1192,8 +1193,8 @@
 
 /* ---------- Recommended For You 1:28531: the Bloom paged grid, Breeze tokens ---------- */
 .breeze-home .bloom-rec {
-    margin-top: 48px;
-    padding-block: 12px 71px;
+    margin-top: 0;
+    padding-block: 24px;
     --elo-price: #121212;
     --elo-weight: #ff4d00;
 }
@@ -1339,7 +1340,7 @@
     .breeze-home .elo-hero-dots .swiper-pagination-bullet { width: 6px; height: 6px; }
     .breeze-home .elo-hero-dots .swiper-pagination-bullet-active { width: 6px; height: 18px; }
 
-    .brz-features { margin-top: 16px; }
+    .brz-features { margin-top: 0; }
     .brz-features-track { gap: 19px; height: 39.17px; padding-inline: 18px 19px; }
     .brz-feature { gap: 6.2px; padding: 6.2px; border-inline-end-width: 1px; }
     .brz-feature:nth-child(n) { width: auto; }
@@ -1347,7 +1348,7 @@
     .brz-ico-feature-truck, .brz-ico-feature-headphones, .brz-ico-feature-package, .brz-ico-feature-bag { --s: 18.7px; }
     .brz-feature-title { font-size: 10px; letter-spacing: 0.4px; }
 
-    .brz-cats { margin-top: 16px; }
+    .brz-cats { margin-top: 0; padding-block: 16px; }
     .brz-cats .brz-heading { margin-bottom: 16px; }
     .brz-cat { gap: 3px; height: 76px; padding: 6px; border-radius: 22px; }
     .brz-cat::before { inset-inline-end: 45px; clip-path: polygon(0 0, 100% 0, calc(100% - 52px) 100%, 0 100%); }
@@ -1355,7 +1356,7 @@
     .brz-cat-name { padding-inline-start: 2px; font-size: 14px; letter-spacing: 0.7px; -webkit-text-stroke: 0.2px #000; paint-order: stroke fill; }
     .brz-cat-art { width: 60px; height: 60px; }
 
-    .brz-flash { margin-top: 16px; }
+    .brz-flash { margin-top: 0; }
     .brz-flash-inner { gap: 12px; padding: 12px 0; }
     .brz-flash-head { padding-inline: 16px; }
     .brz-flash-title { gap: 8px; font-size: 18px; line-height: 23px; }
@@ -1369,19 +1370,19 @@
     .brz-flash-railwrap { padding-inline-start: 16px; }
     .brz-flash-foot { padding-inline: 16px; }
 
-    .brz-new { margin-top: 16px; padding-block: 12px 11px; }
+    .brz-new { margin-top: 0; padding-block: 12px 11px; }
     .brz-new .brz-heading { min-height: 23px; margin-bottom: 12px; }
     .brz-new-page.swiper-slide { gap: 12px 16px; }
     .noir-wc-brz-new { --s: 0.895; height: 170px; }
     .noir-wc-brz-new .noir-wc-body { padding: 12px; }
 
-    .brz-trend { margin-top: 16px; padding-block: 16px; }
+    .brz-trend { margin-top: 0; padding-block: 16px; }
     .brz-trend .brz-heading { margin-bottom: 12px; }
     .brz-trend-slide.swiper-slide { width: 192px; }
     .brz-card-trend { --s: 0.7815; --s-card: 0.7815; min-height: 290px; }
     .brz-card-trend .brz-card-progress { display: none; }
 
-    .brz-shop { margin-top: 41px; padding-block: 18px; background: var(--nog-primary); }
+    .brz-shop { margin-top: 0; padding-block: 18px; background: var(--nog-primary); }
     .brz-shop .brz-wrap { gap: 12px; padding-inline: 8px; }
     .brz-shop-title { color: #fff; font-size: 18px; font-weight: 700; letter-spacing: 0; line-height: normal; }
     .brz-shop-slide.swiper-slide { width: 151.5px; height: 240px; }
@@ -1393,7 +1394,7 @@
     .brz-pill-shop { color: #fff; }
     .brz-pill-shop:hover { background: #fff; color: var(--nog-primary); }
 
-    .brz-best { margin-top: 16px; padding-block: 18px; }
+    .brz-best { margin-top: 0; padding-block: 18px; }
     .brz-best::after { inset-block-end: 0; z-index: 1; height: 225px; }
     .brz-best .brz-wrap { gap: 12px; }
     .brz-best-title { font-size: 18px; }
@@ -1404,7 +1405,7 @@
     .brz-best-group .brz-card { --s: 0.6656; --s-card: 0.6656; }
     .brz-best .brz-pill { position: relative; z-index: 2; }
 
-    .breeze-home .bloom-rec { margin-top: 16px; padding-block: 0 24px; }
+    .breeze-home .bloom-rec { margin-top: 0; padding-block: 12px 24px; }
     .breeze-home .bloom-rec .elo-see-all { color: var(--nog-primary); }
     .breeze-home .bloom-rec .v1-card-line { font-size: 9px; }
 

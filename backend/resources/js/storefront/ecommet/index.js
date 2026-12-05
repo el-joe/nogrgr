@@ -7,6 +7,7 @@ import { initFavorites } from '../catalog/favorites';
 import { initSearch } from '../catalog/search';
 import { initImageSearch } from '../catalog/image-search';
 import { initListing } from '../catalog/listing';
+import { initAutoMore } from '../catalog/auto-more';
 import { initUi } from '../catalog/ui';
 import { initCommerce } from '../commerce/index.js';
 import { initVariantPicker } from '../catalog/variant-picker-lazy';
@@ -18,6 +19,7 @@ export function initEcommet() {
     initSearch(document);
     initImageSearch(document);
     initListing(document);
+    initAutoMore(document);
     initUi(document);
     initCommerce(document);
     initVariantPicker();

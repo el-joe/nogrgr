@@ -50,7 +50,7 @@
     }
 
     .bloom-home .elo-hero-dots {
-        padding-block: 24px 0;
+        padding-block: 24px 14px;
     }
 
     /* ---------- Categories (1:26666): semibold accent names, tracking, no clipped words ---------- */
@@ -360,7 +360,7 @@
         }
 
         .bloom-home .elo-hero-dots {
-            padding-block: 8px 0;
+            padding-block: 8px 10px;
         }
 
         .bloom-home .elo-cat-tile-name {
@@ -598,7 +598,7 @@
 
 .bloom-home > :is(.elo-cats, .bloom-rec),
 .bloom-home > section.elo-section:not(.elo-band-new, .elo-band-best) {
-    padding-block: 48px;
+    padding-block: 24px;
     background: var(--elo-page);
 }
 

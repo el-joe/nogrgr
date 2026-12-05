@@ -21,7 +21,7 @@
     $more = Route::has('storefront.new-in') ? route('storefront.new-in') : null;
 @endphp
 @if ($cards !== [] || ($fresh && $more))
-    <section @class(['sq-section sq-recommended', 'sq-rec-fresh' => $fresh]) aria-labelledby="sq-rec-title" @if ($fresh) aria-busy="false" data-sq-rec @endif>
+    <section @class(['sq-section sq-recommended', 'sq-rec-fresh' => $fresh]) aria-labelledby="sq-rec-title" aria-busy="false" data-sq-rec>
         <div class="sq-hwrap">
             @if ($fresh)
                 <div class="sq-heading mb-6 max-lg:mb-4" data-reveal="fade-up">
@@ -46,28 +46,32 @@
                     @endforeach
                 </ul>
                 @if ($next)
-                    @if ($fresh)
-                        {{-- Shown while the next page loads (aria-busy on the section, souqify/home.js). --}}
-                        <ul class="sq-rec-grid sq-rec-skeleton" role="list" aria-hidden="true">
-                            @foreach (range(1, 5) as $slot)
-                                <li class="sq-rec-ghost"><span class="sq-rec-ghost-media"></span><span class="sq-rec-ghost-line"></span><span class="sq-rec-ghost-line sq-rec-ghost-short"></span></li>
-                            @endforeach
-                        </ul>
-                    @endif
+                    {{-- Shown while the next page loads (aria-busy on the section, souqify/home.js), on every Souqify variant. --}}
+                    <ul class="sq-rec-grid sq-rec-skeleton" role="list" aria-hidden="true">
+                        @foreach (range(1, $fresh ? 5 : 3) as $slot)
+                            <li class="sq-rec-ghost"><span class="sq-rec-ghost-media"></span><span class="sq-rec-ghost-line"></span><span class="sq-rec-ghost-line sq-rec-ghost-short"></span></li>
+                        @endforeach
+                    </ul>
                     <div class="sq-more">
                         <a href="{{ $next }}" class="sq-outline-btn mo-press" data-load-more data-auto data-target="#sq-rec-grid" data-loading-text="{{ __st('catalog.loading') }}" data-error-text="{{ __st('catalog.load_error') }}" rel="next">
                             <span data-load-more-label>{{ __st('catalog.see_more') }}</span>
                         </a>
                     </div>
-                    @if ($fresh)
-                        {{-- End of the list: shown once the last page is in (souqify/home.js). --}}
-                        <div class="sq-rec-end" hidden data-sq-rec-end>
-                            <p>{{ __st('souqify.home.recommended_end') }}</p>
-                            @if ($more)
-                                <a href="{{ $more }}" class="sq-outline-btn mo-press">{{ __st('souqify.home.explore_all') }}</a>
-                            @endif
-                        </div>
-                    @endif
+                    {{-- End of the list: shown once the last page is in (souqify/home.js). --}}
+                    <div class="sq-rec-end" hidden data-sq-rec-end>
+                        <p>{{ __st('souqify.home.recommended_end') }}</p>
+                        @if ($more)
+                            <a href="{{ $more }}" class="sq-outline-btn mo-press">{{ __st('souqify.home.explore_all') }}</a>
+                        @endif
+                    </div>
+                @else
+                    {{-- Everything fit on the first page: the end note shows right away. --}}
+                    <div class="sq-rec-end" data-sq-rec-end>
+                        <p>{{ __st('souqify.home.recommended_end') }}</p>
+                        @if ($more)
+                            <a href="{{ $more }}" class="sq-outline-btn mo-press">{{ __st('souqify.home.explore_all') }}</a>
+                        @endif
+                    </div>
                 @endif
             @endif
         </div>

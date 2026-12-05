@@ -33,7 +33,11 @@
 
 .velvet-home > section,
 .velvet-home > .elo-hero + section {
-    margin-top: 48px;
+    margin-top: 0;
+}
+
+.velvet-home > .vlv-cats {
+    padding-block: 24px;
 }
 
 .velvet-home > .elo-hero {
@@ -208,7 +212,7 @@
     justify-content: center;
     gap: 5px;
     height: 13.47px;
-    margin-top: 24px;
+    margin-block: 24px 14px;
     padding: 0;
 }
 
@@ -972,8 +976,8 @@
 
 /* ---------- Recommended For You 1:29420: the Bloom paged grid, Velvet tokens ---------- */
 .velvet-home .bloom-rec {
-    margin-top: 48px;
-    padding-block: 12px 71px;
+    margin-top: 0;
+    padding-block: 24px;
     --elo-price: #121212;
     --elo-weight: #ff4d00;
 }
@@ -1129,7 +1133,8 @@
     .vlv-wrap { padding-inline: 16px; }
 
     .velvet-home > section,
-    .velvet-home > .elo-hero + section { margin-top: 16px; }
+    .velvet-home > .elo-hero + section { margin-top: 0; }
+    .velvet-home > .vlv-cats { padding-block: 16px; }
 
     .vlv-heading { min-height: 23px; }
     .vlv-heading-title { font-size: 18px; }
@@ -1195,7 +1200,7 @@
     .vlv-best-title { font-size: 18px; }
     .vlv-best .vlv-pill { margin-top: 16px; }
 
-    .velvet-home .bloom-rec { margin-top: 16px; padding-block: 0 24px; }
+    .velvet-home .bloom-rec { margin-top: 0; padding-block: 12px 24px; }
     .velvet-home .bloom-rec .elo-see-all { color: #fe3a6a; }
     .velvet-home .bloom-rec .v1-card-line { font-size: 9px; }
 }

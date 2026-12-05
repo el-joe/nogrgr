@@ -11,7 +11,7 @@
     [data-theme-variant='2'] .sq-home .sq-cats,
     [data-theme-variant='2'] .sq-home .sq-flash,
     [data-theme-variant='2'] .sq-home .sq-shop {
-        margin-top: 48px;
+        margin-top: 32px;
     }
 
     [data-theme-variant='2'] .sq-home .sq-heading-title {
@@ -225,7 +225,7 @@
 
     /* ---------- Features 1:81592 (m 1:78241) ---------- */
     [data-theme-variant='2'] .sq-home .sq-features-fresh {
-        margin-top: 48px;
+        margin-top: 32px;
         padding-block: 13px;
         background: var(--sq-features-bg);
         filter: drop-shadow(0 13px 33px rgb(0 38 3 / 0.08));
@@ -683,83 +683,6 @@
 
         [data-theme-variant='2'] .sq-home .sq-rec-fresh .sq-see-all {
             font-size: 12px;
-        }
-    }
-
-    .sq-rec-skeleton {
-        display: none !important;
-        margin-top: 24px;
-    }
-
-    .sq-rec-fresh[aria-busy='true'] .sq-rec-skeleton {
-        display: grid !important;
-    }
-
-    .sq-rec-ghost {
-        display: grid;
-        gap: 8px;
-        padding-bottom: 12px;
-        overflow: hidden;
-        border-radius: 12px;
-        background: #fff;
-    }
-
-    .sq-rec-ghost-media,
-    .sq-rec-ghost-line {
-        display: block;
-        background: linear-gradient(100deg, #ececec 40%, #f7f7f7 50%, #ececec 60%) 0 0 / 300% 100%;
-        animation: sqf-shimmer 1.2s linear infinite;
-    }
-
-    .sq-rec-ghost-media {
-        aspect-ratio: 1;
-    }
-
-    .sq-rec-ghost-line {
-        height: 14px;
-        margin-inline: 8px;
-        border-radius: 4px;
-    }
-
-    .sq-rec-ghost-short {
-        width: 55%;
-    }
-
-    .sq-rec-end {
-        display: grid;
-        justify-items: center;
-        gap: 12px;
-        margin-top: 32px;
-        color: #636363;
-        font-size: 14px;
-        text-align: center;
-    }
-
-    .sq-rec-end[hidden] {
-        display: none;
-    }
-
-    .sq-rec-empty {
-        display: grid;
-        justify-items: center;
-        gap: 16px;
-        padding: 48px 16px;
-        border-radius: 12px;
-        background: #fff;
-        color: #636363;
-        text-align: center;
-    }
-
-    @keyframes sqf-shimmer {
-        to {
-            background-position: -300% 0;
-        }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .sq-rec-ghost-media,
-        .sq-rec-ghost-line {
-            animation: none;
         }
     }
 

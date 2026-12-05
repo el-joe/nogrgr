@@ -5,6 +5,8 @@ return [
     'see_more_products' => 'products',
     'loading' => 'Loading…',
     'load_error' => 'Could not load more. Try again',
+    'end_of_list' => "You've seen all the products.",
+    'recommended_empty' => "No recommended products yet. Please check back soon.",
     'rail' => [
         'previous' => 'Previous products',
         'next' => 'Next products',

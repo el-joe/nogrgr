@@ -33,8 +33,8 @@ class HomeController extends Controller
         if ($theme->family === ThemeFamily::Elora && $theme->variant <= 6) {
             $extra += $this->home->eloraBase();
         }
-        /* Bloom (v2), Noir (v3), Coral (v4), Breeze (v5) and Velvet (v6): "Recommended For You" is a grid whose next pages load on scroll (home.tab). */
-        if ($theme->family === ThemeFamily::Elora && in_array($theme->variant, [2, 3, 4, 5, 6], true)) {
+        /* Essence (v1), Bloom (v2), Noir (v3), Coral (v4), Breeze (v5) and Velvet (v6): "Recommended For You" is a grid whose next pages load on scroll (home.tab). */
+        if ($theme->family === ThemeFamily::Elora && in_array($theme->variant, [1, 2, 3, 4, 5, 6], true)) {
             $page = $this->home->tab('recommended', 1, HomeService::RECOMMENDED_PAGE);
             $extra += [
                 'recommendedPage' => $page?->cards ?? [],
@@ -75,7 +75,8 @@ class HomeController extends Controller
      */
     public function tab(Request $request, string $tab): JsonResponse
     {
-        $page = max(1, min(100, $request->integer('page', 1)));
+        /* High enough for infinite scroll to reach the last product; a low clamp would repeat its page forever. */
+        $page = max(1, min(10000, $request->integer('page', 1)));
         $family = app(StorefrontContext::class)->theme()->family;
         $ecommet = $family === ThemeFamily::Ecommet;
         $result = $ecommet

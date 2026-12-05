@@ -33,7 +33,8 @@
             <p class="max-w-md text-sm text-sf-muted">{{ __st('catalog.home.empty_body') }}</p>
         </section>
     @else
-        @foreach ($homeSections ?? array_values(array_filter(EloraVariants::sections($variant), static fn (array $section): bool => $section['enabled'] ?? true)) as $section)
+        {{-- "Recommended For You" (infinite scroll) always closes the page, right above the footer. --}}
+        @foreach (collect($homeSections ?? array_values(array_filter(EloraVariants::sections($variant), static fn (array $section): bool => $section['enabled'] ?? true)))->sortBy(static fn (array $section): bool => $section['type'] === 'recommended')->values() as $section)
             @switch($section['type'])
                 @case('hero')
                     <x-sf::elora.section.hero :banners="$section['banners'] ?? $hero" style="full" accent />

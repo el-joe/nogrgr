@@ -27,9 +27,13 @@
 .nz-ico-cart-x { --ico: url('../../images/elora/icons/noir/cart-x.svg'); --s: 1.3em; }
 .nz-ico-truck { --ico: url('../../images/elora/icons/noir/delivery-truck.svg'); --s: 1.3em; }
 
-/* ---------- Page rhythm (1:26978): 48px page-coloured gaps between sections; phone 16 ---------- */
+/* ---------- Page rhythm: no page-coloured strips between sections; breathing room is padding inside ---------- */
 .noir-home > section {
-    margin-top: 48px;
+    margin-top: 0;
+}
+
+.noir-home > :is(.noir-cats, .noir-rec) {
+    padding-block: 24px;
 }
 
 .noir-home > .elo-hero {
@@ -37,16 +41,20 @@
 }
 
 .noir-home > :last-child {
-    margin-bottom: 48px;
+    margin-bottom: 0;
 }
 
 @media (max-width: 1023px) {
     .noir-home > section {
-        margin-top: 16px;
+        margin-top: 0;
+    }
+
+    .noir-home > :is(.noir-cats, .noir-rec) {
+        padding-block: 16px;
     }
 
     .noir-home > :last-child {
-        margin-bottom: 96px;
+        margin-bottom: 0;
     }
 }
 
@@ -190,7 +198,7 @@
 }
 
 .noir-home .elo-hero-dots {
-    padding-block: 24px 0;
+    padding-block: 24px 14px;
     gap: 5px;
 }
 
@@ -238,7 +246,7 @@
     }
 
     .noir-home .elo-hero-dots {
-        padding-block: 8px 0;
+        padding-block: 8px 10px;
         gap: 3px;
     }
 
