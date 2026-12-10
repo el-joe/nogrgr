@@ -1,7 +1,10 @@
 <?php
 
+use App\Modules\Catalog\DTOs\Requests\TenantChangeSubmissionData;
 use App\Modules\Catalog\Enums\AssignmentScope;
+use App\Modules\Catalog\Enums\TenantChangeType;
 use App\Modules\Catalog\Events\Store\StoreProductsChanged;
+use App\Modules\Catalog\Jobs\SyncGainedStoreCategories;
 use App\Modules\Catalog\Jobs\SyncInitialStoreCatalog;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
@@ -9,7 +12,9 @@ use App\Modules\Catalog\Models\ProductTenantAssignment;
 use App\Modules\Catalog\Models\StoreProduct;
 use App\Modules\Catalog\Models\StoreProductRejection;
 use App\Modules\Catalog\Repositories\Contracts\StoreProductRepositoryContract;
+use App\Modules\Catalog\Services\Requests\TenantChangeService;
 use App\Modules\Catalog\Services\Vendor\InitialCatalogSyncService;
+use App\Modules\Identity\Models\Admin;
 use App\Modules\Platform\Events\TenantProvisioned;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
@@ -98,6 +103,30 @@ it('lists products of a category the store gains later as new (old project behav
 
     expect(($this->pendingIds)())->toBe([$this->oldOther->id])
         ->and(($this->storeIds)())->toBe([$this->old->id]);
+});
+
+it('imports the products of categories gained through an approved change request', function (): void {
+    app(InitialCatalogSyncService::class)->sync($this->tenant);
+    Queue::fake();
+
+    $changes = app(TenantChangeService::class);
+    $request = $changes->submit(new TenantChangeSubmissionData(
+        tenantId: (int) $this->tenant->id,
+        type: TenantChangeType::Categories,
+        requestedIds: [$this->sold->id, $this->later->id],
+        vendorNote: null,
+        submittedBy: null,
+    ));
+    $changes->approve($request, Admin::factory()->create(), null);
+
+    $job = Queue::pushed(SyncGainedStoreCategories::class)->sole();
+    expect($job->categoryIds)->toBe([$this->later->id]);
+
+    $job->handle(app(InitialCatalogSyncService::class));
+    $this->tenant->refresh();
+
+    expect(($this->storeIds)())->toBe([$this->old->id, $this->oldOther->id])
+        ->and(($this->pendingIds)())->toBe([]);
 });
 
 it('treats a product assigned to the store after the cut-off as new', function (): void {

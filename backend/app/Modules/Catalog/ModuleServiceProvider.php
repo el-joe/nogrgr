@@ -11,6 +11,7 @@ use App\Modules\Catalog\Enums\ImportDriver;
 use App\Modules\Catalog\Enums\RequestKind;
 use App\Modules\Catalog\Events\CatalogImportFinished;
 use App\Modules\Catalog\Events\ProductOfferedToStores;
+use App\Modules\Catalog\Events\Requests\TenantChangeReviewed;
 use App\Modules\Catalog\Events\Store\StoreProductsChanged;
 use App\Modules\Catalog\Jobs\RefreshBadgeAutoFill;
 use App\Modules\Catalog\Listeners\ForgetNewProductsCount;
@@ -19,6 +20,7 @@ use App\Modules\Catalog\Listeners\NotifyCatalogImportFinished;
 use App\Modules\Catalog\Listeners\NotifyStoresOfOfferedProduct;
 use App\Modules\Catalog\Listeners\Requests\SendRequestNotifications;
 use App\Modules\Catalog\Listeners\Requests\SettleRequestPayment;
+use App\Modules\Catalog\Listeners\Requests\SyncCatalogOnCategoriesApproved;
 use App\Modules\Catalog\Listeners\SyncCatalogOnStoreProvisioned;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Requests\BrandRequest;
@@ -140,6 +142,7 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
         Event::listen(StoreProductsChanged::class, ForgetNewProductsCount::class);
         Event::listen(SubscriptionPlanChanging::class, KeepCategoriesOnPlanChange::class);
         Event::listen(TenantProvisioned::class, SyncCatalogOnStoreProvisioned::class);
+        Event::listen(TenantChangeReviewed::class, SyncCatalogOnCategoriesApproved::class);
 
         // CategoryRepository::activeTopLevel() is remembered per request: a category write forgets it.
         Category::saved(static fn () => RequestMemo::forget(CategoryRepository::TOP_LEVEL_MEMO));

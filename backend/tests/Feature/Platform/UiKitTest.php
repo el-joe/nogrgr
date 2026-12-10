@@ -82,10 +82,9 @@ it('renders the dashboard in Arabic as RTL', function (): void {
         ->assertCookie('locale', 'ar', false);
 });
 
-it('restyles the admin sign-in page with live platform stats', function (): void {
+it('keeps the admin sign-in page to the logo and the form', function (): void {
     $this->get($this->centralUrl('/admin/login'))
         ->assertOk()
-        ->assertSee(__('identity::auth.panel.admin.headline'))
-        ->assertSee(__('identity::auth.stats.active_stores'))
+        ->assertDontSee(__('identity::auth.panel.vendor.headline'))
         ->assertSee('name="email"', false);
 });

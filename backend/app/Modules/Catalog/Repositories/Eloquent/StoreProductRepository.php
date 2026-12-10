@@ -209,6 +209,17 @@ class StoreProductRepository extends BaseRepository implements StoreProductRepos
             : $query->where(fn (Builder $before) => $this->beforeCutoff($before, $tenant));
     }
 
+    public function gainedCategoriesCentral(int $tenantId, array $categoryIds): Builder
+    {
+        $categoryIds = $this->sellingCategories->expandIds($categoryIds);
+
+        return $this->undecidedCentral($tenantId)
+            ->where('products.assignment_scope', AssignmentScope::All)
+            ->whereExists(static fn (QueryBuilder $exists) => $exists->selectRaw('1')->from('category_product')
+                ->whereColumn('category_product.product_id', 'products.id')
+                ->whereIn('category_product.category_id', $categoryIds === [] ? [0] : $categoryIds));
+    }
+
     public function insertCentralSelections(array $centralIds, int $firstSortOrder): array
     {
         $centralIds = array_values(array_unique(array_map('intval', $centralIds)));

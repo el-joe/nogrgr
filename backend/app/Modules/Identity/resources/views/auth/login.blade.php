@@ -1,7 +1,7 @@
 {{--
     Panel sign-in (admin / vendor / affiliate), Figma Login 55:20387.
     Inputs: $surface, $action (POST target), optional $store (vendor central-host store
-    slug) and $stats (admin: live platform counts). "Forgot password?" and "Continue with
+    slug). "Forgot password?" and "Continue with
     Google" render only when the surface registers those routes (no dead links).
 --}}
 @extends('identity::auth._panel', ['title' => __('identity::auth.'.$surface.'_login')])

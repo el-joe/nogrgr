@@ -18,7 +18,6 @@ use App\Modules\Reporting\Support\ReportFormat;
 use App\Modules\Reporting\Support\ReportMath;
 use App\Shared\Navigation\PanelBadges;
 use App\Shared\Services\BaseService;
-use App\Shared\Support\Locale;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Facades\Route;
@@ -67,20 +66,6 @@ class AdminDashboardService extends BaseService
             'topVendors' => $this->topVendors($filters),
             'attention' => $this->attention($admin),
             'health' => $this->health(),
-        ];
-    }
-
-    /**
-     * Live platform facts shown on the admin sign-in panel.
-     *
-     * @return array{active_stores: int, pending_stores: int, languages: int}
-     */
-    public function signInStats(): array
-    {
-        return [
-            'active_stores' => $this->tenants->countByStatus(TenantStatus::Active),
-            'pending_stores' => $this->tenants->countByStatus(TenantStatus::Pending),
-            'languages' => count(Locale::enabled()),
         ];
     }
 

@@ -122,6 +122,15 @@ interface StoreProductRepositoryContract extends RepositoryContract
     public function initialSyncCentral(Tenant $tenant): Builder;
 
     /**
+     * Undecided products open to every store in the given top-level categories (with their
+     * sub-categories): what a store gains when an approved change request adds them.
+     *
+     * @param  list<int>  $categoryIds
+     * @return Builder<Product>
+     */
+    public function gainedCategoriesCentral(int $tenantId, array $categoryIds): Builder;
+
+    /**
      * Bulk "approve": one active selection row per central product (nothing copied,
      * decision #65), sort orders from `$firstSortOrder`; ids already in the store are skipped.
      *

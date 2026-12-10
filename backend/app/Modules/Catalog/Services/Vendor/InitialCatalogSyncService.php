@@ -5,12 +5,14 @@ namespace App\Modules\Catalog\Services\Vendor;
 use App\Modules\Catalog\DTOs\Vendor\InitialCatalogSyncResult;
 use App\Modules\Catalog\Enums\StoreProductChange;
 use App\Modules\Catalog\Events\Store\StoreProductsChanged;
+use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Repositories\Contracts\StoreProductRejectionRepositoryContract;
 use App\Modules\Catalog\Repositories\Contracts\StoreProductRepositoryContract;
 use App\Modules\Catalog\Support\StoreSellingCategories;
 use App\Modules\Platform\Models\Tenant;
 use App\Shared\Services\BaseService;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 /**
@@ -59,7 +61,7 @@ class InitialCatalogSyncService extends BaseService
 
         $effectiveCutoff = $tenant->catalog_synced_at;
 
-        [$imported, $rejectedKept] = $tenant->run(fn (): array => $dryRun ? $this->count($tenant) : $this->import($tenant));
+        [$imported, $rejectedKept] = $tenant->run(fn (): array => $dryRun ? $this->count($tenant) : $this->import($tenant, $this->store->initialSyncCentral($tenant)));
 
         if ($dryRun && $cutoffWasSet) {
             $tenant->forceFill(['catalog_synced_at' => null, 'catalog_sync_category_ids' => null]);
@@ -78,6 +80,22 @@ class InitialCatalogSyncService extends BaseService
     }
 
     /**
+     * Approved categories change (ADM-018i): the undecided products open to every store in the
+     * gained top-level categories join the store directly, like the initial sync (client bug
+     * report 2026-12-10, amends #205 c); rejected products stay out. Returns the number added.
+     *
+     * @param  list<int>  $categoryIds
+     */
+    public function syncGainedCategories(Tenant $tenant, array $categoryIds): int
+    {
+        if ($categoryIds === []) {
+            return 0;
+        }
+
+        return $tenant->run(fn (): int => $this->import($tenant, $this->store->gainedCategoriesCentral((int) $tenant->getTenantKey(), $categoryIds))[0]);
+    }
+
+    /**
      * @return array{0: int, 1: int}
      */
     private function count(Tenant $tenant): array
@@ -86,14 +104,15 @@ class InitialCatalogSyncService extends BaseService
     }
 
     /**
+     * @param  Builder<Product>  $products
      * @return array{0: int, 1: int}
      */
-    private function import(Tenant $tenant): array
+    private function import(Tenant $tenant, Builder $products): array
     {
         $created = [];
         $sort = $this->store->nextSortOrder();
 
-        $this->store->initialSyncCentral($tenant)
+        $products
             ->select('products.id')
             ->chunkById(self::CHUNK, function (Collection $products) use (&$created, &$sort): void {
                 $ids = $products->pluck('id')->map(static fn (mixed $id): int => (int) $id)->all();

@@ -15,8 +15,6 @@ return [
     'logout' => 'Sign out',
     'panel' => [
         'admin' => [
-            'headline' => 'Run every store from one control room.',
-            'subtitle' => 'Catalog, vendors, orders, payouts and storefront themes for the whole Nogrgr platform.',
             'intro' => 'Use your Nogrgr admin account. Every sign-in is recorded in the audit log.',
             'console' => 'Admin console',
         ],
@@ -34,11 +32,6 @@ return [
             'register_prompt' => 'New partner?',
             'register' => 'Create a partner account',
         ],
-    ],
-    'stats' => [
-        'active_stores' => 'active stores',
-        'pending_stores' => 'stores awaiting approval',
-        'languages' => 'interface languages',
     ],
     'forgot' => 'Forgot password?',
     'audit_note' => 'Sign-ins are recorded in the audit log',

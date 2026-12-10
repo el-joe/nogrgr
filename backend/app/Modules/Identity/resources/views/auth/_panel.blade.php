@@ -1,12 +1,10 @@
 {{--
     Shared frame of the panel auth pages (admin / vendor / affiliate), Figma Login 55:20387:
     brand gradient panel + card with language switch. Child views fill @section('card').
-    Inputs: $surface, $title, optional $stats (admin: live platform counts).
+    Inputs: $surface, $title.
 --}}
 @php
-    $stats = $stats ?? [];
     $locales = \App\Shared\Support\Locale::switchable();
-    $number = fn ($value) => \Illuminate\Support\Number::format($value, locale: \App\Shared\Support\Locale::numberLocale());
 @endphp
 <x-layouts.auth :surface="$surface" :title="$title">
     <div class="grid min-h-screen lg:grid-cols-2">
@@ -17,21 +15,13 @@
 
             <x-ui::logo variant="hero" :tag="__('ui.tags.'.$surface)" class="relative" />
 
-            <div class="relative mt-auto grid max-w-xl gap-5" data-reveal="fade-up">
-                <h2 class="text-5xl font-semibold leading-[1.12] tracking-tight">{{ __('identity::auth.panel.'.$surface.'.headline') }}</h2>
-                <p class="text-base leading-6 text-white/85">{{ __('identity::auth.panel.'.$surface.'.subtitle') }}</p>
-                @if ($stats)
-                    <dl class="mt-6 flex flex-wrap gap-3">
-                        @foreach ($stats as $key => $value)
-                            <div class="rounded-control bg-white/12 px-4 py-3 backdrop-blur-sm">
-                                <dt class="sr-only">{{ __('identity::auth.stats.'.$key) }}</dt>
-                                <dd class="text-xl font-semibold" dir="ltr">{{ $number($value) }}</dd>
-                                <dd class="text-xs text-white/80">{{ __('identity::auth.stats.'.$key) }}</dd>
-                            </div>
-                        @endforeach
-                    </dl>
-                @endif
-            </div>
+            {{-- Admin sign-in shows only the logo and the brand background (client request). --}}
+            @unless ($surface === 'admin')
+                <div class="relative mt-auto grid max-w-xl gap-5" data-reveal="fade-up">
+                    <h2 class="text-5xl font-semibold leading-[1.12] tracking-tight">{{ __('identity::auth.panel.'.$surface.'.headline') }}</h2>
+                    <p class="text-base leading-6 text-white/85">{{ __('identity::auth.panel.'.$surface.'.subtitle') }}</p>
+                </div>
+            @endunless
 
             <p class="relative mt-auto text-xs text-white/75">{{ __('identity::auth.copyright', ['year' => now()->year, 'console' => __('identity::auth.panel.'.$surface.'.console')]) }}</p>
         </aside>
