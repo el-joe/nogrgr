@@ -19,8 +19,8 @@ use LogicException;
 
 /**
  * Vendor › Categories "request category change" (VEN-017, BA §3.2): the store sells only
- * in its selling_category_ids; adding a central top-level category is a tenant change
- * request (type categories, requested = current ∪ added) that the admin approves in
+ * in its selling_category_ids; adding / removing central top-level categories is a tenant
+ * change request (type categories, requested = current ∪ added − removed) the admin approves in
  * ADM-018i. One pending categories request per store (TenantChangeService rule).
  */
 class StoreCategoryChangeService extends BaseService
@@ -86,14 +86,15 @@ class StoreCategoryChangeService extends BaseService
     }
 
     /**
-     * Plan quota message when adding `$add` would go beyond it (decision #201), else null.
+     * Plan quota message when the change would go beyond it (decision #201), else null.
      *
      * @param  list<int>  $add
+     * @param  list<int>  $remove
      */
-    public function quotaError(array $add): ?string
+    public function quotaError(array $add, array $remove = []): ?string
     {
         try {
-            $this->quota->assertCanRequest($this->tenant(), array_values(array_unique([...$this->currentIds(), ...$add])));
+            $this->quota->assertCanRequest($this->tenant(), $this->requested($add, $remove));
         } catch (RequestRuleException $exception) {
             return $exception->getMessage();
         }
@@ -106,7 +107,7 @@ class StoreCategoryChangeService extends BaseService
      */
     public function request(CategoryChangeData $data): TenantChangeRequest
     {
-        $requested = array_values(array_unique([...$this->currentIds(), ...array_map('intval', $data->add)]));
+        $requested = $this->requested($data->add, $data->remove);
 
         $request = $this->changes->submit(new TenantChangeSubmissionData(
             tenantId: $this->tenant()->id,
@@ -115,9 +116,29 @@ class StoreCategoryChangeService extends BaseService
             vendorNote: $data->reason,
             submittedBy: $data->submittedBy,
         ));
-        $this->auditor->record('store.change_requested', $request, ['type' => TenantChangeType::Categories->value, 'add' => $data->add, 'remove' => []]);
+        $this->auditor->record('store.change_requested', $request, ['type' => TenantChangeType::Categories->value, 'add' => $data->add, 'remove' => $data->remove]);
 
         return $request;
+    }
+
+    /**
+     * Ids the "remove" select accepts: the categories the store sells now.
+     *
+     * @return list<int>
+     */
+    public function removableIds(): array
+    {
+        return $this->currentIds();
+    }
+
+    /**
+     * @param  list<int>  $add
+     * @param  list<int>  $remove
+     * @return list<int>
+     */
+    private function requested(array $add, array $remove): array
+    {
+        return array_values(array_diff(array_unique([...$this->currentIds(), ...array_map('intval', $add)]), array_map('intval', $remove)));
     }
 
     /**

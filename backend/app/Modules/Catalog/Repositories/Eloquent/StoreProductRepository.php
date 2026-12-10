@@ -220,6 +220,31 @@ class StoreProductRepository extends BaseRepository implements StoreProductRepos
                 ->whereIn('category_product.category_id', $categoryIds === [] ? [0] : $categoryIds));
     }
 
+    public function lostCategoriesCentralIds(int $tenantId, array $categoryIds): array
+    {
+        $categoryIds = $this->sellingCategories->expandIds($categoryIds);
+        $inStore = $this->importedCentralIds();
+
+        if ($categoryIds === [] || $inStore === []) {
+            return [];
+        }
+
+        // shortcut: one whereIn over the store's central ids, chunk it if stores pass ~50k products.
+        $inLost = Product::query()->whereIn('products.id', $inStore)
+            ->whereExists(static fn (QueryBuilder $exists) => $exists->selectRaw('1')->from('category_product')
+                ->whereColumn('category_product.product_id', 'products.id')
+                ->whereIn('category_product.category_id', $categoryIds))
+            ->pluck('products.id')->map(static fn (mixed $id): int => (int) $id)->all();
+
+        if ($inLost === []) {
+            return [];
+        }
+
+        $kept = $this->offeredCentral($tenantId)->whereIn('products.id', $inLost)->pluck('products.id')->map(static fn (mixed $id): int => (int) $id)->all();
+
+        return array_values(array_diff($inLost, $kept));
+    }
+
     public function insertCentralSelections(array $centralIds, int $firstSortOrder): array
     {
         $centralIds = array_values(array_unique(array_map('intval', $centralIds)));

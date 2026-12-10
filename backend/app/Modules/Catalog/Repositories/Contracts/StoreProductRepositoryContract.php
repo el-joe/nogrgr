@@ -131,6 +131,16 @@ interface StoreProductRepositoryContract extends RepositoryContract
     public function gainedCategoriesCentral(int $tenantId, array $categoryIds): Builder;
 
     /**
+     * Central ids of the store's products in the given top-level categories (with their
+     * sub-categories) that the store is no longer offered: in no still-selling category and
+     * not assigned to it (decision #222). Own products are never listed.
+     *
+     * @param  list<int>  $categoryIds
+     * @return list<int>
+     */
+    public function lostCategoriesCentralIds(int $tenantId, array $categoryIds): array;
+
+    /**
      * Bulk "approve": one active selection row per central product (nothing copied,
      * decision #65), sort orders from `$firstSortOrder`; ids already in the store are skipped.
      *

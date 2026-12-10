@@ -13,10 +13,11 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\Log;
 
 /**
- * An approved categories change request (ADM-018i): the products of the gained categories
- * join the store's catalog, so its storefront shows them. Safe to retry (idempotent insert).
+ * The store's selling categories changed (decision #222, queued by the Tenant `updated` hook
+ * in the Catalog module): the gained categories' products join the store, the products that
+ * left every selling category leave it. Safe to retry (idempotent insert / delete).
  */
-class SyncGainedStoreCategories implements ShouldQueue
+class SyncStoreSellingCategories implements ShouldQueue
 {
     use Dispatchable;
     use InteractsWithQueue;
@@ -31,8 +32,9 @@ class SyncGainedStoreCategories implements ShouldQueue
 
     /**
      * @param  list<int>  $categoryIds  gained top-level category ids
+     * @param  list<int>  $removedIds  lost top-level category ids
      */
-    public function __construct(public readonly int $tenantId, public readonly array $categoryIds)
+    public function __construct(public readonly int $tenantId, public readonly array $categoryIds, public readonly array $removedIds = [])
     {
         $this->onLongQueue();
     }
@@ -45,9 +47,11 @@ class SyncGainedStoreCategories implements ShouldQueue
             return;
         }
 
-        Log::info('catalog.categories-gained-sync', [
+        Log::info('catalog.selling-categories-sync', [
             'tenant_id' => $this->tenantId,
-            'categories' => $this->categoryIds,
+            'added' => $this->categoryIds,
+            'removed' => $this->removedIds,
+            'removed_products' => $sync->syncLostCategories($tenant, $this->removedIds),
             'imported' => $sync->syncGainedCategories($tenant, $this->categoryIds),
         ]);
     }

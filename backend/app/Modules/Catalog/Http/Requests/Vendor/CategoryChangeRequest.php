@@ -11,8 +11,10 @@ use Illuminate\Validation\Validator;
 
 /**
  * "Request category change" (Vendor › Categories): central top-level categories the store
- * does not sell yet + an optional reason for the admin. Refused beyond the plan's
- * categories quota (decision #201, StoreCategoryQuota; pending additions count).
+ * does not sell yet to add (category_ids) and / or ones it sells to remove (remove_ids), at
+ * least one of them, + an optional reason for the admin. Removing every category is allowed
+ * (decision #197, same as Settings › General). Refused beyond the plan's categories quota
+ * (decision #201, StoreCategoryQuota; pending additions count).
  */
 class CategoryChangeRequest extends FormRequest
 {
@@ -26,9 +28,13 @@ class CategoryChangeRequest extends FormRequest
      */
     public function rules(): array
     {
+        $service = app(StoreCategoryChangeService::class);
+
         return [
-            'category_ids' => ['required', 'array', 'min:1', 'max:50'],
-            'category_ids.*' => ['integer', 'distinct', Rule::in(array_keys(app(StoreCategoryChangeService::class)->addOptions()))],
+            'category_ids' => ['nullable', 'array', 'max:50'],
+            'category_ids.*' => ['integer', 'distinct', Rule::in(array_keys($service->addOptions()))],
+            'remove_ids' => ['nullable', 'array', 'max:50'],
+            'remove_ids.*' => ['integer', 'distinct', Rule::in($service->removableIds())],
             'reason' => ['nullable', 'string', 'max:1000'],
         ];
     }
@@ -44,7 +50,13 @@ class CategoryChangeRequest extends FormRequest
                     return;
                 }
 
-                $error = app(StoreCategoryChangeService::class)->quotaError(array_values(array_map('intval', (array) $this->input('category_ids', []))));
+                if ($this->ids('category_ids') === [] && $this->ids('remove_ids') === []) {
+                    $validator->errors()->add('category_ids', (string) __('catalog::taxonomy.change_request.nothing_selected'));
+
+                    return;
+                }
+
+                $error = app(StoreCategoryChangeService::class)->quotaError($this->ids('category_ids'), $this->ids('remove_ids'));
 
                 if ($error !== null) {
                     $validator->errors()->add('category_ids', $error);
@@ -61,6 +73,8 @@ class CategoryChangeRequest extends FormRequest
         return [
             'category_ids' => (string) __('catalog::taxonomy.change_request.categories'),
             'category_ids.*' => (string) __('catalog::taxonomy.change_request.categories'),
+            'remove_ids' => (string) __('catalog::taxonomy.change_request.categories'),
+            'remove_ids.*' => (string) __('catalog::taxonomy.change_request.categories'),
             'reason' => (string) __('catalog::taxonomy.change_request.reason'),
         ];
     }
@@ -71,9 +85,18 @@ class CategoryChangeRequest extends FormRequest
         $reason = trim((string) $this->validated('reason', ''));
 
         return new CategoryChangeData(
-            add: array_values(array_map('intval', (array) $this->validated('category_ids'))),
+            add: $this->ids('category_ids'),
             reason: $reason !== '' ? $reason : null,
             submittedBy: $staff instanceof VendorStaff ? (string) $staff->name : null,
+            remove: $this->ids('remove_ids'),
         );
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function ids(string $key): array
+    {
+        return array_values(array_unique(array_map('intval', array_filter((array) $this->input($key, []), 'is_numeric'))));
     }
 }

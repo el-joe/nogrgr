@@ -2,10 +2,11 @@
 
 use App\Modules\Catalog\DTOs\Requests\TenantChangeSubmissionData;
 use App\Modules\Catalog\Enums\AssignmentScope;
+use App\Modules\Catalog\Enums\StoreProductChange;
 use App\Modules\Catalog\Enums\TenantChangeType;
 use App\Modules\Catalog\Events\Store\StoreProductsChanged;
-use App\Modules\Catalog\Jobs\SyncGainedStoreCategories;
 use App\Modules\Catalog\Jobs\SyncInitialStoreCatalog;
+use App\Modules\Catalog\Jobs\SyncStoreSellingCategories;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductTenantAssignment;
@@ -96,13 +97,26 @@ it('lists only products published after the cut-off as new', function (): void {
     expect(($this->pendingIds)())->toBe([$fresh->id]);
 });
 
-it('lists products of a category the store gains later as new (old project behaviour)', function (): void {
-    app(InitialCatalogSyncService::class)->sync($this->tenant);
-    $this->tenant->forceFill(['selling_category_ids' => [$this->sold->id, $this->later->id]])->save();
+it('syncs the store products both ways when its selling categories change (decision #222)', function (): void {
+    $both = Product::factory()->create(['published_at' => now()->subDays(3)]);
+    $both->categories()->attach([$this->sold->id, $this->later->id]);
+    $assigned = Product::factory()->create(['published_at' => now()->subDays(3), 'assignment_scope' => AssignmentScope::Selected]);
+    $assigned->categories()->attach($this->sold->id);
+    ProductTenantAssignment::query()->create(['product_id' => $assigned->id, 'tenant_id' => $this->tenant->id]);
     $this->tenant->refresh();
+    app(InitialCatalogSyncService::class)->sync($this->tenant);
+    $own = $this->tenant->run(fn () => StoreProduct::factory()->create()->id);
+    Event::fake([StoreProductsChanged::class]);
 
-    expect(($this->pendingIds)())->toBe([$this->oldOther->id])
-        ->and(($this->storeIds)())->toBe([$this->old->id]);
+    // Swap "sold" for "later" (any writer; the sync queue runs the job inline).
+    $this->tenant->refresh()->forceFill(['selling_category_ids' => [$this->later->id]])->save();
+
+    $ids = [$this->oldOther->id, $both->id, $assigned->id];
+    sort($ids);
+    expect(($this->storeIds)())->toBe([0, ...$ids])
+        ->and($this->tenant->run(fn (): bool => StoreProduct::query()->whereKey($own)->exists()))->toBeTrue();
+    Event::assertDispatched(StoreProductsChanged::class, fn (StoreProductsChanged $event): bool => $event->change === StoreProductChange::Removed && $event->centralProductIds === [$this->old->id]);
+    Event::assertDispatched(StoreProductsChanged::class, fn (StoreProductsChanged $event): bool => $event->change === StoreProductChange::Imported);
 });
 
 it('imports the products of categories gained through an approved change request', function (): void {
@@ -119,8 +133,8 @@ it('imports the products of categories gained through an approved change request
     ));
     $changes->approve($request, Admin::factory()->create(), null);
 
-    $job = Queue::pushed(SyncGainedStoreCategories::class)->sole();
-    expect($job->categoryIds)->toBe([$this->later->id]);
+    $job = Queue::pushed(SyncStoreSellingCategories::class)->sole();
+    expect($job->categoryIds)->toBe([$this->later->id])->and($job->removedIds)->toBe([]);
 
     $job->handle(app(InitialCatalogSyncService::class));
     $this->tenant->refresh();

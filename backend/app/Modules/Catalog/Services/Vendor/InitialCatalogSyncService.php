@@ -96,6 +96,38 @@ class InitialCatalogSyncService extends BaseService
     }
 
     /**
+     * Lost categories (decision #222): the store's central products that are no longer in any
+     * selling category and not assigned to it leave the store (rows deleted like Remove, so a
+     * re-add imports them again; content overrides are keyed by central id and survive). Own
+     * products and explicitly assigned ones stay. Returns the number removed.
+     *
+     * @param  list<int>  $categoryIds
+     */
+    public function syncLostCategories(Tenant $tenant, array $categoryIds): int
+    {
+        if ($categoryIds === []) {
+            return 0;
+        }
+
+        return $tenant->run(function () use ($tenant, $categoryIds): int {
+            $central = $this->store->lostCategoriesCentralIds((int) $tenant->getTenantKey(), $categoryIds);
+
+            if ($central === []) {
+                return 0;
+            }
+
+            $rows = $this->store->query()->whereIn('central_product_id', $central);
+            $ids = (clone $rows)->pluck('id')->map(static fn (mixed $id): int => (int) $id)->all();
+            $rows->delete();
+
+            event(new StoreProductsChanged((int) $tenant->getTenantKey(), StoreProductChange::Removed, $ids, $central));
+            $this->review->forgetPendingCount();
+
+            return count($ids);
+        });
+    }
+
+    /**
      * @return array{0: int, 1: int}
      */
     private function count(Tenant $tenant): array
