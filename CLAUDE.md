@@ -2,11 +2,11 @@
 
 Multi-tenant marketplace SaaS rebuild. Read `docs/plan/00-master-plan.md` first, then the module you work on in `docs/plan/01-modules.md`.
 
-- `backend/` Laravel 13 (see `backend/CLAUDE.md` for Laravel Boost rules) · `app/` Flutter · `old-system-docs/` + `/var/www/multi-vendor` = old system, **reference only**.
+- `backend/` Laravel 13 (see `backend/CLAUDE.md` for Laravel Boost rules) · `app/` Flutter · `old-system-docs/` = old system docs, **reference only** (the old multi-vendor project was removed from this server; final backup in `/var/backups/multi-vendor-final`).
 - **Never Livewire.** Blade + Tailwind v4 + vanilla JS / Alpine.js. Every CSS/JS file is a Vite input. No CDN, no inline script/style (JSON islands allowed).
 - Select2 for selects, Yajra DataTables (server-side) for lists, intl-tel-input for every phone field (visitor country pre-selected), Swiper for product rails.
 - Layers: Controller (thin) → FormRequest → DTO → Service → Repository → Model. Enum classes for every status/type. Code lives in `backend/app/Modules/<Module>`; shared code in `backend/app/Shared`.
-- Money: base currency is **USD** (all stored amounts; other currencies are display-only conversions). Integer minor units via `App\Shared\Money\Money`; formulas exactly as `/var/www/multi-vendor/docs/ORDER_FORMULAS.md`; never re-implement pricing outside `Commerce\Pricing`.
+- Money: base currency is **USD** (all stored amounts; other currencies are display-only conversions). Integer minor units via `App\Shared\Money\Money`; formulas exactly as `backend/tests/Unit/Commerce/OrderPricingGoldenTest.php` (golden examples of the old order formulas); never re-implement pricing outside `Commerce\Pricing`.
 - Every panel route has a permission/policy. Central tables with `tenant_id` use the tenant scope.
 - All user-facing text translatable (ar/en), RTL supported. Panels support dark/light.
 - Domain events → notifications (database + mail + Reverb) via the Notifications module.
