@@ -878,9 +878,20 @@
     }
 }
 
+/* Phones (client request): three larger cards (centre + one each side, best.blade `mobile` seats) and the
+   card grows to its content (all cards as tall as the tallest) so name, rating and price are never clipped. */
 @media (max-width: 767px) {
     .bloom-best-fan {
-        --bw: clamp(150px, 43.2vw, 200px);
+        --bw: clamp(160px, 50vw, 230px);
+    }
+
+    .bloom-best-fan .swiper-slide > .v1-card {
+        height: 100%;
+        min-height: calc(486.79 * var(--u));
+    }
+
+    .bloom-best-fan .v1-card-body {
+        overflow: visible;
     }
 }
 

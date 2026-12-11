@@ -86,6 +86,10 @@
                         <x-sf::product-label :label="$page->labels[0] ?? null" place="gallery" />
                         {{-- Share on phone / tablet (325:10776): gallery top-end corner, mirrors in RTL. --}}
                         <button type="button" class="sf-share-trigger-eco absolute end-4 top-4 z-10 lg:hidden" data-share-open aria-haspopup="dialog" aria-controls="sf-share" aria-label="{{ __st('share.open') }}"><x-ui::icon name="sh-share" :size="22" /></button>
+                        {{-- Favourite on phone / tablet: under the share circle (the desktop heart sits beside Add to cart). --}}
+                        @if ($favoriteUrl)
+                            <button type="button" class="eco-heart absolute end-4 top-16 z-10 bg-white lg:hidden" data-favorite data-favorite-url="{{ $favoriteUrl }}" data-product-id="{{ $page->view->id() }}" aria-pressed="{{ $page->favorited ? 'true' : 'false' }}" aria-label="{{ __st('product.favorite') }}"><x-ui::icon name="heart" :size="22" /></button>
+                        @endif
                         @if (count($gallery) > 1)
                             <button type="button" class="absolute start-4 top-1/2 z-10 hidden size-[30px] -translate-y-1/2 place-items-center rounded-full bg-white text-eco-black shadow lg:grid" data-motion-prev aria-label="{{ __st('catalog.rail.previous') }}"><x-ui::icon name="chevron-left" :size="18" class="rtl:-scale-x-100" /></button>
                             <button type="button" class="absolute end-4 top-1/2 z-10 hidden size-[30px] -translate-y-1/2 place-items-center rounded-full bg-white text-eco-black shadow lg:grid" data-motion-next aria-label="{{ __st('catalog.rail.next') }}"><x-ui::icon name="chevron-right" :size="18" class="rtl:-scale-x-100" /></button>

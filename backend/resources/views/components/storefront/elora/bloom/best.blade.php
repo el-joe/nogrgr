@@ -24,9 +24,9 @@
         <div class="elo-home-wrap">
             <x-sf::elora.heading :title="$title" :subtitle="$section['subtitle_text'] ?? null" :more="$more" />
         </div>
-        {{-- Phones draw the same fan at the Figma phone size (m 1:24434: centre card, one beside it on each side, the outer pair cropped). --}}
+        {{-- Phones: three cards (centre + one beside it on each side, client request); the rest wait under the side seats. --}}
         <div class="bloom-best-fan" data-reveal="fade-up">
-            <div class="swiper mo-spotlight elo-spotlight" data-spotlight='{"layout":"center","loop":false,"initial":{{ count($left) }},"seats":{{ $seats }},"mobileMax":767,"mobile":{"seats":[[0,1],[0.53,0.8148],[1.26,0.6728]]},"depth":0,"fade":0}' aria-roledescription="carousel" aria-label="{{ $title }}">
+            <div class="swiper mo-spotlight elo-spotlight" data-spotlight='{"layout":"center","loop":false,"initial":{{ count($left) }},"seats":{{ $seats }},"mobileMax":767,"mobile":{"seats":[[0,1],[0.6,0.8148]]},"depth":0,"fade":0}' aria-roledescription="carousel" aria-label="{{ $title }}">
                 <div class="swiper-wrapper">
                     @foreach ($fan as $card)
                         <div class="swiper-slide !h-auto">
