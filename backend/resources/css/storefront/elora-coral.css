@@ -936,14 +936,13 @@
     .noir-wc-coral-flash .noir-wc-price { font-size: 18px; }
 }
 
-/* ---------- Best Seller below 1024 (Figma 366:10147): big card + one flat rail of full-size small cards ---------- */
+/* ---------- Best Seller below 1024 (Figma 366:10147): one flat rail of full-size small cards ---------- */
 @media (max-width: 1023px) {
     .coral-best-desktop { display: none; }
-    .coral-best-mobile { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 9px; }
-    .coral-best-mobile > .coral-best-big { flex: 0 0 177.5px; width: 177.5px; }
-    .coral-best .coral-best-mrail { flex: 1 1 0; min-width: 0; margin-block: -12px; margin-inline: 0 -16px; padding-block: 12px; }
+    .coral-best-mobile { display: block; }
+    .coral-best .coral-best-mrail { margin-block: -12px; margin-inline: 0 -16px; padding-block: 12px; }
     .coral-best-mrail .swiper-slide { width: 148px; height: auto; }
-    .coral-best-dots { flex: 0 0 100%; display: flex; align-items: center; justify-content: center; gap: 3px; margin-top: 14px; }
+    .coral-best-dots { display: flex; align-items: center; justify-content: center; gap: 3px; margin-top: 14px; }
     .coral-best-dots .swiper-pagination-bullet { width: 8px; height: 8px; margin: 0; border-radius: 4px; background: #f0f0f0; opacity: 1; transition: width var(--motion-base) var(--ease-out); }
     .coral-best-dots .swiper-pagination-bullet-active { width: 24px; background: #ffd428; }
 
@@ -970,8 +969,19 @@
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {
-    .coral-best-mobile { column-gap: 12px; }
     .coral-best-mrail .swiper-slide, .coral-best .v1-card.coral-best-sm { width: 168px; }
+}
+
+/* Phones: exactly two cards per view (9px gap from data-rail), no bleed past the edge. */
+@media (max-width: 767px) {
+    .coral-best .coral-best-mrail { margin-inline: 0; }
+    .coral-best-mrail .swiper-slide { width: calc((100% - 9px) / 2); }
+    .coral-best .v1-card.coral-best-sm { width: 100%; }
+    .coral-best-mrail .swiper-slide { container-type: inline-size; }
+    /* The photo is a square of the card width; the tag sits 26px above its foot, as at 148px. */
+    .coral-best .coral-best-sm .v1-card-media { position: relative; height: auto; aspect-ratio: 1; }
+    .coral-best .coral-best-sm .v1-card-media > img:not([data-hover-image]) { height: 100%; }
+    .coral-best .coral-best-sm .v1-card-pill { inset-block-start: calc(100cqw - 26px); }
 }
 
 /* Best Seller photos: 100% x 100% of the photo box, contained (never stretched or cropped). Beats the .coral-home `fill` rule above. */

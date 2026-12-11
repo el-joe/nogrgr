@@ -1,8 +1,7 @@
 {{--
     Elora Coral "Best Seller" (Figma 1:27986, phone m 1:25121): yellow band (phone: green
     gradient), heading + "see all", then a swipeable row of groups — one big vertical card, then
-    a column with two small vertical cards over one wide card — repeated; phone shows the same
-    groups smaller with dots. The cards are the shared Elora cards (vertical scaled, wide =
+    a column with two small vertical cards over one wide card — repeated; phone/tablet: one flat rail of all cards with dots. The cards are the shared Elora cards (vertical scaled, wide =
     elora/noir/card). Not the spotlight fan (Figma shows plain rails here).
 --}}
 @props(['cards' => [], 'section' => [], 'delivery' => null])
@@ -46,19 +45,16 @@
                 </div>
             </div>
             </div>
-            {{-- Phone / tablet (< 1024): big card + one flat swipeable rail of full-size small cards. --}}
+            {{-- Phone / tablet (< 1024): one flat swipeable rail of all cards (the first one scrolls with the rest). --}}
             <div class="coral-best-mobile">
-                <div class="coral-best-big"><x-sf::elora.product-card :card="$all[0]" :badges="false" :delivery="$delivery" /></div>
-                @if (count($all) > 1)
-                    <div class="swiper coral-best-mrail" data-rail='{"spaceBetween":9,"paginationType":"bullets","breakpoints":{"768":{"spaceBetween":12}}}' aria-label="{{ $title }}">
-                        <div class="swiper-wrapper">
-                            @foreach (array_slice($all, 1) as $card)
-                                <div class="swiper-slide"><x-sf::elora.product-card :card="$card" :badges="false" :pill="$pill($card)" :delivery="$delivery" class="coral-best-sm" /></div>
-                            @endforeach
-                        </div>
+                <div class="swiper coral-best-mrail" data-rail='{"spaceBetween":9,"paginationType":"bullets","breakpoints":{"768":{"spaceBetween":12}}}' aria-label="{{ $title }}">
+                    <div class="swiper-wrapper">
+                        @foreach ($all as $card)
+                            <div class="swiper-slide"><x-sf::elora.product-card :card="$card" :badges="false" :pill="$pill($card)" :delivery="$delivery" class="coral-best-sm" /></div>
+                        @endforeach
                     </div>
-                    <div class="coral-best-dots" data-motion-pagination></div>
-                @endif
+                </div>
+                <div class="coral-best-dots" data-motion-pagination></div>
             </div>
         </div>
     </section>
