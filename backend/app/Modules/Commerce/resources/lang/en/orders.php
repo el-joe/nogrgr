@@ -4,6 +4,7 @@ return [
     'errors' => [
         'reorder_unavailable' => 'None of the items of this order can be added to the cart now.',
         'order_not_found' => 'Order not found.',
+        'store_logo_missing' => 'This store has no logo to download.',
         'not_cancellable' => 'This order can no longer be cancelled.',
         'not_payable' => 'This order cannot be paid.',
         'payment_not_found' => 'Payment not found.',

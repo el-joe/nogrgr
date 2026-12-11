@@ -17,6 +17,7 @@ use App\Modules\Commerce\Repositories\Contracts\OrderRepositoryContract;
 use App\Modules\Commerce\Support\TenantRunner;
 use App\Modules\Identity\Models\Admin;
 use App\Modules\Platform\Models\Tenant;
+use App\Modules\Platform\Services\StoreSettingsService;
 use App\Modules\Reporting\Models\OrderFact;
 use App\Modules\Reporting\Repositories\Contracts\OrderFactRepositoryContract;
 use App\Modules\Shipping\DTOs\DeliveryEstimate;
@@ -45,6 +46,7 @@ class AdminOrderService extends BaseService
         private readonly OrderCancellationService $cancellation,
         private readonly OrderFinanceService $finance,
         private readonly TenantRunner $tenants,
+        private readonly StoreSettingsService $storeSettings,
     ) {}
 
     public function fact(int $id): OrderFact
@@ -54,7 +56,7 @@ class AdminOrderService extends BaseService
 
     public function context(OrderFact $fact): OrderContext
     {
-        $order = $this->tenants->run($fact->tenant_id, fn (): ?Order => $this->orders->findDetailed($fact->order_uuid));
+        [$order, $logoPath] = $this->tenants->run($fact->tenant_id, fn (): array => [$this->orders->findDetailed($fact->order_uuid), $this->storeSettings->logoPath()]);
 
         if ($order === null) {
             throw CommerceException::rule('order_not_found', 404);
@@ -62,7 +64,31 @@ class AdminOrderService extends BaseService
 
         $tenant = $fact->getRelationValue('tenant');
 
-        return new OrderContext($fact->tenant_id, $order, $tenant instanceof Tenant ? $tenant->name : null, $tenant instanceof Tenant ? $tenant->subdomainHost() : null);
+        return new OrderContext($fact->tenant_id, $order, $tenant instanceof Tenant ? $tenant->name : null, $tenant instanceof Tenant ? $tenant->subdomainHost() : null, $logoPath);
+    }
+
+    /**
+     * The order's store logo file (tenant `public` disk) for the admin "Store logo" download.
+     *
+     * @return array{contents: string, name: string, mime: string}
+     */
+    public function storeLogo(OrderFact $fact): array
+    {
+        $file = $this->tenants->run($fact->tenant_id, function (): ?array {
+            $path = $this->storeSettings->logoPath();
+            $disk = Storage::disk('public');
+
+            return $path !== null && $disk->exists($path) ? ['path' => $path, 'contents' => (string) $disk->get($path), 'mime' => (string) $disk->mimeType($path)] : null;
+        });
+
+        if ($file === null) {
+            throw CommerceException::rule('store_logo_missing', 404);
+        }
+
+        $tenant = $fact->getRelationValue('tenant');
+        $slug = $tenant instanceof Tenant ? $tenant->slug : 'store-'.$fact->tenant_id;
+
+        return ['contents' => $file['contents'], 'name' => $slug.'-logo.'.pathinfo($file['path'], PATHINFO_EXTENSION), 'mime' => $file['mime']];
     }
 
     /**

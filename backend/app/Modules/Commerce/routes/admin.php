@@ -60,6 +60,7 @@ Route::middleware('auth:admin')->group(function (): void {
             Route::get('stores', 'stores')->name('stores');
             Route::get('{fact}', 'show')->whereNumber('fact')->name('show');
             Route::get('{fact}/receipt', 'receipt')->whereNumber('fact')->name('receipt');
+            Route::get('{fact}/store-logo', 'storeLogo')->whereNumber('fact')->name('store-logo');
         });
         Route::get('export', 'export')->middleware('permission:orders.export,admin')->name('export');
         Route::middleware('permission:orders.manage,admin')->group(function (): void {

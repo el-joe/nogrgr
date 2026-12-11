@@ -4,6 +4,7 @@ return [
     'errors' => [
         'reorder_unavailable' => 'لا يمكن إضافة أي من منتجات هذا الطلب إلى السلة حالياً.',
         'order_not_found' => 'الطلب غير موجود.',
+        'store_logo_missing' => 'لا يوجد شعار لهذا المتجر لتنزيله.',
         'not_cancellable' => 'لم يعد بالإمكان إلغاء هذا الطلب.',
         'not_payable' => 'لا يمكن دفع هذا الطلب.',
         'payment_not_found' => 'عملية الدفع غير موجودة.',

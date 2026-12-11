@@ -87,6 +87,15 @@ class OrderController extends Controller
         return view('commerce::admin.orders.receipt', ['fact' => $row, 'context' => $context, 'order' => $context->order]);
     }
 
+    public function storeLogo(int $fact): StreamedResponse
+    {
+        $logo = $this->orders->storeLogo($this->orders->fact($fact));
+
+        return response()->streamDownload(function () use ($logo): void {
+            echo $logo['contents'];
+        }, $logo['name'], ['Content-Type' => $logo['mime']]);
+    }
+
     public function cancelForm(Request $request, int $fact): View
     {
         $row = $this->orders->fact($fact);

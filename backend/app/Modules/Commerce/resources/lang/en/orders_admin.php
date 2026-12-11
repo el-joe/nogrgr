@@ -13,6 +13,7 @@ return [
     'own_badge' => 'Store products',
     'view' => 'View order :number',
     'receipt' => 'Receipt',
+    'store_logo' => 'Store logo',
     'receipt_title' => 'Receipt :number',
     'print' => 'Print',
     'print_label' => 'Print label',

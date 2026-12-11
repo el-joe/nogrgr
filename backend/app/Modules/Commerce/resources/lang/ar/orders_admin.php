@@ -13,6 +13,7 @@ return [
     'own_badge' => 'منتجات المتجر',
     'view' => 'عرض الطلب :number',
     'receipt' => 'الإيصال',
+    'store_logo' => 'شعار المتجر',
     'receipt_title' => 'إيصال :number',
     'print' => 'طباعة',
     'print_label' => 'طباعة الملصق',

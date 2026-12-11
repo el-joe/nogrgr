@@ -31,6 +31,9 @@
                     <x-ui::button variant="secondary" icon="printer" :href="route('admin.shipping-queue.label', $fact->id)" target="_blank">{{ __('commerce::orders_admin.print_label') }}</x-ui::button>
                 @endif
                 <x-ui::button variant="secondary" icon="file" :href="route('admin.orders.receipt', $fact->id)" target="_blank">{{ __('commerce::orders_admin.receipt') }}</x-ui::button>
+                @if ($context->storeLogoPath)
+                    <x-ui::button variant="secondary" icon="download" :href="route('admin.orders.store-logo', $fact->id)" download>{{ __('commerce::orders_admin.store_logo') }}</x-ui::button>
+                @endif
                 @if ($canManage && $canCancel)
                     <x-ui::button variant="danger" icon="x-circle" data-remote-modal="order-modal" :data-url="route('admin.orders.cancel.form', $fact->id)">{{ __('commerce::orders_admin.cancel.button') }}</x-ui::button>
                 @endif
