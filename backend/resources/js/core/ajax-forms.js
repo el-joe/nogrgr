@@ -16,7 +16,13 @@ export function bindAjaxForms(root = document) {
         }
 
         event.preventDefault();
-        const submit = form.querySelector('[type="submit"]');
+        const submit = event.submitter?.form === form ? event.submitter : form.querySelector('[type="submit"]');
+
+        // No double submits while a request is in flight.
+        if (submit?.hasAttribute('data-loading')) {
+            return;
+        }
+
         submit?.setAttribute('data-loading', '');
         submit?.setAttribute('aria-busy', 'true');
 
@@ -28,6 +34,10 @@ export function bindAjaxForms(root = document) {
             const data = new FormData(form, event.submitter?.form === form ? event.submitter : undefined);
             // A confirmation flag is good for this one request only.
             form.querySelectorAll('input[data-confirm-flag]').forEach((input) => input.remove());
+            if (submit) {
+                submit.disabled = true; // after FormData captured the button's name / value
+            }
+
             const payload = await http.request(method, url, { data, form });
             form.dispatchEvent(new CustomEvent('ajax:success', { detail: payload, bubbles: true }));
 
@@ -48,6 +58,10 @@ export function bindAjaxForms(root = document) {
 
             form.dispatchEvent(new CustomEvent('ajax:error', { detail: error, bubbles: true }));
         } finally {
+            if (submit) {
+                submit.disabled = false;
+            }
+
             submit?.removeAttribute('data-loading');
             submit?.removeAttribute('aria-busy');
         }

@@ -261,6 +261,29 @@
         transform: translateY(1px) scale(0.99);
     }
 
+    /* Loading state set by core/ajax-forms.js: disabled + spinner until the response returns. */
+    .vnd-cta[data-loading] {
+        pointer-events: none;
+        opacity: 0.75;
+    }
+
+    .vnd-cta[data-loading]::before {
+        content: '';
+        width: 18px;
+        height: 18px;
+        margin-inline-end: 8px;
+        border: 2px solid currentColor;
+        border-inline-end-color: transparent;
+        border-radius: 9999px;
+        animation: vnd-cta-spin 700ms linear infinite;
+    }
+
+    @keyframes vnd-cta-spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
     .vnd-cta-primary {
         background-color: var(--color-primary);
         color: #f5f5f5;

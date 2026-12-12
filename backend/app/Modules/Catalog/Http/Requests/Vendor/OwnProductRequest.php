@@ -68,6 +68,8 @@ class OwnProductRequest extends FormRequest
             'variants.*.sale_price' => ['nullable', 'numeric', 'min:0'],
             'variants.*.stock' => ['required', 'integer', 'min:0', 'max:10000000'],
             'variants.*.is_active' => ['sometimes', 'boolean'],
+            'variants.*.image' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp,avif,gif', 'max:10240'],
+            'variants.*.remove_image' => ['sometimes', 'boolean'],
             'images' => ['nullable', 'array', 'max:12'],
             'images.*' => GalleryMedia::rules(['file', 'image', 'mimes:jpg,jpeg,png,webp,avif,gif', 'max:10240']),
             'images_keep' => ['nullable', 'array'],
@@ -129,6 +131,8 @@ class OwnProductRequest extends FormRequest
                 salePrice: isset($row['sale_price']) && $row['sale_price'] !== '' ? Money::of((string) $row['sale_price']) : null,
                 stock: (int) $row['stock'],
                 isActive: ! array_key_exists('is_active', $row) || (bool) $row['is_active'],
+                image: ($row['image'] ?? null) instanceof UploadedFile ? $row['image'] : null,
+                removeImage: ! empty($row['remove_image']),
             );
         }
 
