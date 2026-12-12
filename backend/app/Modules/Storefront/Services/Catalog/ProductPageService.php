@@ -8,6 +8,7 @@ use App\Modules\Catalog\Models\Attribute;
 use App\Modules\Catalog\Models\AttributeOption;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\StoreProductVariant;
+use App\Modules\Catalog\Services\Vendor\OwnProductService;
 use App\Modules\Catalog\Services\Vendor\StoreCatalogReader;
 use App\Modules\Commerce\Support\ProductWeight;
 use App\Modules\Engagement\Services\Reviews\ReviewSummaryReader;
@@ -82,10 +83,12 @@ class ProductPageService
         $images = $view->imageUrls;
         $media = $view->media !== [] ? $view->media : array_map(static fn (string $url): array => ['type' => 'image', 'url' => $url, 'poster' => null], $images);
 
-        foreach ($view->variants as $variantView) {
-            if ($variantView->imageUrl !== null && ! in_array($variantView->imageUrl, $images, true)) {
-                $images[] = $variantView->imageUrl;
-                $media[] = ['type' => 'image', 'url' => $variantView->imageUrl, 'poster' => null];
+        $variantImages = $view->isOwn() ? $view->product->variants->map(static fn ($variant): ?string => OwnProductService::variantImageUrl($variant))->filter() : collect($view->variants)->map(static fn ($variantView): ?string => $variantView->imageUrl)->filter();
+
+        foreach ($variantImages as $variantImage) {
+            if (! in_array($variantImage, $images, true)) {
+                $images[] = $variantImage;
+                $media[] = ['type' => 'image', 'url' => $variantImage, 'poster' => null];
             }
         }
 
@@ -156,7 +159,7 @@ class ProductPageService
             foreach ($view->product->variants->where('is_active', true) as $variant) {
                 /** @var StoreProductVariant $variant */
                 if (isset($prices[$variant->id])) {
-                    $rows[] = $this->variantRow($variant->id, (string) $variant->title, [0 => $variant->id], $prices[$variant->id], null);
+                    $rows[] = $this->variantRow($variant->id, (string) $variant->title, [0 => $variant->id], $prices[$variant->id], OwnProductService::variantImageUrl($variant));
                 }
             }
 

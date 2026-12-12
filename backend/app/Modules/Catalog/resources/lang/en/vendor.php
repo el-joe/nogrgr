@@ -388,6 +388,8 @@ return [
         'variant' => 'Variant',
         'add_variant' => 'Add variant',
         'remove_variant' => 'Remove variant',
+        'variant_image' => 'Variant image',
+        'variant_image_hint' => 'Shown on the product page when this variant is selected. JPG, PNG, WebP, AVIF or GIF, up to 10 MB.',
         'no_variants' => 'This product has no variants.',
         'gallery' => 'Media gallery',
         'gallery_hint' => 'The first image is the main image on listings and the product page. JPG, PNG, WEBP, AVIF, GIF · max 10 MB. Videos: MP4, WEBM, MOV · max :mb MB (never the main item).',

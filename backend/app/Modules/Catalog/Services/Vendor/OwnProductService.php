@@ -3,6 +3,7 @@
 namespace App\Modules\Catalog\Services\Vendor;
 
 use App\Modules\Catalog\DTOs\Vendor\OwnProductData;
+use App\Modules\Catalog\DTOs\Vendor\OwnVariantData;
 use App\Modules\Catalog\Enums\MediaConversionStatus;
 use App\Modules\Catalog\Enums\MediaType;
 use App\Modules\Catalog\Enums\OwnProductSection;
@@ -280,11 +281,45 @@ class OwnProductService extends BaseService
             ];
 
             $variant = $variant !== null ? tap($variant)->update($attributes) : $product->variants()->create($attributes);
+            $this->syncVariantImage($variant, $row);
             $keep[] = $variant->id;
         }
 
-        $product->variants()->whereNotIn('id', $keep)->delete();
+        foreach ($product->variants()->whereNotIn('id', $keep)->get() as $gone) {
+            $this->images->delete(self::DISK, $gone->image_path, ImagePlacement::ProductVariant);
+            $gone->delete();
+        }
+
         $this->syncImages($product, $data->keepImageIds, $data->images);
+    }
+
+    private function syncVariantImage(StoreProductVariant $variant, OwnVariantData $row): void
+    {
+        if ($row->image === null && ! $row->removeImage) {
+            return;
+        }
+
+        $this->images->delete(self::DISK, $variant->image_path, ImagePlacement::ProductVariant);
+        $path = null;
+
+        if ($row->image !== null) {
+            $path = $this->images->store($row->image, self::IMAGE_DIRECTORY.'/'.$variant->store_product_id.'/variants', self::DISK, ImagePlacement::ProductVariant, Str::uuid()->toString())->path;
+        }
+
+        $variant->forceFill(['image_path' => $path])->save();
+    }
+
+    public static function variantImageUrl(StoreProductVariant $variant): ?string
+    {
+        if ($variant->image_path === null) {
+            return null;
+        }
+
+        $tenant = tenant();
+
+        return $tenant instanceof Tenant
+            ? StoreSettingsService::assetOrigin($tenant).'/tenancy/assets/'.$variant->image_path
+            : Storage::disk(self::DISK)->url($variant->image_path);
     }
 
     /**

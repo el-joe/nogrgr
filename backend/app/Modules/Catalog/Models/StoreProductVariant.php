@@ -18,6 +18,7 @@ use Spatie\Translatable\HasTranslations;
  * @property int $store_product_id
  * @property string|null $title
  * @property string|null $sku
+ * @property string|null $image_path
  * @property Money|null $price
  * @property Money|null $sale_price
  * @property int|null $stock
@@ -43,7 +44,7 @@ class StoreProductVariant extends Model implements AiTranslatable
      * @var list<string>
      */
     protected $fillable = [
-        'store_product_id', 'title', 'sku', 'price', 'sale_price',
+        'store_product_id', 'title', 'sku', 'image_path', 'price', 'sale_price',
         'stock', 'weight_grams', 'is_active', 'position',
     ];
 

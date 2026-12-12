@@ -406,6 +406,43 @@ function initOwnForm(form) {
         }
     });
 
+    /* Variant image: preview a picked file, remove / replace (delegated, so cloned rows work). */
+    form.addEventListener('change', (event) => {
+        const input = event.target.closest('[data-variant-image-input]');
+        const file = input?.files[0];
+
+        if (!file) {
+            return;
+        }
+
+        const box = input.closest('[data-variant-image]');
+        const preview = box.querySelector('[data-variant-image-preview]');
+        const previous = preview.querySelector('img').src;
+
+        if (previous.startsWith('blob:')) {
+            URL.revokeObjectURL(previous);
+        }
+
+        preview.querySelector('img').src = URL.createObjectURL(file);
+        preview.hidden = false;
+        box.querySelector('[data-variant-image-add]').hidden = true;
+        box.querySelector('[data-variant-image-flag]').value = '0';
+    });
+
+    form.addEventListener('click', (event) => {
+        const remove = event.target.closest('[data-variant-image-remove]');
+
+        if (!remove) {
+            return;
+        }
+
+        const box = remove.closest('[data-variant-image]');
+        box.querySelector('[data-variant-image-input]').value = '';
+        box.querySelector('[data-variant-image-flag]').value = '1';
+        box.querySelector('[data-variant-image-preview]').hidden = true;
+        box.querySelector('[data-variant-image-add]').hidden = false;
+    });
+
     const all = form.querySelector('[data-countries-all]');
     const syncCountries = () => {
         form.querySelectorAll('input[name="country_ids[]"]').forEach((box) => (box.disabled = all.checked));
