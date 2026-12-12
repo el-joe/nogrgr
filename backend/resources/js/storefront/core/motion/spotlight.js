@@ -256,7 +256,41 @@ export function initSpotlight(element) {
         bindDots(element, swiper);
     }
 
+    bindTaps(element);
+
     return bindKeys(swiper);
+}
+
+/**
+ * A tap opens the card that was drawn under the finger. The cards overlap and move while they
+ * settle, and a phone resolves the click after touchend (Chrome's touch adjustment snaps it to the
+ * nearest link box, often the name link of a card tucked behind), so the click can land on another
+ * card's link. The pointerdown target is exact: a click that ended up in another slide is sent to
+ * the pressed card's product link. Drags never get here (Swiper cancels their click first).
+ */
+function bindTaps(element) {
+    let pressed = null;
+
+    element.addEventListener('pointerdown', (event) => {
+        pressed = event.target.closest?.('.swiper-slide') ?? null;
+    }, true);
+
+    element.addEventListener('click', (event) => {
+        const slide = pressed;
+        pressed = null;
+
+        if (!slide || event.defaultPrevented || slide.contains(event.target)) {
+            return;
+        }
+
+        const link = slide.querySelector('a.sf-card-link[href]') ?? slide.querySelector('a[href]');
+
+        if (link) {
+            event.preventDefault();
+            event.stopPropagation();
+            link.click();
+        }
+    }, true);
 }
 
 /** Optional dots ([data-spotlight-dots] next to the slider): one per card, up to 5, clickable. */

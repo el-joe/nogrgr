@@ -53,7 +53,7 @@
                                 <div @class(['swiper-slide !h-auto', '!w-[100px] lg:!w-[115px]' => in_array($style, ['cutout', 'boxed'], true), '!w-[150px] lg:!w-[150px]' => $style === 'slanted']) data-reveal="fade-up">
                                     <a href="{{ route('storefront.category', $category->slug) }}" class="elo-cat-{{ $style }} group">
                                         @if ($style === 'slanted')
-                                            <span class="elo-cat-slanted-name">{{ $category->name }}</span>
+                                            <span class="elo-cat-slanted-name"><span>{{ $category->name }}</span></span>
                                             <span class="elo-cat-slanted-img"><x-sf::category-image :category="$category" :size="64" class="size-full object-contain transition duration-500 group-hover:scale-110" /></span>
                                         @else
                                             <span class="elo-cat-{{ $style }}-img"><x-sf::category-image :category="$category" :size="96" class="size-full object-contain transition duration-500 group-hover:scale-110" /></span>

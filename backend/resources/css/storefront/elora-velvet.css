@@ -1079,7 +1079,7 @@
     padding-bottom: 0;
 }
 
-.vlv-mhead-bar .brz-mhead-search > div {
+.vlv-mhead-bar .brz-mhead-search > div:first-of-type {
     border-radius: 999px;
     background: #fff;
 }
@@ -1229,6 +1229,8 @@
 
 /* ---------- Phone (<= 767) ---------- */
 @media (max-width: 767px) {
+    /* Phones: the FLASH SALE artwork a size smaller (same ratio) so the product tiles lead. */
+    .vlv-flash-logo { width: 160px; height: 117px; }
     .velvet-home .elo-hero-full .elo-hero-copy { width: 62.13%; padding-inline: 20px; }
     .velvet-home .elo-hero-badge { margin-bottom: 8px; padding: 2px 8px; border-radius: 4px; font-size: 12px; letter-spacing: 1px; line-height: 16px; }
     .velvet-home .elo-hero-full .elo-hero-title { -webkit-line-clamp: 3; font-size: 26px; line-height: 28.6px; }

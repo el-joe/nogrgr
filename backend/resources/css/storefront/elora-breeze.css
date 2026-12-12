@@ -1286,7 +1286,7 @@
     min-width: 0;
 }
 
-.brz-mhead-search > div {
+.brz-mhead-search > div:first-of-type {
     height: 44px;
     padding-inline: 18px;
     border: 1px solid #d4d4d4;
@@ -1354,6 +1354,8 @@
     .brz-cat::before { inset-inline-end: 45px; clip-path: polygon(0 0, 100% 0, calc(100% - 52px) 100%, 0 100%); }
     [dir='rtl'] .brz-cat::before { clip-path: polygon(100% 0, 0 0, 52px 100%, 100% 100%); }
     .brz-cat-name { padding-inline-start: 2px; font-size: 14px; letter-spacing: 0.7px; -webkit-text-stroke: 0.2px #000; paint-order: stroke fill; }
+    /* Long names wrap to two lines (ellipsis after) and stop before the slanted cut, never over the photo. */
+    .brz-cat-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-width: 128px; padding-inline-end: 16px; line-height: 1.25; white-space: normal; overflow-wrap: anywhere; }
     .brz-cat-art { width: 60px; height: 60px; }
 
     .brz-flash { margin-top: 0; }

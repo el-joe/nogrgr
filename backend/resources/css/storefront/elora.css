@@ -1030,7 +1030,16 @@
         clip-path: polygon(0 0, 100% 0, 78% 100%, 0 100%);
         color: #fff;
         font-size: 14px;
-        white-space: nowrap;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+    }
+
+    /* Long names wrap to two lines and end in an ellipsis inside the accent shape, never over the image. */
+    .elo-cat-slanted-name > span {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
     }
 
     [dir='rtl'] .elo-cat-slanted-name {
@@ -1378,6 +1387,19 @@
 /* Unlayered: the shared cart entry paints its count with a utility; Elora shows it in the variant accent (1:20867). */
 .elo-header-cart [data-cart-count] {
     background: var(--nog-primary);
+}
+
+/*
+ * Phone theme bars (home / product): the search pill sits under the account row, so the shared
+ * suggestions panel (fixed at 68px for the compact bar) would cover the field being typed in.
+ * Unlayered to win over the panel's max-lg utilities; here it opens right under the pill.
+ */
+@media (max-width: 1023px) {
+    .elo-header [data-search]:not(.flex-1) > [data-search-panel] {
+        position: absolute;
+        top: calc(100% + 8px);
+        inset-inline: 0;
+    }
 }
 
 /*
