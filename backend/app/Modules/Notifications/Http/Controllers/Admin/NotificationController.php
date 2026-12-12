@@ -123,7 +123,8 @@ class NotificationController extends Controller
      */
     public function broadcastAuth(Request $request): Response
     {
-        $request->setUserResolver(fn () => $this->admin($request));
+        $resolved = $this->admin($request);
+        $request->setUserResolver(fn () => $resolved);
 
         $result = Broadcast::auth($request);
 
