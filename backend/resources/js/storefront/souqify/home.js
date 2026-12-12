@@ -203,10 +203,42 @@ function fitPriceRows(root) {
     });
 }
 
+/**
+ * Rail slides reveal with their rail (staggered): the shared reveal watches each slide against the
+ * viewport, so a slide peeking in at the side edge (under its 15% threshold) stayed blank until the
+ * first swipe moved it further in.
+ */
+function initRailReveal(root) {
+    if (!('IntersectionObserver' in window)) {
+        return;
+    }
+
+    const slides = (swiper) => swiper.querySelectorAll(':scope > .swiper-wrapper > .swiper-slide[data-reveal]:not(.is-revealed)');
+    const observer = new IntersectionObserver(
+        (entries) => {
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) {
+                    return;
+                }
+
+                observer.unobserve(entry.target);
+                slides(entry.target).forEach((slide, index) => {
+                    slide.style.setProperty('--reveal-delay', `${Math.min(index * 60, 600)}ms`);
+                    slide.classList.add('is-revealed');
+                });
+            });
+        },
+        { threshold: 0.15, rootMargin: '0px 0px -40px 0px' },
+    );
+
+    root.querySelectorAll('.swiper').forEach((swiper) => slides(swiper).length && observer.observe(swiper));
+}
+
 export function initSouqifyHome(root = document) {
     initMegaMenu(root);
     initDeckHero(root);
     initAutoMore(root);
     initRecommendedState(root);
     fitPriceRows(root);
+    initRailReveal(root);
 }
