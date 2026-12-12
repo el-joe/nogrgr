@@ -37,6 +37,7 @@ use Illuminate\Contracts\Cache\LockProvider;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
 
 /**
  * The storefront product index of one (store, shopping country, locale): every product the
@@ -50,7 +51,7 @@ use Illuminate\Support\Str;
  * Cache layout (decision #190): a small head (product id → slice, attributes, used category
  * ids) plus slices of CHUNK_ENTRIES products, so the menu reads only the head and a product
  * page / favorites one slice; listings, search and home rails read every slice. A miss is
- * rebuilt under a lock (one build per key, the others wait and read it).
+ * rebuilt under a lock (one build per key, the others wait and read it; decision #223).
  */
 class ProductIndex
 {
@@ -60,10 +61,6 @@ class ProductIndex
 
     /** Products per cached slice: a product page reads one slice, not the whole catalog. */
     public const CHUNK_ENTRIES = 200;
-
-    private const BUILD_LOCK_SECONDS = 60;
-
-    private const BUILD_WAIT_SECONDS = 20;
 
     /**
      * How long a built index stays readable after it stops being fresh (TTL / flash boundary
@@ -235,24 +232,43 @@ class ProductIndex
             return $this->memo[$key]['meta'] = $stale;
         }
 
-        $build = function () use ($store, $key, $countryId): array {
-            // Another request may have finished the build while this one waited for the lock.
-            if (($meta = $this->validMeta($store->get($key.':meta'))) !== null) {
+        return $this->memo[$key]['meta'] = $this->buildLocked($key, $countryId, fn (): bool => $this->validMeta($store->get($key.':meta')) !== null);
+    }
+
+    /**
+     * Builds the index under the build lock, so one request builds it and the others wait and
+     * read that build (decision #223). $built says whether another request has finished it
+     * meanwhile. A waiter whose wait runs out answers 503 + Retry-After: building the whole
+     * catalog beside the running build is what saturated every PHP worker before.
+     *
+     * @param  callable(): bool  $built
+     * @return array{ids: array<int, int>, chunks: int, attributes: array<int, string>, categories: list<int>}
+     */
+    private function buildLocked(string $key, int $countryId, callable $built): array
+    {
+        $store = app('cache')->store();
+        $build = function () use ($store, $key, $countryId, $built): array {
+            if ($built() && ($meta = $this->validMeta($store->get($key.':meta'))) !== null) {
                 return $meta;
             }
 
             return $this->buildAndStore($key, $countryId);
         };
 
-        try {
-            $meta = $store->getStore() instanceof LockProvider
-                ? $store->lock($key.':build', self::BUILD_LOCK_SECONDS)->block(self::BUILD_WAIT_SECONDS, $build)
-                : $build();
-        } catch (LockTimeoutException) {
-            $meta = $this->buildAndStore($key, $countryId);
+        if (! $store->getStore() instanceof LockProvider) {
+            return $build();
         }
 
-        return $this->memo[$key]['meta'] = $meta;
+        try {
+            return $store->lock($key.':build', (int) config('storefront.index.build_lock_seconds', 300))
+                ->block((int) config('storefront.index.build_wait_seconds', 60), $build);
+        } catch (LockTimeoutException) {
+            if ($built() && ($meta = $this->validMeta($store->get($key.':meta'))) !== null) {
+                return $meta;
+            }
+
+            throw new ServiceUnavailableHttpException((int) config('storefront.index.retry_after_seconds', 15));
+        }
     }
 
     /**
@@ -271,7 +287,7 @@ class ProductIndex
             $this->memo = [];
             unset($this->readFrom[$key]);
             $countryId = (int) $this->context->countryId();
-            $this->memo[$key]['meta'] = $this->buildAndStore($key, $countryId);
+            $this->memo[$key]['meta'] = $this->buildLocked($key, $countryId, static fn (): bool => is_array(app('cache')->store()->get($key.':c'.$chunk)));
             $cached = app('cache')->store()->get($key.':c'.$chunk);
             $cached = is_array($cached) ? $cached : [];
         }
@@ -361,7 +377,7 @@ class ProductIndex
         };
 
         $store->getStore() instanceof LockProvider
-            ? $store->lock($key.':build', self::BUILD_LOCK_SECONDS)->get($rebuild)
+            ? $store->lock($key.':build', (int) config('storefront.index.build_lock_seconds', 300))->get($rebuild)
             : $rebuild();
     }
 
