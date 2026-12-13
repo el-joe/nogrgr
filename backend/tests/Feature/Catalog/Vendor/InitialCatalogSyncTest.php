@@ -17,6 +17,7 @@ use App\Modules\Catalog\Services\Requests\TenantChangeService;
 use App\Modules\Catalog\Services\Vendor\InitialCatalogSyncService;
 use App\Modules\Identity\Models\Admin;
 use App\Modules\Platform\Events\TenantProvisioned;
+use App\Modules\Platform\Models\Tenant;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
@@ -188,4 +189,93 @@ it('shows the vendor an empty New products page after the sync', function (): vo
     $this->actingAsVendor($this->owner, $this->tenant)
         ->getJson($this->tenantUrl($this->tenant, 'admin/catalog/products/new/data?tab=pending&draw=1&start=0&length=12'))
         ->assertOk()->assertJsonPath('recordsTotal', 0);
+});
+
+/*
+| Decision #222 amended 2026-12-14 (client report: an added category brought neither its
+| sub-categories nor their products): every level below a gained category joins the store,
+| a sub-category picked alone brings its own subtree, and the repair command fills selling
+| categories whose sync never ran without bringing back what the vendor removed or rejected.
+*/
+function sellingCategoryTree(): array
+{
+    $top = Category::factory()->create();
+    $child = Category::factory()->create(['parent_id' => $top->id]);
+    $grandchild = Category::factory()->create(['parent_id' => $child->id]);
+    $sibling = Category::factory()->create(['parent_id' => $top->id]);
+    $products = [];
+
+    foreach (['child' => $child, 'grandchild' => $grandchild, 'sibling' => $sibling] as $key => $category) {
+        $products[$key] = Product::factory()->create(['published_at' => now()->subDays(3)]);
+        $products[$key]->categories()->attach($category->id);
+    }
+
+    return [$top, $child, $grandchild, $sibling, $products];
+}
+
+it('imports every level below a gained top-level category, products placed only in sub-categories included', function (): void {
+    app(InitialCatalogSyncService::class)->sync($this->tenant);
+    [$top, , , , $products] = sellingCategoryTree();
+
+    $this->tenant->refresh()->forceFill(['selling_category_ids' => [$this->sold->id, $top->id]])->save();
+
+    $ids = [$this->old->id, $products['child']->id, $products['grandchild']->id, $products['sibling']->id];
+    sort($ids);
+    expect(($this->storeIds)())->toBe($ids);
+});
+
+it('imports the whole subtree of a sub-category picked alone, and nothing of its siblings', function (): void {
+    app(InitialCatalogSyncService::class)->sync($this->tenant);
+    [, $child, , , $products] = sellingCategoryTree();
+
+    $this->tenant->refresh()->forceFill(['selling_category_ids' => [$this->sold->id, $child->id]])->save();
+
+    $ids = [$this->old->id, $products['child']->id, $products['grandchild']->id];
+    sort($ids);
+    expect(($this->storeIds)())->toBe($ids);
+});
+
+it('syncs a gained category even when the store never had its initial sync', function (): void {
+    [$top, , , , $products] = sellingCategoryTree();
+    expect($this->tenant->catalog_synced_at)->toBeNull();
+
+    $this->tenant->refresh()->forceFill(['selling_category_ids' => [$this->sold->id, $top->id]])->save();
+
+    expect(($this->storeIds)())->toContain($products['grandchild']->id, $products['sibling']->id);
+});
+
+it('queues the selling categories sync on the default queue, not behind long jobs', function (): void {
+    app(InitialCatalogSyncService::class)->sync($this->tenant);
+    Queue::fake();
+
+    $this->tenant->refresh()->forceFill(['selling_category_ids' => [$this->sold->id, $this->later->id]])->save();
+
+    Queue::assertPushed(SyncStoreSellingCategories::class, fn (SyncStoreSellingCategories $job): bool => $job->connection === null && $job->queue === null);
+});
+
+it('repairs selling categories whose products never reached the store, idempotently and without re-adding removed or rejected products', function (): void {
+    app(InitialCatalogSyncService::class)->sync($this->tenant);
+    [$top, $child, , , $products] = sellingCategoryTree();
+    $removed = Product::factory()->create(['published_at' => now()->subDays(3)]);
+    $removed->categories()->attach($child->id);
+    $rejected = Product::factory()->create(['published_at' => now()->subDays(3)]);
+    $rejected->categories()->attach($top->id);
+    $this->tenant->run(fn () => StoreProductRejection::query()->create(['central_product_id' => $rejected->id, 'rejected_at' => now()]));
+    // The vendor already holds a product of the child category, then removed another one of it.
+    storeProduct($this->tenant, $products['child']->id);
+
+    // The gained-category sync never ran (lost job / store without its first sync).
+    Tenant::withoutEvents(fn () => $this->tenant->refresh()->forceFill(['selling_category_ids' => [$this->sold->id, $top->id]])->save());
+
+    $this->artisan('catalog:resync-selling-categories', ['--tenant' => [$this->tenant->slug], '--dry-run' => true])->assertSuccessful();
+    expect(($this->storeIds)())->toBe([$this->old->id, $products['child']->id]);
+
+    $this->artisan('catalog:resync-selling-categories', ['--tenant' => [(string) $this->tenant->id]])->assertSuccessful();
+
+    $ids = [$this->old->id, $products['child']->id, $products['grandchild']->id, $products['sibling']->id];
+    sort($ids);
+    expect(($this->storeIds)())->toBe($ids);
+
+    $this->artisan('catalog:resync-selling-categories')->assertSuccessful();
+    expect(($this->storeIds)())->toBe($ids);
 });

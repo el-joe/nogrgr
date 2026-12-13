@@ -122,13 +122,24 @@ interface StoreProductRepositoryContract extends RepositoryContract
     public function initialSyncCentral(Tenant $tenant): Builder;
 
     /**
-     * Undecided products open to every store in the given top-level categories (with their
-     * sub-categories): what a store gains when an approved change request adds them.
+     * Undecided products open to every store in the given categories (any level) and, unless
+     * `$withDescendants` is false, every level below them: what a store gains when its
+     * selling categories gain them.
      *
      * @param  list<int>  $categoryIds
      * @return Builder<Product>
      */
-    public function gainedCategoriesCentral(int $tenantId, array $categoryIds): Builder;
+    public function gainedCategoriesCentral(int $tenantId, array $categoryIds, bool $withDescendants = true): Builder;
+
+    /**
+     * Selling categories (any level) that hold undecided products open to every store while
+     * the store holds none of their products: a gained-category sync that never ran
+     * (decision #222 repair). A category the store holds any product of is never listed, so
+     * single products the vendor removed are not brought back.
+     *
+     * @return list<int>
+     */
+    public function categoriesMissingFromStore(int $tenantId): array;
 
     /**
      * Central ids of the store's products in the given top-level categories (with their

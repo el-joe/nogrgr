@@ -96,6 +96,32 @@ class InitialCatalogSyncService extends BaseService
     }
 
     /**
+     * Repair (decision #222 amended 2026-12-14): the selling categories, at any level, whose
+     * products never reached the store (a gained-category sync that was skipped or never ran)
+     * get them now, exactly as syncGainedCategories() would. Categories the store already holds
+     * any product of are left alone, so products the vendor removed or rejected stay out.
+     * Idempotent: a second run finds nothing missing.
+     *
+     * @return array{categories: list<int>, imported: int}
+     */
+    public function syncMissingCategories(Tenant $tenant, bool $dryRun = false): array
+    {
+        return $tenant->run(function () use ($tenant, $dryRun): array {
+            $tenantId = (int) $tenant->getTenantKey();
+            $missing = $this->store->categoriesMissingFromStore($tenantId);
+
+            if ($missing === []) {
+                return ['categories' => [], 'imported' => 0];
+            }
+
+            // Only the missing categories themselves: a child the store already holds keeps the vendor's choices.
+            $products = $this->store->gainedCategoriesCentral($tenantId, $missing, withDescendants: false);
+
+            return ['categories' => $missing, 'imported' => $dryRun ? $products->count() : $this->import($tenant, $products)[0]];
+        });
+    }
+
+    /**
      * Lost categories (decision #222): the store's central products that are no longer in any
      * selling category and not assigned to it leave the store (rows deleted like Remove, so a
      * re-add imports them again; content overrides are keyed by central id and survive). Own

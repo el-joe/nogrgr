@@ -10,9 +10,10 @@ use App\Modules\Platform\Models\Tenant;
 /**
  * Decision #222: whoever writes `tenants.selling_category_ids` (approved change request,
  * plan change, admin, seeders), the store's products follow — one queued sync per change
- * with the gained and lost top-level ids. Skipped before the store's initial sync (that sync
- * takes the categories as they are) and on an "All categories" plan (the effective list does
- * not depend on the stored one, decision #201).
+ * with the gained and lost ids (any level: a sub-category picked alone brings its subtree).
+ * Skipped on an "All categories" plan (the effective list does not depend on the stored one,
+ * decision #201). Not skipped before the store's initial sync any more (2026-12-14): a store
+ * whose initial sync never ran lost every category change; both syncs are idempotent.
  */
 final class SyncCatalogOnSellingCategoriesChanged
 {
@@ -20,7 +21,7 @@ final class SyncCatalogOnSellingCategoriesChanged
 
     public function handle(Tenant $tenant): void
     {
-        if (! $tenant->wasChanged('selling_category_ids') || $tenant->catalog_synced_at === null || $this->quota->includesAll($tenant)) {
+        if (! $tenant->wasChanged('selling_category_ids') || $this->quota->includesAll($tenant)) {
             return;
         }
 

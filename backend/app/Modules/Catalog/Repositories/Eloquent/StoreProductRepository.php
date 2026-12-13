@@ -209,15 +209,43 @@ class StoreProductRepository extends BaseRepository implements StoreProductRepos
             : $query->where(fn (Builder $before) => $this->beforeCutoff($before, $tenant));
     }
 
-    public function gainedCategoriesCentral(int $tenantId, array $categoryIds): Builder
+    public function gainedCategoriesCentral(int $tenantId, array $categoryIds, bool $withDescendants = true): Builder
     {
-        $categoryIds = $this->sellingCategories->expandIds($categoryIds);
+        $categoryIds = $withDescendants ? $this->sellingCategories->expandIds($categoryIds) : array_values(array_filter($categoryIds, static fn (int $id): bool => $id > 0));
 
         return $this->undecidedCentral($tenantId)
             ->where('products.assignment_scope', AssignmentScope::All)
             ->whereExists(static fn (QueryBuilder $exists) => $exists->selectRaw('1')->from('category_product')
                 ->whereColumn('category_product.product_id', 'products.id')
                 ->whereIn('category_product.category_id', $categoryIds === [] ? [0] : $categoryIds));
+    }
+
+    public function categoriesMissingFromStore(int $tenantId): array
+    {
+        $selling = $this->sellingCategories->expandedFor($this->tenantFor($tenantId));
+
+        if ($selling === []) {
+            return [];
+        }
+
+        $connection = Product::query()->getConnection();
+        $offered = $connection->table('category_product')
+            ->whereIn('category_id', $selling)
+            ->whereIn('product_id', $this->undecidedCentral($tenantId)->where('products.assignment_scope', AssignmentScope::All)->select('products.id'))
+            ->distinct()->pluck('category_id')->map(static fn (mixed $id): int => (int) $id)->all();
+        $inStore = $this->importedCentralIds();
+
+        if ($offered === [] || $inStore === []) {
+            return $offered;
+        }
+
+        // shortcut: one whereIn over the store's central ids, chunk it if stores pass ~50k products.
+        $held = $connection->table('category_product')
+            ->whereIn('category_id', $offered)
+            ->whereIn('product_id', $inStore)
+            ->distinct()->pluck('category_id')->map(static fn (mixed $id): int => (int) $id)->all();
+
+        return array_values(array_diff($offered, $held));
     }
 
     public function lostCategoriesCentralIds(int $tenantId, array $categoryIds): array

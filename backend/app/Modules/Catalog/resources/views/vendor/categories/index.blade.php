@@ -34,12 +34,14 @@
                 $row = $item['row'];
                 $sectionId = 'category-'.$row->ref->routeKey();
                 $productsUrl = vendor_route('catalog.categories.products', ['category' => $row->ref->routeKey()]);
+                // A sub-category names its parents, so a category added with its sub-categories reads as one tree.
+                $parentPath = str_ends_with($row->path, ' › '.$row->name) ? mb_substr($row->path, 0, mb_strlen($row->path) - mb_strlen($row->name)) : '';
             @endphp
             <section class="grid gap-4" aria-labelledby="{{ $sectionId }}" data-reveal="fade-up">
                 <header class="flex flex-wrap items-center justify-between gap-3">
                     <div class="flex min-w-0 flex-wrap items-center gap-2">
                         <h2 id="{{ $sectionId }}" class="text-xl font-bold text-ink sm:text-2xl">
-                            <a href="{{ $productsUrl }}" class="hover:text-ink-brand">{{ $row->name }}</a>
+                            <a href="{{ $productsUrl }}" class="hover:text-ink-brand">@if ($parentPath !== '')<span class="font-medium text-ink-muted">{{ $parentPath }}</span>@endif{{ $row->name }}</a>
                         </h2>
                         <x-ui::badge :tone="$row->isOwn() ? 'brand' : 'neutral'">{{ __('catalog::taxonomy.source.'.$row->source()->value) }}</x-ui::badge>
                         @if (! $row->visible)

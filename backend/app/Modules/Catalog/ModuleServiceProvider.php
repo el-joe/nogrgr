@@ -8,6 +8,7 @@ use App\Modules\Billing\Events\SubscriptionPlanChanging;
 use App\Modules\Catalog\Console\GenerateDemoImagesCommand;
 use App\Modules\Catalog\Console\ImportNeozenaCommand;
 use App\Modules\Catalog\Console\InitialCatalogSyncCommand;
+use App\Modules\Catalog\Console\ResyncSellingCategoriesCommand;
 use App\Modules\Catalog\Enums\ImportDriver;
 use App\Modules\Catalog\Enums\RequestKind;
 use App\Modules\Catalog\Events\CatalogImportFinished;
@@ -154,7 +155,7 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
         Gate::policy(StoreProduct::class, StoreProductPolicy::class);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([ImportNeozenaCommand::class, InitialCatalogSyncCommand::class, GenerateDemoImagesCommand::class]);
+            $this->commands([ImportNeozenaCommand::class, InitialCatalogSyncCommand::class, ResyncSellingCategoriesCommand::class, GenerateDemoImagesCommand::class]);
         }
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
