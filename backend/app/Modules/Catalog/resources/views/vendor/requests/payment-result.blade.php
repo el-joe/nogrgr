@@ -5,7 +5,6 @@
     $log (PaymentLog), $request (ThreadedRequest), $payment (RequestPayment), $returnedFromCancel.
 --}}
 @use('App\Modules\Billing\Enums\PaymentLogStatus')
-@use('App\Modules\Catalog\Enums\PaymentRequestStatus')
 @php
     $state = match ($log->status) {
         PaymentLogStatus::Captured, PaymentLogStatus::Refunded => 'paid',
@@ -15,7 +14,7 @@
     $amount = $log->amount()->format();
     $showUrl = vendor_route('requests.'.$request->kind()->value.'.show', ['id' => $request->id]);
     $title = __('catalog::vendor_requests.result.'.$state.'_title');
-    $canRetry = $state === 'cancelled' && (bool) auth('vendor')->user()?->can($request->kind()->permission('manage')) && $payment->status === PaymentRequestStatus::Pending && $gateways->isNotEmpty();
+    $canRetry = $state === 'cancelled' && (bool) auth('vendor')->user()?->can($request->kind()->permission('manage')) && $payment->isPayable() && $gateways->isNotEmpty();
 @endphp
 <x-vendor::layout :title="$title" page="vendor-requests">
     <div class="grid gap-6">
@@ -60,6 +59,7 @@
                         <form method="POST" action="{{ vendor_route('requests.'.$request->kind()->value.'.payments.pay', ['id' => $request->id, 'payment' => $payment->id]) }}">
                             @csrf
                             <input type="hidden" name="gateway" value="{{ $log->gateway->value }}">
+                            <input type="hidden" name="portion" value="{{ ($log->payload ?? [])['portion'] ?? 'full' }}">
                             <x-ui::button type="submit" variant="secondary" icon="refresh">{{ __('catalog::vendor_requests.result.try_again') }}</x-ui::button>
                         </form>
                     @endif

@@ -149,6 +149,12 @@ return [
         'paid_on' => ':amount · paid :date',
         'cancelled_on' => ':amount · cancelled :date',
         'invoice' => 'Invoice :number',
+        'deposit_percent' => 'Deposit % (optional)',
+        'deposit_placeholder' => 'e.g. 50',
+        'deposit_help' => 'Leave empty to request the full amount. With a deposit the vendor can pay the deposit first or the full amount.',
+        'deposit_hint' => 'Deposit :amount now · :remaining remaining',
+        'deposit_line' => ':percent% deposit · :amount',
+        'partial' => ':paid paid · :remaining remaining of :amount',
     ],
     'edits' => [
         'show_title' => 'Edit request :reference',

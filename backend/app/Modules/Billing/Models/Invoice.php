@@ -31,6 +31,7 @@ use Stancl\Tenancy\Database\Concerns\CentralConnection;
  * @property int $tax_rate_bp
  * @property int $tax_minor
  * @property int $total_minor
+ * @property int $amount_paid_minor
  * @property string|null $bill_to_name
  * @property string|null $bill_to_email
  * @property string|null $payment_method
@@ -60,7 +61,7 @@ class Invoice extends Model
      */
     protected $fillable = [
         'number', 'tenant_id', 'type', 'status', 'billable_type', 'billable_id', 'currency', 'subtotal_minor',
-        'tax_rate_bp', 'tax_minor', 'total_minor', 'bill_to_name', 'bill_to_email', 'payment_method',
+        'tax_rate_bp', 'tax_minor', 'total_minor', 'amount_paid_minor', 'bill_to_name', 'bill_to_email', 'payment_method',
         'payment_reference', 'issued_at', 'due_at', 'paid_at', 'voided_at', 'meta',
     ];
 
@@ -76,6 +77,7 @@ class Invoice extends Model
             'tax_rate_bp' => 'integer',
             'tax_minor' => 'integer',
             'total_minor' => 'integer',
+            'amount_paid_minor' => 'integer',
             'issued_at' => 'datetime',
             'due_at' => 'datetime',
             'paid_at' => 'datetime',
@@ -113,6 +115,27 @@ class Invoice extends Model
     public function total(): Money
     {
         return Money::ofMinor($this->total_minor, $this->currency);
+    }
+
+    public function amountPaid(): Money
+    {
+        return Money::ofMinor($this->amount_paid_minor, $this->currency);
+    }
+
+    /**
+     * What is still owed (total minus part payments).
+     */
+    public function balance(): Money
+    {
+        return Money::ofMinor(max(0, $this->total_minor - $this->amount_paid_minor), $this->currency);
+    }
+
+    /**
+     * Unpaid or partially paid: the store can still pay (the rest of) it.
+     */
+    public function isPayable(): bool
+    {
+        return in_array($this->status, [InvoiceStatus::Unpaid, InvoiceStatus::PartiallyPaid], true);
     }
 
     public function taxPercent(): float

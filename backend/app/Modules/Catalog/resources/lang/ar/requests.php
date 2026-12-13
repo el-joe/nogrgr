@@ -149,6 +149,12 @@ return [
         'paid_on' => ':amount · دُفع :date',
         'cancelled_on' => ':amount · أُلغي :date',
         'invoice' => 'الفاتورة :number',
+        'deposit_percent' => 'نسبة العربون % (اختياري)',
+        'deposit_placeholder' => 'مثال: 50',
+        'deposit_help' => 'اتركه فارغًا لطلب المبلغ كاملًا. مع العربون يمكن للتاجر دفع العربون أولًا أو المبلغ كاملًا.',
+        'deposit_hint' => 'العربون :amount الآن · المتبقي :remaining',
+        'deposit_line' => 'عربون :percent% · :amount',
+        'partial' => 'مدفوع :paid · المتبقي :remaining من :amount',
     ],
     'edits' => [
         'show_title' => 'طلب التعديل :reference',

@@ -41,6 +41,17 @@ class CountryService
     }
 
     /**
+     * Enabled countries only (id => "flag name"): every vendor / store / public country picker.
+     * Admin lists keep options() so a switched-off country stays editable there.
+     *
+     * @return array<int, string>
+     */
+    public function activeOptions(): array
+    {
+        return $this->countries->options(activeOnly: true);
+    }
+
+    /**
      * Active countries (optionally only the given ids), by ISO code.
      *
      * @param  list<int>|null  $ids

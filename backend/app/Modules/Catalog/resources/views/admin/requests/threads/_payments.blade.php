@@ -13,6 +13,7 @@
         @php
             $line = match ($payment->status) {
                 PaymentRequestStatus::Paid => __('catalog::requests.payments.paid_on', ['amount' => $payment->amount->format(), 'date' => $payment->paid_at?->locale($locale)->translatedFormat('j M')]),
+                PaymentRequestStatus::PartiallyPaid => __('catalog::requests.payments.partial', ['paid' => $payment->paidAmount()->format(), 'remaining' => $payment->remainingAmount()->format(), 'amount' => $payment->amount->format()]),
                 PaymentRequestStatus::Cancelled => __('catalog::requests.payments.cancelled_on', ['amount' => $payment->amount->format(), 'date' => $payment->cancelled_at?->locale($locale)->translatedFormat('j M')]),
                 default => __('catalog::requests.payments.due', ['amount' => $payment->amount->format(), 'date' => $payment->due_at?->locale($locale)->translatedFormat('j M') ?? '—']),
             };
@@ -22,6 +23,9 @@
             <div class="grid min-w-0 flex-1">
                 <span class="truncate text-sm font-medium text-ink">{{ $payment->label }}</span>
                 <span class="text-xs text-ink-secondary">{{ $line }}</span>
+                @if ($payment->deposit_percent && $payment->depositAmount())
+                    <span class="text-xs text-ink-secondary">{{ __('catalog::requests.payments.deposit_line', ['percent' => $payment->deposit_percent, 'amount' => $payment->depositAmount()->format()]) }}</span>
+                @endif
                 @if ($payment->invoice)
                     <span class="text-xs text-ink-secondary">{{ __('catalog::requests.payments.invoice', ['number' => $payment->invoice->number]) }}</span>
                 @endif

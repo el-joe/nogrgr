@@ -21,11 +21,12 @@ interface CountryRepositoryContract extends RepositoryContract
     public function countUsingCurrency(string $code): int;
 
     /**
-     * id => "flag name" pairs for selects (all countries, by localized name).
+     * id => "flag name" pairs for selects, by localized name: every country (admin lists)
+     * or only the enabled ones (anything a vendor, store or visitor picks from).
      *
      * @return array<int, string>
      */
-    public function options(): array;
+    public function options(bool $activeOnly = false): array;
 
     /**
      * Active countries, optionally limited to the given ids.

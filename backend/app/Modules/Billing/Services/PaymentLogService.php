@@ -20,7 +20,7 @@ use App\Shared\Services\BaseService;
 
 /**
  * Gateway payment log: recording attempts and admin status changes.
- *   captured → the linked invoice is marked paid
+ *   captured → the linked invoice is marked paid (a part payment only adds to what was paid)
  *   refunded → the linked invoice is marked refunded, PaymentRefunded +
  *              AffiliateConversionReversalRequested are fired (affiliate reversal)
  */
@@ -100,8 +100,11 @@ class PaymentLogService extends BaseService
             $invoice = $log->invoice;
 
             if ($data->status === PaymentLogStatus::Captured) {
-                if ($invoice !== null && $invoice->status === InvoiceStatus::Unpaid) {
-                    $this->invoices->markPaid($invoice, $log->gateway->value, $log->gateway_reference ?? $log->reference());
+                if ($invoice !== null && $invoice->isPayable()) {
+                    // A part payment (deposit) only settles its share; anything else settles the invoice.
+                    ($log->payload ?? [])['part_payment'] ?? false
+                        ? $this->invoices->recordPayment($invoice, $log->amount(), $log->gateway->value, $log->gateway_reference ?? $log->reference())
+                        : $this->invoices->markPaid($invoice, $log->gateway->value, $log->gateway_reference ?? $log->reference());
                 }
 
                 $this->dispatchAfterCommit(new PaymentCaptured($log));

@@ -5,6 +5,7 @@
  *    filters, KPI swipe row with mouse drag.
  *  - confirm:done inside [data-reload-on-change] (cancel request) → reload the page.
  *  - [data-gateway-pick] radio cards submit their payment form's gateway field.
+ *  - form[data-pay-portions] (deposit / full amount radios): the Pay button shows the chosen amount.
  *  - [data-remote-modal] "New request" opens the request form modal (QA-FINAL-005).
  *  - [data-product-picker] "Link to Existing Product" search list (Figma 12:16108).
  *  - [data-market-picker] Target Markets chips + search + flag check list (Figma 12:14977);
@@ -264,6 +265,18 @@ function bindSingularCount(root) {
     });
 }
 
+/* Payment request with a deposit: "Pay $50.00" / "Pay $100.00" follows the chosen portion. */
+function bindPayPortions(form) {
+    const labels = JSON.parse(form.dataset.payPortions || '{}');
+    const label = form.querySelector('[data-pay-label]');
+
+    form.addEventListener('change', (event) => {
+        if (event.target?.name === 'portion' && label && labels[event.target.value]) {
+            label.textContent = labels[event.target.value];
+        }
+    });
+}
+
 export default function initVendorRequests(root = document) {
     bindMarketPickers();
     bindRemoteModals(root);
@@ -271,6 +284,7 @@ export default function initVendorRequests(root = document) {
     bindSingularCount(root);
     root.querySelectorAll('[data-thread]').forEach(bindThread);
     root.querySelectorAll('[data-product-picker]').forEach(bindProductPicker);
+    root.querySelectorAll('form[data-pay-portions]').forEach(bindPayPortions);
 
     document.addEventListener('confirm:done', (event) => {
         if (event.target.closest?.('[data-reload-on-change]')) {

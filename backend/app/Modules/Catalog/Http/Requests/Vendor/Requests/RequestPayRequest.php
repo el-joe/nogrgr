@@ -2,6 +2,7 @@
 
 namespace App\Modules\Catalog\Http\Requests\Vendor\Requests;
 
+use App\Modules\Catalog\Enums\PaymentPortion;
 use App\Modules\Catalog\Services\Requests\RequestCheckoutService;
 use App\Modules\Integrations\Enums\PaymentGatewayCode;
 use App\Modules\Integrations\Models\PaymentGateway;
@@ -9,7 +10,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * Pay a payment request: one of the gateways offered for vendor payments.
+ * Pay a payment request: one of the gateways offered for vendor payments, deposit or full amount.
  */
 class RequestPayRequest extends FormRequest
 {
@@ -27,6 +28,7 @@ class RequestPayRequest extends FormRequest
 
         return [
             'gateway' => ['required', 'string', Rule::in($codes)],
+            'portion' => ['nullable', Rule::enum(PaymentPortion::class)],
         ];
     }
 
@@ -36,6 +38,14 @@ class RequestPayRequest extends FormRequest
     public function attributes(): array
     {
         return ['gateway' => (string) __('catalog::vendor_requests.payment.gateway')];
+    }
+
+    /**
+     * Deposit or full amount (full when not sent; ignored once a deposit is paid).
+     */
+    public function portion(): PaymentPortion
+    {
+        return PaymentPortion::tryFrom((string) $this->validated('portion')) ?? PaymentPortion::Full;
     }
 
     public function gateway(): PaymentGatewayCode

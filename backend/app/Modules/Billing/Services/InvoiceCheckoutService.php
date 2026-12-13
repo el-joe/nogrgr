@@ -3,7 +3,6 @@
 namespace App\Modules\Billing\Services;
 
 use App\Modules\Billing\DTOs\StartPaymentData;
-use App\Modules\Billing\Enums\InvoiceStatus;
 use App\Modules\Billing\Enums\PaymentPurpose;
 use App\Modules\Billing\Exceptions\BillingRuleException;
 use App\Modules\Billing\Models\Invoice;
@@ -14,6 +13,7 @@ use App\Modules\Integrations\Enums\PaymentGatewayCode;
 use App\Modules\Integrations\Exceptions\PaymentGatewayException;
 use App\Modules\Integrations\Models\PaymentGateway;
 use App\Modules\Integrations\Payments\PaymentDriverRegistry;
+use App\Shared\Money\Money;
 use App\Shared\Services\BaseService;
 use Closure;
 use Illuminate\Support\Collection;
@@ -45,26 +45,30 @@ class InvoiceCheckoutService extends BaseService
     /**
      * @param  Closure(PaymentLog): array{success: string, cancel: string}  $returnUrls
      * @param  array<string, int|string|null>  $meta
+     * @param  Money|null  $amount  part of the balance to pay now (deposit); null = the whole balance
      * @return array{log: PaymentLog, redirect: string}
      *
      * @throws BillingRuleException
      * @throws PaymentGatewayException
      */
-    public function start(Invoice $invoice, PaymentGatewayCode $code, string $description, Closure $returnUrls, ?string $email = null, ?string $locale = null, array $meta = []): array
+    public function start(Invoice $invoice, PaymentGatewayCode $code, string $description, Closure $returnUrls, ?string $email = null, ?string $locale = null, array $meta = [], ?Money $amount = null): array
     {
-        if ($invoice->status !== InvoiceStatus::Unpaid) {
+        $balance = $invoice->balance();
+        $amount ??= $balance;
+
+        if (! $invoice->isPayable() || ! $amount->isPositive() || $amount->greaterThan($balance)) {
             throw new BillingRuleException(__('billing::messages.invoice_not_payable'));
         }
 
         return $this->payments->start(new StartPaymentData(
             gateway: $code,
             purpose: PaymentPurpose::Invoice,
-            amount: $invoice->total(),
+            amount: $amount,
             description: $description,
             customerEmail: $email,
             locale: $locale,
             tenantId: $invoice->tenant_id,
-            meta: [...$meta, 'invoice_id' => $invoice->id],
+            meta: [...$meta, 'invoice_id' => $invoice->id, 'part_payment' => $amount->lessThan($balance) ? 1 : null],
             invoice: $invoice,
         ), $returnUrls);
     }

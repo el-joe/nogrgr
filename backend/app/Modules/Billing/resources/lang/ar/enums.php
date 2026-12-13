@@ -39,7 +39,7 @@ return [
         'expired' => 'منتهي',
     ],
     'subscription_kind' => ['registration' => 'تسجيل', 'renewal' => 'تجديد', 'trial' => 'تجريبي'],
-    'invoice_status' => ['unpaid' => 'غير مدفوعة', 'paid' => 'مدفوعة', 'void' => 'ملغاة', 'refunded' => 'مستردة'],
+    'invoice_status' => ['unpaid' => 'غير مدفوعة', 'partially_paid' => 'مدفوعة جزئيًا', 'paid' => 'مدفوعة', 'void' => 'ملغاة', 'refunded' => 'مستردة'],
     'invoice_type' => [
         'subscription' => 'اشتراك',
         'renewal' => 'تجديد',

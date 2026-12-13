@@ -29,7 +29,7 @@ class AddStoreController extends Controller
     public function create(CountryService $countries): View
     {
         return view('platform::owner.stores.create', [
-            'countries' => $countries->options(),
+            'countries' => $countries->activeOptions(),
             'baseDomain' => (string) config('tenancy.base_domain'),
             'subdomainExample' => TenantSlug::subdomainHost('store'),
         ]);

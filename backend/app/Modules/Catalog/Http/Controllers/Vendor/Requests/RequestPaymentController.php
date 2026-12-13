@@ -41,7 +41,7 @@ class RequestPaymentController extends Controller
         $thread = $this->requests->findOwned($kind, $id);
         $row = $this->checkout->findPayment($thread, $payment);
         $inline = $request->expectsJson();
-        $start = fn (): array => $this->checkout->start($thread, $row, $request->gateway(), $this->staff($request)->email);
+        $start = fn (): array => $this->checkout->start($thread, $row, $request->gateway(), $this->staff($request)->email, $request->portion());
 
         try {
             $started = $inline ? $drivers->inline($start) : $start();

@@ -15,6 +15,10 @@ return [
         'vendor_subject' => 'تم استلام دفعة الفاتورة :invoice_number',
         'vendor_body' => 'شكرًا لك. استلمنا :invoice_total للفاتورة :invoice_number.',
     ],
+    'invoice_partially_paid' => [
+        'title' => 'دفعة جزئية على الفاتورة :number',
+        'body' => 'دفع :store مبلغ :amount، والمتبقي :remaining.',
+    ],
     'payment_failed' => [
         'title' => 'فشل الدفعة :reference',
         'body' => 'فشلت دفعة بقيمة :amount من :store عبر :gateway.',

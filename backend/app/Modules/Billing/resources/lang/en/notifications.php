@@ -15,6 +15,10 @@ return [
         'vendor_subject' => 'Payment received for invoice :invoice_number',
         'vendor_body' => 'Thank you. We received :invoice_total for invoice :invoice_number.',
     ],
+    'invoice_partially_paid' => [
+        'title' => 'Part payment on invoice :number',
+        'body' => ':store paid :amount, :remaining remaining.',
+    ],
     'payment_failed' => [
         'title' => 'Payment :reference failed',
         'body' => 'A :amount payment from :store via :gateway failed.',

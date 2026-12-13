@@ -4,6 +4,7 @@ namespace App\Modules\Billing\Listeners;
 
 use App\Modules\Billing\Events\InvoiceIssued;
 use App\Modules\Billing\Events\InvoicePaid;
+use App\Modules\Billing\Events\InvoicePartiallyPaid;
 use App\Modules\Billing\Events\InvoiceVoided;
 use App\Modules\Billing\Events\PaymentFailed;
 use App\Modules\Billing\Events\PaymentRefunded;
@@ -25,6 +26,7 @@ use App\Modules\Notifications\Services\NotificationDispatcher;
 use App\Modules\Notifications\Services\OwnerInboxService;
 use App\Modules\Platform\Models\Tenant;
 use App\Modules\Platform\Repositories\Contracts\TenantRepositoryContract;
+use App\Shared\Money\Money;
 use Illuminate\Events\Dispatcher;
 use Illuminate\Support\Facades\Notification;
 
@@ -47,6 +49,7 @@ class SendBillingNotifications
     {
         $events->listen(InvoiceIssued::class, [self::class, 'invoiceIssued']);
         $events->listen(InvoicePaid::class, [self::class, 'invoicePaid']);
+        $events->listen(InvoicePartiallyPaid::class, [self::class, 'invoicePartiallyPaid']);
         $events->listen(PaymentFailed::class, [self::class, 'paymentFailed']);
         $events->listen(PaymentRefunded::class, [self::class, 'paymentRefunded']);
         $events->listen(SubscriptionActivated::class, [self::class, 'subscriptionActivated']);
@@ -65,6 +68,29 @@ class SendBillingNotifications
     public function invoicePaid(InvoicePaid $event): void
     {
         $this->invoice($event->invoice, 'invoice_paid', EmailTemplateEvent::VendorInvoicePaid);
+    }
+
+    /**
+     * A part payment (deposit): same audiences as "paid", the mail thanks for the amount received.
+     */
+    public function invoicePartiallyPaid(InvoicePartiallyPaid $event): void
+    {
+        $invoice = $event->invoice;
+        $tenant = $this->tenant($invoice->tenant_id);
+        $params = [
+            'number' => $invoice->number,
+            'store' => $tenant->name ?? (string) $invoice->bill_to_name,
+            'amount' => Money::ofMinor($event->amountMinor, $invoice->currency)->format(),
+            'remaining' => $invoice->balance()->format(),
+        ];
+
+        $this->notifyAdmins('finance.invoices.view', new BillingAlertNotification(NotificationCategory::Payments, 'invoice_partially_paid', $params, route('admin.finance.invoices.show', $invoice->id)));
+        $this->copyToOwnerInbox($tenant, NotificationCategory::Payments, 'invoice_partially_paid', $params, 'owner.invoices.index');
+        $this->mailOwner($tenant, $invoice->bill_to_email, EmailTemplateEvent::VendorInvoicePaid, 'invoice_paid', [
+            'invoice.number' => (string) $invoice->number,
+            'invoice.total' => $params['amount'],
+            'invoice.due_date' => (string) $invoice->due_at?->toDateString(),
+        ]);
     }
 
     public function paymentFailed(PaymentFailed $event): void
