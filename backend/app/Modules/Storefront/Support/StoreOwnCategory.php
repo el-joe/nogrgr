@@ -52,7 +52,10 @@ final class StoreOwnCategory extends Category
         return abs((int) $this->id);
     }
 
-    public function thumbnailUrl(): ?string
+    /**
+     * The tenant-disk image; store-own images have no sized copies, so `$size` is ignored.
+     */
+    public function thumbnailUrl(?string $size = null): ?string
     {
         return $this->ownImageUrl;
     }

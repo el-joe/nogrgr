@@ -1,0 +1,40 @@
+# Nogrgr logs (decision #223). Run hourly by /etc/cron.hourly/nogrgr-logrotate so a log that
+# floods (a runaway error) is cut within the hour, not only at the daily logrotate run.
+
+# Laravel daily files (laravel-YYYY-MM-DD.log; Laravel itself keeps LOG_DAILY_DAYS of them):
+# only a file over 200 MB is rotated, keeping 2 compressed parts.
+/var/www/nogrgr/backend/storage/logs/laravel-*.log {
+    size 200M
+    rotate 2
+    compress
+    missingok
+    notifempty
+    copytruncate
+    su nogrgr www-data
+}
+
+# Process logs of supervisor programs: weekly, or as soon as one passes 100 MB.
+/var/www/nogrgr/backend/storage/logs/horizon.log
+/var/www/nogrgr/backend/storage/logs/reverb.log {
+    weekly
+    maxsize 100M
+    rotate 4
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+    su nogrgr www-data
+}
+
+/var/log/nogrgr-*.log {
+    weekly
+    maxsize 100M
+    rotate 8
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+    su root root
+}

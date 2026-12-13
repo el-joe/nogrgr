@@ -1,5 +1,6 @@
 <?php
 
+use App\Shared\Support\LimitStackTraces;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
@@ -50,6 +51,18 @@ return [
     |
     */
 
+    /*
+    |--------------------------------------------------------------------------
+    | Stack trace length
+    |--------------------------------------------------------------------------
+    |
+    | Frames kept per logged stack trace on the file channels (LimitStackTraces tap);
+    | the rest is summarised in one line, so a runaway recursion logs a few KB, not MBs.
+    |
+    */
+
+    'max_trace_frames' => (int) env('LOG_MAX_TRACE_FRAMES', 60),
+
     'channels' => [
 
         'stack' => [
@@ -63,6 +76,7 @@ return [
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
             'replace_placeholders' => true,
+            'tap' => [LimitStackTraces::class],
         ],
 
         'daily' => [
@@ -71,6 +85,7 @@ return [
             'level' => env('LOG_LEVEL', 'debug'),
             'max_files' => env('LOG_DAILY_DAYS', 14),
             'replace_placeholders' => true,
+            'tap' => [LimitStackTraces::class],
         ],
 
         'monthly' => [
