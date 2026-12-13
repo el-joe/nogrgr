@@ -58,11 +58,20 @@ final readonly class IndexEntry
      */
     public function discount(): ?int
     {
-        if ($this->compare === null || $this->compare <= $this->price || $this->compare === 0) {
+        return self::discountOf($this->price, $this->compare);
+    }
+
+    /**
+     * Discount of a price over a compare price, in whole percent (null without one); also stored
+     * in the product index so listings filter and sort on it in SQL.
+     */
+    public static function discountOf(int $price, ?int $compare): ?int
+    {
+        if ($compare === null || $compare <= $price || $compare === 0) {
             return null;
         }
 
-        $percent = (int) round(($this->compare - $this->price) / $this->compare * 100);
+        $percent = (int) round(($compare - $price) / $compare * 100);
 
         return $percent > 0 ? $percent : null;
     }

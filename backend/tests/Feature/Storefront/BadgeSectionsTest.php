@@ -9,7 +9,7 @@ use App\Modules\Catalog\Services\BadgeService;
 use App\Modules\Catalog\Services\TrendingRankingService;
 use App\Modules\Reporting\Models\ProductDailyFact;
 use App\Modules\Storefront\Database\Seeders\ThemeCatalogSeeder;
-use App\Modules\Storefront\Services\Catalog\ProductIndex;
+use App\Modules\Storefront\Services\Catalog\ProductIndexer;
 use App\Modules\Storefront\Services\StoreThemeService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Notification;
@@ -51,7 +51,9 @@ it('uses the country list of a badge instead of its default list in that country
     // A list for the shopping country that does not hold the product replaces the default one there.
     $other = Product::factory()->create();
     ProductBadgeAssignment::query()->create(['product_badge_id' => $badge->id, 'product_id' => $other->id, 'country_id' => $this->shop->sa->id, 'sort_order' => 0]);
-    ProductIndex::bump();
+    // Written without the badge service (no event): reindex the product as the service would.
+    $this->shop->tenant->run(fn () => app(ProductIndexer::class)->reindex([$this->shop->catalog->id]));
+    tenancy()->end();
 
     ($this->get_)('/')->assertDontSee('data-badge="featured"', false);
 });

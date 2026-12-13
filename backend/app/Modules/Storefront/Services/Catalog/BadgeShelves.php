@@ -59,9 +59,7 @@ class BadgeShelves
      */
     public function entries(ProductBadge $badge, int $limit = 12): array
     {
-        $entries = $this->index->entries();
-
-        return array_map(static fn (int $id): IndexEntry => $entries[$id], array_slice($this->memberIds($badge), 0, $limit));
+        return array_values($this->index->entriesFor(array_slice($this->memberIds($badge), 0, $limit)));
     }
 
     /**
@@ -88,9 +86,7 @@ class BadgeShelves
      */
     public function typeEntries(BadgeType $type, int $limit): array
     {
-        $entries = $this->index->entries();
-
-        return array_map(static fn (int $id): IndexEntry => $entries[$id], array_slice($this->typeIds($type), 0, $limit));
+        return array_values($this->index->entriesFor(array_slice($this->typeIds($type), 0, $limit)));
     }
 
     /**
@@ -110,7 +106,7 @@ class BadgeShelves
     private function memberIds(ProductBadge $badge): array
     {
         $members = $this->taxonomy->badgeMembers($badge);
-        $entries = $this->index->entries();
+        $entries = $this->index->entriesFor([...$members['store'], ...$members['admin']]);
         $onBadge = static fn (int $id): bool => isset($entries[$id]) && in_array($badge->id, $entries[$id]->badgeIds, true);
         $store = array_values(array_filter($members['store'], $onBadge));
         $admin = array_values(array_filter($members['admin'], $onBadge));

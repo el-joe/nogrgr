@@ -3,7 +3,7 @@
 use App\Modules\Catalog\Models\ProductLabel;
 use App\Modules\Catalog\Services\LabelRenderer;
 use App\Modules\Storefront\Database\Seeders\ThemeCatalogSeeder;
-use App\Modules\Storefront\Services\Catalog\ProductIndex;
+use App\Modules\Storefront\Services\Catalog\ProductIndexer;
 use App\Modules\Storefront\Services\StoreThemeService;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
@@ -44,6 +44,9 @@ it('shows a label on the card and the product page until the store hides it', fu
     tenancy()->end();
     $label = ProductLabel::factory()->create(['text' => ['en' => 'Gift ready', 'ar' => 'جاهز للإهداء'], 'is_active' => true]);
     $shop->central->labels()->attach($label->id);
+    // Attached without a catalog event: reindex the store product as a product save would.
+    $shop->tenant->run(fn () => app(ProductIndexer::class)->reindex([$shop->catalog->id]));
+    tenancy()->end();
     $get = function (string $path) use ($shop) {
         app()->forgetScopedInstances();
 
@@ -55,7 +58,6 @@ it('shows a label on the card and the product page until the store hides it', fu
 
     $shop->tenant->run(fn () => $shop->catalog->fresh()->forceFill(['hidden_label_ids' => [$label->id]])->save());
     tenancy()->end();
-    ProductIndex::bump();
 
     $get('/')->assertDontSee('data-product-label', false);
     $get('/products/'.$shop->catalog->id)->assertDontSee('sf-plabel-gallery', false);

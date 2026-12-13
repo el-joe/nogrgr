@@ -65,14 +65,7 @@ class BadgeSections
             return $badged;
         }
 
-        $entries = $this->index->entries();
-        $ranked = [];
-
-        foreach ($this->ranking() as $id) {
-            if (isset($entries[$id]) && count($ranked) < $limit) {
-                $ranked[] = $entries[$id];
-            }
-        }
+        $ranked = array_slice(array_values($this->index->entriesFor($this->ranking())), 0, max(0, $limit));
 
         if ($ranked !== []) {
             return $ranked;

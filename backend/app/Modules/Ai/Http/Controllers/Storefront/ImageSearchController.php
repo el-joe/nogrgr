@@ -42,10 +42,8 @@ class ImageSearchController extends Controller
             return $this->error('invalid_image', __st('search.image.errors.url'), 422);
         }
 
-        $entries = $this->index->entries();
-
         try {
-            $scores = $this->search->search($image['binary'], $image['mime'], array_keys($entries), (int) tenant()?->getTenantKey());
+            $scores = $this->search->search($image['binary'], $image['mime'], $this->index->ids(), (int) tenant()?->getTenantKey());
         } catch (AiQuotaExceededException) {
             return $this->error('quota_reached', __st('search.image.errors.quota'), 429);
         } catch (AiRequestException) {
@@ -53,6 +51,7 @@ class ImageSearchController extends Controller
         }
 
         $products = [];
+        $entries = $this->index->entriesFor(array_map('intval', array_keys($scores)));
 
         foreach ($scores as $id => $score) {
             $entry = $entries[$id] ?? null;

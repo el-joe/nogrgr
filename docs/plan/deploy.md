@@ -16,6 +16,7 @@ php artisan localization:sync-static-texts       # new storefront base keys → 
 php artisan finance:backfill-ledger              # ledger postings missing or drifted from ORDER_FORMULAS §3
 php artisan orders:backfill-sold-counts          # sold_count of existing orders, idempotent (decision #190)
 php artisan catalog:initial-sync --all            # ONE-TIME (release of decision #205): existing stores get the catalog published before they opened
+php artisan storefront:reindex                   # ONE-TIME (release of decision #223) and after a manual SQL change: queues the product index of every store in small chunks
 
 php artisan optimize                             # config, routes, views, events cache
 php artisan queue:restart                        # Horizon: php artisan horizon:terminate
@@ -62,14 +63,15 @@ APP_DEBUG=false                # also keeps the dev Server-Timing header off (AP
   per store + country + locale (head + slices, ≤ 5 min, catalog / badge / label / promotion events),
   resolved theme per store + country (theme setting, custom theme publish, admin theme changes),
   store settings map (every settings write). After a manual SQL change run `php artisan cache:clear`.
-- The product index is fresh for ≤ 5 min; after that (or after a catalog event) shoppers keep reading
-  the last build for up to 24 h while `RebuildProductIndex` rebuilds it on the `long` queue, so
-  Horizon must run. `cache:clear` drops every build: run `php artisan storefront:warm-index` right
-  after it (queued; `--sync` builds in the deploy shell, ~25 s per store / country / language for
-  5,700 products), or the next visitor per store / country / language waits for that build. The
-  scheduler runs it at 03:00 and 15:00 so idle stores keep a build. Card data is refreshed on catalog,
-  badge, label, promotion, category, attribute, edit-request, override and review changes (only the
-  affected store when the change is a store's own); stock and sold counts follow within 5 min.
+- The storefront product index is a table in every store database (decision #223), not a cache:
+  `cache:clear` does not touch it. It is updated per product on the `index` queue (Horizon
+  `supervisor-index`) when products, prices, stock, sales, badges, labels or reviews change; flash
+  sale starts / ends are swept every minute by `storefront:reindex-flash` (scheduler). A store
+  without rows yet (before `storefront:reindex` ran) shows empty listings, never an error.
+  Release of #223 only, to drop the old rebuild jobs still queued on Redis before Horizon restarts:
+  `php artisan horizon:terminate`, then `php artisan horizon:clear redis-long --queue=long --force`
+  (the old `RebuildProductIndex` jobs were on queue `long` of connection `redis-long`; this also drops
+  any other job waiting there, so pick a quiet moment), then start Horizon and run `storefront:reindex`.
 - 4 GB server (storefront pages < 500 ms): a page peaks at ~80 MB, so cap PHP-FPM at
   `pm = static`, `pm.max_children = 20` (≈ 1.6 GB); MySQL `innodb_buffer_pool_size = 1G`; Redis
   `maxmemory 512mb` with `maxmemory-policy volatile-lru` (every cache key has a TTL; queues keep
@@ -131,12 +133,20 @@ Keep `REDIS_LONG_QUEUE_RETRY_AFTER` above 1800 and `REDIS_QUEUE_RETRY_AFTER` abo
 Horizon (`config/horizon.php`) runs them with two supervisors, so a long job never blocks
 the short queues: `supervisor-1` (`redis`: default, notifications, mail · timeout 60 ·
 production up to 10 processes) and `supervisor-long` (`redis-long`: provisioning, long ·
-timeout 1800 · memory 256 MB · production up to 4 processes).
+timeout 1800 · memory 192 MB · production 1 process) and `supervisor-index` (`redis`: index ·
+timeout 60 · memory 128 MB · 1 process; storefront product index chunks, decision #223).
+
+**Timeouts and memory are only enforced when:** the PHP CLI that runs Horizon has `pcntl`
+(`php -m | grep pcntl`; without it a job's `$timeout` is ignored and a stuck job runs for ever),
+and the CLI `memory_limit` is finite (Ubuntu's CLI php.ini ships `-1`; set e.g. `memory_limit = 256M`
+in `/etc/php/8.3/cli/conf.d/99-horizon.ini`). Horizon's `memory` only restarts a worker *between*
+jobs, so the CLI limit is what stops one runaway job.
 
 ```bash
 php artisan horizon                              # production (Supervisor keeps it running)
 # without Horizon: two Supervisor programs, one per connection
 php artisan queue:work redis      --queue=default,notifications,mail --memory=512  --timeout=60   --tries=3
+php artisan queue:work redis      --queue=index                      --memory=128  --timeout=60   --tries=3
 php artisan queue:work redis-long --queue=provisioning,long          --memory=1024 --timeout=1800 --tries=3
 ```
 

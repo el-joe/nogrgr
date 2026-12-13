@@ -27,7 +27,8 @@ it('drops the card weight label when the platform hides weights', function (): v
 
     $labels = fn (): array => $shop->tenant->run(function (): array {
         app()->forgetScopedInstances();
-        $entries = array_values(array_filter(iterator_to_array(app(ProductIndex::class)->entries(), false), static fn (IndexEntry $entry): bool => $entry->weightGrams !== null));
+        $index = app(ProductIndex::class);
+        $entries = array_values(array_filter($index->entriesFor($index->ids()), static fn (IndexEntry $entry): bool => $entry->weightGrams !== null));
 
         return array_map(static fn ($card): ?string => $card->weight, app(ProductCards::class)->make($entries));
     });

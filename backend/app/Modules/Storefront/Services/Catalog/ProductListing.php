@@ -17,7 +17,8 @@ use App\Modules\Storefront\Services\StorefrontContext;
 use App\Modules\Storefront\Support\SwatchColor;
 use BackedEnum;
 use Carbon\CarbonImmutable;
-use Closure;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\Expression;
 
 /**
  * Listings, search and home rails over the ProductIndex (all sellable in the shopping
@@ -30,11 +31,6 @@ use Closure;
  */
 class ProductListing
 {
-    /**
-     * @var array<int, array<int, int>>
-     */
-    private array $sold = [];
-
     public function __construct(
         private readonly ProductIndex $index,
         private readonly ProductCards $cards,
@@ -46,16 +42,22 @@ class ProductListing
     public function listing(ListingQuery $query, ?Category $category = null): ListingResult
     {
         $scoped = $this->scope($query, $category);
-        $filtered = array_values(array_filter($scoped, fn (IndexEntry $entry): bool => $this->matches($entry, $query)));
-        $sorted = $this->sort($filtered, $query, $category !== null && $query->sort === ListingSort::Recommended ? array_flip($this->categories->productOrder($category)) : []);
-        $page = array_slice($sorted, ($query->page - 1) * $query->perPage, $query->perPage);
+
+        if ($scoped === null) {
+            return new ListingResult(cards: [], total: 0, page: $query->page, perPage: $query->perPage, facets: fn (): array => $this->facets([], $category));
+        }
+
+        $filtered = $this->filter(clone $scoped, $query);
+        $total = (clone $filtered)->count();
+        $sorted = $this->sort($filtered, $query, $category !== null && $query->sort === ListingSort::Recommended ? $this->categories->productOrder($category) : []);
+        $page = $this->index->hydrate($sorted->forPage($query->page, $query->perPage)->get()->all());
 
         return new ListingResult(
             cards: $this->cards->make($page),
-            total: count($sorted),
+            total: $total,
             page: $query->page,
             perPage: $query->perPage,
-            facets: fn (): array => $this->facets($scoped, $category),
+            facets: fn (): array => $this->facets($this->facetRows($scoped), $category),
         );
     }
 
@@ -68,9 +70,17 @@ class ProductListing
     public function rail(ListingKind $kind, int $limit, ?Category $category = null, array $exclude = []): array
     {
         $query = new ListingQuery(kind: $kind, sort: $kind->defaultSort(), perPage: $limit, period: SalesPeriod::Days30, pin: $kind === ListingKind::NewIn && $category === null ? BadgeType::NewIn : null);
-        $entries = array_values(array_filter($this->scope($query, $category), static fn (IndexEntry $entry): bool => ! in_array($entry->id, $exclude, true)));
+        $scoped = $this->scope($query, $category);
 
-        return array_slice($this->sort($entries, $query), 0, $limit);
+        if ($scoped === null || $limit <= 0) {
+            return [];
+        }
+
+        if ($exclude !== []) {
+            $scoped->whereNotIn('i.store_product_id', $exclude);
+        }
+
+        return $this->index->hydrate($this->sort($scoped, $query)->limit($limit)->get()->all());
     }
 
     /**
@@ -80,11 +90,8 @@ class ProductListing
      */
     public function flashDeals(int $limit): array
     {
-        $entries = array_values(array_filter($this->index->entries(), static fn (IndexEntry $entry): bool => $entry->flash !== null));
         // A live sale always shows its products: sold-out ones go last (their card says so).
-        $entries = self::sortByKey($entries, static fn (IndexEntry $entry): array => [! $entry->inStock, $entry->flash['ends_at'] ?? '', -$entry->soldCount]);
-
-        return array_slice($entries, 0, $limit);
+        return $this->take($this->index->query()?->where('i.flash_live', 1)->orderByDesc('i.in_stock')->orderBy('i.flash_ends_at')->orderByDesc('i.sold_count'), $limit);
     }
 
     /**
@@ -94,10 +101,7 @@ class ProductListing
      */
     public function inSale(string $saleKey, int $limit): array
     {
-        $entries = array_values(array_filter($this->index->entries(), static fn (IndexEntry $entry): bool => ($entry->flash['key'] ?? null) === $saleKey));
-        $entries = self::sortByKey($entries, static fn (IndexEntry $entry): array => [! $entry->inStock, -$entry->soldCount, $entry->id]);
-
-        return array_slice($entries, 0, $limit);
+        return $this->take($this->index->query()?->where('i.flash_live', 1)->where('i.flash_key', $saleKey)->orderByDesc('i.in_stock')->orderByDesc('i.sold_count')->orderBy('i.store_product_id'), $limit);
     }
 
     /**
@@ -107,10 +111,7 @@ class ProductListing
      */
     public function clearance(int $limit): array
     {
-        $entries = array_values(array_filter($this->index->entries(), static fn (IndexEntry $entry): bool => $entry->flash === null && $entry->discount() !== null && $entry->inStock));
-        $entries = self::sortByKey($entries, static fn (IndexEntry $entry): array => [-($entry->discount() ?? 0)]);
-
-        return array_slice($entries, 0, $limit);
+        return $this->take($this->index->query()?->where('i.flash_live', 0)->whereNotNull('i.eff_discount')->where('i.in_stock', true)->orderByDesc('i.eff_discount'), $limit);
     }
 
     /**
@@ -121,25 +122,42 @@ class ProductListing
     public function suggest(string $term, int $limit = 6): array
     {
         $query = new ListingQuery(kind: ListingKind::Search, sort: ListingSort::Relevance, perPage: $limit, term: $term);
+        $scoped = $this->scope($query, null);
 
-        return array_slice($this->sort($this->scope($query, null), $query), 0, $limit);
+        return $scoped === null ? [] : $this->index->hydrate($this->sort($scoped, $query)->limit($limit)->get()->all());
     }
 
     /**
+     * First $limit rows of an ordered index query, store order breaking ties.
+     *
      * @return list<IndexEntry>
      */
-    private function scope(ListingQuery $query, ?Category $category): array
+    private function take(?Builder $query, int $limit): array
     {
-        $entries = array_values($this->index->entries());
+        return $query === null || $limit <= 0 ? [] : $this->index->hydrate($this->storeOrder($query)->select('i.*')->limit($limit)->get()->all());
+    }
 
-        return array_values(match ($query->kind) {
-            ListingKind::Category => $category === null ? $entries : $this->inCategories($entries, $this->categories->scopeIds($category)),
-            ListingKind::TopRated => array_filter($entries, static fn (IndexEntry $entry): bool => $entry->reviewCount > 0 && $entry->rating >= 4.0),
-            ListingKind::Offers => array_filter($entries, static fn (IndexEntry $entry): bool => $entry->discount() !== null),
-            ListingKind::Search => $query->term === null ? [] : array_filter($entries, fn (IndexEntry $entry): bool => $this->relevance($entry, $query->term) > 0),
-            ListingKind::BestSelling => $this->bestSellingScope($entries, $query),
-            ListingKind::NewIn => $entries,
-        });
+    /**
+     * The rows an entry point lists before filters (null = nothing).
+     */
+    private function scope(ListingQuery $query, ?Category $category): ?Builder
+    {
+        $rows = $this->index->query();
+
+        if ($rows === null) {
+            return null;
+        }
+
+        $rows->select('i.*');
+
+        return match ($query->kind) {
+            ListingKind::Category => $category === null ? $rows : $this->inCategories($rows, $this->categories->scopeIds($category)),
+            ListingKind::TopRated => $rows->where('i.review_count', '>', 0)->where('i.rating', '>=', 4.0),
+            ListingKind::Offers => $rows->whereNotNull('i.eff_discount'),
+            ListingKind::Search => $query->term === null ? null : $this->matchingTerm($rows, $query->term),
+            ListingKind::BestSelling => $this->bestSellingScope($rows, $query),
+            ListingKind::NewIn => $rows,
+        };
     }
 
     /**
@@ -147,155 +165,183 @@ class ProductListing
      * store's Best-selling badge list. A store without either lists its in-stock products (the
      * old Ecommet behaviour), ranked the best-selling way, so the page is never empty and the
      * home grid and this page agree.
-     *
-     * @param  list<IndexEntry>  $entries
-     * @return list<IndexEntry>
      */
-    private function bestSellingScope(array $entries, ListingQuery $query): array
+    private function bestSellingScope(Builder $rows, ListingQuery $query): Builder
     {
-        $sold = $this->soldIn($query->period);
-        $badge = array_flip(app(BadgeShelves::class)->bestSellingIds());
-        $qualifying = array_values(array_filter($entries, static fn (IndexEntry $entry): bool => ($sold[$entry->id] ?? 0) > 0 || $entry->soldCount > 0 || isset($badge[$entry->id])));
+        $this->joinSold($rows, $query->period);
+        $badge = app(BadgeShelves::class)->bestSellingIds();
+        $qualifying = static fn (Builder $where) => $where->where('sold.units', '>', 0)->orWhere('i.sold_count', '>', 0)
+            ->when($badge !== [], static fn (Builder $or) => $or->orWhereIn('i.store_product_id', $badge));
 
-        return $qualifying !== [] ? $qualifying : array_values(array_filter($entries, static fn (IndexEntry $entry): bool => $entry->inStock));
+        return (clone $rows)->where($qualifying)->exists() ? $rows->where($qualifying) : $rows->where('i.in_stock', true);
     }
 
-    private function matches(IndexEntry $entry, ListingQuery $query): bool
+    private function filter(Builder $rows, ListingQuery $query): Builder
     {
-        if ($query->categoryIds !== [] && $this->inCategories([$entry], $this->expand($query->categoryIds)) === []) {
-            return false;
+        if ($query->categoryIds !== []) {
+            $this->inCategories($rows, $this->expand($query->categoryIds));
         }
 
-        if (($query->priceMin !== null && $entry->price < $query->priceMin) || ($query->priceMax !== null && $entry->price > $query->priceMax)) {
-            return false;
-        }
-
-        if ($query->minRating !== null && ($entry->reviewCount === 0 || $entry->rating < $query->minRating)) {
-            return false;
-        }
-
-        if ($query->inStockOnly && ! $entry->inStock) {
-            return false;
-        }
+        $rows->when($query->priceMin !== null, static fn (Builder $q) => $q->where('i.eff_price', '>=', $query->priceMin))
+            ->when($query->priceMax !== null, static fn (Builder $q) => $q->where('i.eff_price', '<=', $query->priceMax))
+            ->when($query->minRating !== null, static fn (Builder $q) => $q->where('i.review_count', '>', 0)->where('i.rating', '>=', $query->minRating))
+            ->when($query->inStockOnly, static fn (Builder $q) => $q->where('i.in_stock', true))
+            ->when($query->addedWithinDays !== null, static fn (Builder $q) => $q->where('i.product_created_at', '>=', CarbonImmutable::now()->subDays((int) $query->addedWithinDays)->getTimestamp()))
+            ->when($query->flashOnly, static fn (Builder $q) => $q->where('i.flash_live', 1))
+            ->when($query->saleKey !== null, static fn (Builder $q) => $q->where('i.flash_live', 1)->where('i.flash_key', $query->saleKey))
+            ->when($query->onSale, static fn (Builder $q) => $q->whereNotNull('i.eff_discount'))
+            ->when($query->featuredOnly, static fn (Builder $q) => $q->where('i.featured', true))
+            ->when($query->outOfStockOnly, static fn (Builder $q) => $q->where('i.in_stock', false))
+            ->when($query->minDiscount !== null, static fn (Builder $q) => $q->whereRaw('COALESCE(i.eff_discount, 0) >= ?', [$query->minDiscount]));
 
         foreach ($query->options as $attribute => $values) {
-            if (array_intersect($entry->options[$attribute] ?? [], $values) === []) {
-                return false;
-            }
+            $rows->whereRaw('JSON_OVERLAPS(COALESCE(JSON_EXTRACT(i.option_values, ?), JSON_ARRAY()), CAST(? AS JSON))', [$this->localePath(app()->getLocale()), json_encode(array_values(array_map(static fn (mixed $value): string => $attribute.':'.$value, $values)), JSON_UNESCAPED_UNICODE)]);
         }
 
-        if ($query->addedWithinDays !== null && $entry->createdAt < CarbonImmutable::now()->subDays($query->addedWithinDays)->getTimestamp()) {
-            return false;
-        }
-
-        if ($query->flashOnly && $entry->flash === null) {
-            return false;
-        }
-
-        if ($query->saleKey !== null && ($entry->flash['key'] ?? null) !== $query->saleKey) {
-            return false;
-        }
-
-        if (($query->onSale && $entry->discount() === null) || ($query->featuredOnly && ! $entry->featured) || ($query->outOfStockOnly && $entry->inStock)) {
-            return false;
-        }
-
-        return $query->minDiscount === null || ($entry->discount() ?? 0) >= $query->minDiscount;
+        return $rows;
     }
 
     /**
-     * @param  list<IndexEntry>  $entries
-     * @param  array<int, int>  $positions  store product id => category position
-     * @return list<IndexEntry>
+     * Orders the rows in SQL; every sort ends in store order like the old stable sort.
+     *
+     * @param  list<int>  $positions  store product ids in the category's own order
      */
-    private function sort(array $entries, ListingQuery $query, array $positions = []): array
+    private function sort(Builder $rows, ListingQuery $query, array $positions = []): Builder
     {
         if ($positions !== []) {
             /* Category pages: the store's category order first (decision #74 positions), then Recommended. */
-            return self::sortByKey($entries, static fn (IndexEntry $entry): array => [$positions[$entry->id] ?? PHP_INT_MAX, ! $entry->featured, $entry->sortOrder, -$entry->soldCount]);
+            $this->orderByList($rows, $positions);
+
+            return $this->storeOrder($rows->orderByDesc('i.featured')->orderBy('i.sort_order')->orderByDesc('i.sold_count'));
         }
 
-        $sold = $query->sort === ListingSort::BestSelling ? $this->soldIn($query->period) : [];
-        // Best-selling ranking: the Best-selling badge list first (its own order), then units sold in the period, ever, rating.
-        $badgePos = $query->sort === ListingSort::BestSelling ? array_flip(app(BadgeShelves::class)->bestSellingIds()) : [];
-        $term = $query->term;
-
         // A pinned badge list (New in, Recommended) leads in its own order; the rest keeps the sort.
-        $pin = $query->pin !== null ? array_flip(app(BadgeShelves::class)->typeIds($query->pin)) : [];
+        if ($query->pin !== null) {
+            $this->orderByList($rows, app(BadgeShelves::class)->typeIds($query->pin));
+        }
 
-        // Ascending key per entry (descending fields negated), computed once instead of per comparison.
-        $key = match ($query->sort) {
-            ListingSort::Recommended => static fn (IndexEntry $entry): array => [! $entry->featured, $entry->sortOrder, -$entry->soldCount],
-            ListingSort::Relevance => fn (IndexEntry $entry): array => [-$this->relevance($entry, (string) $term), -$entry->soldCount],
-            ListingSort::BestSelling => static fn (IndexEntry $entry): array => [$badgePos[$entry->id] ?? PHP_INT_MAX, -($sold[$entry->id] ?? 0), -$entry->soldCount, -$entry->rating, -$entry->createdAt],
-            ListingSort::Newest => static fn (IndexEntry $entry): array => [-$entry->createdAt, -$entry->id],
-            ListingSort::PriceAsc => static fn (IndexEntry $entry): array => [$entry->price, $entry->id],
-            ListingSort::PriceDesc => static fn (IndexEntry $entry): array => [-$entry->price, $entry->id],
-            ListingSort::Rating => static fn (IndexEntry $entry): array => [-$entry->rating, -$entry->reviewCount],
-            ListingSort::Discount => static fn (IndexEntry $entry): array => [-($entry->discount() ?? 0), $entry->flash === null],
+        match ($query->sort) {
+            ListingSort::Recommended => $rows->orderByDesc('i.featured')->orderBy('i.sort_order')->orderByDesc('i.sold_count'),
+            ListingSort::Relevance => $this->orderByRelevance($rows, (string) $query->term)->orderByDesc('i.sold_count'),
+            // Best-selling ranking: the Best-selling badge list first (its own order), then units sold in the period, ever, rating.
+            ListingSort::BestSelling => $this->orderByList($this->joinSold($rows, $query->period), app(BadgeShelves::class)->bestSellingIds())
+                ->orderByRaw('COALESCE(sold.units, 0) DESC')->orderByDesc('i.sold_count')->orderByDesc('i.rating')->orderByDesc('i.product_created_at'),
+            ListingSort::Newest => $rows->orderByDesc('i.product_created_at')->orderByDesc('i.store_product_id'),
+            ListingSort::PriceAsc => $rows->orderBy('i.eff_price')->orderBy('i.store_product_id'),
+            ListingSort::PriceDesc => $rows->orderByDesc('i.eff_price')->orderBy('i.store_product_id'),
+            ListingSort::Rating => $rows->orderByDesc('i.rating')->orderByDesc('i.review_count'),
+            ListingSort::Discount => $rows->orderByRaw('COALESCE(i.eff_discount, 0) DESC')->orderByDesc('i.flash_live'),
         };
 
-        return self::sortByKey($entries, static fn (IndexEntry $entry): array => [$pin[$entry->id] ?? PHP_INT_MAX, ...$key($entry)]);
+        return $this->storeOrder($rows);
+    }
+
+    private function storeOrder(Builder $rows): Builder
+    {
+        return $rows->orderBy('i.sort_order')->orderBy('i.store_product_id');
     }
 
     /**
-     * Stable sort on a key computed once per entry (decorate–sort–undecorate): the old comparators
-     * rebuilt two key arrays on every comparison, ~70k times per sort of a 5,000-product store.
+     * Rows in the list first, in list order (the last occurrence of a repeated id counts, as before).
      *
-     * @param  list<IndexEntry>  $entries
-     * @param  Closure(IndexEntry): array<int, mixed>  $key  compared ascending, element by element
-     * @return list<IndexEntry>
+     * @param  list<int>  $ids
      */
-    private static function sortByKey(array $entries, Closure $key): array
+    private function orderByList(Builder $rows, array $ids): Builder
     {
-        $keys = array_map($key, $entries);
-        $order = array_keys($entries);
-        usort($order, static fn (int $a, int $b): int => $keys[$a] <=> $keys[$b]);
+        $positions = array_flip($ids);
 
-        return array_map(static fn (int $index): IndexEntry => $entries[$index], $order);
+        if ($positions === []) {
+            return $rows;
+        }
+
+        $sql = 'CASE i.store_product_id'.str_repeat(' WHEN ? THEN ?', count($positions)).' ELSE ? END';
+        $bindings = [];
+
+        foreach ($positions as $id => $position) {
+            array_push($bindings, (int) $id, (int) $position);
+        }
+
+        return $rows->orderByRaw($sql, [...$bindings, PHP_INT_MAX]);
     }
 
     /**
-     * 0 = no match; every word must appear in the name / SKU; prefix and exact matches rank higher.
+     * Units sold in the period per product as `sold.units` (one join per query).
      */
-    private function relevance(IndexEntry $entry, string $term): int
+    private function joinSold(Builder $rows, ?SalesPeriod $period): Builder
     {
-        $haystack = $entry->searchText();
+        foreach ($rows->joins ?? [] as $join) {
+            if ($join->table instanceof Expression && str_contains((string) $join->table->getValue($rows->getGrammar()), '`sold`')) {
+                return $rows;
+            }
+        }
+
+        $days = ($period ?? SalesPeriod::Days30)->value;
+
+        return $rows->leftJoinSub($this->repository->unitsSoldQuery(CarbonImmutable::now()->subDays($days)), 'sold', 'sold.store_product_id', '=', 'i.store_product_id');
+    }
+
+    /**
+     * Search: every word must appear in the name (request language) or SKU.
+     */
+    private function matchingTerm(Builder $rows, string $term): ?Builder
+    {
         $needle = mb_strtolower(trim($term));
 
         if ($needle === '') {
-            return 0;
+            return null;
         }
 
+        $haystack = 'CONCAT('.$this->nameSql().", ' ', CAST(LOWER(COALESCE(i.sku, '')) AS CHAR CHARACTER SET utf8mb4) COLLATE utf8mb4_bin)";
+
         foreach (preg_split('/\s+/u', $needle) ?: [] as $word) {
-            if ($word !== '' && ! str_contains($haystack, $word)) {
-                return 0;
+            if ($word !== '') {
+                $rows->whereRaw('LOCATE(?, '.$haystack.') > 0', [$word]);
             }
         }
 
-        $name = mb_strtolower($entry->name);
-
-        return 1 + (str_contains($name, $needle) ? 2 : 0) + (str_starts_with($name, $needle) ? 3 : 0) + ($name === $needle ? 5 : 0);
+        return $rows;
     }
 
     /**
-     * @param  list<IndexEntry>  $entries
-     * @param  list<int>  $ids
-     * @return list<IndexEntry>
+     * Prefix and exact name matches rank higher (1 + contains 2 + prefix 3 + exact 5).
      */
-    private function inCategories(array $entries, array $ids): array
+    private function orderByRelevance(Builder $rows, string $term): Builder
     {
-        $lookup = array_flip($ids);
+        $needle = mb_strtolower(trim($term));
 
-        return array_values(array_filter($entries, static function (IndexEntry $entry) use ($lookup): bool {
-            foreach ($entry->categoryIds as $id) {
-                if (isset($lookup[$id])) {
-                    return true;
-                }
-            }
+        if ($needle === '') {
+            return $rows;
+        }
 
-            return false;
-        }));
+        $name = $this->nameSql();
+
+        return $rows->orderByRaw("(LOCATE(?, {$name}) > 0) * 2 + (LEFT({$name}, CHAR_LENGTH(?)) = ?) * 3 + ({$name} = ?) * 5 DESC", [$needle, $needle, $needle, $needle]);
+    }
+
+    /**
+     * Lower-cased product name in the request language (the fallback language when missing).
+     */
+    private function nameSql(): string
+    {
+        $path = fn (string $locale): string => "JSON_EXTRACT(i.locales, '".$this->localePath($locale).".name')";
+
+        return 'CAST(LOWER(JSON_UNQUOTE(COALESCE('.$path(app()->getLocale()).', '.$path((string) config('app.fallback_locale')).'))) AS CHAR CHARACTER SET utf8mb4) COLLATE utf8mb4_bin';
+    }
+
+    /**
+     * JSON path of a language's entry (`$."en"`); language codes are letters, `_` and `-` only.
+     */
+    private function localePath(string $locale): string
+    {
+        return '$."'.(preg_match('/^[A-Za-z_-]+$/', $locale) === 1 ? $locale : 'en').'"';
+    }
+
+    /**
+     * @param  list<int>  $ids
+     */
+    private function inCategories(Builder $rows, array $ids): Builder
+    {
+        return $rows->whereRaw('JSON_OVERLAPS(i.category_ids, CAST(? AS JSON))', [json_encode(array_values(array_map('intval', $ids)))]);
     }
 
     /**
@@ -315,48 +361,55 @@ class ProductListing
     }
 
     /**
-     * @return array<int, int>
+     * The few columns facets need of every scoped row, in store order (no entries built).
+     *
+     * @return list<array{price: int, in_stock: bool, discount: int|null, flash: bool, featured: bool, rating: float, reviews: int, categories: list<int>, options: array<int, list<string>>}>
      */
-    private function soldIn(?SalesPeriod $period): array
+    private function facetRows(Builder $scoped): array
     {
-        $days = ($period ?? SalesPeriod::Days30)->value;
+        $rows = $this->storeOrder((clone $scoped)->select(['i.eff_price', 'i.in_stock', 'i.eff_discount', 'i.flash_live', 'i.featured', 'i.rating', 'i.review_count', 'i.category_ids'])
+            ->selectRaw('COALESCE(JSON_EXTRACT(i.locales, ?), JSON_EXTRACT(i.locales, ?)) AS options', [$this->localePath(app()->getLocale()).'.options', $this->localePath((string) config('app.fallback_locale')).'.options']))->get();
 
-        return $this->sold[$days] ??= $this->repository->unitsSoldSince(CarbonImmutable::now()->subDays($days));
+        return $rows->map(static fn (object $row): array => [
+            'price' => (int) $row->eff_price,
+            'in_stock' => (bool) $row->in_stock,
+            'discount' => $row->eff_discount !== null ? (int) $row->eff_discount : null,
+            'flash' => (bool) $row->flash_live,
+            'featured' => (bool) $row->featured,
+            'rating' => (float) $row->rating,
+            'reviews' => (int) $row->review_count,
+            'categories' => array_map('intval', (array) json_decode((string) $row->category_ids, true)),
+            'options' => (array) json_decode((string) $row->options, true),
+        ])->all();
     }
 
     /**
      * Facets of the scoped (unfiltered) result.
      *
-     * @param  list<IndexEntry>  $entries
+     * @param  list<array{price: int, in_stock: bool, discount: int|null, flash: bool, featured: bool, rating: float, reviews: int, categories: list<int>, options: array<int, list<string>>}>  $entries
      * @return array{price: list<array{value: string, label: string, count: int}>, rating: list<array{value: int, count: int}>, options: list<array{id: int, name: string, values: list<array{value: string, count: int}>}>, categories: list<array{id: int, name: string, count: int}>, in_stock: int, out_of_stock: int, stars: array<int, int>, promo: array{sale: int, flash: int, featured: int}}
      */
     private function facets(array $entries, ?Category $category): array
     {
-        $attributes = $this->index->attributes();
         $options = [];
-        $categoryCounts = [];
         $inStock = 0;
         $starCounts = [4 => 0, 3 => 0, 2 => 0, 1 => 0];
         $promo = ['sale' => 0, 'flash' => 0, 'featured' => 0];
 
         foreach ($entries as $entry) {
-            $inStock += $entry->inStock ? 1 : 0;
-            $promo['sale'] += $entry->discount() !== null ? 1 : 0;
-            $promo['flash'] += $entry->flash !== null ? 1 : 0;
-            $promo['featured'] += $entry->featured ? 1 : 0;
+            $inStock += $entry['in_stock'] ? 1 : 0;
+            $promo['sale'] += $entry['discount'] !== null ? 1 : 0;
+            $promo['flash'] += $entry['flash'] ? 1 : 0;
+            $promo['featured'] += $entry['featured'] ? 1 : 0;
 
             foreach ($starCounts as $floor => $count) {
-                $starCounts[$floor] += $entry->reviewCount > 0 && $entry->rating >= $floor ? 1 : 0;
+                $starCounts[$floor] += $entry['reviews'] > 0 && $entry['rating'] >= $floor ? 1 : 0;
             }
 
-            foreach ($entry->options as $attribute => $values) {
+            foreach ($entry['options'] as $attribute => $values) {
                 foreach ($values as $value) {
                     $options[$attribute][$value] = ($options[$attribute][$value] ?? 0) + 1;
                 }
-            }
-
-            foreach ($entry->categoryIds as $id) {
-                $categoryCounts[$id] = ($categoryCounts[$id] ?? 0) + 1;
             }
         }
 
@@ -364,7 +417,8 @@ class ProductListing
         $categoryFacet = [];
 
         foreach ($candidates as $candidate) {
-            $count = count($this->inCategories($entries, $this->categories->scopeIds($candidate)));
+            $lookup = array_flip($this->categories->scopeIds($candidate));
+            $count = count(array_filter($entries, static fn (array $entry): bool => array_intersect_key($lookup, array_flip($entry['categories'])) !== []));
 
             if ($count > 0) {
                 $categoryFacet[] = ['id' => $candidate->id, 'name' => (string) $candidate->name, 'count' => $count];
@@ -374,7 +428,7 @@ class ProductListing
         $ratings = [];
 
         foreach ([4, 3] as $stars) {
-            $count = count(array_filter($entries, static fn (IndexEntry $entry): bool => $entry->reviewCount > 0 && $entry->rating >= $stars));
+            $count = count(array_filter($entries, static fn (array $entry): bool => $entry['reviews'] > 0 && $entry['rating'] >= $stars));
 
             if ($count > 0) {
                 $ratings[] = ['value' => $stars, 'count' => $count];
@@ -382,24 +436,28 @@ class ProductListing
         }
 
         $optionFacet = [];
-        $displayTypes = $options === [] ? [] : Attribute::query()->whereIn('id', array_keys($options))->pluck('display_type', 'id')->map(static fn ($type) => $type instanceof BackedEnum ? $type->value : (string) $type)->all();
+        $attributes = $options === [] ? collect() : Attribute::query()->whereIn('id', array_keys($options))->get(['id', 'name', 'display_type'])->keyBy('id');
 
         foreach ($options as $attribute => $values) {
             arsort($values);
-            $name = $attributes[$attribute] ?? '#'.$attribute;
-            $isColor = ($displayTypes[$attribute] ?? null) === 'color' || preg_match('/colou?r|لون/iu', $name) === 1;
+            $model = $attributes->get($attribute);
+            $name = $model !== null ? (string) $model->name : '#'.$attribute;
+            $type = $model?->display_type;
+            $isColor = ($type instanceof BackedEnum ? $type->value : (string) $type) === 'color' || preg_match('/colou?r|لون/iu', $name) === 1;
             $optionFacet[] = [
                 'id' => (int) $attribute,
                 'name' => $name,
-                'values' => array_map(static fn (string $value, int $count): array => ['value' => $value, 'count' => $count], array_keys($values), array_values($values)),
+                'values' => array_map(static fn (string $value, int $count): array => ['value' => $value, 'count' => $count], array_map('strval', array_keys($values)), array_values($values)),
                 'swatches' => $isColor ? $this->swatchGroups((int) $attribute, $values) : null,
             ];
         }
 
+        $prices = array_column($entries, 'price');
+
         return [
-            'price' => $this->priceBuckets($entries),
+            'price' => $this->priceBuckets($prices),
             /* Cheapest and dearest price (USD minor units) for range sliders. */
-            'price_bounds' => $entries === [] ? null : [min(array_column($entries, 'price')), max(array_column($entries, 'price'))],
+            'price_bounds' => $entries === [] ? null : [min($prices), max($prices)],
             'rating' => $ratings,
             'options' => $optionFacet,
             'categories' => $categoryFacet,
@@ -450,12 +508,11 @@ class ProductListing
     /**
      * Up to four price ranges by quartile of the result's prices (USD minor bounds, display labels).
      *
-     * @param  list<IndexEntry>  $entries
+     * @param  list<int>  $prices
      * @return list<array{value: string, label: string, count: int}>
      */
-    private function priceBuckets(array $entries): array
+    private function priceBuckets(array $prices): array
     {
-        $prices = array_map(static fn (IndexEntry $entry): int => $entry->price, $entries);
         sort($prices);
 
         if (count($prices) < 2 || $prices[0] === end($prices)) {

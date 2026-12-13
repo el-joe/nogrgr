@@ -29,13 +29,10 @@ class CategoryTiles
             $image = $category->thumbnailUrl();
 
             if ($image === null) {
-                $ids = array_flip($this->categories->scopeIds($category));
+                $image = $this->index->imageInCategories($this->categories->scopeIds($category), array_keys($used));
 
-                foreach ($this->index->entries() as $entry) {
-                    if ($entry->image !== null && ! isset($used[$entry->image]) && array_intersect_key($ids, array_flip($entry->categoryIds)) !== []) {
-                        $used[$image = $entry->image] = true;
-                        break;
-                    }
+                if ($image !== null) {
+                    $used[$image] = true;
                 }
             }
 

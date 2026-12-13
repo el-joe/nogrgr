@@ -46,17 +46,39 @@ class StorefrontCatalogRepository extends BaseRepository implements StorefrontCa
         return StoreProduct::query()->whereKey($id)->where('is_active', true)->with(StoreCatalogReader::relations())->first();
     }
 
+    public function activeByIds(array $ids): Collection
+    {
+        return StoreProduct::query()->whereKey($ids)->where('is_active', true)->with(StoreCatalogReader::relations())->orderBy('sort_order')->orderBy('id')->get();
+    }
+
+    public function eachActiveIdChunk(int $size, callable $callback): void
+    {
+        StoreProduct::query()->where('is_active', true)->select('id')->chunkById($size, static function ($rows) use ($callback): void {
+            $callback($rows->pluck('id')->map(static fn (mixed $id): int => (int) $id)->all());
+        });
+    }
+
+    public function idsForCentral(array $centralIds): array
+    {
+        return $centralIds === [] ? [] : StoreProduct::query()->whereIn('central_product_id', $centralIds)->pluck('id')->map(static fn (mixed $id): int => (int) $id)->all();
+    }
+
     public function unitsSoldSince(CarbonInterface $since): array
+    {
+        return $this->unitsSoldQuery($since)
+            ->pluck('units', 'store_product_id')
+            ->map(static fn (mixed $units): int => (int) $units)
+            ->all();
+    }
+
+    public function unitsSoldQuery(CarbonInterface $since): Builder
     {
         return OrderItem::query()
             ->selectRaw('order_items.store_product_id, SUM(order_items.quantity) as units')
             ->whereHas('order', static fn (Builder $query) => $query
                 ->where('placed_at', '>=', $since)
                 ->whereNotIn('status', array_map(static fn (OrderStatus $status): string => $status->value, self::UNSOLD)))
-            ->groupBy('order_items.store_product_id')
-            ->pluck('units', 'store_product_id')
-            ->map(static fn (mixed $units): int => (int) $units)
-            ->all();
+            ->groupBy('order_items.store_product_id');
     }
 
     public function activeCategories(): Collection

@@ -219,7 +219,6 @@ class HomeService
             array_push($queue, ...$this->categories->children($queue[$index]));
         }
 
-        $entries = $this->index->entries();
         $used = [];
         $tiles = [];
 
@@ -235,19 +234,10 @@ class HomeService
                 }
             }
 
-            $count = 0;
+            $count = $this->index->countInCategories(array_keys($ids));
 
-            foreach ($entries as $entry) {
-                if (array_intersect_key($ids, array_flip($entry->categoryIds)) === []) {
-                    continue;
-                }
-
-                $count++;
-
-                if ($image === null && $entry->image !== null && ! isset($used[$entry->image])) {
-                    $image = $entry->image;
-                    $used[$image] = true;
-                }
+            if ($image === null && $count > 0 && ($image = $this->index->imageInCategories(array_keys($ids), array_keys($used))) !== null) {
+                $used[$image] = true;
             }
 
             $tiles[] = ['category' => $category, 'image' => $image, 'count' => $count];

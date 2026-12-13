@@ -12,27 +12,41 @@ use App\Modules\Catalog\Models\AttributeOption;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\ProductOverride;
 use App\Modules\Catalog\Models\StoreCategory;
+use App\Modules\Catalog\Models\StoreProduct;
+use App\Modules\Catalog\Models\StoreProductVariant;
 use App\Modules\Catalog\Models\VariantOverride;
 use App\Modules\Catalog\Services\Vendor\StoreTaxonomyReader;
+use App\Modules\Commerce\Events\OrderCancelled;
+use App\Modules\Commerce\Events\OrderPaid;
+use App\Modules\Commerce\Events\OrderPlaced;
 use App\Modules\Commerce\Events\PromotionsChanged;
+use App\Modules\Engagement\Events\ReviewModerated;
+use App\Modules\Engagement\Events\ReviewSubmitted;
 use App\Modules\Engagement\Models\ProductReview;
+use App\Modules\Inventory\Events\StockChanged;
+use App\Modules\Inventory\Events\StoreStockChanged;
+use App\Modules\Localization\Models\Country;
 use App\Modules\Platform\Events\TenantProvisioned;
 use App\Modules\Platform\Models\Domain;
+use App\Modules\Platform\Models\Tenant;
+use App\Modules\Shipping\Models\FixedShippingCost;
 use App\Modules\Storefront\Console\DemoStoreCommand;
 use App\Modules\Storefront\Console\QaStoresCommand;
 use App\Modules\Storefront\Console\RefreshBannerArtCommand;
+use App\Modules\Storefront\Console\ReindexFlashBoundariesCommand;
+use App\Modules\Storefront\Console\ReindexProductIndexCommand;
 use App\Modules\Storefront\Console\StorefrontPerfCommand;
 use App\Modules\Storefront\Console\SyncStorePagesCommand;
 use App\Modules\Storefront\Console\ThemeDocsCommand;
-use App\Modules\Storefront\Console\WarmProductIndexCommand;
 use App\Modules\Storefront\Http\Middleware\ApplyCustomThemeSecurityHeaders;
 use App\Modules\Storefront\Http\Middleware\EnsureStoreAvailable;
+use App\Modules\Storefront\Jobs\FanOutProductReindex;
 use App\Modules\Storefront\Listeners\EnsureStorePages;
-use App\Modules\Storefront\Listeners\ForgetProductIndex;
-use App\Modules\Storefront\Listeners\ForgetProductIndexOnCatalogChange;
+use App\Modules\Storefront\Listeners\QueueProductReindex;
 use App\Modules\Storefront\Repositories\Contracts\BannerRepositoryContract;
 use App\Modules\Storefront\Repositories\Contracts\CustomThemeRepositoryContract;
 use App\Modules\Storefront\Repositories\Contracts\HiddenBannerRepositoryContract;
+use App\Modules\Storefront\Repositories\Contracts\ProductIndexRepositoryContract;
 use App\Modules\Storefront\Repositories\Contracts\StoreBannerRepositoryContract;
 use App\Modules\Storefront\Repositories\Contracts\StorefrontCatalogRepositoryContract;
 use App\Modules\Storefront\Repositories\Contracts\StoreLayoutRepositoryContract;
@@ -43,6 +57,7 @@ use App\Modules\Storefront\Repositories\Contracts\ThemeRepositoryContract;
 use App\Modules\Storefront\Repositories\Eloquent\BannerRepository;
 use App\Modules\Storefront\Repositories\Eloquent\CustomThemeRepository;
 use App\Modules\Storefront\Repositories\Eloquent\HiddenBannerRepository;
+use App\Modules\Storefront\Repositories\Eloquent\ProductIndexRepository;
 use App\Modules\Storefront\Repositories\Eloquent\StoreBannerRepository;
 use App\Modules\Storefront\Repositories\Eloquent\StorefrontCatalogRepository;
 use App\Modules\Storefront\Repositories\Eloquent\StoreLayoutRepository;
@@ -63,6 +78,7 @@ use App\Modules\Storefront\Services\CustomThemes\CustomTwigThemeRenderer;
 use App\Modules\Storefront\Services\StorefrontContext;
 use App\Modules\Storefront\Services\Themes\ThemePageService;
 use App\Modules\Storefront\Support\CustomThemes\CustomThemeCsp;
+use App\Modules\Storefront\Support\ProductIndexQueue;
 use App\Modules\Storefront\Support\StoreCanonicalUrl;
 use App\Modules\Storefront\Support\ThemeReviewBadgeCounter;
 use App\Shared\Modules\ModuleServiceProvider as BaseModuleServiceProvider;
@@ -82,6 +98,7 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
     public $bindings = [
         ThemeRepositoryContract::class => ThemeRepository::class,
         StorefrontCatalogRepositoryContract::class => StorefrontCatalogRepository::class,
+        ProductIndexRepositoryContract::class => ProductIndexRepository::class,
         BannerRepositoryContract::class => BannerRepository::class,
         StoreBannerRepositoryContract::class => StoreBannerRepository::class,
         HiddenBannerRepositoryContract::class => HiddenBannerRepository::class,
@@ -153,12 +170,19 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
 
         // System CMS pages for every new store (sf-data).
         Event::listen(TenantProvisioned::class, EnsureStorePages::class);
-        Event::listen(PromotionsChanged::class, ForgetProductIndex::class);
-        Event::listen([BadgesChanged::class, LabelsChanged::class, StoreProductsChanged::class, ProductUpdated::class], ForgetProductIndexOnCatalogChange::class);
+        // Storefront product index (decision #223): every change reindexes only the products it touches.
+        Event::listen(PromotionsChanged::class, [QueueProductReindex::class, 'promotions']);
+        Event::listen([BadgesChanged::class, LabelsChanged::class], [QueueProductReindex::class, 'badgesOrLabels']);
+        Event::listen(StoreProductsChanged::class, [QueueProductReindex::class, 'storeProducts']);
+        Event::listen([ProductUpdated::class, StockChanged::class], [QueueProductReindex::class, 'centralProduct']);
+        Event::listen(StoreStockChanged::class, [QueueProductReindex::class, 'storeStock']);
+        Event::listen([OrderPlaced::class, OrderPaid::class, OrderCancelled::class], [QueueProductReindex::class, 'order']);
+        Event::listen([ReviewSubmitted::class, ReviewModerated::class], [QueueProductReindex::class, 'review']);
         Event::listen(CatalogImportFinished::class, static fn () => ProductIndex::bump());
+        $this->reindexOnModelChanges();
 
         // Data on product cards written without a catalog event (categories, attributes, approved edit
-        // requests, reviews): any write refreshes the index of the store it was made in, or of every store.
+        // requests, reviews): any write refreshes the taxonomy snapshot of the store it was made in, or of every store.
         $forget = static fn () => ProductIndex::bump(tenancy()->initialized ? (int) tenant()?->getTenantKey() : null);
 
         $forgetHost = static fn (Domain $domain) => StoreCanonicalUrl::forget($domain->tenant_id);
@@ -174,12 +198,60 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
         $this->app['router']->pushMiddlewareToGroup('web', EnsureStoreAvailable::class);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([SyncStorePagesCommand::class, DemoStoreCommand::class, QaStoresCommand::class, RefreshBannerArtCommand::class, ThemeDocsCommand::class, StorefrontPerfCommand::class, WarmProductIndexCommand::class]);
+            $this->commands([SyncStorePagesCommand::class, DemoStoreCommand::class, QaStoresCommand::class, RefreshBannerArtCommand::class, ThemeDocsCommand::class, StorefrontPerfCommand::class, ReindexProductIndexCommand::class, ReindexFlashBoundariesCommand::class]);
         }
 
-        // Keeps a product index build of every store readable (STALE_TTL 24 h): idle stores never make a shopper wait.
+        // Flash sales that start / end re-price only their products (decision #223).
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
-            $schedule->command(WarmProductIndexCommand::class)->twiceDaily(3, 15)->name('storefront:warm-index')->onOneServer();
+            $schedule->command(ReindexFlashBoundariesCommand::class)->everyMinute()->name('storefront:reindex-flash')->withoutOverlapping(5)->onOneServer();
+        });
+    }
+
+    /**
+     * Saves that change what a product card shows, written without a domain event: the products
+     * concerned are reindexed after the request (store edits), or every store's (platform edits).
+     */
+    private function reindexOnModelChanges(): void
+    {
+        $tenantId = static fn (): ?int => tenancy()->initialized ? (int) tenant()?->getTenantKey() : null;
+        $product = static function (StoreProduct $product) use ($tenantId): void {
+            if (($id = $tenantId()) !== null) {
+                ProductIndexQueue::touch($id, [(int) $product->id]);
+            }
+        };
+        $variant = static function (StoreProductVariant $variant) use ($tenantId): void {
+            if (($id = $tenantId()) !== null) {
+                ProductIndexQueue::touch($id, [(int) $variant->store_product_id]);
+            }
+        };
+        $override = static function (ProductOverride|VariantOverride $override) use ($tenantId): void {
+            if (($id = $tenantId()) !== null) {
+                ProductIndexQueue::touch($id, app(StorefrontCatalogRepositoryContract::class)->idsForCentral([(int) $override->product_id]));
+            }
+        };
+        $review = static function (ProductReview $review) use ($tenantId): void {
+            if (($id = $tenantId()) !== null) {
+                ProductIndexQueue::touch($id, [(int) $review->store_product_id]);
+            }
+        };
+        $option = static fn (AttributeOption $option) => FanOutProductReindex::dispatch(null, false, [], null, (int) $option->attribute_id)->delay(now()->addSeconds(30));
+        $shipping = static fn () => ProductIndexQueue::store(null);
+
+        foreach ([[StoreProduct::class, $product], [StoreProductVariant::class, $variant], [ProductOverride::class, $override], [VariantOverride::class, $override], [ProductReview::class, $review], [AttributeOption::class, $option], [FixedShippingCost::class, $shipping]] as [$model, $callback]) {
+            $model::saved($callback);
+            $model::deleted($callback);
+        }
+
+        // Store markup or selling countries: every product of the store; a country switched on / off: every store.
+        Tenant::updated(static function (Tenant $tenant): void {
+            if ($tenant->wasChanged(['profit_percent_bps', 'selling_country_ids'])) {
+                ProductIndexQueue::store((int) $tenant->getTenantKey());
+            }
+        });
+        Country::updated(static function (Country $country): void {
+            if ($country->wasChanged('is_active')) {
+                ProductIndexQueue::store(null);
+            }
         });
     }
 }

@@ -41,8 +41,8 @@ class SitemapService
             $add(route('storefront.category', ['slug' => $category->slug]), $category->updated_at, '0.7');
         }
 
-        foreach ($this->index->entries() as $entry) {
-            $urls[] = ['loc' => ProductCards::url($entry->id, $entry->slug), 'lastmod' => $entry->updatedAt > 0 ? date(DATE_ATOM, $entry->updatedAt) : null, 'priority' => '0.8'];
+        foreach ($this->index->sitemapEntries(self::MAX_URLS) as $entry) {
+            $urls[] = ['loc' => ProductCards::url($entry['id'], $entry['slug']), 'lastmod' => $entry['updated'] > 0 ? date(DATE_ATOM, $entry['updated']) : null, 'priority' => '0.8'];
         }
 
         if (class_exists(StorePageReader::class)) {
