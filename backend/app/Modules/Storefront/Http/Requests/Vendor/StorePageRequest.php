@@ -43,6 +43,7 @@ class StorePageRequest extends FormRequest
             'slug' => ['nullable', 'string', 'max:120', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
             'is_active' => ['boolean'],
             'show_in_footer' => ['boolean'],
+            'footer_slot' => ['nullable', 'string', 'max:20', 'regex:/^(legal|[1-9]\d{0,9})$/'],
         ];
     }
 
@@ -91,6 +92,7 @@ class StorePageRequest extends FormRequest
             slug: $this->validated('slug'),
             isActive: (bool) $this->validated('is_active'),
             showInFooter: (bool) $this->validated('show_in_footer'),
+            footerSlot: $this->validated('footer_slot'),
         );
     }
 }

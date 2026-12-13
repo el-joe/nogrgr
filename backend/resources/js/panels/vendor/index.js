@@ -25,6 +25,7 @@ const pages = {
     'vendor-staff': () => import('./staff.js'),
     'vendor-store-pages': () => import('./store-pages.js'),
     'vendor-appearance': () => import('./appearance.js'),
+    'vendor-menus': () => import('./menus.js'),
     'vendor-email-templates': () => import('./email-templates.js'),
     'vendor-mail': () => import('./mail.js'),
     'vendor-support': () => import('./support.js'),

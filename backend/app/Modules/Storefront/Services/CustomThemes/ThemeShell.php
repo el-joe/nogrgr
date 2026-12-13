@@ -73,6 +73,7 @@ class ThemeShell
     public function build(array $raw): array
     {
         $footer = is_array($raw['footer'] ?? null) ? $raw['footer'] : [];
+        $columns = array_values(array_filter((array) ($footer['columns'] ?? []), static fn (mixed $column): bool => is_array($column) && isset($column['key'], $column['links'])));
         $link = static fn (mixed $item): array => is_array($item) ? ['title' => (string) ($item['title'] ?? ''), 'url' => (string) ($item['url'] ?? ''), 'external' => (bool) ($item['external'] ?? false)] : [];
 
         return [
@@ -94,7 +95,9 @@ class ThemeShell
             'menus' => [
                 'categories' => array_values((array) ($raw['menu_categories'] ?? [])),
                 'header' => array_map($link, array_values((array) ($raw['header_links'] ?? []))),
-                'footer' => array_map(static fn (mixed $column): array => array_map($link, array_values((array) $column)), (array) ($footer['columns'] ?? [])),
+                // footer: column key => links (key = theme-default column, else "column-<id>"); footer_columns: the same with titles, in order.
+                'footer' => array_column(array_map(static fn (array $column): array => [(string) $column['key'], array_map($link, array_values((array) $column['links']))], $columns), 1, 0),
+                'footer_columns' => array_map(static fn (array $column): array => ['key' => (string) $column['key'], 'title' => (string) $column['title'], 'links' => array_map($link, array_values((array) $column['links']))], $columns),
                 'legal' => array_map($link, array_values((array) ($footer['legal'] ?? []))),
                 'social' => array_values(array_map(static fn (mixed $item): array => is_array($item) ? ['network' => (string) ($item['network'] ?? ''), 'url' => (string) ($item['url'] ?? ''), 'label' => (string) ($item['label'] ?? $item['network'] ?? '')] : [], (array) ($raw['social'] ?? []))),
             ],

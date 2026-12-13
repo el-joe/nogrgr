@@ -8,6 +8,7 @@ use App\Modules\Storefront\Enums\StorePageType;
 use App\Modules\Storefront\Enums\SystemStorePage;
 use App\Modules\Storefront\Models\StorePage;
 use App\Modules\Storefront\Repositories\Contracts\StorePageRepositoryContract;
+use App\Modules\Storefront\Services\Menus\StoreMenuService;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
@@ -68,11 +69,15 @@ class StorePageService
     {
         $slug = $this->uniqueSlug($data->slug ?? (string) ($data->title['en'] ?? array_values($data->title)[0] ?? 'page'));
 
-        return $this->pages->create($this->attributes($data) + [
+        /** @var StorePage $page */
+        $page = $this->pages->create($this->attributes($data) + [
             'slug' => $slug,
             'type' => StorePageType::Custom,
             'sort_order' => (int) $this->pages->query()->max('sort_order') + 1,
         ]);
+        $this->menus()->syncPage($page, $data->showInFooter, $data->footerSlot);
+
+        return $page;
     }
 
     public function find(int $id): StorePage
@@ -97,7 +102,11 @@ class StorePageService
             $attributes['slug'] = $this->uniqueSlug($data->slug);
         }
 
-        return $this->pages->update($page, $attributes);
+        /** @var StorePage $updated */
+        $updated = $this->pages->update($page, $attributes);
+        $this->menus()->syncPage($updated, $data->showInFooter, $data->footerSlot);
+
+        return $updated;
     }
 
     /**
@@ -109,7 +118,14 @@ class StorePageService
             throw new InvalidArgumentException("Unknown page flag [{$flag}].");
         }
 
-        return $this->pages->update($page, [$flag => $value]);
+        /** @var StorePage $updated */
+        $updated = $this->pages->update($page, [$flag => $value]);
+
+        if ($flag === 'show_in_footer') {
+            $this->menus()->syncPage($updated, $value);
+        }
+
+        return $updated;
     }
 
     public function delete(StorePage $page): void
@@ -118,7 +134,20 @@ class StorePageService
             throw ValidationException::withMessages(['page' => __st('pages.errors.system_page')]);
         }
 
+        $this->menus()->forgetPage($page);
         $this->pages->delete($page);
+    }
+
+    /**
+     * "Show in footer" = a footer / bottom-bar link of Store design › Menus (resolved
+     * lazily: StoreMenuService depends on the page repository, not on this service).
+     */
+    private function menus(): StoreMenuService
+    {
+        $menus = app(StoreMenuService::class);
+        $menus->ensureDefaults();
+
+        return $menus;
     }
 
     /**

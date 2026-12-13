@@ -1,8 +1,29 @@
 /*
  * Rich-text content of the e-mail template editor and its live preview
- * (Admin › Settings › Email templates, ADM-102a).
+ * (Admin › Settings › Email templates, ADM-102a) and of the shared rich-text field
+ * (content::admin.partials.rich-editor: admin content, vendor store pages / page builder).
  */
 @layer components {
+    .rich-editor-btn[aria-pressed='true'] {
+        background: var(--color-surface);
+        color: var(--color-ink-brand);
+        box-shadow: inset 0 0 0 1px var(--color-line);
+    }
+
+    .email-editor-content:focus-visible {
+        box-shadow: inset 0 0 0 2px var(--color-ink-brand);
+    }
+
+    .email-editor-content em,
+    .email-editor-content i {
+        font-style: italic;
+    }
+
+    .email-editor-content strong,
+    .email-editor-content b {
+        font-weight: 600;
+    }
+
     .email-editor-content h2 {
         margin: 0 0 0.5rem;
         font-size: 1.25rem;

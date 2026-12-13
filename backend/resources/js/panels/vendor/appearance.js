@@ -1,15 +1,12 @@
 /**
  * Vendor › Your store › Appearance (VEN-034), loaded for [data-page="vendor-appearance"]:
  *
- *   - link / social add & edit modals (remote fragments)
+ *   - social link add & edit modals (remote fragments)
  *   - colour swatches: each [data-swatch] gets its colour as --swatch (no inline style in
  *     the markup); the custom colour input adds / selects the custom swatch; the preview
  *     button follows the chosen colour (--preview-brand / --preview-ink) and font
  *   - promo preview follows the text / background inputs
- *   - header / footer links: drag & drop order ([data-link-sort]), saved on drop
  */
-import { http } from '../../core/http.js';
-import { loadSortable } from '../core.js';
 import { bindRemoteModals } from '../remote-modal.js';
 import initAiLogo from './ai-logo.js';
 import initLogoBuilder from './logo-builder.js';
@@ -123,36 +120,6 @@ function bindPromo(root) {
     render();
 }
 
-function bindLinkSorting(root) {
-    root.querySelectorAll('[data-link-sort]').forEach((list) => {
-        loadSortable().then((Sortable) => {
-            Sortable.create(list, {
-                handle: '[data-drag-handle]',
-                animation: 150,
-                ghostClass: 'opacity-40',
-                onEnd: async (event) => {
-                    if (event.oldIndex === event.newIndex) {
-                        return;
-                    }
-
-                    list.querySelectorAll('[data-sort-position]').forEach((position, index) => {
-                        position.textContent = String(index + 1);
-                    });
-
-                    try {
-                        await http.post(list.dataset.linkSort, {
-                            placement: list.dataset.placement,
-                            ids: [...list.querySelectorAll('li[data-id]')].map((item) => Number(item.dataset.id)),
-                        });
-                    } catch {
-                        /* http.js already showed the error toast. */
-                    }
-                },
-            });
-        });
-    });
-}
-
 export default function initAppearance(root) {
     const scope = root ?? document;
 
@@ -160,7 +127,6 @@ export default function initAppearance(root) {
     paintSwatches(scope);
     bindColors(scope);
     bindPromo(scope);
-    bindLinkSorting(scope);
     initAiLogo(scope);
     initLogoBuilder(scope);
 }

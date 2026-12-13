@@ -1849,6 +1849,13 @@
     gap: 24px;
 }
 
+/* Stores with more / fewer footer columns (Store design › Menus) keep one row; 3 = Figma. */
+.v1-footer-columns.v1-cols-1 { grid-template-columns: minmax(0, 220px); }
+.v1-footer-columns.v1-cols-2 { grid-template-columns: repeat(2, minmax(0, 220px)); }
+.v1-footer-columns.v1-cols-4 { grid-template-columns: repeat(4, minmax(0, 180px)); }
+.v1-footer-columns.v1-cols-5 { grid-template-columns: repeat(5, minmax(0, 150px)); }
+.v1-footer-columns.v1-cols-6 { grid-template-columns: repeat(6, minmax(0, 130px)); }
+
 .v1-footer-columns h2 {
     margin-bottom: 26px;
     font-size: 20px;

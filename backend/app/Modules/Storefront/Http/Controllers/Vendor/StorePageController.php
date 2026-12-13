@@ -12,6 +12,7 @@ use App\Modules\Storefront\Enums\StorePageType;
 use App\Modules\Storefront\Http\Requests\Vendor\StorePageRequest;
 use App\Modules\Storefront\Http\Requests\Vendor\TogglePageFlagRequest;
 use App\Modules\Storefront\Models\StorePage;
+use App\Modules\Storefront\Services\Menus\StoreMenuService;
 use App\Modules\Storefront\Services\Pages\StorePageService;
 use App\Shared\Http\Controller;
 use App\Shared\Http\JsonResponder;
@@ -32,6 +33,7 @@ class StorePageController extends Controller
         private readonly StorePageService $pages,
         private readonly CatalogLocales $locales,
         private readonly OnboardingService $onboarding,
+        private readonly StoreMenuService $menus,
     ) {}
 
     public function index(Request $request): View
@@ -102,6 +104,8 @@ class StorePageController extends Controller
             'page' => $page,
             'locales' => $this->locales->all(),
             'storeUrl' => $tenant instanceof Tenant ? StoreSettingsService::storeUrl($tenant) : null,
+            'footerSlots' => $this->menus->slotOptions(),
+            'footerSlot' => $page->exists ? $this->menus->pageSlot($page) : null,
         ]);
     }
 

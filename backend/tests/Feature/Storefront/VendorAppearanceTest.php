@@ -3,8 +3,6 @@
 use App\Modules\Identity\Models\VendorStaff;
 use App\Modules\Platform\Enums\StoreSettingKey;
 use App\Modules\Platform\Models\StoreSetting;
-use App\Modules\Storefront\Enums\MenuLinkPlacement;
-use App\Modules\Storefront\Models\StoreMenuLink;
 use App\Modules\Storefront\Models\StoreSocialLink;
 use App\Modules\Storefront\Services\Pages\StorePageService;
 use Illuminate\Http\UploadedFile;
@@ -13,7 +11,7 @@ use Illuminate\Support\Str;
 
 /*
 | VEN-034 Vendor › Your store › Appearance: logo, colours & fonts (+ reset), promo bar,
-| header links, footer (text + custom links), social links — permissions, validation,
+| footer text, social links (header / footer links: StoreMenusTest) — permissions, validation,
 | tenant isolation and the effect on the storefront (appearance stylesheet, store bar,
 | footer, social icons).
 */
@@ -27,16 +25,6 @@ beforeEach(function (): void {
     $this->storefront = fn (): string => $this->get($this->tenantUrl($this->tenant, '/pages/about'))->assertOk()->getContent();
     $this->setting = fn (StoreSettingKey $key): mixed => $this->tenant->run(fn () => StoreSetting::query()->where('key', $key->value)->first()?->value);
 });
-
-function appearanceLinkPayload(array $overrides = []): array
-{
-    return array_replace_recursive([
-        'placement' => 'header',
-        'label' => ['en' => 'Track order', 'ar' => 'تتبع الطلب'],
-        'url' => '/track',
-        'is_active' => '1',
-    ], $overrides);
-}
 
 it('sends guests to the login and guards every endpoint with store.appearance permissions', function (): void {
     $this->get(($this->url)())->assertRedirect($this->tenantUrl($this->tenant, 'login'));
@@ -60,11 +48,6 @@ it('sends guests to the login and guards every endpoint with store.appearance pe
     $this->deleteJson(($this->url)('/colors'))->assertForbidden();
     $this->putJson(($this->url)('/promo'), ['enabled' => 0])->assertForbidden();
     $this->putJson(($this->url)('/footer'), [])->assertForbidden();
-    $this->getJson(($this->url)('/links/create'))->assertForbidden();
-    $this->postJson(($this->url)('/links'), appearanceLinkPayload())->assertForbidden();
-    $this->postJson(($this->url)('/links/sort'), ['placement' => 'header', 'ids' => [1]])->assertForbidden();
-    $this->patchJson(($this->url)('/links/1/active'), ['is_active' => 0])->assertForbidden();
-    $this->deleteJson(($this->url)('/links/1'))->assertForbidden();
     $this->getJson(($this->url)('/social/create'))->assertForbidden();
     $this->postJson(($this->url)('/social'), ['network' => 'instagram', 'url' => 'https://instagram.com/megz'])->assertForbidden();
     $this->deleteJson(($this->url)('/social/1'))->assertForbidden();
@@ -78,7 +61,7 @@ it('renders every tab with the theme defaults and empty states', function (): vo
         expect($html)->toContain(e(__('content::store_appearance.tabs.'.$tab)));
     }
     expect($html)->toContain(__('content::store_appearance.logo.empty'))
-        ->toContain(__('content::store_appearance.links.empty_header'))
+        ->toContain(e(__('content::store_menus.appearance.help')))
         ->toContain(__('content::store_appearance.social.empty'))
         ->toContain('data-swatch="#ff4d00"')
         ->toContain(__('content::store_appearance.colors.palette'));
@@ -144,46 +127,7 @@ it('saves the promo bar and shows it above the theme header', function (): void 
     expect(($this->storefront)())->not->toContain('data-store-bar');
 });
 
-it('adds, edits, switches, sorts and deletes header links shown in the store bar', function (): void {
-    $this->actingAsVendor($this->owner, $this->tenant);
-
-    $this->get(($this->url)('/links/create?placement=header'), $this->ajax)->assertOk()->assertSee('appearance-link-form', false);
-    $this->postJson(($this->url)('/links'), appearanceLinkPayload(['label' => ['ar' => ''], 'url' => 'ftp://x']))
-        ->assertUnprocessable()->assertJsonValidationErrors(['label.ar', 'url']);
-
-    $this->postJson(($this->url)('/links'), appearanceLinkPayload())->assertCreated()->assertJsonPath('redirect', fn (string $url) => str_contains($url, 'tab=header'));
-    $this->postJson(($this->url)('/links'), appearanceLinkPayload(['label' => ['en' => 'Help', 'ar' => 'مساعدة'], 'url' => 'https://help.example.com']))->assertCreated();
-    [$track, $help] = $this->tenant->run(fn () => StoreMenuLink::query()->orderBy('sort_order')->get()->all());
-
-    $html = ($this->storefront)();
-    expect($html)->toContain('data-store-bar')->toContain('Track order')
-        ->toMatch('#<a href="https://help\.example\.com"[^>]*target="_blank" rel="noopener"#');
-
-    $this->get(($this->url)("/links/{$track->id}/edit"), $this->ajax)->assertOk()->assertSee('Track order');
-    $this->putJson(($this->url)("/links/{$track->id}"), appearanceLinkPayload(['label' => ['en' => 'Track']]))->assertOk();
-    $this->postJson(($this->url)('/links/sort'), ['placement' => 'header', 'ids' => [$help->id, $track->id]])->assertOk();
-    $this->patchJson(($this->url)("/links/{$help->id}/active"), ['is_active' => 0])->assertOk();
-
-    $this->tenant->run(function () use ($track, $help): void {
-        expect($track->fresh()->label)->toBe('Track')
-            ->and($help->fresh()->sort_order)->toBeLessThan($track->fresh()->sort_order)
-            ->and($help->fresh()->is_active)->toBeFalse();
-    });
-    expect(($this->storefront)())->toContain('>Track</a>')->not->toContain('help.example.com');
-
-    $this->deleteJson(($this->url)("/links/{$track->id}"))->assertOk();
-    expect(($this->storefront)())->not->toContain('data-store-bar');
-
-    // Header link limit.
-    $this->tenant->run(function (): void {
-        foreach (range(1, 8) as $index) {
-            StoreMenuLink::query()->create(['placement' => MenuLinkPlacement::Header, 'label' => ['en' => "L{$index}", 'ar' => "L{$index}"], 'url' => '/x', 'sort_order' => $index]);
-        }
-    });
-    $this->postJson(($this->url)('/links'), appearanceLinkPayload())->assertUnprocessable()->assertJsonValidationErrors(['label']);
-});
-
-it('saves the footer text and custom footer links, shown in the theme footer', function (): void {
+it('saves the footer text shown in the theme footer', function (): void {
     $this->actingAsVendor($this->owner, $this->tenant);
 
     $this->putJson(($this->url)('/footer'), [
@@ -191,14 +135,6 @@ it('saves the footer text and custom footer links, shown in the theme footer', f
         'copyright' => ['en' => '© :year Megz Store', 'ar' => ''],
         'show_social' => '1',
     ])->assertOk();
-    $this->postJson(($this->url)('/links'), appearanceLinkPayload(['placement' => 'footer', 'footer_column' => '', 'label' => ['en' => 'Wholesale', 'ar' => 'الجملة'], 'url' => '/pages/wholesale']))
-        ->assertUnprocessable()->assertJsonValidationErrors(['footer_column']);
-    $this->postJson(($this->url)('/links'), appearanceLinkPayload(['placement' => 'footer', 'footer_column' => 'service', 'label' => ['en' => 'Wholesale', 'ar' => 'الجملة'], 'url' => '/pages/wholesale']))
-        ->assertCreated()->assertJsonPath('redirect', fn (string $url) => str_contains($url, 'tab=footer'));
-
-    expect(($this->storefront)())->toContain('Everyday goods from Riyadh.')->toContain('© '.now()->year.' Megz Store')
-        ->toContain('Wholesale')->not->toContain('data-store-bar');
-
     $this->get(($this->url)('?tab=footer'))->assertOk()->assertSee('Wholesale')->assertSee(__('content::store_enums.footer_column.service'));
 });
 
@@ -266,16 +202,12 @@ it('contains the logo preview and shows it in the upload tile, keeps or removes 
     $this->get(($this->url)())->assertOk()->assertSee(__('content::store_appearance.logo.empty'));
 });
 
-it('keeps each store to its own links', function (): void {
+it('keeps each store to its own social links', function (): void {
     $other = $this->createTenant('app-o-'.Str::lower(Str::random(6)));
-    $foreign = $other->run(fn (): StoreMenuLink => StoreMenuLink::query()->forceCreate(['id' => 700, 'placement' => 'header', 'label' => json_encode(['en' => 'Foreign']), 'url' => '/x']));
     $social = $other->run(fn (): StoreSocialLink => StoreSocialLink::query()->forceCreate(['id' => 700, 'network' => 'x', 'url' => 'https://x.com/foreign']));
     $this->actingAsVendor($this->owner, $this->tenant);
 
-    $this->getJson(($this->url)("/links/{$foreign->id}/edit"))->assertNotFound();
-    $this->putJson(($this->url)("/links/{$foreign->id}"), appearanceLinkPayload())->assertNotFound();
-    $this->deleteJson(($this->url)("/links/{$foreign->id}"))->assertNotFound();
     $this->deleteJson(($this->url)("/social/{$social->id}"))->assertNotFound();
-    $this->get(($this->url)())->assertOk()->assertDontSee('Foreign')->assertDontSee('x.com/foreign');
-    $other->run(fn () => expect(StoreMenuLink::query()->count())->toBe(1));
+    $this->get(($this->url)())->assertOk()->assertDontSee('x.com/foreign');
+    $other->run(fn () => expect(StoreSocialLink::query()->count())->toBe(1));
 });

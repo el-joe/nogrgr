@@ -133,6 +133,7 @@ return [
         'returns_analytics' => 'تحليلات المرتجعات',
         'pages' => 'الصفحات',
         'appearance' => 'المظهر',
+        'menus' => 'القوائم',
         'page_builder' => 'منشئ الصفحات',
         'mobile_app' => 'تطبيق الجوال',
         'account' => 'الحساب',

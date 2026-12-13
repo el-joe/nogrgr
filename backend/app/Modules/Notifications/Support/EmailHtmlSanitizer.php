@@ -8,7 +8,8 @@ use DOMNode;
 
 /**
  * Allow-list sanitiser for e-mail template bodies written in the admin editor:
- * formatting tags only, links/images restricted to http(s)/mailto URLs or a
+ * formatting tags only, links restricted to http(s)/mailto/tel URLs, site-relative
+ * paths ("/page", not "//host") or a `{{ variable }}`, images to http(s) URLs or a
  * `{{ variable }}`, no attributes besides href/src/alt/title/colspan/rowspan.
  * Disallowed elements are unwrapped (text kept); script/style/iframe… are dropped.
  */
@@ -116,6 +117,6 @@ final class EmailHtmlSanitizer
             return true;
         }
 
-        return preg_match($allowMailto ? '#^(https?://|mailto:)#i' : '#^https?://#i', $url) === 1;
+        return preg_match($allowMailto ? '#^(https?://|mailto:|tel:|/(?![/\\\\]))#i' : '#^https?://#i', $url) === 1;
     }
 }

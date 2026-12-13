@@ -1,4 +1,4 @@
-{{-- Appearance › Footer (VEN-034e, Figma 85:107559): about text + copyright per language, social icons switch; custom footer links below. --}}
+{{-- Appearance › Footer (VEN-034e, Figma 85:107559): about text + copyright per language, social icons switch; footer links: Store design › Menus. --}}
 <div class="grid gap-6">
     <form method="POST" action="{{ vendor_route('store.appearance.footer') }}" data-ajax data-appearance-form="footer" novalidate>
         @csrf
@@ -24,5 +24,5 @@
             </fieldset>
         </x-ui::card>
     </form>
-    @include('storefront::vendor.appearance._links', ['placement' => 'footer', 'links' => $footerLinks])
+    @include('storefront::vendor.appearance._menus-pointer', ['kind' => 'footer'])
 </div>

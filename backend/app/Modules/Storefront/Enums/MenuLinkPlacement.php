@@ -5,8 +5,8 @@ namespace App\Modules\Storefront\Enums;
 use App\Shared\Enums\Concerns\HasEnumHelpers;
 
 /**
- * Where a store menu link shows (Appearance › Header links VEN-034d / Footer VEN-034e):
- * the store bar above every theme header, or one of the footer link columns.
+ * Where a store menu link shows (Store design › Menus): the header nav (store bar above
+ * every theme header), a footer link column (StoreMenuColumn) or the footer bottom bar.
  */
 enum MenuLinkPlacement: string
 {
@@ -14,6 +14,13 @@ enum MenuLinkPlacement: string
 
     case Header = 'header';
     case Footer = 'footer';
+    case Legal = 'legal';
+
+    /** Footer placements (a column or the bottom bar). */
+    public function inFooter(): bool
+    {
+        return $this !== self::Header;
+    }
 
     /**
      * Labels live in the Content module's panel translations: the Storefront module ships no

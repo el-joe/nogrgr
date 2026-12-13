@@ -232,5 +232,9 @@ it('sanitises editor HTML to the allow-list', function (string $input, string $e
     'strips event handlers' => ['<p onclick="x" class="c">a</p>', '<p>a</p>'],
     'keeps safe links' => ['<a href="https://x.test" target="_blank">x</a>', '<a href="https://x.test">x</a>'],
     'removes js links' => ['<a href="javascript:alert(1)">x</a>', '<a>x</a>'],
+    'keeps tel and mailto links' => ['<a href="tel:+201000000000">c</a><a href="mailto:a@x.test">m</a>', '<a href="tel:+201000000000">c</a><a href="mailto:a@x.test">m</a>'],
+    'keeps site-relative links' => ['<a href="/pages/about-us">a</a>', '<a href="/pages/about-us">a</a>'],
+    'removes protocol-relative links' => ['<a href="//evil.test">a</a><a href="/\\evil.test">b</a>', '<a>a</a><a>b</a>'],
+    'removes obfuscated js links' => ['<a href=" JavaScript:alert(1)">x</a><a href="data:text/html,x">y</a>', '<a>x</a><a>y</a>'],
     'keeps image' => ['<img src="https://x.test/a.png" alt="a" onerror="x">', '<img src="https://x.test/a.png" alt="a">'],
 ]);

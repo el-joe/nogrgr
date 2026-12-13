@@ -59,6 +59,9 @@ enum StoreSettingKey: string
     /** Settings › Currencies (Localization\Services\StoreCurrencyService): {"inactive": [code], "not_default": [code]}. */
     case Currencies = 'currencies';
 
+    /** ISO timestamp: the theme-default footer was seeded into Store design › Menus (Storefront\Services\Menus\StoreMenuService::ensureDefaults()). */
+    case MenusSeededAt = 'menus_seeded_at';
+
     /** Settings › Return policy (AfterSales\Services\ReturnPolicyService): stricter store override of the platform default. */
     case ReturnPolicy = 'return_policy';
 

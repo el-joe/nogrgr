@@ -2,27 +2,41 @@
 
 namespace App\Modules\Storefront\Services\Appearance;
 
+use App\Modules\Catalog\Enums\StoreCategorySource;
+use App\Modules\Catalog\Repositories\Contracts\StoreProductRepositoryContract;
+use App\Modules\Catalog\Support\StoreCategoryRef;
 use App\Modules\Platform\DTOs\Logo\LogoSettingsData;
 use App\Modules\Platform\DTOs\Logo\StoreLogoView;
 use App\Modules\Platform\Services\StoreSettingsService;
 use App\Modules\Storefront\DTOs\Appearance\AppearanceColorsData;
 use App\Modules\Storefront\DTOs\Appearance\FooterSettingsData;
 use App\Modules\Storefront\DTOs\Appearance\PromoBarData;
-use App\Modules\Storefront\Enums\FooterColumn;
+use App\Modules\Storefront\Enums\BuiltinStoreLink;
 use App\Modules\Storefront\Enums\MenuLinkPlacement;
+use App\Modules\Storefront\Enums\MenuLinkTarget;
+use App\Modules\Storefront\Models\StoreMenuColumn;
 use App\Modules\Storefront\Models\StoreMenuLink;
+use App\Modules\Storefront\Models\StorePage;
 use App\Modules\Storefront\Models\StoreSocialLink;
+use App\Modules\Storefront\Repositories\Contracts\StoreMenuColumnRepositoryContract;
 use App\Modules\Storefront\Repositories\Contracts\StoreMenuLinkRepositoryContract;
+use App\Modules\Storefront\Repositories\Contracts\StorePageRepositoryContract;
 use App\Modules\Storefront\Repositories\Contracts\StoreSocialLinkRepositoryContract;
+use App\Modules\Storefront\Services\Catalog\CategoryCatalog;
+use App\Modules\Storefront\Services\Menus\StoreMenuService;
 use App\Modules\Storefront\Support\StorefrontTheme;
+use App\Modules\Storefront\Support\StoreOwnCategory;
 use App\Shared\Support\Locale;
+use Closure;
 use Illuminate\Support\Facades\Route;
 use Throwable;
 
 /**
  * Storefront reads of the store's appearance (scoped per request): promo bar, store-bar
- * header links, footer text / custom links / social icons, chosen font bundles and the
- * appearance stylesheet URL. Missing tables (store not migrated yet) read as defaults.
+ * header links, footer menus (Store design › Menus: columns, bottom bar), footer text /
+ * social icons, chosen font bundles and the appearance stylesheet URL. Menu links resolve
+ * their target (published page, visible category, active product, built-in page) and are
+ * skipped when it is gone. Missing tables (store not migrated yet) read as defaults.
  */
 class StorefrontAppearance
 {
@@ -41,7 +55,7 @@ class StorefrontAppearance
     private array $logoViews = [];
 
     /**
-     * @var array<string, list<array{title: string, url: string, external: bool}>>|null
+     * @var array{header: list<array{title: string, url: string, external: bool}>, columns: list<array{key: string, title: string, links: list<array{title: string, url: string, external: bool}>}>, legal: list<array{title: string, url: string, external: bool}>}|null
      */
     private ?array $menu = null;
 
@@ -53,6 +67,8 @@ class StorefrontAppearance
     public function __construct(
         private readonly StoreAppearanceService $appearance,
         private readonly StoreMenuLinkRepositoryContract $links,
+        private readonly StoreMenuColumnRepositoryContract $columns,
+        private readonly StorePageRepositoryContract $pages,
         private readonly StoreSocialLinkRepositoryContract $socialLinks,
         private readonly AppearanceStylesheet $stylesheet,
     ) {}
@@ -127,16 +143,23 @@ class StorefrontAppearance
     }
 
     /**
-     * Custom footer links per column (company / service / help).
+     * Footer link columns (Store design › Menus) with at least one live link.
      *
-     * @return array<string, list<array{title: string, url: string, external: bool}>>
+     * @return list<array{key: string, title: string, links: list<array{title: string, url: string, external: bool}>}>
      */
-    public function footerLinks(): array
+    public function footerColumns(): array
     {
-        $menu = $this->menu();
-        unset($menu['header']);
+        return $this->menu()['columns'];
+    }
 
-        return array_filter($menu);
+    /**
+     * Footer bottom-bar links.
+     *
+     * @return list<array{title: string, url: string, external: bool}>
+     */
+    public function legalLinks(): array
+    {
+        return $this->menu()['legal'];
     }
 
     /**
@@ -210,7 +233,7 @@ class StorefrontAppearance
     }
 
     /**
-     * @return array<string, list<array{title: string, url: string, external: bool}>>
+     * @return array{header: list<array{title: string, url: string, external: bool}>, columns: list<array{key: string, title: string, links: list<array{title: string, url: string, external: bool}>}>, legal: list<array{title: string, url: string, external: bool}>}
      */
     private function menu(): array
     {
@@ -220,22 +243,95 @@ class StorefrontAppearance
             return $this->menu;
         }
 
-        $menu = ['header' => []] + array_fill_keys(FooterColumn::values(), []);
+        $empty = ['header' => [], 'columns' => [], 'legal' => []];
 
-        $rows = $this->safely(fn () => $this->links->query()->where('is_active', true)->orderBy('sort_order')->orderBy('id')->get(), collect());
+        // Stores from before editable footers get their theme footer on first read.
+        $this->safely(fn (): bool => app(StoreMenuService::class)->ensureDefaults(), false);
+
+        return $this->menu = $this->safely(function () use ($empty): array {
+            $rows = $this->links->query()->where('is_active', true)->orderBy('sort_order')->orderBy('id')->get();
+            $resolve = $this->resolver($rows);
+            $menu = $empty;
+            $byColumn = [];
+
+            foreach ($rows as $link) {
+                /** @var StoreMenuLink $link */
+                $item = $resolve($link);
+
+                if ($item === null) {
+                    continue;
+                }
+
+                match ($link->placement) {
+                    MenuLinkPlacement::Header => $menu['header'][] = $item,
+                    MenuLinkPlacement::Legal => $menu['legal'][] = $item,
+                    MenuLinkPlacement::Footer => $link->column_id !== null ? $byColumn[$link->column_id][] = $item : null,
+                };
+            }
+
+            foreach ($this->columns->query()->orderBy('sort_order')->orderBy('id')->get() as $column) {
+                /** @var StoreMenuColumn $column */
+                if (($byColumn[$column->id] ?? []) !== []) {
+                    $menu['columns'][] = ['key' => (string) ($column->key ?? 'column-'.$column->id), 'title' => (string) $column->title, 'links' => $byColumn[$column->id]];
+                }
+            }
+
+            return $menu;
+        }, $empty);
+    }
+
+    /**
+     * Link → storefront item resolver for these rows (one query per target kind).
+     *
+     * @param  iterable<StoreMenuLink>  $rows
+     * @return Closure(StoreMenuLink): (array{title: string, url: string, external: bool}|null)
+     */
+    private function resolver(iterable $rows): Closure
+    {
+        $refs = [];
 
         foreach ($rows as $link) {
-            /** @var StoreMenuLink $link */
-            $item = ['title' => (string) $link->label, 'url' => $this->href($link->url), 'external' => $link->isExternal()];
-
-            if ($link->placement === MenuLinkPlacement::Header) {
-                $menu['header'][] = $item;
-            } elseif ($link->footer_column !== null) {
-                $menu[$link->footer_column->value][] = $item;
-            }
+            $refs[$link->target_type->value][] = (string) $link->target_ref;
         }
 
-        return $this->menu = $menu;
+        $pages = isset($refs['page']) ? $this->pages->published()->keyBy('id') : collect();
+        $categories = isset($refs['category']) ? app(CategoryCatalog::class)->visible() : collect();
+        $products = isset($refs['product'])
+            ? array_flip(app(StoreProductRepositoryContract::class)->query()->whereKey(array_map('intval', $refs['product']))->where('is_active', true)->pluck('id')->all())
+            : [];
+
+        return function (StoreMenuLink $link) use ($pages, $categories, $products): ?array {
+            $label = trim((string) $link->label);
+            $ref = (string) $link->target_ref;
+            [$title, $url] = match ($link->target_type) {
+                MenuLinkTarget::Page => ($page = $pages->get((int) $ref)) instanceof StorePage
+                    ? [$label ?: (string) $page->title, route('storefront.pages.show', $page->slug)]
+                    : [null, null],
+                MenuLinkTarget::Category => ($category = $categories->get($this->categoryId($ref))) !== null
+                    ? [$label ?: (string) $category->name, route('storefront.category', ['slug' => $category->slug])]
+                    : [null, null],
+                MenuLinkTarget::Product => isset($products[(int) $ref]) ? [$label, route('storefront.product', ['product' => (int) $ref])] : [null, null],
+                MenuLinkTarget::Builtin => ($builtin = BuiltinStoreLink::tryFrom($ref)) !== null ? [$label ?: $builtin->label(), $builtin->url()] : [null, null],
+                MenuLinkTarget::Custom => $link->url !== null && $link->url !== '' ? [$label, $this->href($link->url)] : [null, null],
+            };
+
+            if ($title === null || $title === '' || $url === null) {
+                return null;
+            }
+
+            return ['title' => $title, 'url' => $url, 'external' => $link->isExternal()];
+        };
+    }
+
+    private function categoryId(string $ref): int
+    {
+        $parsed = StoreCategoryRef::tryParse($ref);
+
+        if ($parsed === null) {
+            return 0;
+        }
+
+        return $parsed->source === StoreCategorySource::Store ? StoreOwnCategory::idFor($parsed->id) : $parsed->id;
     }
 
     private function refreshScope(): void

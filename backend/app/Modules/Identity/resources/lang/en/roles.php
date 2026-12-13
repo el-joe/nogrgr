@@ -182,6 +182,7 @@ return [
         'analytics' => 'Analytics',
         'store.pages' => 'Store pages',
         'store.appearance' => 'Store appearance',
+        'store.menus' => 'Store menus',
         'settings.general' => 'General settings',
         'settings.currencies' => 'Currencies',
         'settings.translations' => 'Store translations',

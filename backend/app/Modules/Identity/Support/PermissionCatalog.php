@@ -147,7 +147,7 @@ final class PermissionCatalog
                 'finance.subscription.view', 'finance.invoices.view', 'finance.purchases.view',
                 'store.design.view', 'store.design.manage', 'store.pages.view', 'store.pages.manage',
                 'coupons.view', 'coupons.manage', 'flash-sales.view', 'flash-sales.manage',
-                'store.appearance.view', 'store.appearance.manage', 'store.themes.view', 'store.themes.manage',
+                'store.appearance.view', 'store.appearance.manage', 'store.menus.view', 'store.menus.manage', 'store.themes.view', 'store.themes.manage',
                 'subscribers.view', 'subscribers.manage', 'settings.general.view', 'settings.tracking.view', 'settings.tracking.manage',
             ],
             'Support' => [
@@ -206,6 +206,8 @@ final class PermissionCatalog
                 'analytics.view',
                 'store.pages.view', 'store.pages.manage',
                 'store.appearance.view', 'store.appearance.manage',
+                // Store design › Menus: header / footer menus
+                'store.menus.view', 'store.menus.manage',
                 'settings.general.view', 'settings.general.manage',
                 'settings.currencies.view', 'settings.currencies.manage',
                 'settings.translations.view', 'settings.translations.manage',

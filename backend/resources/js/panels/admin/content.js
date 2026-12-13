@@ -1,25 +1,14 @@
 /**
  * Admin › Website content (blog categories / posts, static pages, FAQs).
  *
- *  - [data-rich-editor]   toolbar + contenteditable mirrored into the hidden textarea
- *                         before every submit (server sanitises the HTML).
+ *  - [data-rich-editor]   rich-text fields (panels/ui/rich-editor.js; server sanitises the HTML).
  *  - [data-slug-source]   the English title fills [data-slug-target] until the slug is edited.
  *  - [data-faq-sort]      drag & drop FAQ order (SortableJS), saved on drop.
  */
 import { http } from '../../core/http.js';
 import { notify } from '../../core/notify.js';
 import { loadSortable } from '../core.js';
-
-const COMMANDS = {
-    bold: () => document.execCommand('bold'),
-    italic: () => document.execCommand('italic'),
-    h2: () => document.execCommand('formatBlock', false, 'h2'),
-    h3: () => document.execCommand('formatBlock', false, 'h3'),
-    ul: () => document.execCommand('insertUnorderedList'),
-    ol: () => document.execCommand('insertOrderedList'),
-    quote: () => document.execCommand('formatBlock', false, 'blockquote'),
-    unlink: () => document.execCommand('unlink'),
-};
+import { initRichEditors } from '../ui/rich-editor.js';
 
 function slugify(value) {
     return value
@@ -30,58 +19,6 @@ function slugify(value) {
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-+|-+$/g, '')
         .slice(0, 120);
-}
-
-function bindEditors(root) {
-    root.querySelectorAll('[data-rich-editor]').forEach((editor) => {
-        const area = editor.querySelector('[data-editor-area]');
-        const input = editor.querySelector('[data-editor-input]');
-
-        if (!area || !input) {
-            return;
-        }
-
-        const sync = () => {
-            input.value = area.innerHTML;
-            input.dispatchEvent(new Event('input', { bubbles: true }));
-        };
-
-        area.addEventListener('input', sync);
-        area.addEventListener('blur', sync);
-
-        editor.querySelectorAll('[data-editor-command]').forEach((button) => {
-            button.addEventListener('mousedown', (event) => event.preventDefault());
-            button.addEventListener('click', () => {
-                area.focus();
-                const command = button.dataset.editorCommand;
-
-                if (command === 'link') {
-                    const url = window.prompt(area.dataset.linkPrompt || 'https://', 'https://');
-
-                    if (url && /^(https?:\/\/|mailto:|\/)/i.test(url.trim())) {
-                        document.execCommand('createLink', false, url.trim());
-                    }
-                } else {
-                    COMMANDS[command]?.();
-                }
-
-                sync();
-            });
-        });
-    });
-
-    root.querySelectorAll('form[data-content-form]').forEach((form) => {
-        form.addEventListener('submit', () => {
-            form.querySelectorAll('[data-rich-editor]').forEach((editor) => {
-                const area = editor.querySelector('[data-editor-area]');
-                const input = editor.querySelector('[data-editor-input]');
-
-                if (area && input) {
-                    input.value = area.innerHTML;
-                }
-            });
-        }, { capture: true });
-    });
 }
 
 function bindSlug(root) {
@@ -129,7 +66,7 @@ async function bindFaqSort(root) {
 }
 
 export default function initContent(root = document) {
-    bindEditors(root);
+    initRichEditors(root);
     bindSlug(root);
     bindFaqSort(root);
 }

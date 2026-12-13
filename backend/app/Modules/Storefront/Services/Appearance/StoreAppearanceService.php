@@ -8,34 +8,25 @@ use App\Modules\Platform\Repositories\Contracts\StoreSettingRepositoryContract;
 use App\Modules\Platform\Services\StoreSettingsService;
 use App\Modules\Storefront\DTOs\Appearance\AppearanceColorsData;
 use App\Modules\Storefront\DTOs\Appearance\FooterSettingsData;
-use App\Modules\Storefront\DTOs\Appearance\MenuLinkData;
 use App\Modules\Storefront\DTOs\Appearance\PromoBarData;
 use App\Modules\Storefront\DTOs\Appearance\SocialLinkData;
-use App\Modules\Storefront\Enums\MenuLinkPlacement;
-use App\Modules\Storefront\Models\StoreMenuLink;
 use App\Modules\Storefront\Models\StoreSocialLink;
-use App\Modules\Storefront\Repositories\Contracts\StoreMenuLinkRepositoryContract;
 use App\Modules\Storefront\Repositories\Contracts\StoreSocialLinkRepositoryContract;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Validation\ValidationException;
 
 /**
  * Vendor › Your store › Appearance (VEN-034, tenant context): logo, colours & fonts,
- * promo bar, header links, footer and social links. Scalar settings live in the tenant
- * `store_settings` (StoreSettingKey), links in `store_menu_links` / `store_social_links`.
+ * promo bar, footer text and social links (header / footer menus: Store design › Menus,
+ * StoreMenuService). Scalar settings live in the tenant `store_settings` (StoreSettingKey),
+ * social profiles in `store_social_links`.
  * The storefront reads them through StorefrontAppearance.
  */
 class StoreAppearanceService
 {
-    public const MAX_HEADER_LINKS = 8;
-
-    public const MAX_FOOTER_LINKS = 24;
-
     public function __construct(
         private readonly StoreSettingRepositoryContract $settings,
         private readonly StoreSettingsService $storeSettings,
-        private readonly StoreMenuLinkRepositoryContract $links,
         private readonly StoreSocialLinkRepositoryContract $social,
     ) {}
 
@@ -105,67 +96,6 @@ class StoreAppearanceService
     }
 
     /**
-     * @return Collection<int, StoreMenuLink>
-     */
-    public function links(MenuLinkPlacement $placement): Collection
-    {
-        return $this->links->forPlacement($placement);
-    }
-
-    public function findLink(int $id): StoreMenuLink
-    {
-        /** @var StoreMenuLink $link */
-        $link = $this->links->findOrFail($id);
-
-        return $link;
-    }
-
-    public function createLink(MenuLinkData $data): StoreMenuLink
-    {
-        $limit = $data->placement === MenuLinkPlacement::Header ? self::MAX_HEADER_LINKS : self::MAX_FOOTER_LINKS;
-
-        if ($this->links->forPlacement($data->placement)->count() >= $limit) {
-            throw ValidationException::withMessages(['label' => __('content::store_appearance.links.limit', ['max' => $limit])]);
-        }
-
-        /** @var StoreMenuLink $link */
-        $link = $this->links->create($this->linkAttributes($data) + [
-            'placement' => $data->placement,
-            'sort_order' => $this->links->nextSortOrder($data->placement),
-        ]);
-
-        return $link;
-    }
-
-    public function updateLink(StoreMenuLink $link, MenuLinkData $data): StoreMenuLink
-    {
-        $link->replaceTranslations('label', $data->label);
-
-        /** @var StoreMenuLink $updated */
-        $updated = $this->links->update($link, array_diff_key($this->linkAttributes($data), ['label' => true]));
-
-        return $updated;
-    }
-
-    public function setLinkActive(StoreMenuLink $link, bool $active): void
-    {
-        $this->links->update($link, ['is_active' => $active]);
-    }
-
-    /**
-     * @param  list<int>  $ids
-     */
-    public function reorderLinks(MenuLinkPlacement $placement, array $ids): void
-    {
-        $this->links->reorder($placement, $ids);
-    }
-
-    public function deleteLink(StoreMenuLink $link): void
-    {
-        $this->links->delete($link);
-    }
-
-    /**
      * @return Collection<int, StoreSocialLink>
      */
     public function socialLinks(): Collection
@@ -218,18 +148,5 @@ class StoreAppearanceService
     public function deleteSocial(StoreSocialLink $link): void
     {
         $this->social->delete($link);
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function linkAttributes(MenuLinkData $data): array
-    {
-        return [
-            'label' => $data->label,
-            'url' => $data->url,
-            'footer_column' => $data->placement === MenuLinkPlacement::Footer ? $data->footerColumn : null,
-            'is_active' => $data->isActive,
-        ];
     }
 }

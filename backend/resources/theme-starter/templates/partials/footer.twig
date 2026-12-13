@@ -14,12 +14,13 @@
             {% endif %}
         </section>
 
-        {% for key, links in menus.footer %}
-            {% if links is not empty %}
-                <nav class="footer-col" aria-label="{{ key in ['company', 'service', 'help'] ? t('footer.columns.' ~ key) : t('footer.columns.more') }}">
-                    <h2 class="footer-col__title">{{ key in ['company', 'service', 'help'] ? t('footer.columns.' ~ key) : t('footer.columns.more') }}</h2>
+        {# The store's footer columns (Store design > Menus), titles included. #}
+        {% for column in menus.footer_columns %}
+            {% if column.links is not empty %}
+                <nav class="footer-col" aria-label="{{ column.title }}">
+                    <h2 class="footer-col__title">{{ column.title }}</h2>
                     <ul>
-                        {% for link in links %}
+                        {% for link in column.links %}
                             <li><a href="{{ link.url }}"{% if link.external %} target="_blank" rel="noopener"{% endif %}>{{ link.title }}</a></li>
                         {% endfor %}
                     </ul>

@@ -3,6 +3,7 @@
 namespace App\Modules\Storefront\Repositories\Eloquent;
 
 use App\Modules\Storefront\Enums\MenuLinkPlacement;
+use App\Modules\Storefront\Enums\MenuLinkTarget;
 use App\Modules\Storefront\Models\StoreMenuLink;
 use App\Modules\Storefront\Repositories\Contracts\StoreMenuLinkRepositoryContract;
 use App\Shared\Repositories\BaseRepository;
@@ -29,17 +30,28 @@ class StoreMenuLinkRepository extends BaseRepository implements StoreMenuLinkRep
             ->get();
     }
 
-    public function nextSortOrder(MenuLinkPlacement $placement): int
+    public function nextSortOrder(MenuLinkPlacement $placement, ?int $columnId = null): int
     {
-        return (int) $this->query()->where('placement', $placement->value)->max('sort_order') + 1;
+        return (int) $this->query()->where('placement', $placement->value)
+            ->when($columnId !== null, fn ($query) => $query->where('column_id', $columnId))
+            ->max('sort_order') + 1;
     }
 
-    public function reorder(MenuLinkPlacement $placement, array $ids): void
+    public function reorder(MenuLinkPlacement $placement, array $ids, ?int $columnId = null): void
     {
-        DB::transaction(function () use ($placement, $ids): void {
+        DB::transaction(function () use ($placement, $ids, $columnId): void {
             foreach (array_values($ids) as $index => $id) {
-                $this->query()->where('placement', $placement->value)->whereKey($id)->update(['sort_order' => $index + 1]);
+                // Footer links of a column may come from another footer column (drag between columns).
+                $this->query()
+                    ->whereKey($id)
+                    ->when($placement === MenuLinkPlacement::Header, fn ($query) => $query->where('placement', MenuLinkPlacement::Header->value), fn ($query) => $query->where('placement', '!=', MenuLinkPlacement::Header->value))
+                    ->update(['sort_order' => $index + 1, 'placement' => $placement->value, 'column_id' => $placement === MenuLinkPlacement::Footer ? $columnId : null]);
             }
         });
+    }
+
+    public function forTarget(MenuLinkTarget $type, string $ref): Collection
+    {
+        return $this->query()->where('target_type', $type->value)->where('target_ref', $ref)->orderBy('id')->get();
     }
 }

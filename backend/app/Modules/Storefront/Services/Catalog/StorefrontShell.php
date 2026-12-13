@@ -4,86 +4,26 @@ namespace App\Modules\Storefront\Services\Catalog;
 
 use App\Modules\Commerce\Services\Payments\StorefrontGatewayService;
 use App\Modules\Integrations\Enums\PaymentGatewayCode;
-use App\Modules\Storefront\Enums\SystemStorePage;
 use App\Modules\Storefront\Services\Appearance\StorefrontAppearance;
-use App\Modules\Storefront\Services\Pages\StorePageReader;
-use Illuminate\Support\Facades\Route;
 
 /**
- * Footer data of the store (Ecommet 1:573): link columns from the store pages (sf-data's
- * StorePageReader), the store's own footer links (VEN-034e) + catalog / account links, and the "We accept" badges of the
- * payment methods checkout actually offers (StorefrontGatewayService::options(), RQA-SF-002).
+ * Footer data of the store (Ecommet 1:573): link columns + bottom bar from Store design ›
+ * Menus (StorefrontAppearance), and the "We accept" badges of the payment methods checkout
+ * actually offers (StorefrontGatewayService::options(), RQA-SF-002).
  */
 class StorefrontShell
 {
     /**
-     * @param  bool  $ecommet  the Ecommet footer (Figma 1:1162): every system page in the Figma order, plus the
-     *                         sitemap and support links, FAQ in the legal bar, and no catalog / account extras
-     * @return array{columns: array<string, list<array{title: string, url: string}>>, legal: list<array{title: string, url: string}>}
+     * Footer link columns and bottom-bar links of the store (Store design › Menus). Every
+     * theme footer renders these; a store starts with its theme's footer (StoreMenuDefaults).
+     *
+     * @return array{columns: list<array{key: string, title: string, links: list<array{title: string, url: string, external: bool}>}>, legal: list<array{title: string, url: string, external: bool}>}
      */
-    public function footerLinks(bool $ecommet = false): array
+    public function footerLinks(): array
     {
-        $columns = ['company' => [], 'service' => [], 'help' => []];
-        $legal = [];
-        $ranked = ['company' => [], 'service' => [], 'help' => [], 'legal' => []];
+        $appearance = app(StorefrontAppearance::class);
 
-        if (class_exists(StorePageReader::class) && Route::has('storefront.pages.show')) {
-            foreach (app(StorePageReader::class)->footerLinks() as $link) {
-                $page = SystemStorePage::tryFrom($link['slug']);
-
-                if (! $ecommet && $page !== null && ! $page->inClassicFooter()) {
-                    continue;
-                }
-
-                $group = $ecommet && $page === SystemStorePage::Faq ? 'legal' : $link['group'];
-                $rank = $ecommet && $page !== null ? $page->ecommetRank() : 100;
-                $ranked[$group][] = ['rank' => $rank, 'title' => $link['title'], 'url' => $link['url']];
-            }
-        }
-
-        if ($ecommet) {
-            $contact = Route::has('storefront.pages.show') ? route('storefront.pages.show', SystemStorePage::Contact->value) : null;
-            $support = Route::has('storefront.support.index') ? route('storefront.support.index') : $contact;
-
-            if (Route::has('storefront.sitemap')) {
-                $ranked['help'][] = ['rank' => SystemStorePage::PurchaseProtection->ecommetRank() + 0.5, 'title' => __st('shell.footer.sitemap'), 'url' => route('storefront.sitemap')];
-            }
-
-            if ($support !== null) {
-                $ranked['legal'][] = ['rank' => SystemStorePage::PrivacyChoices->ecommetRank() + 0.5, 'title' => __st('shell.footer.support'), 'url' => $support];
-            }
-        }
-
-        foreach ($ranked as $group => $links) {
-            usort($links, static fn (array $a, array $b): int => $a['rank'] <=> $b['rank']);
-            $items = array_map(static fn (array $link): array => ['title' => $link['title'], 'url' => $link['url']], $links);
-
-            if ($group === 'legal') {
-                $legal = $items;
-            } else {
-                $columns[$group] = $items;
-            }
-        }
-
-        // The store's own footer links (Appearance › Footer, VEN-034e) after its pages.
-        foreach (app(StorefrontAppearance::class)->footerLinks() as $column => $links) {
-            foreach ($links as $link) {
-                $columns[$column][] = ['title' => $link['title'], 'url' => $link['url']];
-            }
-        }
-
-        if (! $ecommet) {
-            foreach ([
-                'storefront.orders.index' => 'shell.footer.track_order',
-                'storefront.categories.index' => 'shell.footer.all_categories',
-            ] as $route => $label) {
-                if (Route::has($route)) {
-                    $columns['help'][] = ['title' => __st($label), 'url' => route($route)];
-                }
-            }
-        }
-
-        return ['columns' => array_filter($columns), 'legal' => $legal];
+        return ['columns' => $appearance->footerColumns(), 'legal' => $appearance->legalLinks()];
     }
 
     /**

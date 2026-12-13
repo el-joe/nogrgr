@@ -1821,9 +1821,10 @@
     padding: 20px 24px;
 }
 
-/* Phone account hub (Figma m 1:3670): one white card, icon + label rows. */
+/* Phone account hub (Figma m 1:3670): one white card, icon + label rows. No display here:
+   this sheet is unlayered, so a display value would beat the markup's lg:hidden and show the
+   hub again on desktop next to the side navigation. */
 .eco-acct-hub {
-    display: grid;
     gap: 6px;
     padding: 16px 12px;
     border-radius: 12px;

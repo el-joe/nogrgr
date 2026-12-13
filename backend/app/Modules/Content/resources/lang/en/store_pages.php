@@ -60,6 +60,7 @@ return [
         'is_active_help' => 'Drafts are hidden from shoppers.',
         'show_in_footer' => 'Show in footer',
         'show_in_footer_help' => 'Adds a link to the page in your store footer.',
+        'footer_slot_default' => 'Theme default column',
     ],
     'settings' => 'Page settings',
     'url' => 'Page address',

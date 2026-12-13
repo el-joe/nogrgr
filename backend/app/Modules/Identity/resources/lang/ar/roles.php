@@ -182,6 +182,7 @@ return [
         'analytics' => 'التحليلات',
         'store.pages' => 'صفحات المتجر',
         'store.appearance' => 'مظهر المتجر',
+        'store.menus' => 'قوائم المتجر',
         'settings.general' => 'الإعدادات العامة',
         'settings.currencies' => 'العملات',
         'settings.translations' => 'ترجمات المتجر',

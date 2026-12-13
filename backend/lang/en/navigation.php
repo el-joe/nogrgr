@@ -133,6 +133,7 @@ return [
         'returns_analytics' => 'Return analytics',
         'pages' => 'Pages',
         'appearance' => 'Appearance',
+        'menus' => 'Menus',
         'page_builder' => 'Page builder',
         'mobile_app' => 'Mobile app',
         'account' => 'Account',

@@ -1,7 +1,8 @@
 {{--
     Vendor › Your store › Pages › Create / Edit (VEN-033a, Figma Vendor Panel 85:106165 "Edit:
     About us"): a language tab per store language (title, rich-text body, meta description),
-    slug (custom pages; system pages keep theirs), published and "show in footer".
+    slug (custom pages; system pages keep theirs), published and "show in footer" + the footer
+    column it shows in (Store design › Menus).
 --}}
 @php
     use App\Modules\Storefront\Enums\StorePageType;
@@ -57,7 +58,10 @@
                         </div>
                     @endif
                     <x-ui::switch name="is_active" :label="__('content::store_pages.fields.is_active')" :description="__('content::store_pages.fields.is_active_help')" :checked="(bool) $page->is_active" />
-                    <x-ui::switch name="show_in_footer" :label="__('content::store_pages.fields.show_in_footer')" :description="__('content::store_pages.fields.show_in_footer_help')" :checked="(bool) $page->show_in_footer" />
+                    <x-ui::switch name="show_in_footer" :label="__('content::store_pages.fields.show_in_footer')" :description="__('content::store_pages.fields.show_in_footer_help')" :checked="(bool) $page->show_in_footer" data-footer-toggle />
+                    <div data-footer-slot @unless ($page->show_in_footer) hidden @endunless>
+                        <x-ui::select name="footer_slot" :label="__('content::store_menus.pages.footer_slot')" :options="$footerSlots" :selected="$footerSlot" :placeholder="__('content::store_pages.fields.footer_slot_default')" :search="false" :helper="__('content::store_menus.pages.footer_slot_help')" />
+                    </div>
                 </div>
             </x-ui::card>
         </div>

@@ -14,13 +14,21 @@
     <div class="eco-container grid gap-4 pb-4 pt-6 lg:grid-cols-[minmax(0,1013px)_auto] lg:justify-between lg:gap-[70px] lg:pb-10 lg:pt-[49px]">
         <div class="grid content-start gap-4 max-lg:contents lg:gap-12">
             @if ($columns)
-                <div class="grid gap-4 sm:grid-cols-3 max-lg:order-1 lg:justify-between lg:gap-6 lg:[grid-template-columns:repeat(3,220px)]">
-                    @foreach ($columns as $key => $links)
+                {{-- Figma: three 220px columns; stores with more columns keep the 220px rhythm. --}}
+                <div @class(['grid gap-4 max-lg:order-1 lg:justify-between lg:gap-6', match (min(count($columns), 6)) {
+                    1 => 'lg:[grid-template-columns:220px]',
+                    2 => 'sm:grid-cols-2 lg:[grid-template-columns:repeat(2,220px)]',
+                    4 => 'sm:grid-cols-4 lg:[grid-template-columns:repeat(4,minmax(0,220px))]',
+                    5 => 'sm:grid-cols-3 lg:[grid-template-columns:repeat(5,minmax(0,200px))]',
+                    6 => 'sm:grid-cols-3 lg:[grid-template-columns:repeat(6,minmax(0,170px))]',
+                    default => 'sm:grid-cols-3 lg:[grid-template-columns:repeat(3,220px)]',
+                }])>
+                    @foreach ($columns as $column)
                         <div class="grid content-start gap-2 lg:gap-[26px]" data-reveal="fade-up">
-                            <h2 class="text-sm font-semibold leading-5 lg:text-base lg:leading-[normal]">{{ __st('shell.footer.columns.'.$key) }}</h2>
+                            <h2 class="text-sm font-semibold leading-5 lg:text-base lg:leading-[normal]">{{ $column['title'] }}</h2>
                             <div class="grid gap-1 lg:gap-4">
-                                @foreach ($links as $link)
-                                    <a href="{{ $link['url'] }}" class="w-fit text-xs leading-4 max-lg:text-[#99a1af] lg:text-sm lg:leading-[normal] lg:tracking-[0.5px]">{{ $link['title'] }}</a>
+                                @foreach ($column['links'] as $link)
+                                    <a href="{{ $link['url'] }}" @if ($link['external'] ?? false) target="_blank" rel="noopener" @endif class="w-fit text-xs leading-4 max-lg:text-[#99a1af] lg:text-sm lg:leading-[normal] lg:tracking-[0.5px]">{{ $link['title'] }}</a>
                                 @endforeach
                             </div>
                         </div>
@@ -70,7 +78,7 @@
     @if ($legal)
         <div class="eco-footer-bar max-lg:!bg-transparent max-lg:!text-[#99a1af]">
             <nav class="eco-container flex flex-wrap items-center justify-center gap-x-4 gap-y-2 py-2 text-xs leading-4 lg:min-h-12 lg:gap-x-[88px] lg:py-0 lg:text-sm lg:leading-[normal] lg:tracking-[0.5px]" aria-label="{{ __st('shell.footer.legal') }}">
-                @foreach ($legal as $link)<a href="{{ $link['url'] }}">{{ $link['title'] }}</a>@endforeach
+                @foreach ($legal as $link)<a href="{{ $link['url'] }}" @if ($link['external'] ?? false) target="_blank" rel="noopener" @endif>{{ $link['title'] }}</a>@endforeach
             </nav>
         </div>
     @endif

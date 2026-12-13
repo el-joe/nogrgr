@@ -38,11 +38,11 @@
         </div>
         @if ($columns)
             <div class="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:gap-0" data-reveal="fade-up">
-                @foreach ($columns as $key => $links)
+                @foreach ($columns as $column)
                     <div class="grid content-start gap-4 lg:pe-4">
-                        <h2 class="text-xl font-medium max-lg:text-lg">{{ __st('shell.footer.columns.'.$key) }}</h2>
+                        <h2 class="text-xl font-medium max-lg:text-lg">{{ $column['title'] }}</h2>
                         <ul class="grid gap-5 max-lg:gap-3" role="list">
-                            @foreach ($links as $link)<li><a href="{{ $link['url'] }}" class="sq-footer-link">{{ $link['title'] }}</a></li>@endforeach
+                            @foreach ($column['links'] as $link)<li><a href="{{ $link['url'] }}" @if ($link['external'] ?? false) target="_blank" rel="noopener" @endif class="sq-footer-link">{{ $link['title'] }}</a></li>@endforeach
                         </ul>
                     </div>
                 @endforeach
@@ -68,7 +68,7 @@
     @if ($legal)
         <nav class="sq-footer-bar" aria-label="{{ __st('shell.footer.legal') }}">
             <div class="mx-auto flex max-w-[1440px] flex-wrap justify-center gap-x-[88px] gap-y-2 px-6 py-3.5 text-sm tracking-[0.5px] max-lg:gap-x-8">
-                @foreach ($legal as $link)<a href="{{ $link['url'] }}" class="hover:underline">{{ $link['title'] }}</a>@endforeach
+                @foreach ($legal as $link)<a href="{{ $link['url'] }}" @if ($link['external'] ?? false) target="_blank" rel="noopener" @endif class="hover:underline">{{ $link['title'] }}</a>@endforeach
             </div>
         </nav>
     @endif

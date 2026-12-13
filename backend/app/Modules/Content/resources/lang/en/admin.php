@@ -26,7 +26,9 @@ return [
         'no' => 'No',
         'editor' => [
             'bold' => 'Bold', 'italic' => 'Italic', 'h2' => 'Heading', 'h3' => 'Subheading', 'ul' => 'Bulleted list',
-            'ol' => 'Numbered list', 'quote' => 'Quote', 'link' => 'Link', 'unlink' => 'Remove link', 'link_prompt' => 'Link URL (https://…)',
+            'ol' => 'Numbered list', 'quote' => 'Quote', 'link' => 'Link', 'unlink' => 'Remove link', 'clear' => 'Clear formatting', 'link_prompt' => 'Link URL',
+            'link_help' => 'A web address (https://…), a page of this site (/…), mailto: or tel:.', 'link_invalid' => 'Enter a valid link: https://…, /page, mailto:… or tel:….',
+            'link_apply' => 'Apply', 'link_cancel' => 'Cancel',
         ],
     ],
     'categories' => [

@@ -36,6 +36,7 @@ use App\Modules\Storefront\Console\RefreshBannerArtCommand;
 use App\Modules\Storefront\Console\ReindexFlashBoundariesCommand;
 use App\Modules\Storefront\Console\ReindexProductIndexCommand;
 use App\Modules\Storefront\Console\StorefrontPerfCommand;
+use App\Modules\Storefront\Console\SyncStoreMenusCommand;
 use App\Modules\Storefront\Console\SyncStorePagesCommand;
 use App\Modules\Storefront\Console\ThemeDocsCommand;
 use App\Modules\Storefront\Http\Middleware\ApplyCustomThemeSecurityHeaders;
@@ -43,6 +44,9 @@ use App\Modules\Storefront\Http\Middleware\EnsureStoreAvailable;
 use App\Modules\Storefront\Jobs\FanOutProductReindex;
 use App\Modules\Storefront\Listeners\EnsureStorePages;
 use App\Modules\Storefront\Listeners\QueueProductReindex;
+use App\Modules\Storefront\Models\StoreMenuColumn;
+use App\Modules\Storefront\Models\StoreMenuLink;
+use App\Modules\Storefront\Policies\StoreMenuPolicy;
 use App\Modules\Storefront\Repositories\Contracts\BannerRepositoryContract;
 use App\Modules\Storefront\Repositories\Contracts\CustomThemeRepositoryContract;
 use App\Modules\Storefront\Repositories\Contracts\HiddenBannerRepositoryContract;
@@ -50,6 +54,7 @@ use App\Modules\Storefront\Repositories\Contracts\ProductIndexRepositoryContract
 use App\Modules\Storefront\Repositories\Contracts\StoreBannerRepositoryContract;
 use App\Modules\Storefront\Repositories\Contracts\StorefrontCatalogRepositoryContract;
 use App\Modules\Storefront\Repositories\Contracts\StoreLayoutRepositoryContract;
+use App\Modules\Storefront\Repositories\Contracts\StoreMenuColumnRepositoryContract;
 use App\Modules\Storefront\Repositories\Contracts\StoreMenuLinkRepositoryContract;
 use App\Modules\Storefront\Repositories\Contracts\StorePageRepositoryContract;
 use App\Modules\Storefront\Repositories\Contracts\StoreSocialLinkRepositoryContract;
@@ -61,6 +66,7 @@ use App\Modules\Storefront\Repositories\Eloquent\ProductIndexRepository;
 use App\Modules\Storefront\Repositories\Eloquent\StoreBannerRepository;
 use App\Modules\Storefront\Repositories\Eloquent\StorefrontCatalogRepository;
 use App\Modules\Storefront\Repositories\Eloquent\StoreLayoutRepository;
+use App\Modules\Storefront\Repositories\Eloquent\StoreMenuColumnRepository;
 use App\Modules\Storefront\Repositories\Eloquent\StoreMenuLinkRepository;
 use App\Modules\Storefront\Repositories\Eloquent\StorePageRepository;
 use App\Modules\Storefront\Repositories\Eloquent\StoreSocialLinkRepository;
@@ -87,6 +93,7 @@ use App\Shared\Routing\ModuleRouteRegistry;
 use App\Shared\Routing\Surface;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 
 class ModuleServiceProvider extends BaseModuleServiceProvider
 {
@@ -105,6 +112,7 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
         StorePageRepositoryContract::class => StorePageRepository::class,
         StoreLayoutRepositoryContract::class => StoreLayoutRepository::class,
         StoreMenuLinkRepositoryContract::class => StoreMenuLinkRepository::class,
+        StoreMenuColumnRepositoryContract::class => StoreMenuColumnRepository::class,
         StoreSocialLinkRepositoryContract::class => StoreSocialLinkRepository::class,
     ];
 
@@ -168,8 +176,12 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
 
         $this->app['router']->pushMiddlewareToGroup('web', ApplyCustomThemeSecurityHeaders::class);
 
-        // System CMS pages for every new store (sf-data).
+        // System CMS pages for every new store (sf-data); its footer menus are seeded on first use (StoreMenuService::ensureDefaults()).
         Event::listen(TenantProvisioned::class, EnsureStorePages::class);
+
+        // Store design › Menus: store.menus.view / store.menus.manage.
+        Gate::policy(StoreMenuColumn::class, StoreMenuPolicy::class);
+        Gate::policy(StoreMenuLink::class, StoreMenuPolicy::class);
         // Storefront product index (decision #224): every change reindexes only the products it touches.
         Event::listen(PromotionsChanged::class, [QueueProductReindex::class, 'promotions']);
         Event::listen([BadgesChanged::class, LabelsChanged::class], [QueueProductReindex::class, 'badgesOrLabels']);
@@ -198,7 +210,7 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
         $this->app['router']->pushMiddlewareToGroup('web', EnsureStoreAvailable::class);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([SyncStorePagesCommand::class, DemoStoreCommand::class, QaStoresCommand::class, RefreshBannerArtCommand::class, ThemeDocsCommand::class, StorefrontPerfCommand::class, ReindexProductIndexCommand::class, ReindexFlashBoundariesCommand::class]);
+            $this->commands([SyncStorePagesCommand::class, SyncStoreMenusCommand::class, DemoStoreCommand::class, QaStoresCommand::class, RefreshBannerArtCommand::class, ThemeDocsCommand::class, StorefrontPerfCommand::class, ReindexProductIndexCommand::class, ReindexFlashBoundariesCommand::class]);
         }
 
         // Flash sales that start / end re-price only their products (decision #224).

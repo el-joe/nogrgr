@@ -2,11 +2,13 @@
 
 namespace App\Modules\Storefront\DTOs\Appearance;
 
-use App\Modules\Storefront\Enums\FooterColumn;
 use App\Modules\Storefront\Enums\MenuLinkPlacement;
+use App\Modules\Storefront\Enums\MenuLinkTarget;
 
 /**
- * Store menu link input (VEN-034d header links / VEN-034e footer links).
+ * Store menu link input (Store design › Menus): header nav, a footer column ($columnId)
+ * or the footer bottom bar; target = page id / category ref / product id / built-in key,
+ * or the custom $url. An empty $label shows the target's own name.
  */
 final readonly class MenuLinkData
 {
@@ -16,8 +18,10 @@ final readonly class MenuLinkData
     public function __construct(
         public MenuLinkPlacement $placement,
         public array $label,
-        public string $url,
-        public ?FooterColumn $footerColumn = null,
+        public MenuLinkTarget $targetType = MenuLinkTarget::Custom,
+        public ?string $targetRef = null,
+        public ?string $url = null,
+        public ?int $columnId = null,
         public bool $isActive = true,
     ) {}
 }

@@ -5,8 +5,6 @@ namespace App\Modules\Storefront\Http\Controllers\Vendor;
 use App\Modules\Catalog\Support\CatalogLocales;
 use App\Modules\Identity\Models\VendorStaff;
 use App\Modules\Platform\Enums\LogoType;
-use App\Modules\Storefront\Enums\FooterColumn;
-use App\Modules\Storefront\Enums\MenuLinkPlacement;
 use App\Modules\Storefront\Enums\StoreFont;
 use App\Modules\Storefront\Http\Requests\Vendor\AppearanceColorsRequest;
 use App\Modules\Storefront\Http\Requests\Vendor\FooterSettingsRequest;
@@ -48,12 +46,8 @@ class AppearanceController extends Controller
             'ltrFonts' => StoreFont::ltrOptions(),
             'rtlFonts' => StoreFont::rtlOptions(),
             'promo' => $this->appearance->promo(),
-            'headerLinks' => $this->appearance->links(MenuLinkPlacement::Header),
-            'footerLinks' => $this->appearance->links(MenuLinkPlacement::Footer),
-            'footerColumns' => FooterColumn::options(),
             'footer' => $this->appearance->footer(),
             'socialLinks' => $this->appearance->socialLinks(),
-            'maxHeaderLinks' => StoreAppearanceService::MAX_HEADER_LINKS,
         ]);
     }
 

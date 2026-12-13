@@ -67,7 +67,10 @@ final class ThemeFixtures
             'menu_categories' => $menu,
             'header_links' => [['title' => 'Offers', 'url' => route('storefront.offers'), 'external' => false]],
             'footer' => [
-                'columns' => ['company' => [['title' => 'About us', 'url' => route('storefront.pages.show', 'about')]], 'help' => [['title' => 'Contact us', 'url' => route('storefront.pages.show', 'contact')]]],
+                'columns' => [
+                    ['key' => 'company', 'title' => 'Company', 'links' => [['title' => 'About us', 'url' => route('storefront.pages.show', 'about')]]],
+                    ['key' => 'help', 'title' => 'Help', 'links' => [['title' => 'Contact us', 'url' => route('storefront.pages.show', 'contact')]]],
+                ],
                 'legal' => [['title' => 'Privacy policy', 'url' => route('storefront.pages.show', 'privacy')]],
             ],
             'social' => [['network' => 'instagram', 'label' => 'Instagram', 'url' => 'https://instagram.com/nogrgr']],

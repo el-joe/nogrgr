@@ -38,7 +38,7 @@
             @include('storefront::vendor.appearance._promo')
         </x-ui::tab-panel>
         <x-ui::tab-panel tabs="appearance-tabs" key="header" :active="request()->query('tab') === 'header'">
-            @include('storefront::vendor.appearance._links', ['placement' => 'header', 'links' => $headerLinks])
+            @include('storefront::vendor.appearance._menus-pointer', ['kind' => 'header'])
         </x-ui::tab-panel>
         <x-ui::tab-panel tabs="appearance-tabs" key="footer" :active="request()->query('tab') === 'footer'">
             @include('storefront::vendor.appearance._footer')

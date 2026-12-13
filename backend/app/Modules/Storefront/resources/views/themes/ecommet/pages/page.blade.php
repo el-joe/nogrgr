@@ -36,7 +36,7 @@
                     @if ($page->updated_at)
                         <p class="text-xs leading-4 text-sf-muted">{{ __st('pages.last_updated', ['date' => $page->updated_at->locale($locale)->isoFormat('D MMM YYYY')]) }}</p>
                     @endif
-                    <div class="sf-cms-body flex flex-col gap-4 text-sm leading-5 text-sf-muted [&_a]:text-sf-accent [&_a]:underline [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:leading-[26px] [&_h2]:text-sf-ink [&_h3]:text-base [&_h3]:font-semibold [&_h3]:text-sf-ink [&_li]:ms-5 [&_ol]:list-decimal [&_ol]:space-y-1 [&_strong]:font-medium [&_strong]:text-sf-ink [&_ul]:list-disc [&_ul]:space-y-1 [&>p:first-child]:text-base [&>p:first-child]:leading-6 [&>p:first-child]:text-sf-ink">
+                    <div class="sf-cms-body flex flex-col gap-4 text-sm leading-5 text-sf-muted [&_a]:text-sf-accent [&_a]:underline [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:leading-[26px] [&_h2]:text-sf-ink [&_h3]:text-base [&_h3]:font-semibold [&_h3]:text-sf-ink [&_li]:ms-5 [&_ol]:list-decimal [&_ol]:space-y-1 [&_strong]:font-medium [&_strong]:text-sf-ink [&_ul]:list-disc [&_ul]:space-y-1 [&_em]:italic [&_blockquote]:border-s-[3px] [&_blockquote]:border-sf-border [&_blockquote]:ps-3 [&_blockquote]:italic [&>p:first-child]:text-base [&>p:first-child]:leading-6 [&>p:first-child]:text-sf-ink">
                         {!! $page->body !!}
                     </div>
                     <a href="{{ route('storefront.pages.show', \App\Modules\Storefront\Enums\SystemStorePage::Contact->value) }}" class="flex items-center gap-2.5 rounded-sf-input bg-sf-info-bg px-3.5 py-3 text-sm leading-5 text-sf-ink transition-opacity hover:opacity-90">
