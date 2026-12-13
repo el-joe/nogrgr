@@ -84,6 +84,8 @@ function placeMenu(dropdown) {
     const sheet = window.matchMedia(PHONE).matches;
     const vw = document.documentElement.clientWidth;
     const vh = window.innerHeight;
+    // Re-measuring below briefly lifts max-height, which would clamp the menu's own scroll position back to 0.
+    const scrollTop = menu.scrollTop;
 
     menu.toggleAttribute('data-sheet', sheet);
     // Keep the width the Blade component set (x-ui::dropdown width) for every reopen.
@@ -126,6 +128,7 @@ function placeMenu(dropdown) {
 
     menu.style.top = `${top - origin.top}px`;
     menu.style.left = `${left - origin.left}px`;
+    menu.scrollTop = scrollTop;
 }
 
 function unplaceMenu(menu) {
@@ -203,7 +206,12 @@ export function openDropdown(dropdown, { focusFirst = false } = {}) {
 }
 
 /** Keep open floating menus glued to their trigger; close one whose trigger left the viewport. */
-function follow() {
+function follow(event) {
+    // Scrolling inside an open menu is not the page moving: leave the menu where it is.
+    if (event?.type === 'scroll' && event.target instanceof Element && event.target.closest('[data-dropdown-menu][data-open]')) {
+        return;
+    }
+
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
         document.querySelectorAll('[data-dropdown-open]').forEach((dropdown) => {

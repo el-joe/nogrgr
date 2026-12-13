@@ -24,7 +24,6 @@
     $adReason = $actions['ad']['reason'];
     $adOpens = $adReason !== (string) __('ai::actions.menu.no_ads_permission');
     $adUrl = vendor_route('marketing.ads.studio', ['product' => $product->id]);
-    $actionUrl = fn (string $action): string => vendor_route('catalog.products.actions.'.$action, ['product' => $product->id]);
     $summary = $view->summary ?: \Illuminate\Support\Str::limit(trim(strip_tags((string) $view->description)), 220);
     $band = $cheapest ? \App\Modules\Catalog\Support\OpportunityScore::belowMarket($cheapest->marginPercent()) : null;
     $bandLabel = $band ? $band['low'].'% – '.$band['high'].'%' : null;
@@ -92,20 +91,7 @@
                 <x-ui::switch :name="'is_featured_'.$product->id" field="is_featured" :label="__('catalog::vendor.products.featured')" :checked="$product->is_featured" :disabled="! $canManage" :url="$canManage ? vendor_route('catalog.products.featured', ['product' => $product->id]) : null" />
             </div>
             <x-ui::row-actions :label="__('catalog::vendor.products.actions', ['name' => $view->name])" :width="300" class="vnd-card-menu">
-                <x-ui::dropdown-item icon="store" :href="$product->is_active && $view->available ? $storeUrl : null" target="_blank" rel="noopener" :reason="$product->is_active && $view->available ? null : __($view->available ? 'ai::actions.share.hidden' : 'ai::actions.share.unavailable')">{{ __('catalog::vendor.products.view_on_store') }}</x-ui::dropdown-item>
-                <x-ui::dropdown-item icon="edit" :href="vendor_route('catalog.products.edit', ['product' => $product->id])">{{ __('catalog::vendor.products.edit') }}</x-ui::dropdown-item>
-                @if ($adOpens)
-                    <x-ui::dropdown-item icon="ad-magic" data-remote-modal="ad-studio-modal" :data-url="$adUrl" :title="$adReason" :data-ai-unavailable="$adReason !== null">{{ __('catalog::opportunity_card.create_ad') }}</x-ui::dropdown-item>
-                @else
-                    <x-ui::dropdown-item icon="ad-magic" :reason="$adReason">{{ __('catalog::opportunity_card.create_ad') }}</x-ui::dropdown-item>
-                @endif
-                @foreach (['social' => ['sparkles', $actions['social']['saved'] ? 'ai::actions.menu.social_view' : 'ai::tools.social.open'], 'price' => ['tag', $actions['price']['saved'] ? 'ai::actions.menu.price_view' : 'ai::tools.price_finder.open'], 'translate' => ['aia-translate', 'ai::actions.menu.translate'], 'share' => ['sh-share', 'ai::actions.menu.share']] as $action => [$icon, $label])
-                    @if (\App\Modules\Ai\Support\ProductActionMenu::opens($actions[$action]))
-                        <x-ui::dropdown-item :icon="$icon" :data-remote-modal="'product-'.$action.'-modal'" :data-url="$actionUrl($action)" :data-ai-menu="$action" :title="$actions[$action]['reason']" :data-ai-unavailable="$actions[$action]['reason'] !== null">{{ __($label) }}</x-ui::dropdown-item>
-                    @else
-                        <x-ui::dropdown-item :icon="$icon" :reason="$actions[$action]['reason']" :data-ai-menu="$action">{{ __($label) }}</x-ui::dropdown-item>
-                    @endif
-                @endforeach
+                @include('ai::vendor.product-actions._menu-items', ['storeReason' => $product->is_active && $view->available ? null : __($view->available ? 'ai::actions.share.hidden' : 'ai::actions.share.unavailable'), 'editUrl' => vendor_route('catalog.products.edit', ['product' => $product->id])])
                 <x-ui::dropdown-item icon="percent" data-remote-modal="price-list-modal" :data-url="vendor_route('catalog.products.price-list', ['product' => $product->id])">{{ __('catalog::vendor.price_list.open') }}</x-ui::dropdown-item>
                 <x-ui::dropdown-item icon="truck" data-remote-modal="shipping-modal" :data-url="vendor_route('catalog.products.shipping', ['product' => $product->id])">{{ __('catalog::vendor.shipping.open') }}</x-ui::dropdown-item>
                 @if ($canManage)
