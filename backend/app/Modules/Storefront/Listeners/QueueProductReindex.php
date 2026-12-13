@@ -25,7 +25,7 @@ use App\Modules\Storefront\Services\Catalog\ProductIndex;
 use App\Modules\Storefront\Support\ProductIndexQueue;
 
 /**
- * Domain events → reindex of only the store products they touch (decision #223). Store
+ * Domain events → reindex of only the store products they touch (decision #224). Store
  * events reindex their products after the request; central events (a product, its stock,
  * a platform flash sale) fan out to the stores selling them; store-wide changes (badges,
  * labels) queue every product of the store in chunks. The store taxonomy snapshot is still

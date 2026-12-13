@@ -11,7 +11,7 @@ use Illuminate\Foundation\Queue\Queueable;
 
 /**
  * Re-prices at most ProductIndexer::CHUNK store products of one store into the storefront
- * product index (decision #223): a few seconds and a few MB, on the `index` queue (Horizon
+ * product index (decision #224): a few seconds and a few MB, on the `index` queue (Horizon
  * supervisor-index, one worker). Identical pending chunks run once (unique).
  */
 class ReindexStoreProducts implements ShouldBeUnique, ShouldQueue

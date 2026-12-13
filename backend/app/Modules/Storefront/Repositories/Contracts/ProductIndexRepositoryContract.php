@@ -5,7 +5,7 @@ namespace App\Modules\Storefront\Repositories\Contracts;
 use Illuminate\Database\Query\Builder;
 
 /**
- * Rows of the persistent storefront product index of the current store (decision #223).
+ * Rows of the persistent storefront product index of the current store (decision #224).
  */
 interface ProductIndexRepositoryContract
 {

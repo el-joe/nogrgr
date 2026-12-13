@@ -14,7 +14,7 @@ use Illuminate\Foundation\Queue\Queueable;
 use Throwable;
 
 /**
- * Finds which store products a change touches and queues their reindex chunks (decision #223):
+ * Finds which store products a change touches and queues their reindex chunks (decision #224):
  * a central product / stock edit (stores selling it), a flash sale (its products and the
  * products it priced), a renamed variation option, or a store-wide change (markup, selling
  * countries, badges, labels, shipping costs: every product of the store, as a batch of

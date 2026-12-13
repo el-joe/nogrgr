@@ -16,7 +16,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 
 /**
- * The storefront product index of the shopping country (decision #223): every product the
+ * The storefront product index of the shopping country (decision #224): every product the
  * store sells there, priced exactly like the cart. Rows are written by ProductIndexer when a
  * product, price, stock, sale, badge or review changes (queued, a few products at a time);
  * this class only reads them with SQL (listing pages page, filter and sort in the database

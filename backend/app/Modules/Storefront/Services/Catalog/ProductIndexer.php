@@ -35,7 +35,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 
 /**
- * Writes the persistent storefront product index (decision #223) for a few store products:
+ * Writes the persistent storefront product index (decision #224) for a few store products:
  * one row per selling country, priced exactly like the cart (CartLineResolver rules: active
  * for the store, available centrally, sold in the country, StoreProductPricingService unit
  * prices, FlashSaleCatalog discounts, OrderPricing line maths). Runs in small queued chunks

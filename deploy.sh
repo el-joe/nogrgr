@@ -5,6 +5,7 @@
 #   --no-pull      skip "git pull" (deploy the working tree as is)
 #   --no-build     skip the Vite build
 #   --no-migrate   skip database migrations
+#   --clear-cache  also flush the application cache (only when cached data changed shape)
 #   --branch=NAME  branch to pull (default: current branch)
 #   -h | --help    show this help
 #
@@ -13,15 +14,16 @@ set -Eeuo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APP="$ROOT/backend"
 WEB_USER="www-data"
-PULL=1; BUILD=1; MIGRATE=1; BRANCH=""
+PULL=1; BUILD=1; MIGRATE=1; CLEAR_CACHE=0; BRANCH=""
 
 for arg in "$@"; do
   case "$arg" in
     --no-pull) PULL=0 ;;
     --no-build) BUILD=0 ;;
     --no-migrate) MIGRATE=0 ;;
+    --clear-cache) CLEAR_CACHE=1 ;;
     --branch=*) BRANCH="${arg#*=}" ;;
-    -h|--help) sed -n '2,10p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,11p' "$0"; exit 0 ;;
     *) echo "Unknown option: $arg" >&2; exit 1 ;;
   esac
 done
@@ -77,7 +79,16 @@ if [ "$MIGRATE" -eq 1 ]; then
 fi
 
 step "Refreshing caches"
-artisan optimize:clear
+# Compiled caches only. The application cache (Redis) is kept by default (decision #223); the
+# storefront product index itself lives in each store's database since decision #224.
+artisan config:clear
+artisan route:clear
+artisan view:clear
+artisan event:clear
+artisan clear-compiled
+if [ "$CLEAR_CACHE" -eq 1 ]; then
+  artisan cache:clear
+fi
 artisan config:cache
 artisan route:cache
 artisan view:cache

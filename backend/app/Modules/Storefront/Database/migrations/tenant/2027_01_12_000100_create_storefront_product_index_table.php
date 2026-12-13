@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /*
-| Persistent storefront product index (decision #223): one row per sellable store product per
+| Persistent storefront product index (decision #224): one row per sellable store product per
 | selling country, priced by the pricing services when the product changes (ProductIndexer),
 | read with SQL paging / filters / sorts by ProductIndex + ProductListing. Replaces the
 | in-memory index that RebuildProductIndex rebuilt per store × country × language.

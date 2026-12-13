@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Queue;
 require_once __DIR__.'/../Commerce/StoreApiHelpers.php';
 
 /*
-| Decision #223: the storefront product index is a tenant table written per product by
+| Decision #224: the storefront product index is a tenant table written per product by
 | ProductIndexer (queued chunks) and only read by requests; flash sales switch at read time.
 */
 

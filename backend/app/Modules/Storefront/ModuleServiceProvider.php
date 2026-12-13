@@ -170,7 +170,7 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
 
         // System CMS pages for every new store (sf-data).
         Event::listen(TenantProvisioned::class, EnsureStorePages::class);
-        // Storefront product index (decision #223): every change reindexes only the products it touches.
+        // Storefront product index (decision #224): every change reindexes only the products it touches.
         Event::listen(PromotionsChanged::class, [QueueProductReindex::class, 'promotions']);
         Event::listen([BadgesChanged::class, LabelsChanged::class], [QueueProductReindex::class, 'badgesOrLabels']);
         Event::listen(StoreProductsChanged::class, [QueueProductReindex::class, 'storeProducts']);
@@ -201,7 +201,7 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
             $this->commands([SyncStorePagesCommand::class, DemoStoreCommand::class, QaStoresCommand::class, RefreshBannerArtCommand::class, ThemeDocsCommand::class, StorefrontPerfCommand::class, ReindexProductIndexCommand::class, ReindexFlashBoundariesCommand::class]);
         }
 
-        // Flash sales that start / end re-price only their products (decision #223).
+        // Flash sales that start / end re-price only their products (decision #224).
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
             $schedule->command(ReindexFlashBoundariesCommand::class)->everyMinute()->name('storefront:reindex-flash')->withoutOverlapping(5)->onOneServer();
         });

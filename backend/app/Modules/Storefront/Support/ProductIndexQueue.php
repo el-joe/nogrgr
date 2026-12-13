@@ -8,7 +8,7 @@ use App\Modules\Storefront\Services\Catalog\ProductIndexer;
 use Illuminate\Support\Facades\Bus;
 
 /**
- * Entry point for keeping the storefront product index current (decision #223). Changes are
+ * Entry point for keeping the storefront product index current (decision #224). Changes are
  * collected during a request / job / command and queued once at its end (defer), as chunks of
  * ProductIndexer::CHUNK products; several chunks go as one Bus batch. Nothing is priced here.
  */

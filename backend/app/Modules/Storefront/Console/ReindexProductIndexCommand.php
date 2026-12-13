@@ -12,7 +12,7 @@ use Illuminate\Console\Command;
 use Throwable;
 
 /**
- * Backfills / reconciles the storefront product index (decision #223) of every active store
+ * Backfills / reconciles the storefront product index (decision #224) of every active store
  * (or the given ids): drops rows of removed or hidden products, then queues every product in
  * chunks of ProductIndexer::CHUNK as one batch per store on the `index` queue. Run once on
  * deploy; --sync prices in this process, chunk by chunk (no worker needed, bounded memory).

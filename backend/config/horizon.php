@@ -234,7 +234,7 @@ return [
             'nice' => 0,
         ],
 
-        /* Storefront product index chunks (decision #223): ≤ 50 products, a few seconds and a few
+        /* Storefront product index chunks (decision #224): ≤ 50 products, a few seconds and a few
            MB each, timeout 60 s (redis retry_after 90 s). One low-priority worker of its own, so a
            store-wide reindex never delays mail / notifications nor waits behind a long AI job. */
         'supervisor-index' => [

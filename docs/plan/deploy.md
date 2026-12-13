@@ -16,7 +16,7 @@ php artisan localization:sync-static-texts       # new storefront base keys → 
 php artisan finance:backfill-ledger              # ledger postings missing or drifted from ORDER_FORMULAS §3
 php artisan orders:backfill-sold-counts          # sold_count of existing orders, idempotent (decision #190)
 php artisan catalog:initial-sync --all            # ONE-TIME (release of decision #205): existing stores get the catalog published before they opened
-php artisan storefront:reindex                   # ONE-TIME (release of decision #223) and after a manual SQL change: queues the product index of every store in small chunks
+php artisan storefront:reindex                   # ONE-TIME (release of decision #224) and after a manual SQL change: queues the product index of every store in small chunks
 
 php artisan optimize                             # config, routes, views, events cache
 php artisan queue:restart                        # Horizon: php artisan horizon:terminate
@@ -63,12 +63,12 @@ APP_DEBUG=false                # also keeps the dev Server-Timing header off (AP
   per store + country + locale (head + slices, ≤ 5 min, catalog / badge / label / promotion events),
   resolved theme per store + country (theme setting, custom theme publish, admin theme changes),
   store settings map (every settings write). After a manual SQL change run `php artisan cache:clear`.
-- The storefront product index is a table in every store database (decision #223), not a cache:
+- The storefront product index is a table in every store database (decision #224), not a cache:
   `cache:clear` does not touch it. It is updated per product on the `index` queue (Horizon
   `supervisor-index`) when products, prices, stock, sales, badges, labels or reviews change; flash
   sale starts / ends are swept every minute by `storefront:reindex-flash` (scheduler). A store
   without rows yet (before `storefront:reindex` ran) shows empty listings, never an error.
-  Release of #223 only, to drop the old rebuild jobs still queued on Redis before Horizon restarts:
+  Release of #224 only, to drop the old rebuild jobs still queued on Redis before Horizon restarts:
   `php artisan horizon:terminate`, then `php artisan horizon:clear redis-long --queue=long --force`
   (the old `RebuildProductIndex` jobs were on queue `long` of connection `redis-long`; this also drops
   any other job waiting there, so pick a quiet moment), then start Horizon and run `storefront:reindex`.
@@ -134,7 +134,7 @@ Horizon (`config/horizon.php`) runs them with two supervisors, so a long job nev
 the short queues: `supervisor-1` (`redis`: default, notifications, mail · timeout 60 ·
 production up to 10 processes) and `supervisor-long` (`redis-long`: provisioning, long ·
 timeout 1800 · memory 192 MB · production 1 process) and `supervisor-index` (`redis`: index ·
-timeout 60 · memory 128 MB · 1 process; storefront product index chunks, decision #223).
+timeout 60 · memory 128 MB · 1 process; storefront product index chunks, decision #224).
 
 **Timeouts and memory are only enforced when:** the PHP CLI that runs Horizon has `pcntl`
 (`php -m | grep pcntl`; without it a job's `$timeout` is ignored and a stuck job runs for ever),
