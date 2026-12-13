@@ -30,6 +30,13 @@
         'attributes' => array_map(fn ($attribute) => ['id' => $attribute['id'], 'name' => $attribute['name']], $page->attributes),
         'selected' => $page->selectedVariantId,
         'reviews_url' => $reviewsUrl,
+        // "Add to cart – total": unit × qty (1..10) per variant (0 = no variants), formatted by the store's display-currency formatter.
+        'line_totals' => (function () use ($page): array {
+            $context = app(\App\Modules\Storefront\Services\StorefrontContext::class);
+            $units = $page->variants !== [] ? array_column($page->variants, 'price_minor', 'id') : [0 => $page->priceMinor];
+
+            return array_map(static fn (int $unit): array => array_map(static fn (int $qty): string => $context->formatMoney($unit * $qty), range(1, 10)), $units);
+        })(),
         'texts' => [
             'out_of_stock' => __st('product.out_of_stock'),
             'add_to_cart' => __st('product.add_to_cart'),
@@ -189,6 +196,23 @@
                         @endif
                     </div>
 
+                    {{-- Variant pickers right under the price (client request) --}}
+                    @foreach ($page->attributes as $attribute)
+                        <fieldset class="sqd-attr" data-attribute="{{ $attribute['id'] }}">
+                            <legend>{{ $attribute['name'] }}: <span data-attribute-value>{{ collect($attribute['options'])->firstWhere('id', $selected['options'][$attribute['id']] ?? null)['name'] ?? '' }}</span></legend>
+                            <div class="sqd-chips" role="radiogroup" aria-label="{{ $attribute['name'] }}">
+                                @foreach ($attribute['options'] as $option)
+                                    @php($checked = ($selected['options'][$attribute['id']] ?? null) === $option['id'])
+                                    @if ($attribute['swatch'])
+                                        <button type="button" role="radio" class="sqd-swatch" data-swatch="{{ $option['swatch'] }}" data-option="{{ $option['id'] }}" aria-checked="{{ $checked ? 'true' : 'false' }}" aria-label="{{ $option['name'] }}" title="{{ $option['name'] }}"></button>
+                                    @else
+                                        <button type="button" role="radio" class="sqd-chip" data-option="{{ $option['id'] }}" aria-checked="{{ $checked ? 'true' : 'false' }}" title="{{ $option['name'] }}"><span>{{ $option['name'] }}</span></button>
+                                    @endif
+                                @endforeach
+                            </div>
+                        </fieldset>
+                    @endforeach
+
                     <div class="sqd-stock">
                         @if ($page->inStock)
                             <span class="sqd-cell sqd-cell-in"><i aria-hidden="true"></i>{{ __st('souqify_pages.product.in_stock') }}</span>
@@ -234,22 +258,6 @@
                             </span>
                         </button>
                     @endif
-
-                    @foreach ($page->attributes as $attribute)
-                        <fieldset class="sqd-attr" data-attribute="{{ $attribute['id'] }}">
-                            <legend>{{ $attribute['name'] }}: <span data-attribute-value>{{ collect($attribute['options'])->firstWhere('id', $selected['options'][$attribute['id']] ?? null)['name'] ?? '' }}</span></legend>
-                            <div class="sqd-chips" role="radiogroup" aria-label="{{ $attribute['name'] }}">
-                                @foreach ($attribute['options'] as $option)
-                                    @php($checked = ($selected['options'][$attribute['id']] ?? null) === $option['id'])
-                                    @if ($attribute['swatch'])
-                                        <button type="button" role="radio" class="sqd-swatch" data-swatch="{{ $option['swatch'] }}" data-option="{{ $option['id'] }}" aria-checked="{{ $checked ? 'true' : 'false' }}" aria-label="{{ $option['name'] }}" title="{{ $option['name'] }}"></button>
-                                    @else
-                                        <button type="button" role="radio" class="sqd-chip" data-option="{{ $option['id'] }}" aria-checked="{{ $checked ? 'true' : 'false' }}" title="{{ $option['name'] }}"><span>{{ $option['name'] }}</span></button>
-                                    @endif
-                                @endforeach
-                            </div>
-                        </fieldset>
-                    @endforeach
 
                     {{-- Highlight tiles (1:74674): the store's commitments; open the privacy popup --}}
                     <ul class="sqd-tiles" role="list" data-reveal-stagger>

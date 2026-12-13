@@ -6,7 +6,7 @@
  *    of the listing behaviour is in souqify/pages/listing.js;
  *  - cart lines: − / + steppers ([data-sq-step]) drive the shared quantity input;
  *  - product: the − n + stepper drives the [data-qty] input read by the cart script; the
- *    "Add to cart – price" label follows the live variant price; product share opens the
+ *    "Add to cart – total" label shows the selected variant's unit price × quantity; product share opens the
  *    share modal (core/share.js, #211); listing / checkout bar share (Web Share API,
  *    clipboard fallback); delivery chart columns get their height ([data-height]);
  *  - server fragments: data-* → CSS vars again after every swap (meters, bars);
@@ -79,6 +79,7 @@ function bindSteppers() {
             input.value = String(next);
             box.querySelector('[data-step="-1"]').disabled = next <= 1;
             box.querySelector('[data-step="1"]').disabled = next >= max;
+            input.dispatchEvent(new Event('change', { bubbles: true }));
         }
     });
 }
@@ -117,27 +118,62 @@ function bindShare() {
     });
 }
 
-/** The add-to-cart label repeats the live price (product.js updates [data-price] per variant). */
+/**
+ * The add-to-cart label shows the line total: unit price × quantity of the selected variant
+ * (flash price included), pre-formatted per qty by the server (#sf-product line_totals) so
+ * the display currency formatting stays the server's. The stepper max follows the variant stock.
+ */
 function bindPriceMirror(root) {
     const page = root.querySelector('[data-product-page]');
     const mirror = page?.querySelector('[data-sq-price-mirror]');
     const price = page?.querySelector('[data-price]');
     const button = page?.querySelector('[data-add-to-cart]');
+    const box = page?.querySelector('[data-sq-qty-mirror]');
+    const input = box?.querySelector('input');
 
     if (!mirror || !price || mirror.__sq) {
         return;
     }
 
     mirror.__sq = true;
+    let data = {};
+
+    try {
+        data = JSON.parse(document.getElementById('sf-product')?.textContent || '{}');
+    } catch {
+        /* no island: plain unit price */
+    }
+
+    const totals = data.line_totals ?? {};
     const sync = () => {
-        mirror.textContent = ` – ${price.textContent.trim()}`;
+        const id = button?.dataset.variantId || '';
+        const variant = (data.variants ?? []).find((item) => String(item.id) === id);
+
+        if (box && input) {
+            box.dataset.cap ??= box.dataset.max;
+            const max = Math.max(1, Math.min(10, variant ? (variant.stock ?? 10) : Number(box.dataset.cap) || 10));
+            const qty = Math.min(max, Math.max(1, Math.round(Number(input.value)) || 1));
+            box.dataset.max = String(max);
+            input.max = String(max);
+            input.value = String(qty);
+            box.querySelector('[data-step="-1"]').disabled = qty <= 1;
+            box.querySelector('[data-step="1"]').disabled = qty >= max;
+        }
+
+        const qty = Number(input?.value) || 1;
+        const line = (totals[id] ?? totals[0])?.[qty - 1];
+        mirror.textContent = ` – ${line ?? price.textContent.trim()}`;
         mirror.hidden = Boolean(button?.disabled);
     };
     new MutationObserver(sync).observe(price, { childList: true, characterData: true, subtree: true });
 
     if (button) {
-        new MutationObserver(sync).observe(button, { attributes: true, attributeFilter: ['disabled'] });
+        new MutationObserver(sync).observe(button, { attributes: true, attributeFilter: ['disabled', 'data-variant-id'] });
     }
+
+    input?.addEventListener('change', sync);
+    input?.addEventListener('input', sync);
+    sync();
 }
 
 function applyHeights(root) {
