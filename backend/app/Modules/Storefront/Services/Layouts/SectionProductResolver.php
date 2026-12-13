@@ -133,15 +133,6 @@ class SectionProductResolver
      */
     private function manual(array $ids, int $limit): array
     {
-        $entries = $this->index->entries();
-        $result = [];
-
-        foreach ($ids as $id) {
-            if (isset($entries[$id]) && count($result) < $limit) {
-                $result[] = $entries[$id];
-            }
-        }
-
-        return $result;
+        return array_slice(array_values($this->index->entriesFor($ids)), 0, max(0, $limit));
     }
 }

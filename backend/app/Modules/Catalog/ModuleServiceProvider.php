@@ -3,6 +3,7 @@
 namespace App\Modules\Catalog;
 
 use App\Modules\Billing\Events\InvoicePaid;
+use App\Modules\Billing\Events\InvoicePartiallyPaid;
 use App\Modules\Billing\Events\SubscriptionPlanChanging;
 use App\Modules\Catalog\Console\GenerateDemoImagesCommand;
 use App\Modules\Catalog\Console\ImportNeozenaCommand;
@@ -189,7 +190,7 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
         ]);
 
         Event::subscribe(SendRequestNotifications::class);
-        Event::listen(InvoicePaid::class, SettleRequestPayment::class);
+        Event::listen([InvoicePaid::class, InvoicePartiallyPaid::class], SettleRequestPayment::class);
         Gate::policy(RequestAttachment::class, RequestAttachmentPolicy::class);
 
         Broadcast::channel('requests.{kind}.{id}', static function (mixed $user, string $kind, string $id): bool {

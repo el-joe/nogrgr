@@ -9,6 +9,8 @@
  *  - form[data-reload-form], form[data-payment-form], confirm:done inside
  *    [data-reload-on-change] → reload the page; on list pages the table reloads instead.
  *  - form[data-decision-form]    submit buttons with data-decision set the hidden decision.
+ *  - [data-deposit-hint-box]     payment modal: live "Deposit $x now · $y remaining" for amount × deposit %
+ *                                (cents rounded half up, remaining = amount − deposit, as the server does).
  *  - [data-thread]               conversation: Enter-to-send composer with attachments,
  *                                live refresh over Reverb (private-requests.<kind>.<id>)
  *                                with a 15 s polling fallback, read receipts.
@@ -162,10 +164,34 @@ function bindReloads() {
     });
 }
 
+function bindDepositHint(box) {
+    const form = box.closest('form');
+    const hint = box.querySelector('[data-deposit-hint]');
+    const help = hint.textContent;
+    const money = new Intl.NumberFormat(box.dataset.locale || document.documentElement.lang, { style: 'currency', currency: 'USD' });
+
+    const update = () => {
+        const cents = Math.round(Number(form.elements.amount?.value) * 100);
+        const percent = Number(form.elements.deposit_percent?.value);
+
+        if (!(cents > 0) || !Number.isInteger(percent) || percent < 1 || percent > 99) {
+            hint.textContent = help;
+            return;
+        }
+
+        const deposit = Math.round((cents * percent) / 100);
+        hint.textContent = box.dataset.hint.replace(':amount', money.format(deposit / 100)).replace(':remaining', money.format((cents - deposit) / 100));
+    };
+
+    form.addEventListener('input', update);
+    form.addEventListener('reset', () => setTimeout(update));
+}
+
 export default function initRequests() {
     bindStatusModal();
     bindActions();
     bindFields();
     bindReloads();
+    document.querySelectorAll('[data-deposit-hint-box]').forEach(bindDepositHint);
     document.querySelectorAll('[data-thread]').forEach(bindThread);
 }

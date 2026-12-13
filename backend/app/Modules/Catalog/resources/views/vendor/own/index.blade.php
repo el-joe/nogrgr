@@ -54,4 +54,5 @@
     </x-ui::datatable>
 
     @include('ai::vendor.ad-studio.modal')
+    @include('ai::vendor.product-actions.modals')
 </x-vendor::layout>

@@ -108,7 +108,7 @@ class VendorRequestController extends Controller
         $kind = $this->kind($request);
         $data = [
             'kind' => $kind,
-            'countries' => $kind === RequestKind::Manufacturing ? [] : $countries->options(),
+            'countries' => $kind === RequestKind::Manufacturing ? [] : $countries->activeOptions(),
             'categories' => $kind === RequestKind::Brand ? $categories->activeTopLevel()->mapWithKeys(static fn ($category): array => [$category->id => (string) $category->name])->all() : [],
         ];
 

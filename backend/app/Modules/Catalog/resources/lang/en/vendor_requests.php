@@ -140,6 +140,13 @@ return [
         'paid_on' => 'Paid on :date',
         'cancelled_on' => 'Cancelled on :date',
         'invoice' => 'Invoice :number',
+        'portion' => 'How much to pay now',
+        'pay_deposit' => 'Pay deposit (:percent%) — :amount',
+        'pay_full' => 'Pay in full — :amount',
+        'pay_remaining' => 'Pay remaining :amount',
+        'deposit' => 'Deposit (:percent%)',
+        'paid' => 'Paid',
+        'remaining' => 'Remaining',
     ],
     'result' => [
         'paid_title' => 'Payment received',

@@ -140,6 +140,13 @@ return [
         'paid_on' => 'دُفع في :date',
         'cancelled_on' => 'أُلغي في :date',
         'invoice' => 'الفاتورة :number',
+        'portion' => 'المبلغ المراد دفعه الآن',
+        'pay_deposit' => 'ادفع العربون (:percent%) — :amount',
+        'pay_full' => 'ادفع المبلغ كاملًا — :amount',
+        'pay_remaining' => 'ادفع المتبقي :amount',
+        'deposit' => 'العربون (:percent%)',
+        'paid' => 'المدفوع',
+        'remaining' => 'المتبقي',
     ],
     'result' => [
         'paid_title' => 'تم استلام الدفعة',

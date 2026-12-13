@@ -2,12 +2,11 @@
 
 namespace App\Modules\Catalog\Services\Requests;
 
-use App\Modules\Billing\Enums\InvoiceStatus;
 use App\Modules\Billing\Models\Invoice;
 use App\Modules\Billing\Models\PaymentLog;
 use App\Modules\Billing\Services\InvoiceCheckoutService;
 use App\Modules\Catalog\Contracts\ThreadedRequest;
-use App\Modules\Catalog\Enums\PaymentRequestStatus;
+use App\Modules\Catalog\Enums\PaymentPortion;
 use App\Modules\Catalog\Enums\RequestKind;
 use App\Modules\Catalog\Exceptions\RequestRuleException;
 use App\Modules\Catalog\Models\Requests\RequestPayment;
@@ -21,7 +20,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * The store pays a payment request of its manufacturing / brand request (VEN-050f / 050i
- * → 050j): its Billing invoice goes through the hosted checkout (InvoiceCheckoutService).
+ * → 050j): its Billing invoice goes through the hosted checkout (InvoiceCheckoutService),
+ * in full or as a deposit then the remaining balance (part payments of the same invoice).
  * The capture marks the invoice paid and InvoicePaid settles the payment request
  * (SettleRequestPayment), whichever of return URL or webhook arrives first.
  */
@@ -52,13 +52,16 @@ class RequestCheckoutService extends BaseService
      * @throws RequestRuleException
      * @throws PaymentGatewayException
      */
-    public function start(Model&ThreadedRequest $request, RequestPayment $payment, PaymentGatewayCode $gateway, ?string $email = null): array
+    public function start(Model&ThreadedRequest $request, RequestPayment $payment, PaymentGatewayCode $gateway, ?string $email = null, PaymentPortion $portion = PaymentPortion::Full): array
     {
         $invoice = $payment->invoice;
 
-        if ($payment->status !== PaymentRequestStatus::Pending || ! $invoice instanceof Invoice || $invoice->status !== InvoiceStatus::Unpaid) {
+        if (! $payment->isPayable() || ! $invoice instanceof Invoice || ! $invoice->isPayable()) {
             throw RequestRuleException::paymentNotPayable();
         }
+
+        // Deposit, full amount, or the remaining balance after a deposit (never more than the invoice still owes).
+        $amount = $payment->amountDue($portion)->min($invoice->balance());
 
         return $this->checkout->start(
             $invoice,
@@ -70,7 +73,8 @@ class RequestCheckoutService extends BaseService
             ],
             $email,
             app()->getLocale(),
-            ['request_payment_id' => $payment->id, 'request_kind' => $request->kind()->value, 'request_id' => (int) $request->getKey()],
+            ['request_payment_id' => $payment->id, 'request_kind' => $request->kind()->value, 'request_id' => (int) $request->getKey(), 'portion' => $portion->value],
+            $amount,
         );
     }
 

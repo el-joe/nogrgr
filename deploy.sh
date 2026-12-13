@@ -79,8 +79,8 @@ if [ "$MIGRATE" -eq 1 ]; then
 fi
 
 step "Refreshing caches"
-# Compiled caches only. The application cache (Redis) is kept: flushing it drops every store's
-# product index, and each store then rebuilds its whole catalog on the next visits (decision #223).
+# Compiled caches only. The application cache (Redis) is kept by default (decision #223); the
+# storefront product index itself lives in each store's database since decision #224.
 artisan config:clear
 artisan route:clear
 artisan view:clear

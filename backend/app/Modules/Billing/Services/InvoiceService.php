@@ -6,6 +6,7 @@ use App\Modules\Billing\DTOs\InvoiceDraftData;
 use App\Modules\Billing\Enums\InvoiceStatus;
 use App\Modules\Billing\Events\InvoiceIssued;
 use App\Modules\Billing\Events\InvoicePaid;
+use App\Modules\Billing\Events\InvoicePartiallyPaid;
 use App\Modules\Billing\Events\InvoiceVoided;
 use App\Modules\Billing\Exceptions\BillingRuleException;
 use App\Modules\Billing\Models\Invoice;
@@ -79,13 +80,40 @@ class InvoiceService extends BaseService
         $this->guard($invoice, InvoiceStatus::Paid);
 
         return $this->transaction(function () use ($invoice, $method, $reference): Invoice {
+            $collected = $invoice->balance()->minor;
             $this->invoices->update($invoice, [
                 'status' => InvoiceStatus::Paid,
+                'amount_paid_minor' => $invoice->total_minor,
                 'paid_at' => now(),
                 'payment_method' => $method ?? $invoice->payment_method,
                 'payment_reference' => $reference ?? $invoice->payment_reference,
             ]);
-            $this->dispatchAfterCommit(new InvoicePaid($invoice));
+            $this->dispatchAfterCommit(new InvoicePaid($invoice, $collected));
+
+            return $invoice;
+        }, $this->connection());
+    }
+
+    /**
+     * A captured gateway payment against the invoice: settles it when it covers the balance,
+     * otherwise records a part payment (status partially_paid, InvoicePartiallyPaid).
+     */
+    public function recordPayment(Invoice $invoice, Money $amount, ?string $method = null, ?string $reference = null): Invoice
+    {
+        if (! $amount->lessThan($invoice->balance())) {
+            return $this->markPaid($invoice, $method, $reference);
+        }
+
+        $this->guard($invoice, InvoiceStatus::PartiallyPaid);
+
+        return $this->transaction(function () use ($invoice, $amount, $method, $reference): Invoice {
+            $this->invoices->update($invoice, [
+                'status' => InvoiceStatus::PartiallyPaid,
+                'amount_paid_minor' => $invoice->amount_paid_minor + $amount->minor,
+                'payment_method' => $method ?? $invoice->payment_method,
+                'payment_reference' => $reference ?? $invoice->payment_reference,
+            ]);
+            $this->dispatchAfterCommit(new InvoicePartiallyPaid($invoice, $amount->minor, (string) ($reference ?? '')));
 
             return $invoice;
         }, $this->connection());

@@ -42,7 +42,7 @@ class AddStoreRequest extends FormRequest
                     $fail($error);
                 }
             }],
-            'default_country_id' => ['nullable', 'integer', Rule::exists(Country::class, 'id')],
+            'default_country_id' => ['nullable', 'integer', Rule::exists(Country::class, 'id')->where('is_active', true)],
         ];
     }
 

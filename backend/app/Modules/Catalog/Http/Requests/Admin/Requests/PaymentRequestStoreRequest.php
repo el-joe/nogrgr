@@ -8,7 +8,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
 
 /**
- * New payment request (USD amount with up to 2 decimals, optional due date and note).
+ * New payment request (USD amount with up to 2 decimals, optional deposit %, due date and note).
  */
 class PaymentRequestStoreRequest extends FormRequest
 {
@@ -25,6 +25,7 @@ class PaymentRequestStoreRequest extends FormRequest
         return [
             'label' => ['required', 'string', 'max:120'],
             'amount' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:1000000'],
+            'deposit_percent' => ['nullable', 'integer', 'between:1,99'],
             'due_at' => ['nullable', 'date', 'after_or_equal:today'],
             'note' => ['nullable', 'string', 'max:1000'],
         ];
@@ -38,6 +39,7 @@ class PaymentRequestStoreRequest extends FormRequest
         return [
             'label' => (string) __('catalog::requests.payments.label'),
             'amount' => (string) __('catalog::requests.payments.amount'),
+            'deposit_percent' => (string) __('catalog::requests.payments.deposit_percent'),
             'due_at' => (string) __('catalog::requests.payments.due_at'),
             'note' => (string) __('catalog::requests.payments.note'),
         ];
@@ -53,6 +55,7 @@ class PaymentRequestStoreRequest extends FormRequest
             amountMinor: Money::of((string) $this->validated('amount'))->minor,
             dueAt: is_string($due) && $due !== '' ? Carbon::parse($due)->endOfDay() : null,
             note: is_string($note) && trim($note) !== '' ? trim($note) : null,
+            depositPercent: $this->filled('deposit_percent') ? (int) $this->validated('deposit_percent') : null,
         );
     }
 }

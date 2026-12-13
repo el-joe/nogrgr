@@ -88,4 +88,5 @@
 
     @include('catalog::vendor.products._modals', ['canManage' => (bool) $staff?->can('catalog.products.manage')])
     @include('ai::vendor.ad-studio.modal')
+    @include('ai::vendor.product-actions.modals')
 </x-vendor::layout>

@@ -227,9 +227,15 @@ class FinancePostings
         ));
     }
 
-    public function invoicePaid(Invoice $invoice): ?LedgerTransaction
+    /**
+     * Cash in for an invoice: the whole total, or one payment of it ($amountMinor, e.g. a deposit,
+     * keyed by $part = what was paid so far, so each part posts once).
+     */
+    public function invoicePaid(Invoice $invoice, ?int $amountMinor = null, ?int $part = null): ?LedgerTransaction
     {
-        if ($invoice->total_minor <= 0) {
+        $amount = $amountMinor ?? $invoice->total_minor;
+
+        if ($amount <= 0) {
             return null;
         }
 
@@ -239,15 +245,15 @@ class FinancePostings
         return $this->ledger->post(new LedgerPostingData(
             tenantId: $invoice->tenant_id,
             source: $subscription ? LedgerSource::Subscription : LedgerSource::Addon,
-            idempotencyKey: 'invoice:'.$invoice->id,
+            idempotencyKey: 'invoice:'.$invoice->id.($part !== null ? ':part:'.$part : ''),
             description: $this->describe($subscription ? 'subscription' : 'addon', $params),
             lines: [
-                LedgerLine::debit(LedgerAccount::PlatformCash, $invoice->total_minor),
-                LedgerLine::credit(LedgerAccount::PlatformRevenue, $invoice->total_minor),
+                LedgerLine::debit(LedgerAccount::PlatformCash, $amount),
+                LedgerLine::credit(LedgerAccount::PlatformRevenue, $amount),
             ],
             sourceReference: $invoice->number,
             direction: LedgerDirection::Debit,
-            amount: $invoice->total_minor,
+            amount: $amount,
             meta: ['key' => $subscription ? 'subscription' : 'addon', 'params' => $params, 'invoice_id' => $invoice->id],
             occurredAt: $invoice->paid_at,
         ));

@@ -29,7 +29,7 @@ return [
     'manufacturing_request_status' => ['requested' => 'Request', 'quoted' => 'Quote', 'sampling' => 'Sampling', 'awaiting_payment' => 'Payment', 'in_production' => 'Production', 'delivered' => 'Delivered', 'cancelled' => 'Cancelled', 'rejected' => 'Rejected'],
     'brand_request_status' => ['pending' => 'New', 'under_review' => 'Under review', 'awaiting_payment' => 'Awaiting payment', 'in_progress' => 'In progress', 'completed' => 'Completed', 'rejected' => 'Rejected', 'cancelled' => 'Cancelled'],
     'edit_request_status' => ['pending' => 'Pending', 'approved' => 'Approved', 'rejected' => 'Rejected'],
-    'payment_request_status' => ['pending' => 'Pending', 'paid' => 'Paid', 'cancelled' => 'Cancelled'],
+    'payment_request_status' => ['pending' => 'Pending', 'partially_paid' => 'Partially paid', 'paid' => 'Paid', 'cancelled' => 'Cancelled'],
     'request_priority' => ['low' => 'Low', 'normal' => 'Normal', 'high' => 'High', 'urgent' => 'Urgent'],
     'request_kind' => ['product' => 'Product request', 'manufacturing' => 'Manufacturing request', 'brand' => 'Brand request'],
     'message_sender' => ['admin' => 'Platform', 'vendor' => 'Vendor'],

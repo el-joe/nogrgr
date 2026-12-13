@@ -18,7 +18,7 @@
         role="menu"
         @if ($label) aria-label="{{ $label }}" @endif
         @class([
-            'ui-popover',
+            'ui-popover swiper-no-swiping',
             'end-0' => $align === 'end',
             'start-0' => $align === 'start',
             'top-full mt-1' => $position === 'bottom',

@@ -58,7 +58,7 @@ class VendorPromotionPageService
      */
     public function countries(): array
     {
-        $options = $this->countries->options();
+        $options = $this->countries->activeOptions();
         $selling = array_map('intval', StoreContext::tenant()->selling_country_ids ?? []);
 
         return $selling === [] ? $options : array_intersect_key($options, array_flip($selling));

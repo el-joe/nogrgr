@@ -32,11 +32,11 @@ class CountryRepository extends BaseRepository implements CountryRepositoryContr
         return $this->query()->where('currency_code', strtoupper($code))->count();
     }
 
-    public function options(): array
+    public function options(bool $activeOnly = false): array
     {
         $options = [];
 
-        foreach ($this->query()->get(['id', 'name', 'flag']) as $country) {
+        foreach ($this->query()->when($activeOnly, fn ($query) => $query->active())->get(['id', 'name', 'flag']) as $country) {
             $options[(int) $country->id] = trim($country->flag.' '.$country->name);
         }
 

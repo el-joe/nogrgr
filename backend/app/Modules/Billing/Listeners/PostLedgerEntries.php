@@ -5,6 +5,7 @@ namespace App\Modules\Billing\Listeners;
 use App\Modules\AfterSales\Events\RefundCompleted;
 use App\Modules\Billing\Enums\LedgerSource;
 use App\Modules\Billing\Events\InvoicePaid;
+use App\Modules\Billing\Events\InvoicePartiallyPaid;
 use App\Modules\Billing\Services\Ledger\FinancePostings;
 use App\Modules\Commerce\Enums\OrderStatus;
 use App\Modules\Commerce\Events\OrderPaid;
@@ -33,6 +34,7 @@ class PostLedgerEntries
         $events->listen(RefundCompleted::class, [self::class, 'refundCompleted']);
         $events->listen(SettlementPaid::class, [self::class, 'settlementPaid']);
         $events->listen(InvoicePaid::class, [self::class, 'invoicePaid']);
+        $events->listen(InvoicePartiallyPaid::class, [self::class, 'invoicePartiallyPaid']);
     }
 
     public function orderPaid(OrderPaid $event): void
@@ -66,6 +68,11 @@ class PostLedgerEntries
 
     public function invoicePaid(InvoicePaid $event): void
     {
-        $this->postings->invoicePaid($event->invoice);
+        $this->postings->invoicePaid($event->invoice, $event->collectedMinor);
+    }
+
+    public function invoicePartiallyPaid(InvoicePartiallyPaid $event): void
+    {
+        $this->postings->invoicePaid($event->invoice, $event->amountMinor, $event->invoice->amount_paid_minor);
     }
 }

@@ -39,7 +39,7 @@ return [
         'expired' => 'Expired',
     ],
     'subscription_kind' => ['registration' => 'Registration', 'renewal' => 'Renewal', 'trial' => 'Trial'],
-    'invoice_status' => ['unpaid' => 'Unpaid', 'paid' => 'Paid', 'void' => 'Void', 'refunded' => 'Refunded'],
+    'invoice_status' => ['unpaid' => 'Unpaid', 'partially_paid' => 'Partially paid', 'paid' => 'Paid', 'void' => 'Void', 'refunded' => 'Refunded'],
     'invoice_type' => [
         'subscription' => 'Subscription',
         'renewal' => 'Renewal',

@@ -245,8 +245,10 @@ function bindForm(panel) {
     };
 
     form.addEventListener('change', (event) => {
+        /* Any other field (e.g. deposit / full amount) changes what the next intent charges. */
+        pending = null;
+
         if (event.target?.name === field) {
-            pending = null;
             sync();
         }
     });

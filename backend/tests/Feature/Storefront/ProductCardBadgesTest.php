@@ -8,11 +8,13 @@ use App\Modules\Catalog\Models\ProductBadge;
 use App\Modules\Catalog\Services\BadgeService;
 use App\Modules\Catalog\Services\Vendor\StoreTaxonomyService;
 use App\Modules\Storefront\Database\Seeders\ThemeCatalogSeeder;
-use App\Modules\Storefront\Listeners\ForgetProductIndexOnCatalogChange;
+use App\Modules\Storefront\Jobs\FanOutProductReindex;
+use App\Modules\Storefront\Listeners\QueueProductReindex;
 use App\Modules\Storefront\Services\StoreThemeService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 
 require_once __DIR__.'/../Commerce/FulfilmentHelpers.php';
@@ -85,15 +87,18 @@ it('shows a badge the vendor places on a product and tells the storefront to reb
     ($this->home)()->assertSee('data-badge="featured"', false);
 });
 
-it('bumps the product index of the store (or of every store) when badges change', function (): void {
+it('reindexes every product of the store (or of every store) when badges change', function (): void {
+    Queue::fake();
     $cache = app('cache')->store();
-    $listener = new ForgetProductIndexOnCatalogChange;
+    $listener = new QueueProductReindex;
 
-    $listener->handle(new BadgesChanged(7));
-    $listener->handle(new BadgesChanged);
+    $listener->badgesOrLabels(new BadgesChanged(7));
+    $listener->badgesOrLabels(new BadgesChanged);
 
     expect((int) $cache->get('sf:index:ver:7'))->toBe(1)
         ->and((int) $cache->get('sf:index:ver:all'))->toBeGreaterThanOrEqual(1);
+    Queue::assertPushed(FanOutProductReindex::class, static fn (FanOutProductReindex $job): bool => $job->tenantIds === [7] && $job->wholeStore);
+    Queue::assertPushed(FanOutProductReindex::class, static fn (FanOutProductReindex $job): bool => $job->tenantIds === null && $job->wholeStore);
 });
 
 it('reads the badge rows once per page however many cards show them', function (): void {

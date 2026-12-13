@@ -228,24 +228,43 @@ return [
             'maxProcesses' => 1,
             'maxTime' => 0,
             'maxJobs' => 0,
-            'memory' => 256,
+            'memory' => 192,
             'tries' => 1,
             'timeout' => 1800,
             'nice' => 0,
         ],
+
+        /* Storefront product index chunks (decision #224): ≤ 50 products, a few seconds and a few
+           MB each, timeout 60 s (redis retry_after 90 s). One low-priority worker of its own, so a
+           store-wide reindex never delays mail / notifications nor waits behind a long AI job. */
+        'supervisor-index' => [
+            'connection' => 'redis',
+            'queue' => ['index'],
+            'balance' => 'simple',
+            'maxProcesses' => 1,
+            'maxTime' => 3600,
+            'maxJobs' => 500,
+            'memory' => 128,
+            'tries' => 3,
+            'timeout' => 60,
+            'nice' => 10,
+        ],
     ],
 
     'environments' => [
+        /* Sized for the 2 GB production VPS (MySQL + Redis + php-fpm on the same box): at most
+           3 + 1 + 1 workers of ≤ 192 MB. */
         'production' => [
             'supervisor-1' => [
-                'maxProcesses' => 10,
+                'maxProcesses' => 3,
                 'balanceMaxShift' => 1,
                 'balanceCooldown' => 3,
             ],
             'supervisor-long' => [
-                'maxProcesses' => 4,
-                'balanceMaxShift' => 1,
-                'balanceCooldown' => 3,
+                'maxProcesses' => 1,
+            ],
+            'supervisor-index' => [
+                'maxProcesses' => 1,
             ],
         ],
 
@@ -255,6 +274,9 @@ return [
             ],
             'supervisor-long' => [
                 'maxProcesses' => 2,
+            ],
+            'supervisor-index' => [
+                'maxProcesses' => 1,
             ],
         ],
     ],

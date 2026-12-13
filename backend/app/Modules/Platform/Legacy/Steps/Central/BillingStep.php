@@ -97,6 +97,7 @@ class BillingStep implements LegacyStepHandler
                             'tax_rate_bp' => 0,
                             'tax_minor' => 0,
                             'total_minor' => $amount,
+                            'amount_paid_minor' => $amount,
                             'bill_to_name' => $owner->owner_name ?? $owner->name ?? null,
                             'bill_to_email' => $owner->owner_email ?? null,
                             'payment_method' => mb_substr((string) $row->gateway, 0, 32),

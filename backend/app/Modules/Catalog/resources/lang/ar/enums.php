@@ -29,7 +29,7 @@ return [
     'manufacturing_request_status' => ['requested' => 'الطلب', 'quoted' => 'عرض السعر', 'sampling' => 'العينات', 'awaiting_payment' => 'الدفع', 'in_production' => 'الإنتاج', 'delivered' => 'التسليم', 'cancelled' => 'ملغي', 'rejected' => 'مرفوض'],
     'brand_request_status' => ['pending' => 'جديد', 'under_review' => 'قيد المراجعة', 'awaiting_payment' => 'بانتظار الدفع', 'in_progress' => 'جارٍ العمل', 'completed' => 'مكتمل', 'rejected' => 'مرفوض', 'cancelled' => 'ملغي'],
     'edit_request_status' => ['pending' => 'معلّق', 'approved' => 'معتمد', 'rejected' => 'مرفوض'],
-    'payment_request_status' => ['pending' => 'معلّق', 'paid' => 'مدفوع', 'cancelled' => 'ملغي'],
+    'payment_request_status' => ['pending' => 'معلّق', 'partially_paid' => 'مدفوع جزئيًا', 'paid' => 'مدفوع', 'cancelled' => 'ملغي'],
     'request_priority' => ['low' => 'منخفضة', 'normal' => 'عادية', 'high' => 'عالية', 'urgent' => 'عاجلة'],
     'request_kind' => ['product' => 'طلب منتج', 'manufacturing' => 'طلب تصنيع', 'brand' => 'طلب علامة تجارية'],
     'message_sender' => ['admin' => 'المنصة', 'vendor' => 'التاجر'],

@@ -2,6 +2,7 @@
 
 use App\Modules\Catalog\Enums\MediaType;
 use App\Modules\Storefront\DTOs\Catalog\IndexEntry;
+use App\Modules\Storefront\Services\Catalog\ProductIndexer;
 use App\Modules\Storefront\Services\Seo\StorefrontSeo;
 use App\Modules\Storefront\Support\StoreCanonicalUrl;
 use App\Shared\Media\AssetUrl;
@@ -64,6 +65,8 @@ it('serves cards cached by a request on another port with the visitor host', fun
     $shop = shopSetup();
     $shop->tenant->run(function () use ($shop): void {
         $shop->own->gallery()->create(['type' => MediaType::Image, 'disk' => 'public', 'path' => 'catalog/own/lamp.avif', 'mime_type' => 'image/avif', 'size' => 10, 'is_primary' => true, 'sort_order' => 0]);
+        // Written without the product form (no event): reindex as the form's save would.
+        app(ProductIndexer::class)->reindex([$shop->own->id]);
     });
     tenancy()->end();
     $session = ['storefront.country_id' => $shop->sa->id];

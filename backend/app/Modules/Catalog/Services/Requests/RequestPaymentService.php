@@ -67,6 +67,7 @@ class RequestPaymentService extends BaseService
             $payment = $this->payments->createFor($request, [
                 'label' => $data->label,
                 'amount' => Money::ofMinor($data->amountMinor),
+                'deposit_percent' => $data->depositPercent,
                 'currency' => Money::BASE_CURRENCY,
                 'status' => PaymentRequestStatus::Pending,
                 'note' => $data->note,
@@ -117,17 +118,37 @@ class RequestPaymentService extends BaseService
     }
 
     /**
-     * InvoicePaid → the payment request is settled.
+     * InvoicePaid → the payment request is settled (also after a deposit).
      */
     public function markPaidByInvoice(Invoice $invoice): void
     {
         $payment = $this->payments->findByInvoice($invoice->id);
 
-        if ($payment === null || $payment->status !== PaymentRequestStatus::Pending) {
+        if ($payment === null || ! $payment->isPayable()) {
             return;
         }
 
         $this->payments->update($payment, ['status' => PaymentRequestStatus::Paid, 'paid_at' => $invoice->paid_at ?? now()]);
+        $this->pushUpdate($payment);
+    }
+
+    /**
+     * InvoicePartiallyPaid → the deposit is in, the remaining balance stays payable.
+     */
+    public function markPartiallyPaidByInvoice(Invoice $invoice): void
+    {
+        $payment = $this->payments->findByInvoice($invoice->id);
+
+        if ($payment === null || ! $payment->isPayable()) {
+            return;
+        }
+
+        $this->payments->update($payment, ['status' => PaymentRequestStatus::PartiallyPaid]);
+        $this->pushUpdate($payment);
+    }
+
+    private function pushUpdate(RequestPayment $payment): void
+    {
         $request = $payment->requestable()->withoutGlobalScopes()->first();
 
         if ($request instanceof ThreadedRequest) {

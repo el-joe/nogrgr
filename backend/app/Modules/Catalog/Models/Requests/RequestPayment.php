@@ -3,6 +3,7 @@
 namespace App\Modules\Catalog\Models\Requests;
 
 use App\Modules\Billing\Models\Invoice;
+use App\Modules\Catalog\Enums\PaymentPortion;
 use App\Modules\Catalog\Enums\PaymentRequestStatus;
 use App\Shared\Money\Money;
 use App\Shared\Money\MoneyCast;
@@ -23,6 +24,7 @@ use Stancl\Tenancy\Database\Concerns\CentralConnection;
  * @property int $tenant_id
  * @property string $label
  * @property Money $amount
+ * @property int|null $deposit_percent
  * @property string $currency
  * @property PaymentRequestStatus $status
  * @property int|null $invoice_id
@@ -60,12 +62,60 @@ class RequestPayment extends Model
     }
 
     /**
+     * The deposit share of the amount (USD minor units, rounded half up); null without a usable
+     * deposit. Deposit + remaining always equals the amount: the remaining is amount − deposit.
+     */
+    public function depositAmount(): ?Money
+    {
+        if ($this->deposit_percent === null) {
+            return null;
+        }
+
+        $deposit = $this->amount->percentage($this->deposit_percent);
+
+        return $deposit->isPositive() && $deposit->lessThan($this->amount) ? $deposit : null;
+    }
+
+    public function paidAmount(): Money
+    {
+        return match ($this->status) {
+            PaymentRequestStatus::Paid => $this->amount,
+            PaymentRequestStatus::PartiallyPaid => $this->invoice?->amountPaid() ?? Money::zero(),
+            default => Money::zero(),
+        };
+    }
+
+    public function remainingAmount(): Money
+    {
+        return $this->amount->subtract($this->paidAmount())->max(Money::zero());
+    }
+
+    public function isPayable(): bool
+    {
+        return in_array($this->status, [PaymentRequestStatus::Pending, PaymentRequestStatus::PartiallyPaid], true);
+    }
+
+    /**
+     * What the store is charged now: the remaining balance after a deposit, else the deposit
+     * (when chosen and set) or the full amount.
+     */
+    public function amountDue(PaymentPortion $portion): Money
+    {
+        if ($this->status === PaymentRequestStatus::PartiallyPaid) {
+            return $this->remainingAmount();
+        }
+
+        return $portion === PaymentPortion::Deposit ? ($this->depositAmount() ?? $this->amount) : $this->amount;
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
     {
         return [
             'amount' => MoneyCast::class,
+            'deposit_percent' => 'integer',
             'status' => PaymentRequestStatus::class,
             'due_at' => 'datetime',
             'paid_at' => 'datetime',
