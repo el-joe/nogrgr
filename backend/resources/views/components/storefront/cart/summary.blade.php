@@ -52,7 +52,7 @@
             <p class="text-[#707070]">{{ __st('cart.total_note') }}</p>
         </div>
         @if ($empty)
-            <a href="{{ route('storefront.best-sellers') }}" class="eco-pill-dark mo-press h-[50px] w-full rounded-[32px] text-base font-medium">{{ __st('cart.see_trending') }}</a>
+            <a href="{{ route('storefront.trending') }}" class="eco-pill-dark mo-press h-[50px] w-full rounded-[32px] text-base font-medium">{{ __st('cart.see_trending') }}</a>
         @else
             @if (StorefrontCart::blocked($cart))
                 <x-sf::alert tone="danger">{{ __st('cart.cannot_checkout') }}</x-sf::alert>

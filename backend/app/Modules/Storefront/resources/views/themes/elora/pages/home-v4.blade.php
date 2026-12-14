@@ -71,7 +71,7 @@
                     {{-- Coral draws no badge shelves (not in Figma 1:27464): Best Seller is followed by Recommended For You. --}}
                     @break
                 @case('promo-rail')
-                    <x-sf::elora.section.promo-rail :cards="$rails['offers'] !== [] ? $rails['offers'] : $rails['topRated']" />
+                    <x-sf::elora.section.promo-rail :cards="$rails['offers'] !== [] ? $rails['offers'] : $rails['topRated']" :more="route($rails['offers'] !== [] ? 'storefront.offers' : 'storefront.top-rated')" />
                     @break
                 @case('recommended')
                     <x-sf::elora.bloom.recommended :cards="$recommendedPage ?? []" :next="$recommendedNext ?? null" :delivery="$delivery" :badges="false" />

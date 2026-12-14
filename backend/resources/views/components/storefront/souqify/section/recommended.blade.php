@@ -18,7 +18,7 @@
 @php
     /* Fresh (v2), Tech (v3), Home (v4), Kids (v5) and Style (v6) share the Bloom-style "Recommended For You" (states, skeleton). */
     $fresh = in_array(app(\App\Modules\Storefront\Services\StorefrontContext::class)->theme()->variant, [2, 3, 4, 5, 6], true);
-    $more = Route::has('storefront.new-in') ? route('storefront.new-in') : null;
+    $more = Route::has('storefront.recommended') ? route('storefront.recommended') : null;
 @endphp
 @if ($cards !== [] || ($fresh && $more))
     <section @class(['sq-section sq-recommended', 'sq-rec-fresh' => $fresh]) aria-labelledby="sq-rec-title" aria-busy="false" data-sq-rec>

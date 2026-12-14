@@ -27,7 +27,7 @@ class ProductIndexRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'kind' => ['nullable', Rule::in([ListingKind::NewIn->value, ListingKind::BestSelling->value, ListingKind::TopRated->value, ListingKind::Offers->value])],
+            'kind' => ['nullable', Rule::in([ListingKind::NewIn->value, ListingKind::BestSelling->value, ListingKind::TopRated->value, ListingKind::Offers->value, ListingKind::Trending->value, ListingKind::Featured->value, ListingKind::Recommended->value])],
             'category' => ['nullable', 'string', 'max:191', 'regex:/^[A-Za-z0-9][A-Za-z0-9_-]*$/'],
             'q' => ['nullable', 'string', 'max:100'],
             'sort' => ['nullable', Rule::enum(ListingSort::class)],
@@ -89,6 +89,7 @@ class ProductIndexRequest extends FormRequest
             addedWithinDays: $this->validated('added') !== null ? (int) $this->validated('added') : null,
             flashOnly: $this->boolean('flash'),
             minDiscount: $this->validated('discount') !== null ? (int) $this->validated('discount') : null,
+            pin: ListingQuery::pinFor($kind),
         );
     }
 }

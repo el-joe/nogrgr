@@ -4,6 +4,7 @@ namespace App\Modules\Storefront\Services\Layouts;
 
 use App\Modules\Storefront\DTOs\BannerData;
 use App\Modules\Storefront\Enums\BannerPlacement;
+use App\Modules\Storefront\Enums\SectionProductSource;
 use App\Modules\Storefront\Enums\ThemeFamily;
 use App\Modules\Storefront\Services\Banners\BannerCatalog;
 use App\Modules\Storefront\Services\StorefrontContext;
@@ -70,6 +71,10 @@ class HomeSectionHydrator
 
         if (ThemeSectionLibrary::isProductSection($section) && ($cards = $this->products->cards($settings, is_string($section['data'] ?? null) ? $section['data'] : (string) $section['type'])) !== null) {
             $section['cards'] = $cards;
+
+            if (! in_array($settings['source'] ?? SectionProductSource::Default->value, [SectionProductSource::Default->value, ''], true)) {
+                $section['more_url'] = $this->products->listingUrl($settings);
+            }
         }
 
         return $section;

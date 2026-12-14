@@ -2,6 +2,7 @@
 
 namespace App\Modules\Storefront\Services\Layouts;
 
+use App\Modules\Catalog\Enums\BadgeType;
 use App\Modules\Catalog\Enums\StoreCategorySource;
 use App\Modules\Catalog\Models\ProductBadge;
 use App\Modules\Catalog\Repositories\Contracts\ProductBadgeRepositoryContract;
@@ -82,6 +83,45 @@ class SectionProductResolver
             SectionProductSource::Badge => $this->badge((int) ($settings['badge'] ?? 0), $take),
             SectionProductSource::Manual => $this->manual(array_map('intval', (array) ($settings['products'] ?? [])), $take),
         };
+    }
+
+    /**
+     * "See all" of a section whose vendor picked another product source (decision #227): the listing
+     * with those products; null = no listing (hand-picked products, a missing category or badge).
+     * Not called for the theme's own data (SectionMore follows the rail's data key).
+     *
+     * @param  array<string, mixed>  $settings
+     */
+    public function listingUrl(array $settings): ?string
+    {
+        return match (SectionProductSource::tryFrom((string) ($settings['source'] ?? ''))) {
+            SectionProductSource::NewIn => route('storefront.new-in'),
+            SectionProductSource::BestSelling => route('storefront.best-sellers'),
+            SectionProductSource::Category => $this->categoryUrl((string) ($settings['category'] ?? '')),
+            SectionProductSource::Badge => $this->badgeUrl((int) ($settings['badge'] ?? 0)),
+            default => null,
+        };
+    }
+
+    private function categoryUrl(string $key): ?string
+    {
+        $ref = StoreCategoryRef::tryParse($key);
+        $category = $ref === null ? null : $this->categories->visible()->get($ref->source === StoreCategorySource::Central ? $ref->id : StoreOwnCategory::idFor($ref->id));
+
+        return $category === null ? null : route('storefront.category', ['slug' => $category->slug]);
+    }
+
+    private function badgeUrl(int $id): ?string
+    {
+        $badge = $id > 0 ? $this->badgeRepository->find($id) : null;
+
+        return $badge instanceof ProductBadge ? route(match ($badge->type) {
+            BadgeType::NewIn => 'storefront.new-in',
+            BadgeType::BestSelling => 'storefront.best-sellers',
+            BadgeType::Featured => 'storefront.featured',
+            BadgeType::Recommended => 'storefront.recommended',
+            BadgeType::TrendingNow => 'storefront.trending',
+        }) : null;
     }
 
     /**

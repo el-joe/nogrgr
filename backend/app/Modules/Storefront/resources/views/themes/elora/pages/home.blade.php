@@ -69,7 +69,7 @@
                     @endforeach
                     @break
                 @case('promo-rail')
-                    <x-sf::elora.section.promo-rail :cards="$rails['offers'] !== [] ? $rails['offers'] : $rails['topRated']" />
+                    <x-sf::elora.section.promo-rail :cards="$rails['offers'] !== [] ? $rails['offers'] : $rails['topRated']" :more="route($rails['offers'] !== [] ? 'storefront.offers' : 'storefront.top-rated')" />
                     @break
                 @case('recommended')
                     <x-sf::elora.section.recommended :rows="$recommended" />

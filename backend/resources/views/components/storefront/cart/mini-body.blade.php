@@ -15,7 +15,7 @@
         <div class="grid justify-items-center gap-4 pt-10 text-center">
             <x-ui::icon name="cart" :size="40" class="text-eco-gray" />
             <p class="text-sm tracking-[0.5px] text-eco-black">{{ __st('cart.empty_title') }}</p>
-            <a href="{{ route('storefront.best-sellers') }}" class="eco-pill-dark mo-press h-11 w-full rounded-[32px] text-sm">{{ __st('cart.see_trending') }}</a>
+            <a href="{{ route('storefront.trending') }}" class="eco-pill-dark mo-press h-11 w-full rounded-[32px] text-sm">{{ __st('cart.see_trending') }}</a>
         </div>
     @else
         <div class="grid justify-items-center gap-4 border-b border-eco-semi pb-4">

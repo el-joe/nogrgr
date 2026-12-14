@@ -17,7 +17,7 @@
     $fan = array_merge(array_values($left), array_values($right), array_slice($cards, 5));
     $seats = '[[0,1],[0.78,0.8148],[1.51,0.6728]]';
     $title = $section['title_text'] ?? __st($section['title']);
-    $more = isset($section['more']) && Route::has($section['more']) ? route($section['more']) : null;
+    $more = \App\Modules\Storefront\Support\SectionMore::url($section);
 @endphp
 @if (count($cards) >= 3)
     <section class="elo-section elo-band-best bloom-best" aria-label="{{ $title }}">

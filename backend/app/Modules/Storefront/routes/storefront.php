@@ -27,6 +27,9 @@ Route::post('preferences', PreferencesController::class)->middleware('throttle:3
 Route::get('home/tab/{tab}', [HomeController::class, 'tab'])->where('tab', '[a-z0-9][a-z0-9-]{0,190}')->name('home.tab');
 Route::get('best-selling', [ListingController::class, 'bestSelling'])->name('best-sellers');
 Route::get('new-in', [ListingController::class, 'newIn'])->name('new-in');
+Route::get('trending', [ListingController::class, 'trending'])->name('trending');
+Route::get('featured', [ListingController::class, 'featured'])->name('featured');
+Route::get('recommended', [ListingController::class, 'recommended'])->name('recommended');
 Route::get('top-rated', [ListingController::class, 'topRated'])->name('top-rated');
 Route::get('offers', [ListingController::class, 'offers'])->name('offers');
 Route::get('categories', [CategoryController::class, 'index'])->name('categories.index');

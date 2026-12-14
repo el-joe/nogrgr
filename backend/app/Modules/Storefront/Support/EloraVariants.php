@@ -33,12 +33,12 @@ final class EloraVariants
                 ['type' => 'tabs'],
                 ['type' => 'categories', 'style' => 'circles'],
                 ['type' => 'flash', 'style' => 'band'],
-                ['type' => 'rail', 'data' => 'trending', 'title' => 'elora.home.trending', 'heading' => 'center', 'icon' => 'flame', 'more' => 'storefront.best-sellers'],
+                ['type' => 'rail', 'data' => 'trending', 'title' => 'elora.home.trending', 'heading' => 'center', 'icon' => 'flame', 'more' => 'storefront.trending'],
                 ['type' => 'category-band'],
                 ['type' => 'rail', 'data' => 'best', 'title' => 'elora.home.best_seller', 'heading' => 'split', 'icon' => 'award', 'more' => 'storefront.best-sellers'],
                 ['type' => 'rail', 'data' => 'newRail', 'title' => 'elora.home.new_arrivals', 'heading' => 'split', 'icon' => 'falling-star', 'more' => 'storefront.new-in'],
                 ['type' => 'shop-categories', 'style' => 'cards'],
-                ['type' => 'rail', 'data' => 'recommended', 'title' => 'elora.home.recommended', 'heading' => 'center-plain', 'icon' => 'thumbs-up', 'more' => 'storefront.new-in'],
+                ['type' => 'rail', 'data' => 'recommended', 'title' => 'elora.home.recommended', 'heading' => 'center-plain', 'icon' => 'thumbs-up', 'more' => 'storefront.recommended'],
                 // Not drawn in Figma 1:15432: off by default, the vendor may switch it on.
                 ['type' => 'badges', 'enabled' => false],
                 ['type' => 'promo-rail'],
@@ -54,8 +54,8 @@ final class EloraVariants
                 ? ['type' => 'wide', 'data' => 'newRail', 'title' => 'elora.home.new_in', 'band' => 'new', 'rows' => $variant === 5 ? '3' : ($variant === 6 ? 'mixed' : '1'), 'more' => 'storefront.new-in']
                 : ['type' => 'rail', 'data' => 'newRail', 'title' => 'elora.home.new_in', 'heading' => 'start', 'band' => 'new', 'more' => 'storefront.new-in'],
             $variant === 5
-                ? ['type' => 'rail', 'data' => 'trending', 'title' => 'elora.home.trending', 'heading' => 'start', 'more' => 'storefront.best-sellers']
-                : ['type' => 'wide', 'data' => 'trending', 'title' => 'elora.home.trending', 'rows' => $variant === 3 ? '2' : '1', 'more' => 'storefront.best-sellers'],
+                ? ['type' => 'rail', 'data' => 'trending', 'title' => 'elora.home.trending', 'heading' => 'start', 'more' => 'storefront.trending']
+                : ['type' => 'wide', 'data' => 'trending', 'title' => 'elora.home.trending', 'rows' => $variant === 3 ? '2' : '1', 'more' => 'storefront.trending'],
             ['type' => 'shop-categories', 'style' => [2 => 'mosaic', 3 => 'mosaic', 4 => 'side', 5 => 'portrait', 6 => 'small'][$variant]],
             $variant === 5
                 ? ['type' => 'rail', 'data' => 'best', 'title' => 'elora.home.best_seller', 'heading' => 'center-light', 'band' => 'best', 'more' => 'storefront.best-sellers']

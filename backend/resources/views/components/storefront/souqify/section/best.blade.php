@@ -17,7 +17,7 @@
     @php
         $style = $section['style'] ?? 'rail';
         $title = $section['title_text'] ?? __st('souqify.home.best_seller');
-        $more = isset($section['more']) && Route::has($section['more']) ? route($section['more']) : null;
+        $more = \App\Modules\Storefront\Support\SectionMore::url($section);
     @endphp
     <section @class(['sq-best sq-section', 'sq-best-'.$style]) aria-label="{{ $title }}">
         <div class="sq-hwrap">

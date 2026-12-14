@@ -8,7 +8,7 @@
 @if ($cards !== [])
     @php
         $title = $section['title_text'] ?? __st($section['title']);
-        $more = isset($section['more']) && Route::has($section['more']) ? route($section['more']) : null;
+        $more = \App\Modules\Storefront\Support\SectionMore::url($section);
         $best = max(array_map(static fn ($card): int => (int) ($card->discount ?? 0), array_merge($offers, $cards)) + [0 => 0]);
         $offersUrl = Route::has('storefront.offers') ? route('storefront.offers') : null;
         $grid = array_slice($cards, 0, 6);

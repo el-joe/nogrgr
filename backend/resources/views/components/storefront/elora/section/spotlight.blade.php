@@ -2,7 +2,7 @@
 @props(['cards' => [], 'section' => []])
 @if (count($cards) >= 3)
     @php($title = $section['title_text'] ?? __st($section['title']))
-    @php($more = isset($section['more']) && Route::has($section['more']) ? route($section['more']) : null)
+    @php($more = \App\Modules\Storefront\Support\SectionMore::url($section))
     <section class="elo-section elo-band-best" aria-label="{{ $title }}">
         <div class="elo-home-wrap">
             <x-sf::elora.heading :title="$title" :subtitle="$section['subtitle_text'] ?? null" :more="$more" class="mb-4" />

@@ -8,7 +8,7 @@
 @if ($cards !== [])
     @php
         $title = $section['title_text'] ?? __st($section['title']);
-        $more = isset($section['more']) && $section['more'] && Route::has($section['more']) ? route($section['more']) : null;
+        $more = \App\Modules\Storefront\Support\SectionMore::url($section);
         $groups = array_chunk(array_values($cards), 4);
         $all = array_values($cards);
         /* Phone/tablet pill (Figma 366:10147): "-20%" or "70% Sold" from the card data, none without. */

@@ -80,7 +80,7 @@
                         @php
                             $promoCards = $rails['offers'] !== [] ? $rails['offers'] : $rails['topRated'];
                         @endphp
-                        <x-sf::elora.v1.promo-rail :cards="$promoCards" :weight="$freeShippingWeight ?? null" :always="$freeShippingAlways ?? false" :delivery="$delivery" class="max-lg:hidden" />
+                        <x-sf::elora.v1.promo-rail :cards="$promoCards" :more="route($rails['offers'] !== [] ? 'storefront.offers' : 'storefront.top-rated')" :weight="$freeShippingWeight ?? null" :always="$freeShippingAlways ?? false" :delivery="$delivery" class="max-lg:hidden" />
                         <x-sf::elora.v1.buy-together :cards="count($rails['offers']) >= 2 ? $rails['offers'] : $rails['best']" class="v1-m-together lg:hidden" />
                         @break
                 @endswitch
@@ -90,7 +90,7 @@
                 $recommendedSection = collect($sections)->first(static fn (array $section): bool => ($section['data'] ?? null) === 'recommended');
             @endphp
             @if ($recommendedSection !== null)
-                <x-sf::elora.v1.recommended-grid :cards="$recommendedSection['cards'] ?? ($recommendedPage ?? $gridCards)" :next="isset($recommendedSection['cards']) ? null : ($recommendedNext ?? null)" :title="$recommendedSection['title_text'] ?? __st($recommendedSection['title'])" :more="route('storefront.new-in')" :delivery="$delivery" class="v1-m-grid" />
+                <x-sf::elora.v1.recommended-grid :cards="$recommendedSection['cards'] ?? ($recommendedPage ?? $gridCards)" :next="isset($recommendedSection['cards']) ? null : ($recommendedNext ?? null)" :title="$recommendedSection['title_text'] ?? __st($recommendedSection['title'])" :more="\App\Modules\Storefront\Support\SectionMore::url($recommendedSection)" :delivery="$delivery" class="v1-m-grid" />
             @endif
         </div>
     @endif

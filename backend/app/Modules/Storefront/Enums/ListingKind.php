@@ -18,6 +18,10 @@ enum ListingKind: string
     case Offers = 'offers';
     case Category = 'category';
     case Search = 'search';
+    // Badge sections with their own page (decision #231): same products and order as the home rail.
+    case Trending = 'trending';
+    case Featured = 'featured';
+    case Recommended = 'recommended';
 
     public function defaultSort(): ListingSort
     {
@@ -28,6 +32,7 @@ enum ListingKind: string
             self::Offers => ListingSort::Discount,
             self::Category => ListingSort::Recommended,
             self::Search => ListingSort::Relevance,
+            self::Trending, self::Featured, self::Recommended => ListingSort::Recommended,
         };
     }
 
@@ -59,6 +64,9 @@ enum ListingKind: string
             self::Offers => 'storefront.offers',
             self::Category => 'storefront.category',
             self::Search => 'storefront.search',
+            self::Trending => 'storefront.trending',
+            self::Featured => 'storefront.featured',
+            self::Recommended => 'storefront.recommended',
         };
     }
 

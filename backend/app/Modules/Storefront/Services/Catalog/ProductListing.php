@@ -31,6 +31,9 @@ use Illuminate\Database\Query\Expression;
  */
 class ProductListing
 {
+    /** @var array<string, list<int>> */
+    private array $sectionIds = [];
+
     public function __construct(
         private readonly ProductIndex $index,
         private readonly ProductCards $cards,
@@ -163,7 +166,8 @@ class ProductListing
             ListingKind::Offers => $rows->whereNotNull('i.eff_discount'),
             ListingKind::Search => $query->term === null ? null : $this->matchingTerm($rows, $query->term),
             ListingKind::BestSelling => $this->bestSellingScope($rows, $query),
-            ListingKind::NewIn => $rows,
+            ListingKind::NewIn, ListingKind::Recommended => $rows,
+            ListingKind::Trending, ListingKind::Featured => $rows->whereIn('i.store_product_id', $this->sectionIds($query->kind)),
         };
     }
 
@@ -231,6 +235,11 @@ class ProductListing
             $this->orderByList($rows, app(BadgeShelves::class)->typeIds($query->pin));
         }
 
+        // Trending / Featured keep the rail's order under their default sort.
+        if (in_array($query->kind, [ListingKind::Trending, ListingKind::Featured], true) && $query->sort === $query->kind->defaultSort()) {
+            $this->orderByList($rows, $this->sectionIds($query->kind));
+        }
+
         match ($query->sort) {
             ListingSort::Recommended => $rows->orderByDesc('i.featured')->orderBy('i.sort_order')->orderByDesc('i.sold_count'),
             ListingSort::Relevance => $this->orderByRelevance($rows, (string) $query->term)->orderByDesc('i.sold_count'),
@@ -245,6 +254,16 @@ class ProductListing
         };
 
         return $this->storeOrder($rows);
+    }
+
+    /**
+     * Products of the Trending / Featured page in rail order (read once per request).
+     *
+     * @return list<int>
+     */
+    private function sectionIds(ListingKind $kind): array
+    {
+        return $this->sectionIds[$kind->value] ??= app(BadgeSections::class)->listingIds($kind === ListingKind::Featured ? BadgeType::Featured : BadgeType::TrendingNow);
     }
 
     private function storeOrder(Builder $rows): Builder

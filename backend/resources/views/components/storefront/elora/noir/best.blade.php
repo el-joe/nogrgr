@@ -9,7 +9,7 @@
 @if (count($cards) >= 3)
     @php
         $title = $section['title_text'] ?? __st($section['title']);
-        $more = isset($section['more']) && Route::has($section['more']) ? route($section['more']) : null;
+        $more = \App\Modules\Storefront\Support\SectionMore::url($section);
         $cards = array_slice($cards, 0, 8);
     @endphp
     <section class="noir-best" aria-label="{{ $title }}">

@@ -8,7 +8,7 @@
 @if ($cards !== [])
     @php
         $title = $section['title_text'] ?? __st($section['title']);
-        $more = isset($section['more']) && $section['more'] && Route::has($section['more']) ? route($section['more']) : null;
+        $more = \App\Modules\Storefront\Support\SectionMore::url($section);
     @endphp
     <section class="brz-trend" aria-label="{{ $title }}">
         <div class="brz-wrap">

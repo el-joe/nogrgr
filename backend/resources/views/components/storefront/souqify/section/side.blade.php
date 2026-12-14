@@ -6,7 +6,7 @@
 @if ($cards !== [])
     @php
         $title = $section['title_text'] ?? __st($section['title']);
-        $more = isset($section['more']) && Route::has($section['more']) ? route($section['more']) : null;
+        $more = \App\Modules\Storefront\Support\SectionMore::url($section);
     @endphp
     <section class="sq-section" aria-label="{{ $title }}">
         <div class="sq-hwrap">

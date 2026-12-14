@@ -25,6 +25,9 @@ class BadgeSections
     /** How many ranked products are read for a rail (some may not be sellable in the country). */
     private const TRENDING_POOL = 60;
 
+    /** Most products a Trending / Featured listing page shows when it falls back to the automatic list. */
+    private const LISTING_MAX = 120;
+
     /** @var list<int>|null */
     private ?array $ranking = null;
 
@@ -51,17 +54,17 @@ class BadgeSections
      *
      * @return list<IndexEntry>
      */
-    public function featured(int $limit): array
+    public function featured(int $limit, ?int $shown = null): array
     {
         $badged = $this->badges->typeEntries(BadgeType::Featured, $limit);
 
-        return $badged !== [] ? $badged : $this->newestBeyondNewIn($limit);
+        return $badged !== [] ? $badged : $this->newestBeyondNewIn($limit, $shown);
     }
 
     /**
      * @return list<IndexEntry>
      */
-    public function trending(int $limit): array
+    public function trending(int $limit, ?int $shown = null): array
     {
         $badged = $this->badges->typeEntries(BadgeType::TrendingNow, $limit);
 
@@ -75,19 +78,38 @@ class BadgeSections
             return $ranked;
         }
 
-        $newest = $this->newestBeyondNewIn($limit);
+        $newest = $this->newestBeyondNewIn($limit, $shown);
 
         return $newest !== [] ? $newest : $this->listing->rail(ListingKind::BestSelling, $limit);
     }
 
     /**
-     * Newest products that the New-in rail of the same size does not already show.
+     * Store product ids of the Trending / Featured listing page, in rail order: the whole badge list,
+     * else the rail's automatic products (the first HomeService::RAIL are exactly the home rail).
+     *
+     * @return list<int>
+     */
+    public function listingIds(BadgeType $type): array
+    {
+        $badged = $this->badges->typeIds($type);
+
+        if ($badged !== []) {
+            return $badged;
+        }
+
+        $entries = $type === BadgeType::Featured ? $this->featured(self::LISTING_MAX, HomeService::RAIL) : $this->trending(self::LISTING_MAX, HomeService::RAIL);
+
+        return array_map(static fn (IndexEntry $entry): int => $entry->id, $entries);
+    }
+
+    /**
+     * Newest products that the New-in rail does not already show ($shown = that rail's size, default $limit).
      *
      * @return list<IndexEntry>
      */
-    private function newestBeyondNewIn(int $limit): array
+    private function newestBeyondNewIn(int $limit, ?int $shown = null): array
     {
-        $shown = array_map(static fn (IndexEntry $entry): int => $entry->id, $this->newIn($limit));
+        $shown = array_map(static fn (IndexEntry $entry): int => $entry->id, $this->newIn($shown ?? $limit));
 
         return $this->listing->rail(ListingKind::NewIn, $limit, null, $shown);
     }

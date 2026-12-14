@@ -114,8 +114,20 @@ final readonly class ListingQuery
             maxInput: $maxInput,
             saleKey: preg_match('/^(central|vendor):\d{1,10}$/', (string) $request->string('flash_sale')) === 1 ? (string) $request->string('flash_sale') : null,
             // The New-in page lists only the New-in badge list when it has one, in any sort (decision #226, same as the home rail).
-            pin: $kind === ListingKind::NewIn ? BadgeType::NewIn : null,
+            pin: self::pinFor($kind),
         );
+    }
+
+    /**
+     * Badge list a listing is restricted to when it has one (decision #226 f): New in, Recommended.
+     */
+    public static function pinFor(ListingKind $kind): ?BadgeType
+    {
+        return match ($kind) {
+            ListingKind::NewIn => BadgeType::NewIn,
+            ListingKind::Recommended => BadgeType::Recommended,
+            default => null,
+        };
     }
 
     public static function term(mixed $value): ?string

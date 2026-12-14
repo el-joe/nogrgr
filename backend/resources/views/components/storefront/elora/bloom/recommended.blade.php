@@ -11,7 +11,7 @@
 @props(['cards' => [], 'next' => null, 'delivery' => null, 'badges' => true])
     <section class="elo-section bloom-rec" aria-labelledby="bloom-rec-title">
         <div class="elo-home-wrap">
-            <x-sf::elora.heading id="bloom-rec-title" :title="__st('elora.home.recommended')" :more="Route::has('storefront.new-in') ? route('storefront.new-in') : null" class="mb-6 max-lg:mb-4" />
+            <x-sf::elora.heading id="bloom-rec-title" :title="__st('elora.home.recommended')" :more="Route::has('storefront.recommended') ? route('storefront.recommended') : null" class="mb-6 max-lg:mb-4" />
             @if ($cards === [])
                 <p class="py-10 text-center text-sm text-sf-muted" data-reveal="fade" role="status">{{ __st('catalog.recommended_empty') }}</p>
             @else

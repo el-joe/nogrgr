@@ -69,7 +69,7 @@
     $rails = [
         ['id' => 'related', 'cards' => $page->related, 'title' => __st('souqify_pages.product.related'), 'more' => $moreUrl],
         ['id' => 'recommended', 'cards' => $page->recommended, 'title' => __st('souqify_pages.product.recommended'), 'more' => route('storefront.top-rated')],
-        ['id' => 'explore', 'cards' => $page->explore, 'title' => __st('souqify_pages.product.explore'), 'more' => route('storefront.best-sellers')],
+        ['id' => 'explore', 'cards' => $page->explore, 'title' => __st('souqify_pages.product.explore'), 'more' => route('storefront.new-in')],
     ];
 @endphp
 <x-sf::layout :seo="$seo" page="product">

@@ -12,7 +12,7 @@
                     <span class="v1-ico v1-ico-hand" aria-hidden="true"></span>
                     <span>{{ __st('elora.home.recommended') }}</span>
                 </h2>
-                @if (Route::has('storefront.new-in'))<a href="{{ route('storefront.new-in') }}" class="elo-see-all">{{ __st('elora.home.see_all') }}</a>@endif
+                @if (Route::has('storefront.recommended'))<a href="{{ route('storefront.recommended') }}" class="elo-see-all">{{ __st('elora.home.see_all') }}</a>@endif
             </div>
             @if ($cards === [])
                 <p class="py-10 text-center text-sm text-sf-muted" data-reveal="fade" role="status">{{ __st('catalog.recommended_empty') }}</p>

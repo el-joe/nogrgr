@@ -18,7 +18,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Best selling / New in / Top rated / Offers (Figma 1:1191, variant notes 137:113051).
+ * Best selling / New in / Top rated / Offers (Figma 1:1191, variant notes 137:113051) and the
+ * Trending now / Featured / Recommended badge sections' pages (decision #227, same template).
  */
 class ListingController extends Controller
 {
@@ -43,6 +44,21 @@ class ListingController extends Controller
     public function topRated(Request $request): View|JsonResponse
     {
         return $this->show($request, ListingKind::TopRated);
+    }
+
+    public function trending(Request $request): View|JsonResponse
+    {
+        return $this->show($request, ListingKind::Trending);
+    }
+
+    public function featured(Request $request): View|JsonResponse
+    {
+        return $this->show($request, ListingKind::Featured);
+    }
+
+    public function recommended(Request $request): View|JsonResponse
+    {
+        return $this->show($request, ListingKind::Recommended);
     }
 
     public function offers(Request $request, OffersPageService $offers): View|JsonResponse

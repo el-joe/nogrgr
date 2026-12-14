@@ -7,7 +7,7 @@
 @if ($cards !== [])
     @php
         $title = $section['title_text'] ?? __st($section['title']);
-        $more = isset($section['more']) && Route::has($section['more']) ? route($section['more']) : null;
+        $more = \App\Modules\Storefront\Support\SectionMore::url($section);
         $isNew = ($section['band'] ?? null) === 'new';
         $rows = max(1, (int) ($section['rows'] ?? 1));
         $columns = array_chunk($cards, $rows);

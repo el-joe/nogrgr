@@ -6,7 +6,7 @@ return [
     'loading' => 'Loading…',
     'load_error' => 'Could not load more. Try again',
     'end_of_list' => "You've seen all the products.",
-    'recommended_empty' => "No recommended products yet. Please check back soon.",
+    'recommended_empty' => 'No recommended products yet. Please check back soon.',
     'rail' => [
         'previous' => 'Previous products',
         'next' => 'Next products',
@@ -84,6 +84,18 @@ return [
             'title' => 'New In',
             'description' => 'The newest arrivals in our store.',
         ],
+        'trending' => [
+            'title' => 'Trending Now',
+            'description' => 'What shoppers are buying right now.',
+        ],
+        'featured' => [
+            'title' => 'Featured Products',
+            'description' => 'Hand-picked products from our store.',
+        ],
+        'recommended' => [
+            'title' => 'Recommended For You',
+            'description' => 'Picks we think you will love.',
+        ],
         'top_rated' => [
             'title' => '5-Star Rated',
             'description' => 'Products our customers rate highest.',
@@ -149,6 +161,12 @@ return [
         'best_selling_body' => 'Best sellers appear here once orders come in. Meanwhile, see what\'s new.',
         'new_in_title' => 'Nothing new this week',
         'new_in_body' => 'New arrivals will appear here.',
+        'trending_title' => 'Nothing trending yet',
+        'trending_body' => 'Trending products will appear here soon.',
+        'featured_title' => 'No featured products yet',
+        'featured_body' => 'Featured products will appear here soon.',
+        'recommended_title' => 'No recommendations yet',
+        'recommended_body' => 'Recommended products will appear here soon.',
         'top_rated_title' => 'No rated products yet',
         'top_rated_body' => 'Products rated 4 stars and above will appear here.',
         'offers_title' => 'No offers right now',

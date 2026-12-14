@@ -8,7 +8,7 @@
 @if ($cards !== [])
     @php
         $title = $section['title_text'] ?? __st($section['title']);
-        $more = isset($section['more']) && $section['more'] && Route::has($section['more']) ? route($section['more']) : null;
+        $more = \App\Modules\Storefront\Support\SectionMore::url($section);
         $groups = array_chunk(array_values($cards), 2);
     @endphp
     <section class="brz-best" aria-label="{{ $title }}">
