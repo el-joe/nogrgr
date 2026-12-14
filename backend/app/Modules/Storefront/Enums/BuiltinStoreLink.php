@@ -19,6 +19,9 @@ enum BuiltinStoreLink: string
     case NewIn = 'new-in';
     case BestSellers = 'best-sellers';
     case TopRated = 'top-rated';
+    case Trending = 'trending';
+    case Featured = 'featured';
+    case Recommended = 'recommended';
     case TrackOrder = 'track-order';
     case Returns = 'returns';
     case Support = 'support';
@@ -36,6 +39,9 @@ enum BuiltinStoreLink: string
             self::NewIn => 'storefront.new-in',
             self::BestSellers => 'storefront.best-sellers',
             self::TopRated => 'storefront.top-rated',
+            self::Trending => 'storefront.trending',
+            self::Featured => 'storefront.featured',
+            self::Recommended => 'storefront.recommended',
             self::TrackOrder => 'storefront.orders.index',
             self::Returns => 'storefront.returns.index',
             self::Support => 'storefront.support.index',
