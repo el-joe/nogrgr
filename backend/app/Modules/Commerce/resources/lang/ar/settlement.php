@@ -8,6 +8,7 @@ return [
     'vendor_share_plain' => 'حصة المتجر',
     'platform_share_plain' => 'حصة المنصة',
     'coupon_funded' => 'ممول الكوبون',
+    'flash_funded' => 'تخفيض العرض الخاطف يتحمله :source',
     'collected_by' => 'جهة تحصيل المبلغ',
     'refunded' => 'المسترد',
     'paid' => 'تمت تسويته',

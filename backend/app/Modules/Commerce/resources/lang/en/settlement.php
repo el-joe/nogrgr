@@ -8,6 +8,7 @@ return [
     'vendor_share_plain' => 'Store share',
     'platform_share_plain' => 'Platform share',
     'coupon_funded' => 'Coupon funded by',
+    'flash_funded' => 'Flash sale funded by :source',
     'collected_by' => 'Money collected by',
     'refunded' => 'Refunded',
     'paid' => 'Already settled',

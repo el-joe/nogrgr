@@ -3,6 +3,7 @@
 namespace App\Modules\Commerce\Http\Requests\Vendor\Concerns;
 
 use App\Modules\Commerce\DTOs\Promotions\FlashSaleShareWarning;
+use Closure;
 use Illuminate\Http\Exceptions\HttpResponseException;
 
 /**
@@ -28,11 +29,11 @@ trait ConfirmsNegativeShare
     }
 
     /**
-     * @param  list<FlashSaleShareWarning>  $warnings  worst first
+     * @param  Closure(): list<FlashSaleShareWarning>  $warnings  worst first; not run once confirmed (the scan is the slow part)
      */
-    protected function requireNegativeShareConfirmation(array $warnings): void
+    protected function requireNegativeShareConfirmation(Closure $warnings): void
     {
-        if ($warnings === [] || $this->negativeShareConfirmed()) {
+        if ($this->negativeShareConfirmed() || ($warnings = $warnings()) === []) {
             return;
         }
 

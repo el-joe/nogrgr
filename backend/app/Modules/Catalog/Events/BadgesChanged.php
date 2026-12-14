@@ -13,5 +13,9 @@ final class BadgesChanged
 {
     use Dispatchable;
 
-    public function __construct(public readonly ?int $tenantId = null) {}
+    /**
+     * @param  list<int>|null  $centralProductIds  platform list changes: the central products whose
+     *                                             membership or position changed (null = unknown, every product)
+     */
+    public function __construct(public readonly ?int $tenantId = null, public readonly ?array $centralProductIds = null) {}
 }

@@ -79,7 +79,7 @@ class StoreCouponRequest extends FormRequest
 
     protected function passedValidation(): void
     {
-        $this->requireNegativeShareConfirmation(app(CouponShareCheck::class)->warnings($this->toData()));
+        $this->requireNegativeShareConfirmation(fn (): array => app(CouponShareCheck::class)->warnings($this->toData()));
     }
 
     /**

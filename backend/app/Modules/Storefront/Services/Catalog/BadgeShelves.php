@@ -108,7 +108,9 @@ class BadgeShelves
         $members = $this->taxonomy->badgeMembers($badge);
         $entries = $this->index->entriesFor([...$members['store'], ...$members['admin']]);
         $onBadge = static fn (int $id): bool => isset($entries[$id]) && in_array($badge->id, $entries[$id]->badgeIds, true);
-        $store = array_values(array_filter($members['store'], $onBadge));
+        // Store placements apply in every country and the taxonomy snapshot is fresh after each change:
+        // only sellability is checked, so a vendor's add / remove shows before the queued reindex of the card.
+        $store = array_values(array_filter($members['store'], static fn (int $id): bool => isset($entries[$id])));
         $admin = array_values(array_filter($members['admin'], $onBadge));
         $order = array_flip($admin);
         usort($admin, static fn (int $a, int $b): int => [$entries[$a]->badgePositions[$badge->id] ?? PHP_INT_MAX, $order[$a]] <=> [$entries[$b]->badgePositions[$badge->id] ?? PHP_INT_MAX, $order[$b]]);

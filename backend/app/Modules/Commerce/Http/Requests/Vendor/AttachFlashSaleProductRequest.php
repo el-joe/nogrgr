@@ -44,7 +44,7 @@ class AttachFlashSaleProductRequest extends FormRequest
             return;
         }
 
-        $this->requireNegativeShareConfirmation(app(FlashSaleShareCheck::class)->warnings(new FlashSaleShareCheckData(
+        $this->requireNegativeShareConfirmation(fn (): array => app(FlashSaleShareCheck::class)->warnings(new FlashSaleShareCheckData(
             (float) $sale->discount_percentage,
             [$pages->ref($pages->findProduct($product))],
             $sale->countryRows->pluck('country_id')->map(static fn ($id): int => (int) $id)->all(),

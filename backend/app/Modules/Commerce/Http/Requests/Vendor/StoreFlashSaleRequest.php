@@ -83,7 +83,7 @@ class StoreFlashSaleRequest extends FormRequest
 
     protected function passedValidation(): void
     {
-        $this->requireNegativeShareConfirmation(app(FlashSaleShareCheck::class)->warnings(new FlashSaleShareCheckData(
+        $this->requireNegativeShareConfirmation(fn (): array => app(FlashSaleShareCheck::class)->warnings(new FlashSaleShareCheckData(
             (float) $this->validated('discount_percentage'),
             $this->refs ?? [],
             array_values(array_map('intval', (array) $this->validated('country_ids', []))),

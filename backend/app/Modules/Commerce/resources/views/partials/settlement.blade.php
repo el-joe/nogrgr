@@ -6,6 +6,12 @@
     @if ($order->coupon_discount > 0)
         <div class="flex justify-between gap-4"><dt class="text-ink-secondary">{{ __('commerce::settlement.coupon_funded') }}</dt><dd class="font-semibold text-ink">{{ $order->coupon_source?->label() ?? '—' }}</dd></div>
     @endif
+    @if ($order->flash_discount > 0)
+        {{-- Who absorbs each line's flash discount (order_items.discount_source): platform sales cut the platform share, store sales the store share. --}}
+        @foreach ($order->items->filter(static fn ($item): bool => $item->discount > 0 && $item->discount_source !== null)->groupBy(static fn ($item): string => $item->discount_source->value) as $source => $items)
+            <div class="flex justify-between gap-4"><dt class="text-ink-secondary">{{ __('commerce::settlement.flash_funded', ['source' => \App\Modules\Commerce\Enums\DiscountSource::from($source)->label()]) }}</dt><dd class="font-semibold text-ink" dir="ltr">{{ \App\Shared\Money\Money::ofMinor((int) $items->sum('discount'))->format() }}</dd></div>
+        @endforeach
+    @endif
     <div class="flex justify-between gap-4"><dt class="text-ink-secondary">{{ __('commerce::settlement.collected_by') }}</dt><dd class="font-semibold text-ink">{{ $f->collectedBy->label() }}</dd></div>
     @if ($f->refunded->isPositive())
         <div class="flex justify-between gap-4"><dt class="text-ink-secondary">{{ __('commerce::settlement.refunded') }}</dt><dd class="font-semibold text-danger" dir="ltr">− {{ $f->refunded->format() }}</dd></div>

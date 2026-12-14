@@ -101,6 +101,8 @@ class AdminOrderService extends BaseService
         $order = $context->order;
 
         return $this->tenants->run($context->tenantId, fn (): array => [
+            // Loaded inside the tenant: the settlement partial renders on the central connection.
+            'items' => $order->loadMissing('items')->items,
             'figures' => $this->finance->figures($order, $context->tenantId),
             'remaining' => $this->finance->remaining($order, $context->tenantId),
             'cancelPreview' => $this->finance->cancellationPreview($order, $context->tenantId),

@@ -3,7 +3,9 @@
 namespace App\Modules\Catalog\Services\Vendor;
 
 use App\Modules\Catalog\DTOs\Vendor\StoreCategoryData;
+use App\Modules\Catalog\Enums\StoreProductChange;
 use App\Modules\Catalog\Events\BadgesChanged;
+use App\Modules\Catalog\Events\Store\StoreProductsChanged;
 use App\Modules\Catalog\Models\ProductBadge;
 use App\Modules\Catalog\Models\StoreCategory;
 use App\Modules\Catalog\Models\StoreProduct;
@@ -102,7 +104,7 @@ class StoreTaxonomyService extends BaseService
             'image_path' => $image,
         ]));
 
-        $this->reader->flush();
+        $this->written();
 
         return $category;
     }
@@ -133,7 +135,7 @@ class StoreTaxonomyService extends BaseService
             $this->images->delete(StoreCategory::IMAGE_DISK, $previous, ImagePlacement::Category);
         }
 
-        $this->reader->flush();
+        $this->written();
 
         return $category->refresh();
     }
@@ -160,7 +162,7 @@ class StoreTaxonomyService extends BaseService
 
         $this->images->delete(StoreCategory::IMAGE_DISK, $category->image_path, ImagePlacement::Category);
 
-        $this->reader->flush();
+        $this->written();
     }
 
     public function setVisible(StoreCategoryRef $ref, bool $visible): void
@@ -172,13 +174,13 @@ class StoreTaxonomyService extends BaseService
             $this->categories->update($this->findOwn($ref->id), ['is_active' => $visible]);
         }
 
-        $this->reader->flush();
+        $this->written();
     }
 
     public function setFeatured(StoreCategory $category, bool $featured): void
     {
         $this->categories->update($category, ['is_featured' => $featured]);
-        $this->reader->flush();
+        $this->written();
     }
 
     /**
@@ -203,7 +205,7 @@ class StoreTaxonomyService extends BaseService
             }
         });
 
-        $this->reader->flush();
+        $this->written();
     }
 
     /**
@@ -238,7 +240,7 @@ class StoreTaxonomyService extends BaseService
             }
         });
 
-        $this->reader->flush();
+        $this->written();
 
         return $added;
     }
@@ -261,7 +263,7 @@ class StoreTaxonomyService extends BaseService
             $this->categories->forgetPosition($ref->key(), $product->id);
         });
 
-        $this->reader->flush();
+        $this->written();
     }
 
     /**
@@ -273,7 +275,7 @@ class StoreTaxonomyService extends BaseService
     {
         $this->assertSameSet($this->reader->productIds($ref), $storeProductIds);
         $this->categories->savePositions($ref->key(), $storeProductIds);
-        $this->reader->flush();
+        $this->written();
     }
 
     /**
@@ -299,7 +301,7 @@ class StoreTaxonomyService extends BaseService
             $this->badgePositions->append($badge->id, $added);
         });
 
-        $this->reader->flush();
+        $this->written();
         $this->badgesChanged();
 
         return count($added);
@@ -407,7 +409,7 @@ class StoreTaxonomyService extends BaseService
             }
         });
 
-        $this->reader->flush();
+        $this->written();
         $this->badgesChanged();
     }
 
@@ -420,7 +422,7 @@ class StoreTaxonomyService extends BaseService
     {
         $this->assertSameSet($this->reader->badgeMembers($badge)['store'], $storeProductIds);
         $this->badgePositions->savePositions($badge->id, $storeProductIds);
-        $this->reader->flush();
+        $this->written();
         $this->badgesChanged();
     }
 
@@ -531,6 +533,16 @@ class StoreTaxonomyService extends BaseService
         }
 
         return $candidate;
+    }
+
+    /**
+     * After every write: the panel re-reads live, and the storefront drops its cached taxonomy
+     * snapshot now (category / badge placement and order are bulk writes without model events).
+     */
+    private function written(): void
+    {
+        $this->reader->flush();
+        $this->dispatchAfterCommit(new StoreProductsChanged(StoreCatalogService::tenantId(), StoreProductChange::Updated, []));
     }
 
     private function badgesChanged(): void

@@ -27,6 +27,9 @@ use Closure;
  */
 class FlashSaleShareCheck
 {
+    /** Wall-clock budget of one scan (the request also saves and answers). */
+    private const SCAN_SECONDS = 8;
+
     public function __construct(
         private readonly VendorPromotionPageService $pages,
         private readonly StoreProductPricingService $pricing,
@@ -58,16 +61,26 @@ class FlashSaleShareCheck
      * coupon applies to in CouponShareCheck) and returns the store share and the discount,
      * or null when the promotion does not apply to that row.
      *
-     * @param  array<string, StoreProduct>  $products  keyed by ProductRef::key()
+     * Advice inside a save request: the scan stops after SCAN_SECONDS (a store coupon covers
+     * the whole catalog, ~5 ms per product), so a very large store is warned about the
+     * products checked by then.
+     * shortcut: time-boxed, products past the budget are not checked; upgrade to a queued pre-check if vendors need the full list.
+     *
+     * @param  iterable<string, StoreProduct>  $products  keyed by ProductRef::key()
      * @param  list<int>  $countryIds  none = every selling country
      * @param  Closure(string, StorePriceRow): (array{share: Money, discount: Money}|null)  $price
      * @return list<FlashSaleShareWarning>
      */
-    public function scan(array $products, array $countryIds, Closure $price): array
+    public function scan(iterable $products, array $countryIds, Closure $price): array
     {
         $warnings = [];
+        $deadline = microtime(true) + self::SCAN_SECONDS;
 
         foreach ($products as $key => $product) {
+            if (microtime(true) > $deadline) {
+                break;
+            }
+
             if ($product->isOwn()) {
                 continue;
             }

@@ -5,6 +5,7 @@ namespace App\Modules\Commerce\Services\Promotions;
 use App\Modules\Catalog\Enums\StoreProductSource;
 use App\Modules\Catalog\Models\StoreProduct;
 use App\Modules\Catalog\Repositories\Contracts\StoreProductRepositoryContract;
+use App\Modules\Catalog\Services\Vendor\StoreCatalogReader;
 use App\Modules\Commerce\DTOs\Promotions\ProductRef;
 use App\Modules\Commerce\DTOs\Promotions\PromotionCoupon;
 use App\Modules\Commerce\DTOs\Promotions\PromotionFlashSale;
@@ -36,6 +37,9 @@ class VendorPromotionPageService
 
     public const PER_PAGE = 20;
 
+    /** Store products read per query by the negative-share scan (catalogProducts()). */
+    private const SCAN_CHUNK = 200;
+
     public function __construct(
         private readonly CouponCatalog $coupons,
         private readonly FlashSaleCatalog $sales,
@@ -44,6 +48,7 @@ class VendorPromotionPageService
         private readonly StoreFlashSaleRepositoryContract $storeSales,
         private readonly StoreProductRepositoryContract $products,
         private readonly CountryService $countries,
+        private readonly StoreCatalogReader $reader,
     ) {}
 
     public static function tab(mixed $value): string
@@ -340,17 +345,20 @@ class VendorPromotionPageService
      * Every active catalog (central) product the store sells — what a store coupon applies
      * to (own products are left out: their whole price is the store's profit).
      *
-     * @return array<string, StoreProduct> keyed by ProductRef::key()
+     * Read in chunks with the catalog reader's relations: a store can sell thousands of
+     * products, and loading them (or their relations one by one) at once does not fit a request.
+     *
+     * @return iterable<string, StoreProduct> keyed by ProductRef::key()
      */
-    public function catalogProducts(): array
+    public function catalogProducts(): iterable
     {
-        return $this->products->query()
-            ->with('centralProduct')
+        $query = $this->reader->withRelations($this->products->query()
             ->where('source', StoreProductSource::Central)
-            ->where('is_active', true)
-            ->get()
-            ->mapWithKeys(fn (StoreProduct $product): array => [$this->ref($product)->key() => $product])
-            ->all();
+            ->where('is_active', true));
+
+        foreach ($query->lazyById(self::SCAN_CHUNK) as $product) {
+            yield $this->ref($product)->key() => $product;
+        }
     }
 
     /**
@@ -366,8 +374,7 @@ class VendorPromotionPageService
         $own = array_map(static fn (ProductRef $ref): int => $ref->id, array_values(array_filter($refs, static fn (ProductRef $ref): bool => $ref->source === StoreProductSource::Own)));
         $central = array_map(static fn (ProductRef $ref): int => $ref->id, array_values(array_filter($refs, static fn (ProductRef $ref): bool => $ref->source === StoreProductSource::Central)));
 
-        return $this->products->query()
-            ->with('centralProduct')
+        return $this->reader->withRelations($this->products->query())
             ->where(static fn (Builder $any) => $any
                 ->where(static fn (Builder $query) => $query->where('source', StoreProductSource::Own)->whereIn('id', $own))
                 ->orWhere(static fn (Builder $query) => $query->where('source', StoreProductSource::Central)->whereIn('central_product_id', $central)))

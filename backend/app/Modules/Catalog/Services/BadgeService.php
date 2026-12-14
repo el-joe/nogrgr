@@ -160,7 +160,7 @@ class BadgeService extends BaseService
         }
 
         $added = $this->transaction(fn (): int => $this->badges->append($badge, array_values(array_unique($ids)), $countryId), $this->connection());
-        $this->dispatchAfterCommit(new BadgesChanged);
+        $this->dispatchAfterCommit(new BadgesChanged(null, array_values(array_unique($ids))));
 
         return $added;
     }
@@ -179,7 +179,7 @@ class BadgeService extends BaseService
         }
 
         $added = $this->transaction(fn (): int => $this->badges->append($badge, $ids, $countryId), $this->connection());
-        $this->dispatchAfterCommit(new BadgesChanged);
+        $this->dispatchAfterCommit(new BadgesChanged(null, $ids));
 
         return $added;
     }
@@ -190,7 +190,7 @@ class BadgeService extends BaseService
             throw new DomainException(__('catalog::badges.not_assigned'));
         }
 
-        $this->dispatchAfterCommit(new BadgesChanged);
+        $this->dispatchAfterCommit(new BadgesChanged(null, [$productId]));
     }
 
     /**
@@ -208,7 +208,7 @@ class BadgeService extends BaseService
         }
 
         $this->transaction(fn () => $this->badges->saveOrder($badge, $productIds, $countryId), $this->connection());
-        $this->dispatchAfterCommit(new BadgesChanged);
+        $this->dispatchAfterCommit(new BadgesChanged(null, array_values(array_map('intval', $productIds))));
     }
 
     public function updateSettings(ProductBadge $badge, BadgeSettingsData $data): ProductBadge

@@ -12,7 +12,7 @@ use App\Modules\Storefront\Enums\ListingKind;
  * shows its badge list (the store's placements, then the platform's, in the shopping country);
  * an empty list falls back the way the old system did, so a section is never blank:
  *
- *   New in        badge list first, then the newest products (ProductListing pin)
+ *   New in        badge list, else the newest products (a curated list is never padded)
  *   Recommended   badge list first, then the store's recommended order (ProductListing pin)
  *   Featured      badge list, else the newest products that are not already under New in
  *   Trending now  badge list, else the 72-hour sales-velocity ranking (precomputed centrally),
@@ -39,7 +39,10 @@ class BadgeSections
      */
     public function newIn(int $limit): array
     {
-        return $this->listing->rail(ListingKind::NewIn, $limit);
+        // A curated New-in list is the whole section (a vendor who replaced it expects only those products).
+        $badged = $this->badges->typeEntries(BadgeType::NewIn, $limit);
+
+        return $badged !== [] ? $badged : $this->listing->rail(ListingKind::NewIn, $limit);
     }
 
     /**

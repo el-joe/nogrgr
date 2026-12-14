@@ -33,7 +33,6 @@ class SectionProductResolver
     /** Theme rail data key → listing behind it (for "theme default" with another limit). */
     private const DATA_KINDS = [
         'best' => ListingKind::BestSelling,
-        'newRail' => ListingKind::NewIn,
         'topRated' => ListingKind::TopRated,
         'offers' => ListingKind::Offers,
     ];
@@ -77,7 +76,7 @@ class SectionProductResolver
 
         return match ($source) {
             SectionProductSource::Default => $limit === null ? null : $this->themeData($dataKey, $take),
-            SectionProductSource::NewIn => $this->listing->rail(ListingKind::NewIn, $take),
+            SectionProductSource::NewIn => $this->badgeSections->newIn($take),
             SectionProductSource::BestSelling => $this->listing->rail(ListingKind::BestSelling, $take),
             SectionProductSource::Category => [],
             SectionProductSource::Badge => $this->badge((int) ($settings['badge'] ?? 0), $take),
@@ -92,6 +91,11 @@ class SectionProductResolver
     {
         if ($dataKey === 'deals') {
             return $this->listing->flashDeals($limit);
+        }
+
+        // New in shows its curated list alone (decision #173), like the theme's own rail.
+        if ($dataKey === 'newRail') {
+            return $this->badgeSections->newIn($limit);
         }
 
         // Trending follows its badge list / the sales-velocity ranking (decision #173), like the theme's own rail.
