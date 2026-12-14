@@ -79,7 +79,39 @@ class StoreCouponRequest extends FormRequest
 
     protected function passedValidation(): void
     {
-        $this->requireNegativeShareConfirmation(fn (): array => app(CouponShareCheck::class)->warnings($this->toData()));
+        $data = $this->toData();
+
+        // An inactive coupon discounts nothing, and an on / off switch alone does not change any share.
+        if (! $data->isActive || $this->shareInputsUnchanged($data)) {
+            return;
+        }
+
+        $this->requireNegativeShareConfirmation(fn (): array => app(CouponShareCheck::class)->warnings($data));
+    }
+
+    /**
+     * Edit whose type, value, max discount, min spend and countries (the share check inputs) are as stored.
+     */
+    private function shareInputsUnchanged(CouponData $data): bool
+    {
+        $id = filter_var($this->route('coupon'), FILTER_VALIDATE_INT);
+
+        if ($id === false) {
+            return false;
+        }
+
+        $coupon = app(VendorPromotionPageService::class)->findCoupon($id)->loadMissing('countryRows');
+        $countries = $data->countryIds;
+        sort($countries);
+
+        // Switching a stored-off coupon on is checked: it was never scanned while off.
+        return $coupon->is_active
+            && $coupon->type === $data->type
+            && (float) $coupon->percentage === (float) $data->percentage
+            && $coupon->amount_minor?->minor === $data->amountMinor
+            && $coupon->max_discount_minor?->minor === $data->maxDiscountMinor
+            && ($coupon->min_spend_minor?->minor ?? 0) === $data->minSpendMinor
+            && $coupon->countryIds() === $countries;
     }
 
     /**

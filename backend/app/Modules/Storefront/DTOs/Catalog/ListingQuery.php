@@ -113,8 +113,8 @@ final readonly class ListingQuery
             minInput: $minInput,
             maxInput: $maxInput,
             saleKey: preg_match('/^(central|vendor):\d{1,10}$/', (string) $request->string('flash_sale')) === 1 ? (string) $request->string('flash_sale') : null,
-            // The New-in page leads with the New-in badge list while it is sorted the default way (same as the home rail).
-            pin: $kind === ListingKind::NewIn && $sort === ListingSort::Newest ? BadgeType::NewIn : null,
+            // The New-in page lists only the New-in badge list when it has one, in any sort (decision #226, same as the home rail).
+            pin: $kind === ListingKind::NewIn ? BadgeType::NewIn : null,
         );
     }
 

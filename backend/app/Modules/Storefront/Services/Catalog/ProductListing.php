@@ -69,7 +69,8 @@ class ProductListing
      */
     public function rail(ListingKind $kind, int $limit, ?Category $category = null, array $exclude = []): array
     {
-        $query = new ListingQuery(kind: $kind, sort: $kind->defaultSort(), perPage: $limit, period: SalesPeriod::Days30, pin: $kind === ListingKind::NewIn && $category === null ? BadgeType::NewIn : null);
+        // An exclude list asks for the automatic newest products (Featured / Trending fallbacks), not the curated New-in list.
+        $query = new ListingQuery(kind: $kind, sort: $kind->defaultSort(), perPage: $limit, period: SalesPeriod::Days30, pin: $kind === ListingKind::NewIn && $category === null && $exclude === [] ? BadgeType::NewIn : null);
         $scoped = $this->scope($query, $category);
 
         if ($scoped === null || $limit <= 0) {
@@ -149,6 +150,12 @@ class ProductListing
         }
 
         $rows->select('i.*');
+        // A non-empty pinned badge list (New in, Recommended) is the whole listing; empty = automatic (decision #226).
+        $curated = $query->pin !== null ? app(BadgeShelves::class)->typeIds($query->pin) : [];
+
+        if ($curated !== []) {
+            $rows->whereIn('i.store_product_id', $curated);
+        }
 
         return match ($query->kind) {
             ListingKind::Category => $category === null ? $rows : $this->inCategories($rows, $this->categories->scopeIds($category)),
@@ -161,17 +168,21 @@ class ProductListing
     }
 
     /**
-     * Best-selling scope: products with real sales (units sold in the period or ever) plus the
-     * store's Best-selling badge list. A store without either lists its in-stock products (the
-     * old Ecommet behaviour), ranked the best-selling way, so the page is never empty and the
-     * home grid and this page agree.
+     * Best-selling scope: a non-empty Best-selling badge list (store placements + platform list)
+     * is the whole listing (decision #226). Without one: products with real sales (units sold in
+     * the period or ever), else the in-stock products (the old Ecommet behaviour), ranked the
+     * best-selling way, so the page is never empty and the home grid and this page agree.
      */
     private function bestSellingScope(Builder $rows, ListingQuery $query): Builder
     {
         $this->joinSold($rows, $query->period);
         $badge = app(BadgeShelves::class)->bestSellingIds();
-        $qualifying = static fn (Builder $where) => $where->where('sold.units', '>', 0)->orWhere('i.sold_count', '>', 0)
-            ->when($badge !== [], static fn (Builder $or) => $or->orWhereIn('i.store_product_id', $badge));
+
+        if ($badge !== []) {
+            return $rows->whereIn('i.store_product_id', $badge);
+        }
+
+        $qualifying = static fn (Builder $where) => $where->where('sold.units', '>', 0)->orWhere('i.sold_count', '>', 0);
 
         return (clone $rows)->where($qualifying)->exists() ? $rows->where($qualifying) : $rows->where('i.in_stock', true);
     }
@@ -215,8 +226,8 @@ class ProductListing
             return $this->storeOrder($rows->orderByDesc('i.featured')->orderBy('i.sort_order')->orderByDesc('i.sold_count'));
         }
 
-        // A pinned badge list (New in, Recommended) leads in its own order; the rest keeps the sort.
-        if ($query->pin !== null) {
+        // A pinned badge list (New in, Recommended) keeps its own order under the default sort; another sort reorders it.
+        if ($query->pin !== null && in_array($query->sort, [$query->kind->defaultSort(), ListingSort::Recommended], true)) {
             $this->orderByList($rows, app(BadgeShelves::class)->typeIds($query->pin));
         }
 

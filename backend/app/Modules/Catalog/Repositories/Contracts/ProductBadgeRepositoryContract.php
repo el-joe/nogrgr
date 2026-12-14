@@ -40,6 +40,13 @@ interface ProductBadgeRepositoryContract extends RepositoryContract
     public function assignedProductIds(ProductBadge $badge, int $countryId = ProductBadgeAssignment::ALL_COUNTRIES): array;
 
     /**
+     * product id => sort_order of the badge's list (what the storefront index stores).
+     *
+     * @return array<int, int>
+     */
+    public function positions(ProductBadge $badge, int $countryId = ProductBadgeAssignment::ALL_COUNTRIES): array;
+
+    /**
      * badge id => assigned products count.
      *
      * @return array<int, int>

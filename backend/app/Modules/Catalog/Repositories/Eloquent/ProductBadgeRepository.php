@@ -45,6 +45,11 @@ class ProductBadgeRepository extends BaseRepository implements ProductBadgeRepos
         return array_map('intval', $this->assignmentQuery($badge, $countryId)->orderBy('sort_order')->orderBy('id')->pluck('product_id')->all());
     }
 
+    public function positions(ProductBadge $badge, int $countryId = ProductBadgeAssignment::ALL_COUNTRIES): array
+    {
+        return array_map('intval', $this->assignmentQuery($badge, $countryId)->pluck('sort_order', 'product_id')->all());
+    }
+
     public function counts(int $countryId = ProductBadgeAssignment::ALL_COUNTRIES): array
     {
         /** @var array<int, int> $counts */

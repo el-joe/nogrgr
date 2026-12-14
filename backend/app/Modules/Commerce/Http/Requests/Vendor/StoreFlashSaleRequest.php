@@ -83,11 +83,42 @@ class StoreFlashSaleRequest extends FormRequest
 
     protected function passedValidation(): void
     {
+        // An inactive sale discounts nothing, and an on / off switch alone does not change any share.
+        if (! $this->boolean('is_active') || $this->shareInputsUnchanged()) {
+            return;
+        }
+
         $this->requireNegativeShareConfirmation(fn (): array => app(FlashSaleShareCheck::class)->warnings(new FlashSaleShareCheckData(
             (float) $this->validated('discount_percentage'),
             $this->refs ?? [],
             array_values(array_map('intval', (array) $this->validated('country_ids', []))),
         )));
+    }
+
+    /**
+     * Edit whose discount, products and countries (the share check inputs) are as stored.
+     */
+    private function shareInputsUnchanged(): bool
+    {
+        $id = filter_var($this->route('flashSale'), FILTER_VALIDATE_INT);
+
+        if ($id === false || $this->refs === null) {
+            return false;
+        }
+
+        $sale = app(VendorPromotionPageService::class)->findSale($id)->loadMissing(['productRows', 'countryRows']);
+        $stored = $sale->productRows->map(static fn ($row): string => $row->product_source->value.':'.$row->product_id)->sort()->values()->all();
+        $sent = array_map(static fn (ProductRef $ref): string => $ref->key(), $this->refs);
+        sort($sent);
+        $storedCountries = $sale->countryRows->pluck('country_id')->map(static fn (mixed $id): int => (int) $id)->sort()->values()->all();
+        $countries = array_values(array_map('intval', (array) $this->validated('country_ids', [])));
+        sort($countries);
+
+        // Switching a stored-off sale on is checked: it was never scanned while off.
+        return $sale->is_active
+            && (float) $sale->discount_percentage === (float) $this->validated('discount_percentage')
+            && $stored === $sent
+            && $storedCountries === $countries;
     }
 
     /**

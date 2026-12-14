@@ -15,7 +15,7 @@ final class BadgesChanged
 
     /**
      * @param  list<int>|null  $centralProductIds  platform list changes: the central products whose
-     *                                             membership or position changed (null = unknown, every product)
+     *                                             membership or position changed (null = unknown, every product; [] = settings only, no product reindex)
      */
     public function __construct(public readonly ?int $tenantId = null, public readonly ?array $centralProductIds = null) {}
 }

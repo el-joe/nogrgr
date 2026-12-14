@@ -220,7 +220,8 @@ class BadgeService extends BaseService
             'auto_fill_limit' => $data->autoFillLimit,
         ]);
 
-        $this->dispatchAfterCommit(new BadgesChanged);
+        // Name / active are read live by the storefront (not in the product index): only drop the cached pages.
+        $this->dispatchAfterCommit(new BadgesChanged(null, []));
 
         if ($data->autoFill->isAutomatic()) {
             RefreshBadgeAutoFill::dispatch($badge->type);
@@ -240,9 +241,18 @@ class BadgeService extends BaseService
             BadgeAutoFill::Manual => null,
         };
 
-        if ($ids !== null) {
-            $this->transaction(fn () => $this->badges->replace($badge, $ids), $this->connection());
-            $this->dispatchAfterCommit(new BadgesChanged);
+        if ($ids === null) {
+            return;
+        }
+
+        $before = $this->badges->positions($badge);
+        $this->transaction(fn () => $this->badges->replace($badge, $ids), $this->connection());
+        $after = $this->badges->positions($badge);
+        // Only products that joined, left or moved carry a different index document.
+        $changed = array_keys(array_diff_assoc($before, $after) + array_diff_assoc($after, $before));
+
+        if ($changed !== []) {
+            $this->dispatchAfterCommit(new BadgesChanged(null, $changed));
         }
     }
 

@@ -8,16 +8,17 @@ use App\Modules\Storefront\DTOs\Catalog\IndexEntry;
 use App\Modules\Storefront\Enums\ListingKind;
 
 /**
- * Products of the home sections that belong to a badge list (decision #173). Each section
- * shows its badge list (the store's placements, then the platform's, in the shopping country);
- * an empty list falls back the way the old system did, so a section is never blank:
+ * Products of the home sections that belong to a badge list (decision #173, #226). A non-empty
+ * badge list (the store's placements, then the platform's non-hidden ones, in the shopping country)
+ * is the whole section and its listing page, never padded; only an empty list falls back the way
+ * the old system did, so a section is never blank:
  *
- *   New in        badge list, else the newest products (a curated list is never padded)
- *   Recommended   badge list first, then the store's recommended order (ProductListing pin)
+ *   New in        badge list, else the newest products
+ *   Recommended   badge list, else the store's recommended order (ProductListing pin)
  *   Featured      badge list, else the newest products that are not already under New in
  *   Trending now  badge list, else the 72-hour sales-velocity ranking (precomputed centrally),
  *                 else the newest products not under New in, else the best sellers
- *   Best selling  ProductListing::bestSellingScope()
+ *   Best selling  badge list, else products with sales, else in stock (ProductListing::bestSellingScope())
  */
 class BadgeSections
 {

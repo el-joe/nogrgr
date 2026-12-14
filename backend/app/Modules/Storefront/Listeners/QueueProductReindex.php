@@ -72,6 +72,10 @@ class QueueProductReindex
         // A store's own placement change already queued its products (StoreProduct saved); a platform list
         // edit that names its products reindexes only those in the stores selling them; the rest every card.
         if ($event instanceof BadgesChanged && $event->tenantId === null && $event->centralProductIds !== null) {
+            if ($event->centralProductIds === []) {
+                return; // settings only (name / active): read live, the bump above is enough
+            }
+
             FanOutProductReindex::dispatch(null, false, $event->centralProductIds)->delay(now()->addSeconds(3));
         } elseif ($event->tenantId === null || $event instanceof LabelsChanged) {
             ProductIndexQueue::store($event->tenantId);
