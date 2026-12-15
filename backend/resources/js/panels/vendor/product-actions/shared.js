@@ -4,6 +4,9 @@
  */
 import { notify } from '../../../core/notify';
 
+/* <x-ui::switch> posts a hidden 0 under the same name, so form.elements[name] is a list, not the checkbox. */
+export const switchInput = (form, name) => form.querySelector(`input[type="checkbox"][name="${name}"]`);
+
 export const busy = (button, on) => {
     if (!button) {
         return;

@@ -13,7 +13,7 @@
 import { http } from '../../../core/http';
 import { confirmAction } from '../../../core/notify';
 import { bindHistory } from './history';
-import { bindTabs, busy, copyWithToast, fill, footer, footerState, poller, setChip } from './shared';
+import { bindTabs, busy, copyWithToast, fill, footer, footerState, poller, setChip, switchInput } from './shared';
 
 export default function bindSocial(root) {
     const form = root.querySelector('[data-social-form]');
@@ -43,8 +43,8 @@ export default function bindSocial(root) {
             locales: language === '*' ? languages() : [language],
             tone: form.elements.tone.value,
             with_image: form.querySelector('input[name="image_mode"]:checked')?.value === 'ai' ? 1 : 0,
-            use_reference: form.elements.use_reference?.checked ? 1 : 0,
-            hashtags: form.elements.hashtags?.checked ? 1 : 0,
+            use_reference: switchInput(form, 'use_reference')?.checked ? 1 : 0,
+            hashtags: switchInput(form, 'hashtags')?.checked ? 1 : 0,
         };
     };
 
@@ -80,8 +80,8 @@ export default function bindSocial(root) {
                 mode.checked = true;
             }
 
-            form.elements.use_reference.checked = saved.use_reference !== false;
-            form.elements.hashtags.checked = saved.hashtags !== false;
+            switchInput(form, 'use_reference').checked = saved.use_reference !== false;
+            switchInput(form, 'hashtags').checked = saved.hashtags !== false;
             countLabel();
             tabs.select('main');
         },

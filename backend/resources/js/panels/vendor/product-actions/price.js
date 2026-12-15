@@ -15,7 +15,7 @@ import { http } from '../../../core/http';
 import { notify, confirmAction } from '../../../core/notify';
 import { closeOverlay } from '../../ui/index.js';
 import { bindHistory } from './history';
-import { bindTabs, busy, fill, footer, footerState, modalOf, poller, setChip } from './shared';
+import { bindTabs, busy, fill, footer, footerState, modalOf, poller, setChip, switchInput } from './shared';
 
 const el = (tag, className = '', text = null) => {
     const node = document.createElement(tag);
@@ -79,7 +79,7 @@ export default function bindPrice(root) {
             });
 
             if (form.elements.include_image) {
-                form.elements.include_image.checked = settings.include_image !== false;
+                switchInput(form, 'include_image').checked = settings.include_image !== false;
             }
 
             syncAll();
@@ -261,7 +261,7 @@ export default function bindPrice(root) {
         busy(button, true);
 
         try {
-            await http.post(root.dataset.fetchUrl, { country_ids: ids, include_image: form.elements.include_image?.checked ? 1 : 0 });
+            await http.post(root.dataset.fetchUrl, { country_ids: ids, include_image: switchInput(form, 'include_image')?.checked ? 1 : 0 });
             ids.forEach((id) => requested.add(id));
             tabs.setCount(Number(modalOf(root)?.querySelector('[data-pa-history-count]')?.textContent || 0) + 1);
             await refresh();

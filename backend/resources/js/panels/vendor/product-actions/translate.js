@@ -12,7 +12,7 @@
  */
 import { http } from '../../../core/http';
 import { toggleRich } from '../../ui/rich-editor.js';
-import { busy, fill, footer } from './shared';
+import { busy, fill, footer, switchInput } from './shared';
 
 const el = (tag, className = '', text = null) => {
     const node = document.createElement(tag);
@@ -59,8 +59,7 @@ export default function bindTranslate(root) {
         run.disabled = locked || name === 'running';
     };
 
-    /* <x-ui::switch> posts a hidden 0 under the same name, so form.elements[name] is a list. */
-    const isOn = (name) => form.querySelector(`input[type="checkbox"][name="${name}"]`)?.checked ?? false;
+    const isOn = (name) => switchInput(form, name)?.checked ?? false;
 
     const picked = (selector) => [...form.querySelectorAll(`${selector}:checked`)].map((input) => input.value);
 
