@@ -34,6 +34,7 @@ Route::middleware('auth:admin')->prefix('catalog')->name('catalog.')->group(func
                 Route::post('bulk', 'bulk')->name('bulk');
                 Route::post('validate/{product?}', 'validateField')->whereNumber('product')->name('validate');
                 Route::get('tenants', 'tenants')->name('tenants');
+                Route::get('attributes/{attribute}/options', 'attributeOptions')->whereNumber('attribute')->name('attribute-options');
                 Route::get('{product}/edit', 'edit')->whereNumber('product')->name('edit');
                 Route::put('{product}', 'update')->whereNumber('product')->name('update');
                 Route::delete('{product}', 'destroy')->whereNumber('product')->name('destroy');

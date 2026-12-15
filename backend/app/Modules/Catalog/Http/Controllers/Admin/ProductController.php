@@ -11,6 +11,7 @@ use App\Modules\Catalog\Http\Requests\Admin\ProductFieldRequest;
 use App\Modules\Catalog\Http\Requests\Admin\ProductListRequest;
 use App\Modules\Catalog\Http\Requests\Admin\ProductRequest;
 use App\Modules\Catalog\Http\Requests\Admin\TenantSearchRequest;
+use App\Modules\Catalog\Models\Attribute;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Services\ProductExportService;
 use App\Modules\Catalog\Services\ProductFormService;
@@ -149,6 +150,14 @@ class ProductController extends Controller
     public function tenants(TenantSearchRequest $request): JsonResponse
     {
         return response()->json($this->form->tenantResults($request->validated('q'), (int) ($request->validated('page') ?? 1)));
+    }
+
+    /**
+     * Select2 source of the variant builder's values: one attribute, searched and paged.
+     */
+    public function attributeOptions(TenantSearchRequest $request, Attribute $attribute): JsonResponse
+    {
+        return response()->json($this->form->attributeOptionResults($attribute, $request->validated('q'), (int) ($request->validated('page') ?? 1)));
     }
 
     private function productData(ProductRequest $request): ProductData

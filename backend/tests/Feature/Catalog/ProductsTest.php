@@ -14,6 +14,7 @@ use App\Modules\Catalog\Jobs\NotifyStoreOfNewProducts;
 use App\Modules\Catalog\Jobs\SendNewProductsDigest;
 use App\Modules\Catalog\Listeners\NotifyStoresOfOfferedProduct;
 use App\Modules\Catalog\Models\Attribute;
+use App\Modules\Catalog\Models\AttributeOption;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductBadge;
@@ -433,6 +434,18 @@ it('renders the edit form with its variant builder state', function (): void {
         ->assertSee('NG-VAR-1')
         ->assertSee(__('catalog::products.sections.variants'))
         ->assertSee(__('catalog::products.variants.stock'));
+});
+
+it('searches and pages the values of one attribute for the variant builder', function (): void {
+    $this->actingAs(catalogAdmin(), 'admin');
+    $attribute = Attribute::factory()->create();
+    AttributeOption::factory()->for($attribute)->count(60)->sequence(fn ($sequence): array => ['name' => ['en' => "Tone {$sequence->index}", 'ar' => "درجة {$sequence->index}"], 'sort_order' => $sequence->index])->create();
+    AttributeOption::factory()->create(['name' => ['en' => 'Tone elsewhere', 'ar' => 'أخرى']]);
+    $url = $this->centralUrl("/admin/catalog/products/attributes/{$attribute->id}/options");
+
+    $this->getJson($url)->assertOk()->assertJsonCount(50, 'results')->assertJsonPath('pagination.more', true);
+    $this->getJson($url.'?page=2')->assertOk()->assertJsonCount(10, 'results')->assertJsonPath('results.0.text', 'Tone 50')->assertJsonPath('pagination.more', false);
+    $this->getJson($url.'?q=TONE 59')->assertOk()->assertJsonCount(1, 'results')->assertJsonPath('results.0.text', 'Tone 59');
 });
 
 it('assigns a product to badge lists from the form and removes it again', function (): void {

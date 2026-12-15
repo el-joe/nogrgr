@@ -7,6 +7,7 @@ use App\Modules\Catalog\Enums\BadgeType;
 use App\Modules\Catalog\Enums\MediaType;
 use App\Modules\Catalog\Enums\ProductStatus;
 use App\Modules\Catalog\Models\Attribute;
+use App\Modules\Catalog\Models\AttributeOption;
 use App\Modules\Catalog\Models\CatalogMedia;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
@@ -19,7 +20,9 @@ use App\Modules\Catalog\Support\CatalogLocales;
 use App\Modules\Catalog\Support\VariantMatrix;
 use App\Modules\Inventory\Services\BranchService;
 use App\Modules\Inventory\Services\StockService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\Eloquent\Relations\Relation;
 
 /**
  * Read side of the product screens: option lists, the form's initial state (variant
@@ -27,6 +30,11 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
  */
 class ProductFormService
 {
+    private const OPTIONS_PER_PAGE = 50;
+
+    /** Names sent per attribute, to tell apart attributes that share a name. */
+    private const OPTION_SAMPLE = 4;
+
     public function __construct(
         private readonly ProductRepositoryContract $products,
         private readonly AttributeRepositoryContract $attributes,
@@ -148,27 +156,52 @@ class ProductFormService
     }
 
     /**
-     * JSON island of the variant builder and stock grid.
+     * @return array{results: list<array{id: int, text: string, swatch: string|null}>, pagination: array{more: bool}}
+     */
+    public function attributeOptionResults(Attribute $attribute, ?string $term, int $page = 1): array
+    {
+        $term = mb_strtolower(trim((string) $term));
+        $rows = $attribute->options()
+            ->when($term !== '', static fn (Builder $query) => $query->whereRaw("LOWER(JSON_UNQUOTE(JSON_EXTRACT(`name`, '$.*'))) LIKE ?", ['%'.addcslashes($term, '%_\\').'%']))
+            ->skip((max(1, $page) - 1) * self::OPTIONS_PER_PAGE)
+            ->take(self::OPTIONS_PER_PAGE + 1)
+            ->get();
+
+        return [
+            'results' => $rows->take(self::OPTIONS_PER_PAGE)->map(static fn (AttributeOption $option): array => ['id' => $option->id, 'text' => (string) $option->name, 'swatch' => $option->swatch])->values()->all(),
+            'pagination' => ['more' => $rows->count() > self::OPTIONS_PER_PAGE],
+        ];
+    }
+
+    /**
+     * JSON island of the variant builder and stock grid. Attribute values are searched on
+     * demand (an imported attribute can hold thousands): only the used ones are included.
      *
      * @return array<string, mixed>
      */
     public function builderState(Product $product): array
     {
+        $used = ($product->exists ? $product->variants : collect())
+            ->flatMap(static fn (ProductVariant $variant) => $variant->options)
+            ->unique('id')
+            ->sortBy(['sort_order', 'id'])
+            ->groupBy('attribute_id');
+
         $attributes = $this->attributes->query()
             ->where('status', 'active')
-            ->with('options')
+            ->with(['options' => static fn (Relation $query) => $query->limit(self::OPTION_SAMPLE)])
             ->orderBy('sort_order')
             ->get()
             ->map(static fn (Attribute $attribute): array => [
                 'id' => $attribute->id,
                 'name' => (string) $attribute->name,
-                'swatch' => $attribute->display_type->usesSwatch(),
-                'options' => $attribute->options->map(static fn ($option): array => [
+                'sample' => $attribute->options->map(static fn (AttributeOption $option): string => (string) $option->name)->values()->all(),
+                'options' => ($used[$attribute->id] ?? collect())->map(static fn (AttributeOption $option): array => [
                     'id' => $option->id,
                     'name' => (string) $option->name,
                     'swatch' => $option->swatch,
-                    'active' => $option->is_active,
                 ])->values()->all(),
+                'options_url' => route('admin.catalog.products.attribute-options', $attribute->id),
             ])->values()->all();
 
         $levels = $product->exists ? $this->stock->levels($product) : [];

@@ -7,6 +7,7 @@ use App\Modules\Catalog\Models\Attribute;
 use App\Modules\Catalog\Repositories\Contracts\AttributeRepositoryContract;
 use App\Shared\DataTables\BaseDataTable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Yajra\DataTables\EloquentDataTable;
 
 /**
@@ -30,7 +31,7 @@ final class AttributesDataTable extends BaseDataTable
     {
         return $this->attributes->query()
             ->select('attributes.*')
-            ->with('options')
+            ->with(['options' => static fn (Relation $query) => $query->limit(self::OPTIONS_PREVIEW)])
             ->withCount(['options', 'products']);
     }
 

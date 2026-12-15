@@ -16,6 +16,7 @@
  * Sort (ADM-012): pages of products by drag and drop / arrow keys, Save order.
  */
 import { loadSortable } from '../core.js';
+import { $ } from '../../core/select2-lib.js';
 import { initSelect2 } from '../select2';
 import { bindRemoteModals } from '../remote-modal.js';
 import { bindUnsavedForms } from './unsaved-form.js';
@@ -211,9 +212,9 @@ function initBuilder(form) {
     /* Attributes may share a name (an import next to a hand-made one): show a few values to tell them apart. */
     const label = (attribute) => {
         const twin = [...attributes.values()].some((other) => other.id !== attribute.id && other.name.trim().toLowerCase() === attribute.name.trim().toLowerCase());
-        const sample = attribute.options.slice(0, 3).map((option) => option.name).join(', ');
+        const sample = attribute.sample.slice(0, 3).join(', ');
 
-        return twin && sample ? `${attribute.name} (${sample}${attribute.options.length > 3 ? '…' : ''})` : attribute.name;
+        return twin && sample ? `${attribute.name} (${sample}${attribute.sample.length > 3 ? '…' : ''})` : attribute.name;
     };
 
     const groupsHost = form.querySelector('[data-attribute-groups]');
@@ -278,8 +279,10 @@ function initBuilder(form) {
             remove.setAttribute('aria-label', `${remove.getAttribute('aria-label')}${attribute.name}`.trim());
             const select = node.querySelector('[data-attribute-values]');
             select.dataset.select = '';
-            attribute.options.forEach((option) => select.appendChild(new Option(option.name, String(option.id), false, selected.has(option.id))));
+            select.dataset.ajaxUrl = attribute.options_url;
+            selected.forEach((id) => select.appendChild(new Option(optionIndex.get(id)?.name ?? '', String(id), true, true)));
             select.addEventListener('change', () => {
+                $(select).select2('data').filter((item) => !optionIndex.has(Number(item.id))).forEach((item) => optionIndex.set(Number(item.id), { id: Number(item.id), name: item.text, swatch: item.swatch, attribute: attributeId }));
                 groups.set(attributeId, new Set([...select.selectedOptions].map((option) => Number(option.value))));
                 regenerate();
                 markDirty();
