@@ -99,7 +99,7 @@ class AffiliateRepository extends BaseRepository implements AffiliateRepositoryC
                 ->orWhere('email', 'like', '%'.$term.'%')
                 ->orWhere('code', 'like', '%'.$term.'%')))
             ->orderBy('name')
-            ->forPage(max(1, $page), self::PER_PAGE + 1)
+            ->skip((max(1, $page) - 1) * self::PER_PAGE)->take(self::PER_PAGE + 1)
             ->get(['id', 'name', 'email']);
 
         return [

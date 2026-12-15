@@ -28,7 +28,7 @@ class StoreLookupService extends BaseService
                 $query->where(static fn ($inner) => $inner->where('name', 'like', $like)->orWhere('slug', 'like', $like));
             })
             ->orderBy('name')
-            ->forPage(max(1, $page), self::PER_PAGE + 1)
+            ->skip((max(1, $page) - 1) * self::PER_PAGE)->take(self::PER_PAGE + 1)
             ->get(['id', 'name', 'slug']);
 
         return [
