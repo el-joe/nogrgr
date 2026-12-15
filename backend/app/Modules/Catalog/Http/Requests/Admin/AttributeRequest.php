@@ -11,6 +11,8 @@ use Illuminate\Validation\Rule;
 /**
  * Attribute create / edit (ADM-015a): translated name, display type and the options
  * repeater options[i] = {id?, name: {locale: text}, swatch (#RRGGBB, colour type), is_active}.
+ * An attribute with many options is edited page by page: options not posted stay as they
+ * are, only the ids in removed_options[] are deleted.
  */
 class AttributeRequest extends FormRequest
 {
@@ -31,7 +33,9 @@ class AttributeRequest extends FormRequest
             ...$locales->rules('name', ['string', 'max:80']),
             'display_type' => ['required', Rule::enum(AttributeDisplayType::class)],
             'status' => ['required', Rule::enum(RecordStatus::class)],
-            'options' => ['required', 'array', 'min:1', 'max:'.self::MAX_OPTIONS],
+            'options' => ['required_without:removed_options', 'array', 'max:'.self::MAX_OPTIONS],
+            'removed_options' => ['nullable', 'array'],
+            'removed_options.*' => ['integer', 'min:1'],
             'options.*' => ['required', 'array'],
             'options.*.id' => ['nullable', 'integer', 'min:1', 'distinct'],
             'options.*.name' => ['required', 'array'],
@@ -73,8 +77,10 @@ class AttributeRequest extends FormRequest
     {
         $locales = app(CatalogLocales::class);
         $options = [];
+        // validated() groups rows by rule; the posted order is the order of the options.
+        $rows = array_replace(array_intersect_key((array) $this->input('options'), (array) $this->validated('options', [])), (array) $this->validated('options', []));
 
-        foreach (array_values((array) $this->validated('options')) as $option) {
+        foreach ($rows as $option) {
             $options[] = [
                 'id' => isset($option['id']) && $option['id'] !== '' ? (int) $option['id'] : null,
                 'name' => $locales->clean((array) ($option['name'] ?? [])),
@@ -88,6 +94,7 @@ class AttributeRequest extends FormRequest
             'display_type' => (string) $this->validated('display_type'),
             'status' => (string) $this->validated('status'),
             'options' => $options,
+            'removedOptionIds' => array_map('intval', array_values((array) $this->validated('removed_options', []))),
         ];
     }
 }

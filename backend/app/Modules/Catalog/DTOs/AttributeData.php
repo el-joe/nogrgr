@@ -13,12 +13,14 @@ final class AttributeData extends BaseDTO
 {
     /**
      * @param  array<string, string>  $name
-     * @param  list<AttributeOptionData>  $options
+     * @param  list<AttributeOptionData>  $options  rows of the repeater; existing options not listed stay as they are
+     * @param  list<int>  $removedOptionIds
      */
     public function __construct(
         public readonly array $name,
         public readonly AttributeDisplayType $displayType,
         public readonly RecordStatus $status,
         public readonly array $options = [],
+        public readonly array $removedOptionIds = [],
     ) {}
 }

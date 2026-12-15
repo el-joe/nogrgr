@@ -21,6 +21,7 @@ return [
         'attribute' => 'Attribute',
         'options' => 'Options',
         'options_hint' => 'Drag to reorder. Each option is translated.',
+        'options_paged_hint' => 'Saving covers the options on this page. Drag to reorder them; new options are added at the end of the list.',
         'usage' => 'Usage',
     ],
     'fields' => [
@@ -37,6 +38,8 @@ return [
     'remove_option' => 'Remove option',
     'option_locked' => 'Used by variants: deactivate it instead of removing it.',
     'options_empty' => 'No options yet. Add the first option.',
+    'options_no_results' => 'No options match your search.',
+    'search_options' => 'Search options',
     'usage' => [
         'products' => 'Products',
         'variants' => 'Variants',

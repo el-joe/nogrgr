@@ -19,7 +19,7 @@ import { loadSortable } from '../core.js';
 import { $ } from '../../core/select2-lib.js';
 import { initSelect2 } from '../select2';
 import { bindRemoteModals } from '../remote-modal.js';
-import { bindUnsavedForms } from './unsaved-form.js';
+import { bindLeaveGuard, bindUnsavedForms } from './unsaved-form.js';
 import { collectFilters } from '../ui/filters';
 import { initRichEditors } from '../ui/rich-editor.js';
 import { fieldName } from '../../core/form-errors';
@@ -108,25 +108,6 @@ function bindValidateOnBlur(form) {
             }
         }
     });
-}
-
-function bindLeaveGuard(form) {
-    window.addEventListener('beforeunload', (event) => {
-        // A save in flight redirects (http.js follows payload.redirect) before
-        // ajax:success runs, so the guard must stand down while submitting.
-        if (form.dataset.dirty && !form.dataset.submitting) {
-            event.preventDefault();
-            event.returnValue = '';
-        }
-    });
-    form.addEventListener('submit', () => {
-        form.dataset.submitting = '1';
-    });
-    form.addEventListener('ajax:success', () => {
-        delete form.dataset.dirty;
-        delete form.dataset.submitting;
-    });
-    form.addEventListener('ajax:error', () => delete form.dataset.submitting);
 }
 
 /* ----------------------------------------------------------- form helpers */

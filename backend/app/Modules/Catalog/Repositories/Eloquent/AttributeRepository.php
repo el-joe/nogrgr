@@ -6,6 +6,7 @@ use App\Modules\Catalog\Models\Attribute;
 use App\Modules\Catalog\Models\AttributeOption;
 use App\Modules\Catalog\Repositories\Contracts\AttributeRepositoryContract;
 use App\Shared\Repositories\BaseRepository;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -30,6 +31,18 @@ class AttributeRepository extends BaseRepository implements AttributeRepositoryC
                 ->distinct()
                 ->count('product_variant_option.product_variant_id'),
         ];
+    }
+
+    public function searchOptions(Attribute $attribute, ?string $term): HasMany
+    {
+        $term = mb_strtolower(trim((string) $term));
+        $options = $attribute->options();
+
+        if ($term !== '') {
+            $options->whereRaw("LOWER(JSON_UNQUOTE(JSON_EXTRACT(`name`, '$.*'))) LIKE ?", ['%'.addcslashes($term, '%_\\').'%']);
+        }
+
+        return $options;
     }
 
     public function optionsInUse(array $optionIds): array

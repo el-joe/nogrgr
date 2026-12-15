@@ -20,7 +20,6 @@ use App\Modules\Catalog\Support\CatalogLocales;
 use App\Modules\Catalog\Support\VariantMatrix;
 use App\Modules\Inventory\Services\BranchService;
 use App\Modules\Inventory\Services\StockService;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Eloquent\Relations\Relation;
 
@@ -160,9 +159,7 @@ class ProductFormService
      */
     public function attributeOptionResults(Attribute $attribute, ?string $term, int $page = 1): array
     {
-        $term = mb_strtolower(trim((string) $term));
-        $rows = $attribute->options()
-            ->when($term !== '', static fn (Builder $query) => $query->whereRaw("LOWER(JSON_UNQUOTE(JSON_EXTRACT(`name`, '$.*'))) LIKE ?", ['%'.addcslashes($term, '%_\\').'%']))
+        $rows = $this->attributes->searchOptions($attribute, $term)
             ->skip((max(1, $page) - 1) * self::OPTIONS_PER_PAGE)
             ->take(self::OPTIONS_PER_PAGE + 1)
             ->get();

@@ -7,13 +7,16 @@
     $isNew = ! $attribute->exists;
     $title = $isNew ? __('catalog::attributes.create_title') : __('catalog::attributes.edit_title');
     $swatch = ($attribute->display_type ?? \App\Modules\Catalog\Enums\AttributeDisplayType::Text)->usesSwatch();
-    $options = $isNew ? collect([null]) : $attribute->options;
+    $options ??= collect([null]);
+    $isPaged = ! $isNew && ($options->hasPages() || $term !== null);
+    $first = $isNew ? 1 : ($options->firstItem() ?? 1);
+    $pageQuery = $isPaged ? array_filter(['q' => $term, 'page' => $options->currentPage()]) : [];
 @endphp
 <x-layouts.panel surface="admin" :title="$title" data-page="admin-catalog">
     <form
         id="attribute-form"
         method="POST"
-        action="{{ $isNew ? route('admin.catalog.attributes.store') : route('admin.catalog.attributes.update', $attribute) }}"
+        action="{{ $isNew ? route('admin.catalog.attributes.store') : route('admin.catalog.attributes.update', [$attribute, ...$pageQuery]) }}"
         data-ajax
         data-unsaved-form
         data-attribute-form
@@ -24,6 +27,7 @@
         @unless ($isNew)
             @method('PUT')
         @endunless
+        <div data-option-removed hidden></div>
 
         <x-ui::page-header
             :title="$title"
@@ -53,16 +57,22 @@
                     </div>
                 </x-ui::card>
 
-                <x-ui::card :title="__('catalog::attributes.sections.options')" :subtitle="__('catalog::attributes.sections.options_hint')">
+                <x-ui::card :title="__('catalog::attributes.sections.options')" :subtitle="__('catalog::attributes.sections.'.($isPaged ? 'options_paged_hint' : 'options_hint'))">
                     <x-slot:actions>
                         <x-ui::button variant="secondary" size="sm" icon="plus" data-option-add>{{ __('catalog::attributes.add_option') }}</x-ui::button>
                     </x-slot:actions>
-                    <ol data-option-list data-sortable-list class="grid gap-3" data-next-index="{{ $options->count() }}">
+                    @if ($isPaged)
+                        <x-ui::input type="search" name="q" form="attribute-option-search" class="mb-4" :label="__('catalog::attributes.search_options')" label-hidden :placeholder="__('catalog::attributes.search_options')" :value="$term" maxlength="100" data-unsaved-ignore />
+                    @endif
+                    <ol data-option-list data-sortable-list class="grid gap-3" data-next-index="{{ $options->count() }}" data-first-position="{{ $first }}">
                         @foreach ($options as $index => $option)
-                            @include('catalog::admin.attributes._option-row', ['index' => $index, 'option' => $option, 'locales' => $locales, 'locked' => $locked, 'swatch' => $swatch])
+                            @include('catalog::admin.attributes._option-row', ['index' => $index, 'position' => $first + $index, 'option' => $option, 'locales' => $locales, 'locked' => $locked, 'swatch' => $swatch])
                         @endforeach
                     </ol>
-                    <p data-option-empty @if ($options->isNotEmpty()) hidden @endif class="py-6 text-center text-sm text-ink-secondary">{{ __('catalog::attributes.options_empty') }}</p>
+                    <p data-option-empty @if ($options->isNotEmpty()) hidden @endif class="py-6 text-center text-sm text-ink-secondary">{{ __('catalog::attributes.'.($isPaged ? 'options_no_results' : 'options_empty')) }}</p>
+                    @if ($isPaged)
+                        <x-ui::pagination :paginator="$options" class="mt-4" />
+                    @endif
                     <template data-option-template>
                         @include('catalog::admin.attributes._option-row', ['index' => '__INDEX__', 'option' => null, 'locales' => $locales, 'locked' => [], 'swatch' => $swatch])
                     </template>
@@ -92,4 +102,7 @@
             </div>
         </div>
     </form>
+    @if ($isPaged)
+        <form id="attribute-option-search" method="GET" action="{{ route('admin.catalog.attributes.edit', $attribute) }}"></form>
+    @endif
 </x-layouts.panel>

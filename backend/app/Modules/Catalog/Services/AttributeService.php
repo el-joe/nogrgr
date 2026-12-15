@@ -5,10 +5,12 @@ namespace App\Modules\Catalog\Services;
 use App\Modules\Catalog\DTOs\AttributeData;
 use App\Modules\Catalog\DTOs\AttributeOptionData;
 use App\Modules\Catalog\Models\Attribute;
+use App\Modules\Catalog\Models\AttributeOption;
 use App\Modules\Catalog\Repositories\Contracts\AttributeRepositoryContract;
 use App\Modules\Catalog\Support\CatalogLocales;
 use App\Shared\Services\BaseService;
 use DomainException;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
  * Variant attributes (ADM-015 / 015a): name, display type and the ordered, translated
@@ -17,6 +19,9 @@ use DomainException;
  */
 class AttributeService extends BaseService
 {
+    /** Rows per page: every row posts about 6 fields and PHP accepts 1000 per request (max_input_vars). */
+    private const OPTIONS_PER_PAGE = 50;
+
     public function __construct(
         private readonly AttributeRepositoryContract $attributes,
         private readonly CatalogLocales $locales,
@@ -36,13 +41,24 @@ class AttributeService extends BaseService
     }
 
     /**
-     * Option ids of the attribute that variants use (locked rows of the repeater).
+     * One page of the options repeater.
      *
+     * @return LengthAwarePaginator<int, AttributeOption>
+     */
+    public function optionsPage(Attribute $attribute, ?string $term): LengthAwarePaginator
+    {
+        return $this->attributes->searchOptions($attribute, $term)->paginate(self::OPTIONS_PER_PAGE)->withQueryString();
+    }
+
+    /**
+     * Ids among the given options that variants use (locked rows of the repeater).
+     *
+     * @param  list<int>  $optionIds
      * @return list<int>
      */
-    public function lockedOptionIds(Attribute $attribute): array
+    public function lockedOptionIds(array $optionIds): array
     {
-        return $this->attributes->optionsInUse(array_map('intval', $attribute->options->pluck('id')->all()));
+        return $this->attributes->optionsInUse($optionIds);
     }
 
     public function create(AttributeData $data): Attribute
@@ -64,7 +80,7 @@ class AttributeService extends BaseService
             $this->attributes->update($attribute, $this->columns($data));
             $this->syncOptions($attribute, $data);
 
-            return $attribute->load('options');
+            return $attribute;
         }, $this->connection());
     }
 
@@ -80,43 +96,55 @@ class AttributeService extends BaseService
         }, $this->connection());
     }
 
+    /**
+     * Saves the posted rows and deletes only the options removed on purpose: options that
+     * were not posted (other pages, a cut-off request) are never touched.
+     */
     private function syncOptions(Attribute $attribute, AttributeData $data): void
     {
-        $existing = $attribute->options()->get()->keyBy('id');
-        $kept = [];
+        $ids = array_values(array_filter(array_map(static fn (AttributeOptionData $option): ?int => $option->id, $data->options)));
+        $existing = $attribute->options()->whereKey($ids)->get()->keyBy('id');
 
-        foreach (array_values($data->options) as $position => $option) {
-            /** @var AttributeOptionData $option */
-            $values = [
-                'name' => $this->locales->forStorage($option->name),
-                'swatch' => $data->displayType->usesSwatch() ? $option->swatch : null,
-                'is_active' => $option->isActive,
-                'sort_order' => $position,
-            ];
-
-            if ($option->id !== null) {
-                $current = $existing->get($option->id);
-
-                if ($current === null) {
-                    throw new DomainException(__('catalog::attributes.option_unknown'));
-                }
-
-                $this->attributes->updateOption($current, $values);
-                $kept[] = $option->id;
-
-                continue;
-            }
-
-            $this->attributes->createOption($attribute, $values);
+        if ($existing->count() !== count($ids)) {
+            throw new DomainException(__('catalog::attributes.option_unknown'));
         }
 
-        $removed = array_values(array_diff(array_map('intval', $existing->keys()->all()), $kept));
+        $removed = array_values(array_diff($data->removedOptionIds, $ids));
         $locked = $this->attributes->optionsInUse($removed);
 
         if ($locked !== []) {
             throw new DomainException(__('catalog::attributes.option_in_use', [
-                'name' => (string) $existing->get($locked[0])?->name,
+                'name' => (string) $attribute->options()->find($locked[0])?->name,
             ]));
+        }
+
+        $isPart = $attribute->options()->whereKeyNot([...$ids, ...$removed])->exists();
+
+        if (! $isPart && $data->options === []) {
+            throw new DomainException(__('catalog::attributes.options_empty'));
+        }
+
+        // A part of the options keeps its own places (in the posted order); new ones go last.
+        $places = $isPart ? $existing->pluck('sort_order')->sort()->values()->all() : [];
+        $last = $isPart ? (int) $attribute->options()->max('sort_order') : 0;
+
+        foreach (array_values($data->options) as $position => $option) {
+            $values = [
+                'name' => $this->locales->forStorage($option->name),
+                'swatch' => $data->displayType->usesSwatch() ? $option->swatch : null,
+                'is_active' => $option->isActive,
+                'sort_order' => match (true) {
+                    ! $isPart => $position,
+                    $option->id !== null => array_shift($places),
+                    default => ++$last,
+                },
+            ];
+
+            if ($option->id !== null) {
+                $this->attributes->updateOption($existing->get($option->id), $values);
+            } else {
+                $this->attributes->createOption($attribute, $values);
+            }
         }
 
         $this->attributes->deleteOptions($attribute, $removed);

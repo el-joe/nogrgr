@@ -7,6 +7,7 @@ use App\Modules\Catalog\DTOs\AttributeData;
 use App\Modules\Catalog\DTOs\AttributeOptionData;
 use App\Modules\Catalog\Http\Concerns\AnswersDomainErrors;
 use App\Modules\Catalog\Http\Requests\Admin\AttributeRequest;
+use App\Modules\Catalog\Http\Requests\Admin\TenantSearchRequest;
 use App\Modules\Catalog\Models\Attribute;
 use App\Modules\Catalog\Services\AttributeService;
 use App\Modules\Catalog\Support\CatalogLocales;
@@ -61,14 +62,17 @@ class AttributeController extends Controller
         return JsonResponder::created(__('catalog::attributes.created', ['name' => $attribute->name]), redirect: route('admin.catalog.attributes.index'));
     }
 
-    public function edit(Attribute $attribute): View
+    public function edit(TenantSearchRequest $request, Attribute $attribute): View
     {
-        $attribute->load('options');
+        $term = $request->validated('q');
+        $options = $this->attributes->optionsPage($attribute, $term);
 
         return view('catalog::admin.attributes.form', [
             'attribute' => $attribute,
             'usage' => $this->attributes->usage($attribute),
-            'locked' => $this->attributes->lockedOptionIds($attribute),
+            'options' => $options,
+            'term' => $term,
+            'locked' => $this->attributes->lockedOptionIds(array_map('intval', $options->pluck('id')->all())),
             'locales' => $this->locales->all(),
         ]);
     }
@@ -78,7 +82,7 @@ class AttributeController extends Controller
         return $this->attempt(
             fn () => $this->attributes->update($attribute, $this->attributeData($request)),
             __('catalog::attributes.updated', ['name' => $attribute->name]),
-            route('admin.catalog.attributes.index'),
+            $request->query() === [] ? route('admin.catalog.attributes.index') : route('admin.catalog.attributes.edit', [$attribute, ...$request->query()]),
         );
     }
 

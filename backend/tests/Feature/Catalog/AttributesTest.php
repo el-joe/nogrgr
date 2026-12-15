@@ -105,14 +105,38 @@ it('updates, reorders, adds and removes options', function (): void {
         'display_type' => 'text',
         'options' => [
             ['id' => $large->id, 'name' => ['en' => 'Large', 'ar' => 'كبير'], 'is_active' => '1'],
-            ['id' => $small->id, 'name' => ['en' => 'Small', 'ar' => 'صغير'], 'is_active' => '1'],
             ['name' => ['en' => 'XL', 'ar' => 'كبير جدا'], 'is_active' => '1'],
+            ['id' => $small->id, 'name' => ['en' => 'Small', 'ar' => 'صغير'], 'is_active' => '1'],
         ],
+        'removed_options' => [$medium->id],
     ]))->assertOk();
 
-    expect($attribute->refresh()->options->pluck('name')->all())->toBe(['Large', 'Small', 'XL'])
+    expect($attribute->refresh()->options->pluck('name')->all())->toBe(['Large', 'XL', 'Small'])
         ->and($attribute->options->pluck('swatch')->filter()->all())->toBe([])
         ->and(AttributeOption::withTrashed()->find($medium->id)->trashed())->toBeTrue();
+});
+
+it('edits one page of a large attribute without touching the other options', function (): void {
+    $this->actingAs(catalogAdmin(), 'admin');
+    $attribute = Attribute::factory()->withOptions(array_map(static fn (int $i): string => "Tone {$i}", range(1, 60)))->create();
+    $options = $attribute->options;
+    $edit = $this->centralUrl("/admin/catalog/attributes/{$attribute->id}/edit");
+
+    $this->get($edit)->assertOk()->assertSee('value="Tone 50"', false)->assertDontSee('value="Tone 51"', false);
+    $this->get($edit.'?page=2')->assertOk()->assertSee('value="Tone 51"', false);
+    $this->get($edit.'?q=tone 57')->assertOk()->assertSee('value="Tone 57"', false)->assertDontSee('value="Tone 50"', false);
+
+    $row = static fn (?AttributeOption $option, string $name): array => ['id' => $option?->id, 'name' => ['en' => $name, 'ar' => $name], 'is_active' => '1'];
+    $this->putJson($this->centralUrl("/admin/catalog/attributes/{$attribute->id}?page=2"), attributePayload([
+        'display_type' => 'text',
+        'options' => [$row($options[51], 'Tone 52'), $row($options[50], 'Renamed'), $row(null, 'New')],
+        'removed_options' => [$options[59]->id],
+    ]))->assertOk()->assertJson(['redirect' => route('admin.catalog.attributes.edit', [$attribute, 'page' => 2])]);
+
+    $names = $attribute->refresh()->options->pluck('name')->all();
+    expect($names)->toHaveCount(60)
+        ->and(array_slice($names, 49, 3))->toBe(['Tone 50', 'Tone 52', 'Renamed'])
+        ->and(array_slice($names, -2))->toBe(['Tone 59', 'New']);
 });
 
 it('keeps options used by variants and blocks deleting attributes used by products', function (): void {
@@ -126,6 +150,7 @@ it('keeps options used by variants and blocks deleting attributes used by produc
     $this->putJson($this->centralUrl("/admin/catalog/attributes/{$attribute->id}"), attributePayload([
         'display_type' => 'text',
         'options' => [['id' => $small->id, 'name' => ['en' => 'S', 'ar' => 'S'], 'is_active' => '1']],
+        'removed_options' => [$medium->id],
     ]))->assertUnprocessable()->assertJson(['success' => false]);
     expect($medium->refresh()->trashed())->toBeFalse();
 

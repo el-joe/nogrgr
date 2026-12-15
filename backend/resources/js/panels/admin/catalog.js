@@ -20,7 +20,7 @@
  */
 import { loadSortable } from '../core.js';
 import { bindRemoteModals } from '../remote-modal.js';
-import { bindUnsavedForms } from './unsaved-form.js';
+import { bindLeaveGuard, bindUnsavedForms } from './unsaved-form.js';
 import { http } from '../../core/http';
 import { $ } from '../../core/select2-lib.js';
 
@@ -29,11 +29,13 @@ const isRtl = () => document.documentElement.dir === 'rtl';
 /* ---------------------------------------------------------------- shared */
 
 function renumber(list) {
+    const first = Number(list.dataset.firstPosition || 1);
+
     [...list.children].forEach((item, index) => {
         const position = item.querySelector(':scope > [data-position], :scope [data-position]');
 
         if (position && item.matches('[data-sortable-item]')) {
-            position.textContent = String(index + 1);
+            position.textContent = String(first + index);
         }
     });
 }
@@ -425,6 +427,16 @@ function initAttributeForm(form) {
         if (remove) {
             const row = remove.closest('[data-option-row]');
             const next = row.nextElementSibling ?? row.previousElementSibling;
+
+            /* The server deletes only what is listed here, never an option that is just missing. */
+            if (row.dataset.optionId) {
+                const removed = document.createElement('input');
+                removed.type = 'hidden';
+                removed.name = 'removed_options[]';
+                removed.value = row.dataset.optionId;
+                form.querySelector('[data-option-removed]').append(removed);
+            }
+
             row.remove();
             sync();
             focusHandle(next ?? form);
@@ -440,6 +452,8 @@ function initAttributeForm(form) {
             event.target.closest('[data-swatch-field]').querySelector('[data-swatch-picker]').value = event.target.value;
         }
     });
+
+    bindLeaveGuard(form);
 
     type?.addEventListener('change', () => {
         form.querySelectorAll('[data-option-list] [data-swatch-field]').forEach((field) => (field.hidden = !swatch()));

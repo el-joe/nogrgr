@@ -6,11 +6,11 @@
     $base = 'options['.$index.']';
     $isLocked = $option !== null && in_array($option->id, $locked, true);
 @endphp
-<li data-sortable-item data-option-row class="grid gap-3 rounded-control border border-line bg-surface p-3 sm:grid-cols-[auto_auto_minmax(0,1fr)_auto] sm:items-start">
+<li data-sortable-item data-option-row @if ($option?->id) data-option-id="{{ $option->id }}" @endif class="grid gap-3 rounded-control border border-line bg-surface p-3 sm:grid-cols-[auto_auto_minmax(0,1fr)_auto] sm:items-start">
     <button type="button" data-drag-handle class="grid size-8 cursor-grab place-items-center rounded-chip text-ink-muted hover:bg-subtle hover:text-ink focus-visible:outline-2 focus-visible:outline-primary" aria-label="{{ __('catalog::common.drag_handle', ['name' => $option?->name ?? __('catalog::attributes.fields.option_name')]) }}" title="{{ __('catalog::common.drag_hint') }}">
         <x-ui::icon name="menu" :size="16" />
     </button>
-    <span data-position class="hidden w-5 pt-2 text-center text-xs text-ink-secondary sm:block" dir="ltr">{{ is_int($index) ? $index + 1 : '' }}</span>
+    <span data-position class="hidden w-5 pt-2 text-center text-xs text-ink-secondary sm:block" dir="ltr">{{ $position ?? '' }}</span>
     <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         @if ($option?->id)
             <input type="hidden" name="{{ $base }}[id]" value="{{ $option->id }}">
