@@ -6,6 +6,7 @@ use App\Modules\Catalog\DTOs\Vendor\OwnProductData;
 use App\Modules\Catalog\DTOs\Vendor\OwnVariantData;
 use App\Modules\Catalog\Models\StoreCategory;
 use App\Modules\Catalog\Models\StoreProduct;
+use App\Modules\Catalog\Support\DescriptionHtml;
 use App\Modules\Catalog\Support\GalleryMedia;
 use App\Shared\Money\Money;
 use App\Shared\Support\Locale;
@@ -23,6 +24,13 @@ class OwnProductRequest extends FormRequest
     public function authorize(): bool
     {
         return true;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        if (is_array($this->input('description'))) {
+            $this->merge(['description' => array_map(DescriptionHtml::fromInput(...), $this->input('description'))]);
+        }
     }
 
     /**
@@ -109,7 +117,7 @@ class OwnProductRequest extends FormRequest
         return [
             "name.{$fallback}" => (string) __('catalog::vendor.own.fields.name'),
             "summary.{$fallback}" => (string) __('catalog::vendor.own.fields.summary'),
-            "description.{$fallback}" => (string) __('catalog::vendor.own.fields.description'),
+            'description.*' => (string) __('catalog::vendor.own.fields.description'),
             'category_ids' => (string) __('catalog::vendor.own.fields.category'),
             'country_ids' => (string) __('catalog::vendor.own.fields.countries'),
             'weight_grams' => (string) __('catalog::vendor.own.fields.weight'),

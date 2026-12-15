@@ -24,7 +24,7 @@
     $adReason = $actions['ad']['reason'];
     $adOpens = $adReason !== (string) __('ai::actions.menu.no_ads_permission');
     $adUrl = vendor_route('marketing.ads.studio', ['product' => $product->id]);
-    $summary = $view->summary ?: \Illuminate\Support\Str::limit(trim(strip_tags((string) $view->description)), 220);
+    $summary = $view->summary ?: \Illuminate\Support\Str::limit(\App\Modules\Catalog\Support\DescriptionHtml::plain($view->description), 220);
     $band = $cheapest ? \App\Modules\Catalog\Support\OpportunityScore::belowMarket($cheapest->marginPercent()) : null;
     $bandLabel = $band ? $band['low'].'% – '.$band['high'].'%' : null;
     $badge = match (true) {

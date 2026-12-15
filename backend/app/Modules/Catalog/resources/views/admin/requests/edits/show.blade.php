@@ -50,11 +50,19 @@
                             <div class="grid gap-3 sm:grid-cols-2" @if (! empty($change['locale'])) dir="{{ $change['locale'] === 'ar' ? 'rtl' : 'ltr' }}" @endif>
                                 <div class="rounded-control border-s-2 border-danger bg-danger-bg px-3 py-2">
                                     <p class="text-xs font-medium text-danger">− {{ __('catalog::requests.edits.current') }}</p>
-                                    <p class="mt-1 whitespace-pre-line break-words text-sm text-ink">{{ filled($change['current']) ? $change['current'] : __('catalog::requests.edits.empty_value') }}</p>
+                                    @if ($field === EditableProductField::Description && filled($change['current']))
+                                        <div class="email-editor-content mt-1 break-words text-sm text-ink">{!! \App\Modules\Catalog\Support\DescriptionHtml::render($change['current']) !!}</div>
+                                    @else
+                                        <p class="mt-1 whitespace-pre-line break-words text-sm text-ink">{{ filled($change['current']) ? $change['current'] : __('catalog::requests.edits.empty_value') }}</p>
+                                    @endif
                                 </div>
                                 <div class="rounded-control border-s-2 border-success bg-success-bg px-3 py-2">
                                     <p class="text-xs font-medium text-success">+ {{ __('catalog::requests.edits.requested') }}</p>
-                                    <p class="mt-1 whitespace-pre-line break-words text-sm text-ink">{{ $change['requested'] }}</p>
+                                    @if ($field === EditableProductField::Description)
+                                        <div class="email-editor-content mt-1 break-words text-sm text-ink">{!! \App\Modules\Catalog\Support\DescriptionHtml::render($change['requested']) !!}</div>
+                                    @else
+                                        <p class="mt-1 whitespace-pre-line break-words text-sm text-ink">{{ $change['requested'] }}</p>
+                                    @endif
                                 </div>
                             </div>
                         </section>

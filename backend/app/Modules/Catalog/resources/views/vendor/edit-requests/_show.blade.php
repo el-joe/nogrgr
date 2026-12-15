@@ -9,8 +9,9 @@
                 <p class="text-sm text-ink-secondary">{{ trans_choice('catalog::vendor.edit_requests.images_count', count((array) $change['requested']), ['count' => count((array) $change['requested'])]) }}</p>
             @else
                 <div class="grid gap-2 sm:grid-cols-2">
-                    <div class="rounded-control border border-line bg-subtle p-3 text-sm"><span class="block text-xs text-ink-secondary">− {{ __('catalog::vendor.edit_requests.current') }}</span>{{ is_scalar($change['current']) ? $change['current'] : '—' }}</div>
-                    <div class="rounded-control border border-primary/30 bg-primary-subtle p-3 text-sm"><span class="block text-xs text-ink-brand">+ {{ __('catalog::vendor.edit_requests.requested') }}</span>{{ is_scalar($change['requested']) ? $change['requested'] : '—' }}</div>
+                    @php($print = fn (mixed $text): string => ! is_scalar($text) ? '—' : ($field === \App\Modules\Catalog\Enums\EditableProductField::Description ? '<div class="email-editor-content">'.\App\Modules\Catalog\Support\DescriptionHtml::render((string) $text).'</div>' : e($text)))
+                    <div class="rounded-control border border-line bg-subtle p-3 text-sm"><span class="block text-xs text-ink-secondary">− {{ __('catalog::vendor.edit_requests.current') }}</span>{!! $print($change['current']) !!}</div>
+                    <div class="rounded-control border border-primary/30 bg-primary-subtle p-3 text-sm"><span class="block text-xs text-ink-brand">+ {{ __('catalog::vendor.edit_requests.requested') }}</span>{!! $print($change['requested']) !!}</div>
                 </div>
             @endif
         </div>

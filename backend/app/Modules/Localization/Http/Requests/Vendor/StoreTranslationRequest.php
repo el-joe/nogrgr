@@ -2,6 +2,7 @@
 
 namespace App\Modules\Localization\Http\Requests\Vendor;
 
+use App\Modules\Catalog\Support\DescriptionHtml;
 use App\Modules\Localization\Enums\StoreContentType;
 use App\Modules\Localization\Services\StoreTranslationService;
 use Closure;
@@ -19,6 +20,13 @@ class StoreTranslationRequest extends FormRequest
     public function authorize(): bool
     {
         return true;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        if ($this->input('type') === StoreContentType::Product->value && $this->input('field') === 'description' && $this->has('value')) {
+            $this->merge(['value' => DescriptionHtml::fromInput($this->input('value'))]);
+        }
     }
 
     /**

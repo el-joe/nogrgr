@@ -59,7 +59,7 @@
     $label = static fn (int $value): string => $value >= 1000 ? __st('cart.weight_kg', ['value' => rtrim(rtrim(number_format($value / 1000, 2), '0'), '.')]) : __st('cart.weight_g', ['value' => $value]);
     $itemWeight = $page->showWeight && $page->weightGrams > 0 ? $label((int) $page->weightGrams) : null;
     $imageSearch = \App\Modules\Ai\Services\Tools\OpenAiTools::storefrontImageSearch();
-    $summaryText = $page->summary ?: \Illuminate\Support\Str::limit(strip_tags((string) $page->description), 400);
+    $summaryText = $page->summary ?: \Illuminate\Support\Str::limit(\App\Modules\Catalog\Support\DescriptionHtml::plain($page->description), 400);
     $tiles = array_values(array_filter([
         $weight ? ['icon' => '🚚', 'title' => __st('souqify_pages.product.tile_shipping'), 'text' => $grams === 0 ? __st('souqify_pages.product.tile_all_orders') : __st('souqify_pages.product.tile_from', ['weight' => $weight])] : null,
         ['icon' => '🛡️', 'title' => __st('souqify_pages.product.order_guarantee'), 'text' => __st('souqify_pages.product.tile_guarantee')],
@@ -317,7 +317,7 @@
                                 <div class="grid gap-3">
                                     <div class="sqd-prose" data-collapsed data-clamp id="sqd-prose">
                                         @if ($page->description)
-                                            {!! \App\Modules\Notifications\Support\EmailHtmlSanitizer::clean($page->description) !!}
+                                            {!! \App\Modules\Catalog\Support\DescriptionHtml::render($page->description) !!}
                                         @else
                                             <p>{{ $page->summary }}</p>
                                         @endif

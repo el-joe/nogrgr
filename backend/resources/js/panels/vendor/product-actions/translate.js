@@ -11,6 +11,7 @@
  * The server decides what may be written; nothing is translated here.
  */
 import { http } from '../../../core/http';
+import { toggleRich } from '../../ui/rich-editor.js';
 import { busy, fill, footer } from './shared';
 
 const el = (tag, className = '', text = null) => {
@@ -58,6 +59,9 @@ export default function bindTranslate(root) {
         run.disabled = locked || name === 'running';
     };
 
+    /* <x-ui::switch> posts a hidden 0 under the same name, so form.elements[name] is a list. */
+    const isOn = (name) => form.querySelector(`input[type="checkbox"][name="${name}"]`)?.checked ?? false;
+
     const picked = (selector) => [...form.querySelectorAll(`${selector}:checked`)].map((input) => input.value);
 
     const words = () => {
@@ -101,8 +105,8 @@ export default function bindTranslate(root) {
                 locales: [locale],
                 fields: picked('[data-translate-field]'),
                 source: form.elements.source?.value,
-                overwrite: form.elements.overwrite?.checked ? 1 : 0,
-                keep_terms: form.elements.keep_terms?.checked ? 1 : 0,
+                overwrite: isOn('overwrite') ? 1 : 0,
+                keep_terms: isOn('keep_terms') ? 1 : 0,
             }, { toast: false });
             results[locale] = response?.data?.translations?.[locale] ?? {};
             sources[locale] = response?.data?.sources?.[locale] ?? {};
@@ -222,6 +226,13 @@ export default function bindTranslate(root) {
             chipCell.append(chip);
             area.addEventListener('input', update);
             cell.append(area, meta);
+
+            if (field === 'description') {
+                const host = root.querySelector('template[data-translate-editor]').content.firstElementChild.cloneNode(true);
+                cell.prepend(host);
+                toggleRich(host, area, true);
+            }
+
             tr.append(cell, chipCell);
             update();
 
@@ -264,7 +275,7 @@ export default function bindTranslate(root) {
         busy(apply, true);
 
         try {
-            const response = await http.post(root.dataset.applyUrl, { translations: results, overwrite: form.elements.overwrite?.checked ? 1 : 0, stay: 1 });
+            const response = await http.post(root.dataset.applyUrl, { translations: results, overwrite: isOn('overwrite') ? 1 : 0, stay: 1 });
             const overview = response?.data?.overview;
 
             if (overview) {

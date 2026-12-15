@@ -20,6 +20,7 @@ import { initSelect2 } from '../select2';
 import { bindRemoteModals } from '../remote-modal.js';
 import { bindUnsavedForms } from './unsaved-form.js';
 import { collectFilters } from '../ui/filters';
+import { initRichEditors } from '../ui/rich-editor.js';
 import { fieldName } from '../../core/form-errors';
 import { http } from '../../core/http';
 import { numberLocale } from '../../core/i18n';
@@ -207,6 +208,14 @@ function initBuilder(form) {
     const optionIndex = new Map();
     attributes.forEach((attribute) => attribute.options.forEach((option) => optionIndex.set(option.id, { ...option, attribute: attribute.id })));
 
+    /* Attributes may share a name (an import next to a hand-made one): show a few values to tell them apart. */
+    const label = (attribute) => {
+        const twin = [...attributes.values()].some((other) => other.id !== attribute.id && other.name.trim().toLowerCase() === attribute.name.trim().toLowerCase());
+        const sample = attribute.options.slice(0, 3).map((option) => option.name).join(', ');
+
+        return twin && sample ? `${attribute.name} (${sample}${attribute.options.length > 3 ? '…' : ''})` : attribute.name;
+    };
+
     const groupsHost = form.querySelector('[data-attribute-groups]');
     const picker = form.querySelector('[data-attribute-picker]');
     const groupTemplate = form.querySelector('template[data-attribute-group-template]');
@@ -243,7 +252,7 @@ function initBuilder(form) {
         picker.replaceChildren(new Option(picker.dataset.placeholder ?? '', ''));
         attributes.forEach((attribute) => {
             if (!groups.has(attribute.id)) {
-                picker.appendChild(new Option(attribute.name, String(attribute.id)));
+                picker.appendChild(new Option(label(attribute), String(attribute.id)));
             }
         });
         picker.dispatchEvent(new Event('change'));
@@ -264,12 +273,11 @@ function initBuilder(form) {
 
             const node = groupTemplate.content.firstElementChild.cloneNode(true);
             node.dataset.attributeId = String(attributeId);
-            node.querySelector('[data-attribute-name]').textContent = attribute.name;
+            node.querySelector('[data-attribute-name]').textContent = label(attribute);
             const remove = node.querySelector('[data-attribute-remove]');
             remove.setAttribute('aria-label', `${remove.getAttribute('aria-label')}${attribute.name}`.trim());
             const select = node.querySelector('[data-attribute-values]');
             select.dataset.select = '';
-            select.dataset.placeholder = attribute.name;
             attribute.options.forEach((option) => select.appendChild(new Option(option.name, String(option.id), false, selected.has(option.id))));
             select.addEventListener('change', () => {
                 groups.set(attributeId, new Set([...select.selectedOptions].map((option) => Number(option.value))));
@@ -571,6 +579,7 @@ function initCategoryPicker(form) {
 }
 
 function initProductForm(form) {
+    initRichEditors(form);
     bindValidateOnBlur(form);
     bindLeaveGuard(form);
     bindSlug(form);

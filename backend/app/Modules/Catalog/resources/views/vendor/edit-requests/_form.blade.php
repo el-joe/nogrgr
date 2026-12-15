@@ -33,7 +33,7 @@
         <div class="grid gap-2 sm:grid-cols-2" data-request-diff>
             <div class="rounded-control border border-line bg-subtle p-3">
                 <p class="text-xs font-medium text-ink-secondary">{{ __('catalog::vendor.edit_requests.current') }}</p>
-                <p class="mt-1 line-clamp-4 text-sm text-ink" data-request-current>{{ $current[$selected] ?? '—' }}</p>
+                <p class="mt-1 line-clamp-4 text-sm text-ink" data-request-current>{{ str_starts_with((string) $selected, 'description:') ? \App\Modules\Catalog\Support\DescriptionHtml::plain($current[$selected] ?? null) : ($current[$selected] ?? '—') }}</p>
             </div>
             <div class="rounded-control border border-primary/30 bg-primary-subtle p-3">
                 <p class="text-xs font-medium text-ink-brand">{{ __('catalog::vendor.edit_requests.requested') }}</p>
@@ -44,6 +44,7 @@
     @endif
 
     <div data-request-value-wrap>
+        <div data-request-rich hidden>@include('content::admin.partials.rich-editor', ['name' => '', 'errorKey' => '', 'label' => __('catalog::vendor.edit_requests.new_value'), 'value' => '', 'dir' => 'auto', 'required' => false, 'minHeight' => 'min-h-40'])</div>
         <x-ui::textarea name="value" :label="__('catalog::vendor.edit_requests.new_value')" :rows="3" data-request-value />
     </div>
     <x-ui::textarea name="note" :label="__('catalog::vendor.edit_requests.why')" :rows="4" :maxlength="2000" />

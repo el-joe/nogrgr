@@ -88,7 +88,7 @@
                             <x-ui::input :name="'label['.$code.']'" :label="__('catalog::vendor.own.fields.label')" :value="$translation('label', $code)" :helper="__('catalog::vendor.own.label_hint')" :dir="$language['dir'] ?? 'ltr'" />
                             <x-ui::input :name="'summary['.$code.']'" :label="__('catalog::vendor.own.fields.summary')" :value="$translation('summary', $code)" :required="$code === $fallback" :dir="$language['dir'] ?? 'ltr'" maxlength="500" />
                         </div>
-                        <x-ui::textarea :name="'description['.$code.']'" :label="__('catalog::vendor.own.fields.description')" :value="$translation('description', $code)" :required="$code === $fallback" :rows="5" class="mt-4" />
+                        <div class="mt-4">@include('content::admin.partials.rich-editor', ['name' => 'description['.$code.']', 'errorKey' => 'description.'.$code, 'label' => __('catalog::vendor.own.fields.description'), 'value' => \App\Modules\Catalog\Support\DescriptionHtml::render($translation('description', $code)), 'dir' => $language['dir'] ?? 'ltr', 'required' => $code === $fallback, 'minHeight' => 'min-h-40'])</div>
                     </x-ui::locale-pane>
                 @endforeach
             </x-ui::locale-tabs>

@@ -51,7 +51,7 @@
                                         @if ($cell['value'] === '')
                                             <span class="text-ink-muted">{{ __('ai::product_translation.empty_value') }}</span>
                                         @else
-                                            {{ strip_tags($cell['value']) }}
+                                            {{ \App\Modules\Catalog\Support\DescriptionHtml::plain($cell['value']) }}
                                         @endif
                                     </div>
                                 </div>

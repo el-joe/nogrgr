@@ -9,6 +9,7 @@ use App\Modules\Catalog\DTOs\Vendor\StoreProductView;
 use App\Modules\Catalog\Models\StoreProduct;
 use App\Modules\Catalog\Services\Vendor\StoreCatalogReader;
 use App\Modules\Catalog\Services\Vendor\StoreProductPricingService;
+use App\Modules\Catalog\Support\DescriptionHtml;
 use App\Modules\Platform\Models\Tenant;
 use App\Modules\Platform\Services\StoreSettingsService;
 use App\Modules\Storefront\Services\Seo\StorefrontSeo;
@@ -112,7 +113,7 @@ class ProductSharePresenter
 
     private function summary(StoreProductView $view): string
     {
-        $summary = trim(preg_replace('/\s+/u', ' ', strip_tags((string) ($view->summary ?: $view->description))) ?? '');
+        $summary = trim(preg_replace('/\s+/u', ' ', DescriptionHtml::plain($view->summary ?: $view->description)) ?? '');
 
         return $summary !== '' ? Str::limit($summary, 280) : $view->name;
     }

@@ -3,6 +3,7 @@
 namespace App\Modules\Catalog\Http\Requests\Vendor;
 
 use App\Modules\Catalog\Enums\EditableProductField;
+use App\Modules\Catalog\Support\DescriptionHtml;
 use App\Shared\Support\Locale;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
@@ -29,6 +30,10 @@ class EditRequestSubmitRequest extends FormRequest
         if (is_string($key) && $key !== '' && ! $this->filled('field')) {
             [$field, $locale] = array_pad(explode(':', $key, 2), 2, null);
             $this->merge(['field' => $field, 'locale' => $locale]);
+        }
+
+        if ($this->input('field') === EditableProductField::Description->value) {
+            $this->merge(['value' => DescriptionHtml::fromInput($this->input('value'))]);
         }
     }
 

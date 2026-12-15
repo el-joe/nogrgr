@@ -10,6 +10,7 @@ use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductLabel;
 use App\Modules\Catalog\Support\CatalogLocales;
+use App\Modules\Catalog\Support\DescriptionHtml;
 use App\Modules\Catalog\Support\GalleryMedia;
 use App\Modules\Catalog\Support\VariantMatrix;
 use App\Modules\Platform\Models\Tenant;
@@ -38,6 +39,13 @@ class ProductRequest extends FormRequest
     public function authorize(): bool
     {
         return true;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        if (is_array($this->input('description'))) {
+            $this->merge(['description' => array_map(DescriptionHtml::fromInput(...), $this->input('description'))]);
+        }
     }
 
     /**

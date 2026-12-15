@@ -8,6 +8,7 @@
  * title, and search matches the title or the icon name.
  * <select data-select data-font-preview> (text-logo fonts): each option carries
  * data-font-family / data-font-weight and is listed and shown in its own font.
+ * <select multiple data-select data-keep-open>: the list stays open to pick several values.
  */
 import { $ } from '../core/select2-lib.js';
 import { t } from '../core/i18n';
@@ -78,6 +79,7 @@ export function initSelect2(root = document) {
                 minimumResultsForSearch: element.dataset.search === 'false' ? Infinity : 0,
                 language: { noResults: () => t('select.no_results'), searching: () => t('select.searching') },
                 allowClear: element.dataset.allowClear === 'true',
+                closeOnSelect: element.dataset.keepOpen === undefined,
                 dropdownParent: modal ? $(modal) : $(document.body),
                 ajax: ajaxUrl
                     ? {

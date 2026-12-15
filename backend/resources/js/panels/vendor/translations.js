@@ -10,6 +10,7 @@
 import { $ } from '../../core/select2-lib.js';
 import { http } from '../../core/http.js';
 import { openOverlay } from '../ui/overlays.js';
+import { htmlToText, toggleRich } from '../ui/rich-editor.js';
 
 function bindPickers(root) {
     root.querySelectorAll('form[data-translation-locale]').forEach((form) => {
@@ -35,6 +36,7 @@ function bindEditor(root) {
 
     const value = form.querySelector('[data-edit-value]') ?? form.querySelector('textarea[name="value"]');
     const fields = Object.fromEntries([...form.querySelectorAll('[data-edit-field]')].map((input) => [input.dataset.editField, input]));
+    const host = form.querySelector('[data-edit-rich]');
     let suggestUrl = '';
 
     root.addEventListener('click', (event) => {
@@ -54,9 +56,11 @@ function bindEditor(root) {
             input.disabled = current === undefined;
         });
         form.querySelector('[data-edit-label]').textContent = data.label ?? '';
-        form.querySelector('[data-edit-english]').textContent = data.english || '—';
+        const rich = data.type === 'product' && data.field === 'description';
+        form.querySelector('[data-edit-english]').textContent = (rich ? htmlToText(data.english) : data.english) || '—';
         value.value = data.value ?? '';
         value.rows = data.long === '1' ? 8 : 4;
+        toggleRich(host, value, rich);
         openOverlay(modal);
     });
 
@@ -77,6 +81,7 @@ function bindEditor(root) {
 
             if (typeof response?.data?.text === 'string') {
                 value.value = response.data.text;
+                toggleRich(host, value, !host.hidden);
                 value.dispatchEvent(new Event('input', { bubbles: true }));
             }
         } catch {

@@ -57,7 +57,7 @@ return [
         'tenants' => 'Tenant assignment',
         'tenants_hint' => 'Which vendor stores receive this product. Newly assigned stores are notified and find it under New products.',
         'attributes' => 'Attributes',
-        'attributes_hint' => 'Variants are generated from every combination of the chosen values.',
+        'attributes_hint' => 'Pick several values in each attribute (e.g. S, M and L). Every combination of the chosen values becomes one variant.',
         'variants' => 'Variants',
         'variants_hint' => 'Price, SKU, weight and image per variant. Empty price = product price.',
         'stock' => 'Stock',
@@ -122,6 +122,7 @@ return [
     'variants' => [
         'add_attribute' => 'Add attribute',
         'choose_attribute' => 'Choose an attribute',
+        'choose_values' => 'Choose values',
         'values' => 'Values',
         'remove_attribute' => 'Remove :name',
         'empty' => 'No variants: the product is sold as a single item. Add an attribute to build variants.',

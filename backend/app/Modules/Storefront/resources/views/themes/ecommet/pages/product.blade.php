@@ -129,7 +129,7 @@
                         <h2 id="sf-details-title" class="text-xl text-eco-black max-lg:border-b max-lg:border-eco-stroke max-lg:pb-2 lg:mb-2">{{ __st('product.details') }}</h2>
                         <div class="eco-prose eco-clamp" data-collapsed data-clamp id="sf-details-body">
                             @if ($page->description)
-                                {!! \App\Modules\Notifications\Support\EmailHtmlSanitizer::clean($page->description) !!}
+                                {!! \App\Modules\Catalog\Support\DescriptionHtml::render($page->description) !!}
                             @else
                                 <p>{{ $page->summary }}</p>
                             @endif

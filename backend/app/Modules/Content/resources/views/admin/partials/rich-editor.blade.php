@@ -3,7 +3,8 @@
     contenteditable mirrored into a hidden textarea (resources/js/panels/ui/rich-editor.js) with an
     inline link popover. Ctrl/Cmd + B / I / K.
     The server sanitises the HTML (allow-list). Inputs: $name, $label, $value, $dir,
-    $required, $errorKey, $minHeight (Tailwind class).
+    $required, $errorKey, $minHeight (Tailwind class). $value is printed as HTML: pass it sanitised.
+    $name '' = no field of its own: the editor edits a plain textarea (toggleRich()).
 --}}
 @php
     $id = \App\Shared\Support\Ui::id($name);
@@ -34,5 +35,5 @@
         </div>
     </div>
     <textarea name="{{ $name }}" id="{{ $id }}" hidden data-editor-input>{{ $value }}</textarea>
-    <p class="ui-error hidden text-xs text-danger" data-error-for="{{ $errorKey }}"></p>
+    <p class="ui-error text-xs text-danger" role="alert" data-error-for="{{ $errorKey }}" hidden></p>
 </div>

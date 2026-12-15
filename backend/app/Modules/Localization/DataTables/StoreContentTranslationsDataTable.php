@@ -2,6 +2,7 @@
 
 namespace App\Modules\Localization\DataTables;
 
+use App\Modules\Catalog\Support\DescriptionHtml;
 use App\Modules\Localization\Enums\StoreContentType;
 use App\Modules\Localization\Services\StoreTranslationService;
 use Illuminate\Database\Eloquent\Model;
@@ -23,11 +24,13 @@ final class StoreContentTranslationsDataTable
         $title = $type->titleField();
         $text = static fn (Model $record, string $name, string $in): ?string => method_exists($record, 'getTranslation') ? ((string) $record->getTranslation($name, $in, false) ?: null) : null;
 
+        $cell = static fn (Model $record, string $in): ?string => $type === StoreContentType::Product && $field === 'description' ? DescriptionHtml::plain($text($record, $field, $in)) : $text($record, $field, $in);
+
         return (new EloquentDataTable($this->translations->contentQuery($type, $search)))
             ->filter(static fn (): null => null)
             ->addColumn('record', fn (Model $record): string => view('localization::vendor.translations._record-cell', ['title' => $text($record, $title, app()->getLocale()) ?? $text($record, $title, 'en') ?? '#'.$record->getKey(), 'id' => $record->getKey()])->render())
-            ->addColumn('english', fn (Model $record): string => view('localization::vendor.translations._text-cell', ['value' => $text($record, $field, 'en'), 'locale' => 'en'])->render())
-            ->addColumn('value', fn (Model $record): string => view('localization::vendor.translations._text-cell', ['value' => $text($record, $field, $locale), 'locale' => $locale])->render())
+            ->addColumn('english', fn (Model $record): string => view('localization::vendor.translations._text-cell', ['value' => $cell($record, 'en'), 'locale' => 'en'])->render())
+            ->addColumn('value', fn (Model $record): string => view('localization::vendor.translations._text-cell', ['value' => $cell($record, $locale), 'locale' => $locale])->render())
             ->addColumn('lock', fn (Model $record): string => view('localization::vendor.translations._lock-cell', ['platform' => false, 'edited' => isset($locked[$record->getKey().'|'.$field])])->render())
             ->addColumn('actions', fn (Model $record): string => view('localization::vendor.translations._content-actions', [
                 'canManage' => $canManage,

@@ -228,6 +228,7 @@ it('sanitises editor HTML to the allow-list', function (string $input, string $e
     expect(EmailHtmlSanitizer::clean($input))->toBe($expected);
 })->with([
     'unwraps unknown tags' => ['<section><p>Hi</p></section>', '<p>Hi</p>'],
+    'keeps content after a stray closing tag' => ['<p>a</p></div><p>b</p>', '<p>a</p><p>b</p>'],
     'drops scripts' => ['<p>a</p><script>b</script><style>p{}</style>', '<p>a</p>'],
     'strips event handlers' => ['<p onclick="x" class="c">a</p>', '<p>a</p>'],
     'keeps safe links' => ['<a href="https://x.test" target="_blank">x</a>', '<a href="https://x.test">x</a>'],

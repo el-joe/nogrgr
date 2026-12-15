@@ -146,7 +146,7 @@
                             <h2 id="epd-details-title">{{ __st('elora_pages.product.details') }}</h2>
                             <div class="elo-prose epd-prose" data-collapsed data-clamp id="epd-details-body">
                                 @if ($page->description)
-                                    {!! \App\Modules\Notifications\Support\EmailHtmlSanitizer::clean($page->description) !!}
+                                    {!! \App\Modules\Catalog\Support\DescriptionHtml::render($page->description) !!}
                                 @else
                                     <p>{{ $page->summary }}</p>
                                 @endif
@@ -218,7 +218,7 @@
                     @endif
 
                     @if ($compact && ($page->summary || $page->description))
-                        <p class="epd-summary">{{ $page->summary ?: \Illuminate\Support\Str::limit(strip_tags((string) $page->description), 220) }}</p>
+                        <p class="epd-summary">{{ $page->summary ?: \Illuminate\Support\Str::limit(\App\Modules\Catalog\Support\DescriptionHtml::plain($page->description), 220) }}</p>
                     @endif
 
                     @foreach ($page->attributes as $attribute)

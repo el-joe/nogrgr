@@ -22,7 +22,7 @@ final class EmailHtmlSanitizer
      */
     private const ALLOWED = [
         'p' => [], 'br' => [], 'strong' => [], 'b' => [], 'em' => [], 'i' => [], 'u' => [], 's' => [],
-        'h2' => [], 'h3' => [], 'ul' => [], 'ol' => [], 'li' => [], 'blockquote' => [], 'code' => [], 'pre' => [],
+        'h2' => [], 'h3' => [], 'h4' => [], 'h5' => [], 'h6' => [], 'ul' => [], 'ol' => [], 'li' => [], 'blockquote' => [], 'code' => [], 'pre' => [],
         'a' => ['href', 'title'], 'img' => ['src', 'alt', 'title'], 'hr' => [], 'span' => [], 'div' => [],
         'table' => [], 'thead' => [], 'tbody' => [], 'tr' => [], 'th' => ['colspan', 'rowspan'], 'td' => ['colspan', 'rowspan'],
     ];
@@ -50,6 +50,11 @@ final class EmailHtmlSanitizer
 
         if (! $root instanceof DOMElement) {
             return '';
+        }
+
+        // A stray "</div>" in the input closes the root early: take back what landed after it.
+        while ($root->nextSibling !== null) {
+            $root->appendChild($root->nextSibling);
         }
 
         self::walk($root);

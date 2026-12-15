@@ -162,6 +162,7 @@
             </div>
         </div>
 
+        <template data-translate-editor><div>@include('content::admin.partials.rich-editor', ['name' => '', 'errorKey' => '', 'label' => __('ai::actions.translate.groups.description'), 'value' => '', 'dir' => 'auto', 'required' => false, 'minHeight' => 'min-h-40'])</div></template>
         <template data-running-row>
             <li class="pa-running-row">
                 <span class="pa-tr-icon"><x-ui::icon name="aia-translate" :size="20" /></span>

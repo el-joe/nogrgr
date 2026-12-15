@@ -67,7 +67,8 @@ export function showErrors(form, errors = {}) {
     }
 
     form.dispatchEvent(new CustomEvent('form:errors', { bubbles: true, detail: { keys: Object.keys(errors), first } }));
-    first?.focus({ preventScroll: false });
+    /* A rich editor's field is a hidden textarea: focus its visible area. */
+    (first?.closest('[data-rich-editor]')?.querySelector('[data-editor-area]') ?? first)?.focus({ preventScroll: false });
 }
 
 /** "items[0][qty]" -> "items.0.qty"; "tags[]" -> "tags". */

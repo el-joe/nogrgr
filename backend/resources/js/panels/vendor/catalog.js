@@ -22,6 +22,7 @@ import { notify } from '../../core/notify';
 import { loadSortable, closeOverlay, confirmDialog } from '../core.js';
 import { bindRemoteModals } from '../remote-modal.js';
 import { notifyChanged } from '../ui/live.js';
+import { htmlToText, initRichEditors, toggleRich } from '../ui/rich-editor.js';
 import initProductActions from './product-actions/index.js';
 import initCatalogLists from './catalog-lists.js';
 import initPriceSheet from './price-sheet.js';
@@ -216,17 +217,26 @@ function syncEditRequestForm(form) {
     const select = form.querySelector('[data-request-field-select]');
     const key = select?.value ?? '';
     const images = key === 'images';
+    const value = form.querySelector('[data-request-value]');
+    const host = form.querySelector('[data-request-rich]');
+    const rich = key.startsWith('description:');
     const currentValues = JSON.parse(form.querySelector('[data-request-current-values]')?.textContent || '{}');
 
     form.querySelector('[data-request-images]').hidden = !images;
     form.querySelector('[data-request-value-wrap]').hidden = images;
 
+    if (host.hidden === rich) {
+        value.value = rich ? value.value : htmlToText(value.value);
+        toggleRich(host, value, rich);
+    }
+
     const diff = form.querySelector('[data-request-diff]');
+    const text = (html) => (rich ? htmlToText(html) : html);
 
     if (diff) {
         diff.hidden = images;
-        diff.querySelector('[data-request-current]').textContent = currentValues[key] || '—';
-        diff.querySelector('[data-request-preview]').textContent = form.querySelector('[data-request-value]')?.value || '—';
+        diff.querySelector('[data-request-current]').textContent = text(currentValues[key]) || '—';
+        diff.querySelector('[data-request-preview]').textContent = text(value.value) || '—';
     }
 }
 
@@ -375,6 +385,7 @@ function initSort(root) {
 /* ---------- Own product form (VEN-016c) ---------- */
 
 function initOwnForm(form) {
+    initRichEditors(form);
     const section = form.querySelector('[data-variants]');
     const list = section?.querySelector('[data-variant-list]');
     const template = section?.querySelector('[data-variant-template]');

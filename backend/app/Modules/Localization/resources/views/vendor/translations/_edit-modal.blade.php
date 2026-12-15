@@ -15,6 +15,7 @@
                 <span class="text-xs font-medium text-ink-secondary">{{ __('localization::vendor_translations.columns.english') }}</span>
                 <p class="rounded-control border border-line bg-subtle px-3 py-2 text-sm text-ink" lang="en" dir="ltr" data-edit-english></p>
             </div>
+            <div data-edit-rich hidden>@include('content::admin.partials.rich-editor', ['name' => '', 'errorKey' => '', 'label' => $locales[$locale] ?? $locale, 'value' => '', 'dir' => 'auto', 'required' => false, 'minHeight' => 'min-h-40'])</div>
             <x-ui::textarea name="value" :label="$locales[$locale] ?? $locale" :rows="4" data-edit-value />
             <div class="flex items-center justify-between gap-3">
                 <p class="text-xs text-ink-secondary">{{ __('localization::vendor_translations.edit_hint') }}</p>

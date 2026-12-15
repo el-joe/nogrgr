@@ -19,6 +19,7 @@ use App\Modules\Catalog\Models\ProductVariant;
 use App\Modules\Catalog\Models\StoreProduct;
 use App\Modules\Catalog\Models\StoreProductVariant;
 use App\Modules\Catalog\Models\VariantOverride;
+use App\Modules\Catalog\Support\DescriptionHtml;
 use App\Modules\Localization\Models\Language;
 use App\Modules\Localization\Models\TenantLanguage;
 use App\Modules\Localization\Repositories\Contracts\ContentTranslationLockRepositoryContract;
@@ -220,7 +221,7 @@ class ProductAiTranslationService extends BaseService
 
             foreach ($items as $key => $fields) {
                 foreach ($fields as $field => $text) {
-                    $text = trim((string) $text);
+                    $text = $field === 'description' ? (string) DescriptionHtml::fromInput((string) $text) : trim((string) $text);
 
                     if ($text === '' || ! isset($targets[$key][$field])) {
                         continue;

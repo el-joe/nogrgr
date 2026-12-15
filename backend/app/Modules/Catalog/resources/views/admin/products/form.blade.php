@@ -80,7 +80,7 @@
                                         <x-ui::input :name="'name['.$code.']'" :label="__('catalog::products.fields.name')" :value="$value('name', $code)" :required="in_array($code, $required, true)" maxlength="191" :dir="$language['dir']" data-validate :data-slug-source="$code === 'en' ? '' : null" />
                                         <x-ui::input :name="'label['.$code.']'" :label="__('catalog::products.fields.label')" :value="$value('label', $code)" :helper="__('catalog::products.fields.label_help')" maxlength="191" :dir="$language['dir']" data-validate />
                                         <x-ui::textarea :name="'summary['.$code.']'" :label="__('catalog::products.fields.summary')" :value="$value('summary', $code)" :rows="2" :maxlength="500" :dir="$language['dir']" />
-                                        <x-ui::textarea :name="'description['.$code.']'" :label="__('catalog::products.fields.description')" :value="$value('description', $code)" :rows="6" :maxlength="20000" :dir="$language['dir']" />
+                                        @include('content::admin.partials.rich-editor', ['name' => 'description['.$code.']', 'errorKey' => 'description.'.$code, 'label' => __('catalog::products.fields.description'), 'value' => \App\Modules\Catalog\Support\DescriptionHtml::render($value('description', $code)), 'dir' => $language['dir'], 'required' => false, 'minHeight' => 'min-h-40'])
                                         <x-ui::input :name="'meta_title['.$code.']'" :label="__('catalog::products.fields.meta_title')" :value="$value('meta_title', $code)" maxlength="160" :dir="$language['dir']" />
                                         <x-ui::textarea :name="'meta_description['.$code.']'" :label="__('catalog::products.fields.meta_description')" :value="$value('meta_description', $code)" :rows="2" :maxlength="320" :dir="$language['dir']" />
                                         <x-ui::input :name="'meta_keywords['.$code.']'" :label="__('catalog::products.fields.meta_keywords')" :value="$value('meta_keywords', $code)" :helper="__('catalog::products.fields.meta_keywords_help')" maxlength="255" :dir="$language['dir']" />
@@ -134,7 +134,7 @@
                     <template data-attribute-group-template>
                         <div data-attribute-group class="flex flex-wrap items-center gap-3 rounded-control border border-line p-3">
                             <span data-attribute-name class="w-28 shrink-0 text-sm font-medium text-ink"></span>
-                            <div class="min-w-0 flex-1"><select multiple data-attribute-values class="ui-control" data-unsaved-ignore></select></div>
+                            <div class="min-w-0 flex-1"><select multiple data-attribute-values class="ui-control" data-placeholder="{{ __('catalog::products.variants.choose_values') }}" data-keep-open data-unsaved-ignore></select></div>
                             <x-ui::icon-button icon="trash" size="sm" :label="__('catalog::products.variants.remove_attribute', ['name' => ''])" data-attribute-remove />
                         </div>
                     </template>

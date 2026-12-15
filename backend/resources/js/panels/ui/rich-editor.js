@@ -53,8 +53,13 @@ export function normaliseUrl(value) {
     return null;
 }
 
-/** Allow-list clean-up of pasted HTML (mirrors the server sanitiser, minus tables/images). */
-export function cleanHtml(html) {
+const MEDIA_ATTRIBUTES = { IMG: ['src', 'alt', 'title'], TABLE: [], THEAD: [], TBODY: [], TR: [], TH: ['colspan', 'rowspan'], TD: ['colspan', 'rowspan'] };
+
+/**
+ * Allow-list clean-up of HTML (mirrors the server sanitiser). Pasted content loses
+ * tables and images; `media` keeps them (existing content put into the editor).
+ */
+export function cleanHtml(html, { media = false } = {}) {
     const doc = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html');
 
     const walk = (node) => {
@@ -70,6 +75,17 @@ export function cleanHtml(html) {
             }
 
             const tag = child.tagName;
+
+            if (media && Object.hasOwn(MEDIA_ATTRIBUTES, tag)) {
+                walk(child);
+                [...child.attributes].forEach((attribute) => {
+                    if (!MEDIA_ATTRIBUTES[tag].includes(attribute.name) || (attribute.name === 'src' && !/^https?:\/\//i.test(attribute.value))) {
+                        child.removeAttribute(attribute.name);
+                    }
+                });
+
+                return;
+            }
 
             if (DROPPED_TAGS.has(tag)) {
                 child.remove();
@@ -127,6 +143,42 @@ function textToHtml(text) {
         .join('');
 }
 
+/** Text of an HTML value, for previews. */
+export function htmlToText(html) {
+    return new DOMParser().parseFromString(String(html ?? '').replace(/<(br|\/p|\/li|\/h[1-6]|\/div|\/tr|\/td|\/th)\b[^>]*>/gi, '$&\n'), 'text/html').body.textContent.trim();
+}
+
+/** "<p><br></p>" left by an emptied editor is no value. */
+function areaHtml(area) {
+    return area.textContent.trim() === '' && !area.querySelector('img, table, hr') ? '' : area.innerHTML;
+}
+
+/**
+ * Lets `host` (a wrapper of a rich editor without a name) edit `textarea` while `on`:
+ * for modals whose one value field is HTML for some records only. The textarea stays the
+ * posted field; call again after changing its value.
+ */
+export function toggleRich(host, textarea, on) {
+    const editor = host.querySelector('[data-rich-editor]');
+    const area = editor.querySelector('[data-editor-area]');
+    const input = editor.querySelector('[data-editor-input]');
+    bindEditor(editor);
+
+    if (!host.dataset.richBound) {
+        host.dataset.richBound = '1';
+        input.addEventListener('input', () => {
+            textarea.value = input.value;
+            textarea.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+    }
+
+    host.hidden = !on;
+    textarea.hidden = on;
+    textarea.labels.forEach((label) => (label.hidden = on));
+    area.innerHTML = !on ? '' : /<\/?[a-z][^>]*>/i.test(textarea.value) ? cleanHtml(textarea.value, { media: true }) : textToHtml(textarea.value);
+    input.value = areaHtml(area);
+}
+
 function bindEditor(editor) {
     const area = editor.querySelector('[data-editor-area]');
     const input = editor.querySelector('[data-editor-input]');
@@ -137,6 +189,9 @@ function bindEditor(editor) {
 
     editor.dataset.editorBound = '1';
 
+    // The browser's own serialisation, so a focus + blur alone is not an edit.
+    input.value = areaHtml(area);
+
     const buttons = [...editor.querySelectorAll('[data-editor-command]')];
     const popover = editor.querySelector('[data-editor-link]');
     const linkInput = popover?.querySelector('[data-editor-link-input]');
@@ -146,8 +201,10 @@ function bindEditor(editor) {
     let editingLink = null;
 
     const sync = () => {
-        if (input.value !== area.innerHTML) {
-            input.value = area.innerHTML;
+        const html = areaHtml(area);
+
+        if (input.value !== html) {
+            input.value = html;
             input.dispatchEvent(new Event('input', { bubbles: true }));
         }
     };
